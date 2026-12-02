@@ -1,0 +1,318 @@
+% =====================================================================
+%  SECTION 1: PSpice survival kit
+% =====================================================================
+\section{The PSpice survival kit}
+\label{sec:pspice}
+
+Everything in this laboratory is one of four analyses: find the operating point, sweep a
+DC source, sweep frequency, or run time. If you can recognise which of the four a question
+needs, the rest is syntax.
+
+\begin{snapshot}[What you must be able to do in PSpice]
+PSpice is a text engine with two faces. \textbf{Schematics} draws a circuit and silently
+writes a netlist; \textbf{PSpice A/D} opens the netlist directly. The simulation is always
+the netlist. Marks are lost because students memorise menus but cannot read the six lines of
+text the menu produced. Learn the text; the menus then become obvious.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection{How a netlist is built}
+% ---------------------------------------------------------------------
+
+A SPICE circuit file has exactly four kinds of line, in this order:
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.9em]
+\item \textbf{Title line.} The first line is \emph{always} a title and is never executed.
+      Writing \texttt{V1 1 0 5} on line 1 is the single most common beginner error: PSpice
+      treats it as a title and quietly simulates an empty circuit.
+\item \textbf{Element cards.} One component per line: name, nodes, value or model.
+\item \textbf{Control cards.} Dot commands: what to analyse, what to print, which models.
+\item \texttt{.END} on the last line. Without it the file is incomplete.
+\end{enumerate}
+
+Rules that apply everywhere:
+\begin{itemize}
+\item The first letter of an element name fixes its type (\texttt{R1} is a resistor,
+      \texttt{C1} a capacitor, \texttt{V1} a voltage source). The rest of the name is free.
+\item Node \texttt{0} is ground, always. Every node must have a DC path to node 0,
+      otherwise PSpice reports \emph{no DC path to ground} and refuses to run.
+\item Node numbers are arbitrary positive integers; schematics generate \texttt{N001},
+      \texttt{N002}, \dots{} in the order you drew them.
+\item A line beginning with \texttt{*} is a comment. A line beginning with \texttt{+}
+      continues the previous line. A semicolon starts an in-line comment.
+\item Names are not case sensitive (\texttt{v(2)} $=$ \texttt{V(2)}).
+\end{itemize}
+
+\begin{tip}[The six-line skeleton, worth memorising]
+Every netlist in this course is the skeleton below with the element list changed: a title, a
+source, the elements, one analysis card, \texttt{.PROBE}, and \texttt{.END}.
+\end{tip}
+
+\begin{codebox}{Any series circuit, ever}
+Series circuit title
+V1 1 0 SIN(0 10 1k)
+R1 1 2 1k
+C1 2 0 100n
+.TRAN 10u 5m
+.PROBE
+.END
+\end{codebox}
+
+% ---------------------------------------------------------------------
+\subsection{Element cards you must be able to write}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Card} & \textbf{Form} & \textbf{Meaning and notes}\\
+\midrule
+Resistor   & \texttt{R1 n1 n2 1k} & Ohms. \texttt{10k}, \texttt{2.2k}, \texttt{1MEG}.\\
+Capacitor  & \texttt{C1 n1 n2 10u} & Farads. Optional \texttt{IC=5} sets the initial voltage.\\
+Inductor   & \texttt{L1 n1 n2 6.8m} & Henrys. Optional \texttt{IC=} sets initial current.\\
+DC source  & \texttt{V1 n+ n- 5} & 5 V with $n+$ positive. \texttt{V1 1 0 DC 5} is the same.\\
+Sinusoid   & \texttt{V1 n+ n- SIN(0 10 50)} & Offset, amplitude, frequency.\\
+Pulse      & \texttt{V1 n+ n- PULSE(0 5 0 1n 1n 5m 10m)} & See the source table below.\\
+Diode      & \texttt{D1 anode cathode D1N4002} & Anode first. Current \texttt{I(D1)} flows anode to cathode.\\
+BJT        & \texttt{Q1 c b e Q2N3904} & Collector, base, emitter, in that order, for NPN and PNP.\\
+Switch     & \texttt{S1 n+ n- nc+ nc- SMOD} & Voltage-controlled switch; control voltage between the last two nodes.\\
+VCVS       & \texttt{E1 n+ n- nc+ nc- 10} & Voltage gain 10 from the control pair.\\
+CCVS/CCCS  & \texttt{H1 \dots} / \texttt{G1 \dots} & Current-controlled equivalents.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Model cards give the element its physics. The two you will actually need:
+
+\begin{codebox}{Diode and transistor model cards}
+.MODEL D1N4002 D
+.MODEL D1N750  D
+.MODEL Q2N3904 NPN(IS=6.734F BF=416.4 VAF=74.03 ...)
+.MODEL Q2N3906 PNP(IS=1.41F  BF=180.7 VAF=18.7  ...)
+\end{codebox}
+
+Writing \texttt{.MODEL D1N4002 D} with no parameters is legal and is what the laboratory
+netlists do: PSpice then uses its default diode, which is why the simulated knee is about
+0.7 V rather than the datasheet value. The full 1N4002 card (with \texttt{RS}, \texttt{CJO},
+\texttt{BV}) is what gives the 100 V breakdown seen in Experiment 3.
+
+\begin{codebox}{Full 1N4002 card used in the rectifier experiments}
+.MODEL D1N4002 D(Is=14.11n Rs=33.89m N=1.984 Ikf=94.81 Xti=3 Eg=1.11
++ Cjo=51.17p M=.2762 Vj=.3905 Fc=.5 Isr=100.0p Nr=2 Bv=100.1 Ibv=10 Tt=4.761u)
+\end{codebox}
+
+% ---------------------------------------------------------------------
+\subsection{Source syntax}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Source} & \textbf{Parameters, in order}\\
+\midrule
+\texttt{DC 5} & value.\\
+\texttt{AC 5 0} & magnitude, phase in degrees. Used only by \texttt{.AC}; ignored by \texttt{.TRAN}.\\
+\texttt{SIN(VO VA FREQ TD THETA PHASE)} & offset, amplitude, frequency, delay, damping, phase.\\
+\texttt{PULSE(V1 V2 TD TR TF PW PER)} & initial, pulsed, delay, rise, fall, width, period.\\
+\texttt{PWL(t1 v1 t2 v2 \dots)} & piecewise linear, arbitrary shape.\\
+\texttt{EXP(V1 V2 TD1 TAU1 TD2 TAU2)} & double exponential.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Three worked readings of that table, because these three appear in the exam:
+
+\begin{itemize}
+\item \texttt{SIN(0 10 50)} is $10\sin(2\pi\cdot 50\,t)$ V: no offset, 10 V amplitude,
+      50 Hz. This is the rectifier input of Experiments 3 and 4.
+\item \texttt{SIN(0 10 100 0 0 -70)} is $10\sin(2\pi\cdot100t-70^{\circ})$ V. The last field
+      is the phase, so the waveform starts at $-70^{\circ}$, not at $0^{\circ}$.
+      Experiment 1 uses exactly this to make the initial condition interesting.
+\item \texttt{PULSE(0 5 0 1n 1n 5m 10m)} is a 0 to 5 V pulse train: 5 ms on, 5 ms off,
+      period 10 ms, with 1 ns edges. If the width equals the period you get a square wave
+      that never returns to zero; that is a different question.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Control cards}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\headtab \textbf{Card} & \textbf{What it does} & \textbf{Used in}\\
+\midrule
+\texttt{.OP} & Bias point only: all node voltages and source currents at $t=0$. & 3, 7\\
+\texttt{.DC V1 0 1 0.01} & Sweeps \texttt{V1} from 0 to 1 V in 10 mV steps. & 3, 7\\
+\texttt{.DC V1 -100 1 0.5 V2 0 5 1} & Nested sweep: inner first, then outer. & 7\\
+\texttt{.AC DEC 100 1 100k} & 100 points per decade, 1 Hz to 100 kHz. & 2\\
+\texttt{.TRAN 10u 100m} & Transient, 10 $\mu$s print step, 100 ms stop. & 1, 4, 5, 6\\
+\texttt{.TRAN 10u 100m 0 1u UIC} & Adds max step 1 $\mu$s and skips the bias point. & 1\\
+\texttt{.PRINT TRAN V(1) V(2)} & Text output of selected traces. & 5, 6\\
+\texttt{.PLOT TRAN V(2)} & ASCII plot in the output file (old style). & optional\\
+\texttt{.PROBE} & Writes the \texttt{.dat} file so the Probe window opens. & all\\
+\texttt{.PROBE V(1) I(D1)} & Limits Probe to named traces. & optional\\
+\texttt{.IC V(2)=5} & Forces node 2 to 5 V at $t=0$ (with \texttt{UIC}). & 1\\
+\texttt{.NODESET V(2)=5} & A hint to the solver, not a constraint. & convergence\\
+\texttt{.STEP PARAM Rval 1k 10k 1k} & Repeats the run for each value, needs \texttt{.PARAM}. & 2\\
+\texttt{.PARAM Rval=1k} & Declares a parameter usable as a value. & 2\\
+\texttt{.FOUR 50 V(2)} & Fourier (THD) analysis of the named trace. & optional\\
+\texttt{.TEMP 27} & Sets simulation temperature; $V_T=kT/q$. & optional\\
+\texttt{.OPTIONS RELTOL=0.001} & Numerical tolerance; the usual convergence lever. & troubleshooting\\
+\texttt{.END} & Ends the file. Mandatory. & all\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}[\texttt{.TRAN} arguments, exactly]
+\texttt{.TRAN TSTEP TSTOP [TSTART [TMAX]] [UIC]}. \texttt{TSTEP} is only the
+\emph{printing} interval; the solver takes its own internal steps. Students write
+\texttt{.TRAN 1 1} and wonder why a 1 ms time constant looks like a straight line: the
+print step is 1 s. Rule of thumb: \texttt{TSTEP} $\le \tau/100$, \texttt{TSTOP} $\ge 5\tau$,
+and add \texttt{UIC} only when you actually set \texttt{.IC}, because \texttt{UIC} throws
+away the DC operating point and starts every node at 0 V.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{The four analyses, and which experiment needs which}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{3.1cm} X L{4.4cm}@{}}
+\toprule
+\headtab \textbf{Analysis} & \textbf{Question it answers} & \textbf{Where}\\
+\midrule
+Bias point & Where does the circuit sit with no signal? & Diode knee check, BJT $Q$-point\\
+DC sweep & How does the output change as one source moves slowly? & Exp 3 I--V curves, Exp 7 families\\
+AC sweep & How does a linear circuit respond to each frequency? & Exp 2, all four filters\\
+Transient & What happens in time after a switch, pulse or sine starts? & Exp 1, 4, 5, 6\\
+Parametric & Repeat any of the above for several component values. & Exp 2 task 7\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{The frequency-domain trap.} An \texttt{.AC} sweep is a linear small-signal analysis
+around the bias point. The \texttt{SIN} amplitude is irrelevant to it; the source must carry
+an \texttt{AC} magnitude. If you write \texttt{V1 1 0 SIN(0 5 1k)} and run \texttt{.AC}, the
+output is zero and the plot is empty. Write \texttt{V1 1 0 AC 5} instead.
+
+% ---------------------------------------------------------------------
+\subsection{Schematics 9.1: the menu path that matters}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.9em]
+\item \textbf{Draw $\to$ Get New Part} places a part. Type the name directly
+      (\texttt{R}, \texttt{C}, \texttt{L}, \texttt{VDC}, \texttt{VSIN}, \texttt{VPULSE},
+      \texttt{D1N4002}, \texttt{D1N750}, \texttt{Q2N3904}, \texttt{Sbreak}).
+\item \textbf{Double-click} a part to change its value or model name.
+\item \textbf{Draw $\to$ Wire} connects pins. \textbf{Get New Part $\to$ EGND} places ground;
+      the ground symbol defines node 0 and is not optional.
+\item \textbf{Analysis $\to$ Setup} opens the analysis types: Bias Point, DC Sweep,
+      AC Sweep, Transient, Parametric, Temperature. Tick one, fill the dialog, close.
+\item \textbf{Analysis $\to$ Simulate} runs it and opens Probe.
+\item In Probe: \textbf{Trace $\to$ Add Trace} to plot, \textbf{Plot $\to$ Axis Settings
+      $\to$ X Axis $\to$ Axis Variable} to plot against something other than time,
+      \textbf{Trace $\to$ Cursor $\to$ Display} to read coordinates.
+\end{enumerate}
+
+\begin{tip}[Reading a two-terminal part in Probe]
+Schematics numbers the pins of every two-terminal part. \texttt{V(R1:1,R1:2)} is the
+voltage \emph{across} R1, from pin 1 to pin 2, and \texttt{V(R1:1)} is the voltage of pin 1
+with respect to ground. This is why the Experiment 4 report writes the load voltage as
+\texttt{V(R1:1,R1:2)} rather than \texttt{V(3)}: the load floats above ground in a bridge.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Probe measurements without guessing}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{You want} & \textbf{Do this}\\
+\midrule
+Peak value & Cursor $\to$ Peak, or add trace \texttt{MAX(V(2))}.\\
+Peak-to-peak & \texttt{PP(V(2))}, or read max and min cursors and subtract.\\
+Average (DC) & \texttt{AVG(V(2))}. Over one full cycle in steady state, not over the whole run.\\
+RMS & \texttt{RMS(V(2))}. Note \texttt{RMS} includes the DC part; for ripple alone subtract first.\\
+Gain in dB & \texttt{DB(V(2)/V(1))}, or plot \texttt{V(2)} and use a dB axis.\\
+Frequency & Cursor on two successive peaks; $f=1/T$.\\
+Time constant & Cursor at the 63.2\,\% (charging) or 36.8\,\% (discharging) level.\\
+Current in a device & \texttt{I(D1)}, \texttt{IC(Q1)}, \texttt{IE(Q1)}, \texttt{IB(Q1)}.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}[Sign conventions that cost marks]
+\texttt{I(R1)} is positive flowing from the \emph{first} node to the \emph{second} node in
+the card. \texttt{I(D1)} is positive from anode to cathode, so a conducting diode reads
+positive and a reverse-biased one reads a tiny negative leakage. \texttt{I(V1)} is positive
+into the positive terminal, so a source delivering power reads \emph{negative}. None of this
+is physics; it is bookkeeping. State the convention when you quote a sign.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{Numbers, suffixes and the MEG trap}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}ll@{\hspace{8mm}}ll@{}}
+\toprule
+\headtab \textbf{Suffix} & \textbf{Multiplier} & \textbf{Suffix} & \textbf{Multiplier}\\
+\midrule
+\texttt{T} & $10^{12}$ & \texttt{m} & $10^{-3}$ (milli)\\
+\texttt{G} & $10^{9}$ & \texttt{u} & $10^{-6}$\\
+\texttt{MEG} & $10^{6}$ & \texttt{n} & $10^{-9}$\\
+\texttt{k} & $10^{3}$ & \texttt{p} & $10^{-12}$\\
+\texttt{M} & $10^{-3}$ \textbf{!} & \texttt{f} & $10^{-15}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{trap}[The most expensive keystroke in the course]
+In SPICE, \texttt{M} means milli and \texttt{MEG} means million. A 1 M$\Omega$ resistor
+written \texttt{1M} becomes 1 m$\Omega$: a short circuit, a singular matrix, or a
+nonsensical result. Always \texttt{1MEG}. Conversely \texttt{10mF} is 10 mF, not 10 $\mu$F;
+capacitors are written \texttt{10u}.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{When it will not run}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{6.4cm} X@{}}
+\toprule
+\headtab \textbf{Message or symptom} & \textbf{Cause and cure}\\
+\midrule
+\emph{No DC path to ground} & A node floats through a capacitor only. Add a large resistor
+(e.g. \texttt{1MEG}) from that node to 0. This is exactly why every clamper in Experiment 6
+has a 100 k$\Omega$ load.\\
+Empty Probe window & \texttt{.PROBE} missing, or the analysis card is missing, or an
+\texttt{.AC} run on a source with no \texttt{AC} magnitude.\\
+\emph{Singular matrix} & Two ideal voltage sources in parallel, a floating node, or a short
+across a source.\\
+\emph{Timestep too small} & A discontinuity the solver cannot resolve (ideal switch, zero
+rise time). Give edges 1 ns and add \texttt{.OPTIONS RELTOL=0.01 ITL4=50}.\\
+Output looks like 1 milli-ohm & The \texttt{M}/\texttt{MEG} trap above.\\
+Waveform starts at the wrong value & \texttt{UIC} without \texttt{.IC}, or a phase that you
+forgot was in degrees.\\
+Straight line instead of exponential & \texttt{.TRAN} print step far too coarse.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[A five-minute self-test]
+Close the book and write, from memory: (a) a 1 kHz, 5 V sine driving 1 k$\Omega$ and
+1 $\mu$F in series, simulated for 5 ms with a 1 $\mu$s print step; (b) the same circuit with
+a 0 to 5 V, 1 ms pulse; (c) the card that sweeps a diode from $-100$ V to $+1$ V for an
+I--V curve; (d) the card that gives 100 points per decade from 10 Hz to 100 kHz.
+If all four come out without hesitation, Section 1 is finished.
+\end{tip}

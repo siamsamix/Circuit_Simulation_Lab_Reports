@@ -1,0 +1,546 @@
+% =====================================================================
+%  SECTION 10: VIVA BANK
+% =====================================================================
+\section{The viva bank: 120 questions with answers}
+\label{sec:viva}
+
+\begin{snapshot}[How to use this bank]
+Cover the answer, answer aloud, then check. A viva is not a memory test of numbers; it is a
+test of whether you can explain a shape, justify a sign and defend an error. Each answer
+below is written the way you should say it: one sentence of principle, one of application.
+\end{snapshot}
+
+\subsection{PSpice and simulation practice}
+\begin{viva}
+\item What is the difference between a schematic and a netlist? \\
+\ans The schematic is a drawing; the netlist is the text it generates. The simulator only
+ever reads the netlist, which is why a drawing error becomes a netlist error.
+
+\item Why is node 0 special? \\
+\ans It is the reference for every voltage. All voltages in Probe are with respect to node 0,
+and every node must have a DC path to it.
+
+\item Why must the first line of a circuit file be a title? \\
+\ans SPICE treats line 1 as a comment by definition. An element placed there is silently
+discarded.
+
+\item What is the difference between \texttt{M} and \texttt{MEG}? \\
+\ans \texttt{M} is milli ($10^{-3}$); \texttt{MEG} is $10^{6}$. A 1 M$\Omega$ resistor
+written \texttt{1M} becomes 1 m$\Omega$.
+
+\item What do the arguments of \texttt{.TRAN 10u 100m 0 1u UIC} mean? \\
+\ans Print step 10 $\mu$s, stop at 100 ms, start saving at 0, maximum internal step 1 $\mu$s,
+and \texttt{UIC} skips the DC operating point so the \texttt{.IC} values are used.
+
+\item What does \texttt{UIC} do if you have not set an initial condition? \\
+\ans It starts every node at 0 V, which is rarely what you want. Use \texttt{.IC} with it.
+
+\item \texttt{.IC} against \texttt{.NODESET}? \\
+\ans \texttt{.IC} forces the initial value and holds it during the operating-point solution;
+\texttt{.NODESET} is only a hint to help convergence.
+
+\item When do you use \texttt{.DC}, \texttt{.AC} and \texttt{.TRAN}? \\
+\ans \texttt{.DC} for a slow sweep of a source (I--V curves, transistor families),
+\texttt{.AC} for the small-signal frequency response, \texttt{.TRAN} for anything that
+changes in time.
+
+\item Why does an \texttt{.AC} sweep need an \texttt{AC} magnitude on the source? \\
+\ans Because \texttt{.AC} is a linear analysis that ignores the \texttt{SIN} amplitude; with
+no \texttt{AC} value the excitation is zero and every output is zero.
+
+\item What does \texttt{.PROBE} do? \\
+\ans It writes the waveform data file that the Probe window reads. Without it the simulation
+runs but there is nothing to plot.
+
+\item How do you obtain an I--V curve in Probe? \\
+\ans Add the current trace, for example \texttt{I(D1)}, then set the X-axis variable to the
+device voltage, \texttt{V(1,2)}.
+
+\item Why give a diode a full \texttt{.MODEL} card instead of \texttt{.MODEL D1N4002 D}? \\
+\ans The bare card uses PSpice's default diode, which has a 0.7 V knee but no 100 V
+breakdown. The full card carries \texttt{BV}, \texttt{RS}, \texttt{CJO} and gives the real
+characteristic.
+
+\item PSpice says ``no DC path to ground''. What is wrong? \\
+\ans A node is connected only through capacitors. Add a large resistor from that node to 0;
+in the clamper this is exactly the load resistor.
+
+\item What is the difference between a transient and a steady-state response? \\
+\ans The transient is the decaying part that exists because the initial condition does not
+match the forced solution; the steady state is what remains as $t\to\infty$.
+
+\item Why compare with percentage error rather than absolute difference? \\
+\ans Because the same 0.1 V error is negligible at 100 V and serious at 1 V. Percentage error
+normalises by the theoretical value, so errors at different scales can be compared.
+\end{viva}
+
+\subsection{Experiment 1: RC circuits}
+\begin{viva}
+\item Why is the time constant $RC$ and what are its units? \\
+\ans $RC$ has units of seconds because ohms times farads is (V/A)(C/V) $=$ C/A $=$ s. It is
+the time for the response to complete 63.2\,\% of its change.
+
+\item Why can the capacitor voltage not change instantaneously? \\
+\ans A jump would require infinite current, $i=C\,dv/dt$, and infinite power. The stored
+energy $\tfrac12Cv^2$ must change continuously.
+
+\item Why can the current change instantaneously? \\
+\ans The current is set by the resistor voltage difference, and the source or switch can
+change that difference instantly.
+
+\item Why 63.2\,\% and 36.8\,\%? \\
+\ans They are $1-e^{-1}$ and $e^{-1}$ at $t=\tau$. Charging covers 63.2\,\% of the way;
+discharging retains 36.8\,\%.
+
+\item Why is $5\tau$ treated as settled? \\
+\ans $e^{-5}=0.0067$, so the remaining error is 0.67\,\%, below the reading resolution of most
+measurements.
+
+\item Why does the switching circuit have two different time constants? \\
+\ans Because the resistance seen by the capacitor changes. Charging, the source feeds through
+$R_2$ only; discharging, $R_1$ and $R_2$ are in series.
+
+\item What sets the final capacitor voltage? \\
+\ans The DC steady state, in which the capacitor is an open circuit. With no current there is
+no drop across the resistors, so $v_C$ equals the source (or the divider value).
+
+\item What happens if the pulse width is much smaller than $\tau$? \\
+\ans The capacitor never completes its excursion; the waveform is a small triangular ripple
+superimposed on a slowly rising mean. The peak-to-peak ripple is roughly $V_mT_{on}/\tau$.
+
+\item Why is the sinusoidal output smaller than the input? \\
+\ans The capacitor impedance falls with frequency, so the divider gives less output as
+$\omega\tau$ grows: $A=V_m/\sqrt{1+(\omega\tau)^2}$.
+
+\item Why does the output lag the input? \\
+\ans The capacitor voltage is the integral of the current, and integration introduces a
+$-90^\circ$ phase shift; the RC divider gives a lag between 0 and $90^\circ$,
+$\theta=\tan^{-1}(\omega\tau)$.
+
+\item What does $\omega\tau=1$ mean physically? \\
+\ans It is the cutoff: the output is $1/\sqrt2$ of the input and lags by exactly $45^\circ$.
+
+\item What initial condition removes the transient? \\
+\ans Pre-charge the capacitor to the steady-state value at the switching instant,
+$V_0=A\sin(\phi-\theta)$, which corresponds to $Q_0=CV_0$.
+
+\item Why does the simulated hold interval droop by about 10 mV? \\
+\ans The open switch is 1 M$\Omega$, not infinite, so the capacitor leaks through the
+resistors toward a small pedestal voltage instead of holding perfectly.
+
+\item If $R$ is doubled and $C$ is halved, what happens to the response? \\
+\ans $RC$ is unchanged, so the time constant and every timing feature are identical; the
+currents halve because the same voltage drives twice the resistance.
+\end{viva}
+
+\subsection{Experiment 2: filters}
+\begin{viva}
+\item What is a cutoff frequency? \\
+\ans The frequency at which the output magnitude falls to $1/\sqrt2=70.7\,\%$ of its passband
+value, equivalently $-3$ dB.
+
+\item Why is $-3$ dB the same as 70.7\,\%? \\
+\ans $20\log_{10}(0.7071)=-3.01$ dB. In power terms the output power is half the passband
+power, hence ``half-power point''.
+
+\item Why 20 dB per decade for a first-order filter? \\
+\ans Above cutoff the gain is proportional to $1/f$; a tenfold increase in frequency divides
+the gain by ten, which is $-20$ dB.
+
+\item What is the difference between a low-pass and a high-pass RC circuit? \\
+\ans Only where the output is taken. Across the capacitor is low-pass; across the resistor is
+high-pass. The components and $f_c$ are identical.
+
+\item Why can a first-order RC filter not give a sharp cutoff? \\
+\ans It has only one energy-storage element, so its response can change by at most 20 dB per
+decade; sharp skirts need higher order or resonant circuits.
+
+\item Why does the series RLC current peak at resonance? \\
+\ans The inductive and capacitive reactances are equal and opposite, so they cancel; the
+impedance is purely $R$ and the current is maximum.
+
+\item Derive $f_0=1/(2\pi\sqrt{LC})$. \\
+\ans Set $\omega L=1/(\omega C)$ and solve: $\omega^2=1/(LC)$, so $f_0=\omega/2\pi$.
+
+\item What are bandwidth and $Q$? \\
+\ans $BW=f_H-f_L=R/(2\pi L)$; $Q=f_0/BW=(1/R)\sqrt{L/C}$ measures the sharpness of the
+resonance.
+
+\item Why is the centre frequency the geometric mean? \\
+\ans For this circuit $f_Lf_H=f_0^2$ exactly, so $f_0=\sqrt{f_Lf_H}$. The arithmetic mean does
+not have that property.
+
+\item Why was our $Q$ only 0.26? \\
+\ans The 100 $\Omega$ resistor needed to obtain a 2.3 kHz bandwidth heavily damps a 6.8 mH
+inductor; low $Q$ means a wide, gently rounded passband.
+
+\item How would you raise the $Q$ without changing $f_0$? \\
+\ans Reduce $R$ (which narrows the bandwidth) or change the $L/C$ ratio while keeping $LC$
+constant; both raise $(1/R)\sqrt{L/C}$.
+
+\item Why is the band-stop output taken across the $LC$ pair? \\
+\ans At resonance the series $LC$ impedance is zero, so the output across it is zero. Across
+$R$ you would have a band-pass instead.
+
+\item What does changing $C$ do to a low-pass filter? \\
+\ans $f_c=1/(2\pi RC)$ moves inversely with $C$; increasing $C$ lowers the cutoff and slows
+the filter.
+
+\item Why does the notch of our band-stop filter not reach exactly zero? \\
+\ans The sweep is sampled and the components are not ideal; a finite number of points per
+decade and any parasitic resistance leave a small residual.
+
+\item What is the phase at the cutoff of each filter? \\
+\ans First order: $-45^\circ$ (low-pass) or $+45^\circ$ (high-pass). Band-pass: $0^\circ$ at
+$f_0$, $\pm45^\circ$ at $f_L$ and $f_H$. Band-stop: $\pm90^\circ$ at $f_0$ in the limit.
+\end{viva}
+
+\subsection{Experiment 3: diodes and half-wave rectification}
+\begin{viva}
+\item What is a PN junction? \\
+\ans The boundary between p-type and n-type silicon, where diffusion leaves behind a
+depletion region and a barrier potential of about 0.7 V for silicon.
+
+\item What happens in forward bias? \\
+\ans The applied voltage lowers the barrier, the depletion region narrows, and majority
+carriers cross, giving an exponential current.
+
+\item What happens in reverse bias? \\
+\ans The barrier rises and the depletion region widens; only a small leakage current flows
+until breakdown.
+
+\item Write and explain the Shockley equation. \\
+\ans $I_D=I_S(e^{V_D/nV_T}-1)$: $I_S$ is the reverse saturation current, $n$ the emission
+coefficient, and $V_T=kT/q\approx26$ mV the thermal voltage.
+
+\item Why is the knee at about 0.7 V and not a hard threshold? \\
+\ans It is not a threshold at all; it is where the exponential current becomes large enough to
+matter on a milliampere scale. The current rises a decade every $\approx60$ mV.
+
+\item Define static and dynamic resistance. \\
+\ans Static is the chord $V/I$ at a point; dynamic is the reciprocal slope $\Delta V/\Delta I$.
+The dynamic value is much smaller in conduction.
+
+\item Why is the reverse current so small? \\
+\ans It is carried by minority carriers, whose supply is limited by thermal generation, so it
+is of order nanoamperes and nearly independent of voltage.
+
+\item What is breakdown and how is it different in a Zener? \\
+\ans Reverse voltage high enough to trigger carrier multiplication. An ordinary rectifier
+avalanches at a high voltage (100 V for the 1N4002); a Zener is doped to break down at a low,
+precise voltage (4.7 V for the 1N750) and is used as a reference.
+
+\item How do you design the series resistor of a Zener regulator? \\
+\ans $R_s=(V_{in}-V_Z)/(I_Z+I_L)$, with $I_Z$ above the minimum knee current and $P_Z=V_ZI_Z$
+within the rating.
+
+\item Why is half-wave rectification only 40.6\,\% efficient? \\
+\ans Half the input cycle is discarded, and the retained half is a poor approximation to DC.
+The theoretical limit for a sinusoidal input is $4/\pi^2$.
+
+\item Derive $V_{DC}=V_m/\pi$ for a half-wave rectifier. \\
+\ans Average the half sine over a full period:
+$\frac{1}{2\pi}\int_0^\pi V_m\sin\theta\,d\theta=V_m/\pi$.
+
+\item Derive $V_{RMS}=V_m/2$. \\
+\ans $\sqrt{\frac{1}{2\pi}\int_0^\pi V_m^2\sin^2\theta\,d\theta}
+=\sqrt{V_m^2/4}=V_m/2$.
+
+\item What does the ripple factor measure? \\
+\ans The ratio of the AC content to the DC content, $r=V_{r(rms)}/V_{DC}=\sqrt{FF^2-1}$.
+For half-wave it is 1.211, meaning the ripple is larger than the DC.
+
+\item What is the PIV of a half-wave rectifier? \\
+\ans $V_m$: during the blocking half-cycle the whole source voltage appears across the diode.
+
+\item What happens if you reverse the diode? \\
+\ans The output becomes the negative half-cycles; $V_{DC}$ changes sign and all magnitudes are
+unchanged.
+
+\item Why does the measured average differ from theory by 3\,\% while the peak differs by
+0.14\,\%? \\
+\ans The peak is fixed by the source minus one diode drop; the average depends on the exact
+conduction angle, which the real exponential knee shifts slightly. Peak agreement does not
+imply average agreement.
+\end{viva}
+
+\subsection{Experiment 4: the bridge rectifier}
+\begin{viva}
+\item How does a bridge rectifier work? \\
+\ans On each half-cycle the diagonally opposite pair of diodes conducts, routing the current
+through the load in the same direction both times.
+
+\item Which diodes conduct on the positive half-cycle? \\
+\ans $D_1$ and $D_4$ in our netlist: source positive terminal through $D_1$, load, $D_4$, back
+to the source return.
+
+\item Why are there two diode drops and not four? \\
+\ans Only two diodes are in series with the load at any instant; the other two are
+reverse-biased and carry no current.
+
+\item Derive $V_{DC}=2V_p/\pi$. \\
+\ans The output is $V_p|\sin\theta|$; averaging over one output period gives
+$\frac{1}{\pi}\int_0^\pi V_p\sin\theta\,d\theta=2V_p/\pi$.
+
+\item Why is the efficiency 81.2\,\%? \\
+\ans $\eta=V_{DC}^2/V_{RMS}^2=(2/\pi)^2/(1/2)=8/\pi^2$, twice the half-wave value because
+both half-cycles are used.
+
+\item Why is the output frequency doubled? \\
+\ans Each input period produces two humps, one from each half-cycle.
+
+\item What is the PIV of a bridge diode? \\
+\ans $V_m$. The reverse-biased diode sees the source voltage, not the doubled output.
+
+\item How does the filter capacitor reduce ripple? \\
+\ans It charges to the peak and then supplies the load through $R_L$ while the diodes are off,
+so the output decays slowly instead of falling to zero.
+
+\item Derive $V_{r(pp)}=I_L/(2fC)$. \\
+\ans The capacitor discharges for half an output period, $\Delta t=1/(2f)$, losing charge
+$\Delta Q=I_L\Delta t$, so $\Delta V=\Delta Q/C=I_L/(2fC)$.
+
+\item Why is the ripple proportional to $1/C$? \\
+\ans The same load current removes the same charge in the same time; a larger capacitor
+produces a smaller voltage change for that charge.
+
+\item What is the small-ripple condition? \\
+\ans $R_LC\gg T/2=1/(2f)$, so the discharge is nearly linear and the output stays close to the
+peak.
+
+\item Does the capacitor change the peak output? \\
+\ans No. The peak is set by the source amplitude and the conducting diode drops; only the
+valley rises.
+
+\item Why does the diode current become a narrow spike with a large capacitor? \\
+\ans The capacitor only needs charge near the peak, so the diodes conduct for a short angle at
+a high current; the RMS current and heating rise even though the average is unchanged.
+
+\item Compare the bridge with a centre-tapped rectifier. \\
+\ans The bridge needs four diodes and two drops but only half the secondary voltage and diodes
+rated at $V_m$; the centre-tap needs two diodes and one drop but a centre-tapped transformer
+and diodes rated at $2V_m$.
+
+\item What happens if one bridge diode opens? \\
+\ans The bridge becomes a half-wave rectifier: one half-cycle has no path, the DC output
+halves and the ripple frequency drops to $f$.
+
+\item What happens if one bridge diode shorts? \\
+\ans It creates a direct path from the source to the load return during one half-cycle,
+effectively shorting the supply and usually destroying the diode or the transformer.
+\end{viva}
+
+\subsection{Experiment 5: clippers}
+\begin{viva}
+\item What is a clipper? \\
+\ans A nonlinear network that removes part of a waveform above or below a chosen level,
+leaving the rest almost unchanged. Also called a limiter.
+
+\item What is the difference between a series and a shunt clipper? \\
+\ans In a series clipper the diode is in series with the load and disconnects the signal; in a
+shunt clipper it is across the load and shorts the signal.
+
+\item Why is the off-level of a series clipper a DC reference? \\
+\ans With the diode off no current flows, so there is no drop across the load resistor and the
+load's far-end potential appears at the output.
+
+\item How do you find the clipping level of a biased shunt clipper? \\
+\ans Take the DC potential at the far end of the diode branch and add $V_D$ if the anode faces
+the output, subtract it if the cathode does.
+
+\item Why can a positive clipper clip below zero? \\
+\ans Because a negative bias battery shifts the reference. The name describes which excursion
+is limited, not the sign of the level.
+
+\item What happens if you reverse the diode? \\
+\ans The other half-cycle is clipped; a positive clipper becomes a negative clipper.
+
+\item Can a clipper produce an output larger than its input? \\
+\ans No. Every output level is bounded by an input extreme or by a bias level.
+
+\item What makes the corner rounded rather than sharp? \\
+\ans The exponential diode knee: conduction turns on gradually over about 0.1 to 0.2 V.
+
+\item How would you design a clipper that limits a signal to $\pm5$ V? \\
+\ans Two shunt branches, each a Zener of about 4.3 V in opposition, giving
+$\pm(V_Z+V_D)=\pm5$ V, or two biased diode branches at $\pm4.3$ V.
+
+\item What is the clipping level of two back-to-back Zeners? \\
+\ans $\pm(V_Z+V_D)$, because one Zener breaks down while the other is forward-biased.
+
+\item Where are clippers used? \\
+\ans Input protection, amplitude limiting before an ADC, noise-spike removal, and shaping a
+sine toward a square.
+
+\item Clipper against clamper in one sentence? \\
+\ans A clipper removes part of the wave and reduces the peak-to-peak value; a clamper moves
+the whole wave and preserves the peak-to-peak value.
+\end{viva}
+
+\subsection{Experiment 6: clampers}
+\begin{viva}
+\item What is a clamper? \\
+\ans A capacitor-diode network that shifts a waveform by a DC level so that one extreme sits
+at a chosen reference. Also called a DC restorer.
+
+\item Why is the peak-to-peak value unchanged? \\
+\ans The capacitor adds a constant voltage in series; adding a constant moves both extremes by
+the same amount.
+
+\item How does the capacitor charge? \\
+\ans On the first half-cycle that forward-biases the diode, the diode holds the output at its
+clamp level and the capacitor charges to the difference between the input peak and that level.
+
+\item Why does the diode conduct only briefly? \\
+\ans After the capacitor is charged, the output no longer reaches the clamp level, so the diode
+stays reverse-biased for the rest of the cycle.
+
+\item What is the capacitor voltage in the unbiased positive clamper? \\
+\ans $V_m-V_D$, because the output is held at $-V_D$ while the input is at $-V_m$.
+
+\item Why is the output maximum nearly $2V_m$? \\
+\ans The input peak and the capacitor voltage add: $V_m+(V_m-V_D)=2V_m-V_D$.
+
+\item What does the bias battery do? \\
+\ans It moves the clamp reference, and therefore the whole output, by $V_B$; the peak-to-peak
+value is unchanged.
+
+\item What happens if the diode is reversed? \\
+\ans The positive clamper becomes a negative clamper: it clamps the upper peak and shifts the
+waveform down instead of up.
+
+\item Why is a load resistor necessary? \\
+\ans It provides the DC path to ground and the discharge path for the capacitor. Without it
+PSpice reports no DC path and the clamp level never settles.
+
+\item What happens if $R_LC$ is comparable to the period? \\
+\ans The capacitor discharges appreciably between refreshes; the clamp level sags and the
+output droops or tilts.
+
+\item Why is the first cycle different from the rest? \\
+\ans The capacitor is charging from zero; the steady state is reached after a few time
+constants of the clamping loop.
+
+\item Where are clampers used? \\
+\ans DC restoration after AC coupling in video and sync circuits, and as the input stage of
+voltage multipliers.
+\end{viva}
+
+\subsection{Experiment 7: BJT characteristics}
+\begin{viva}
+\item What is a BJT? \\
+\ans A three-terminal device of two back-to-back PN junctions sharing a thin base; the emitter
+injects carriers, the base controls them, and the collector collects them.
+
+\item Why ``bipolar''? \\
+\ans Both electrons and holes participate in conduction, unlike a FET.
+
+\item NPN against PNP? \\
+\ans NPN conducts with electrons, needs a positive collector and a base about 0.7 V above the
+emitter; PNP is the mirror with holes and reversed supplies.
+
+\item What bias makes the active region? \\
+\ans Emitter-base forward, collector-base reverse. That is the amplifier region.
+
+\item What bias makes saturation? \\
+\ans Both junctions forward, so $V_{CE}$ collapses to about 0.2 V and the collector current is
+set by the external circuit, not by the base current.
+
+\item State and explain the current relation. \\
+\ans $I_E=I_C+I_B$: the emitter supplies both the collector current and the base current,
+which recombines in the base.
+
+\item Define $\alpha$, $\beta$ and $\gamma$. \\
+\ans $\alpha=I_C/I_E$, $\beta=I_C/I_B$, $\gamma=I_E/I_B$, all measured as ratios of
+increments at constant voltage.
+
+\item Prove $\gamma=1+\beta$. \\
+\ans Divide $I_E=I_C+I_B$ by $I_B$: $I_E/I_B=I_C/I_B+1$.
+
+\item Why is $\alpha$ slightly less than one? \\
+\ans Because a small fraction of the emitter current recombines in the base instead of reaching
+the collector; $\alpha=\beta/(1+\beta)$.
+
+\item Why is the CE input resistance about $\beta$ times the CB value? \\
+\ans The same emitter junction is seen through the base, where the current is $\beta$ times
+smaller for the same voltage change, so the ratio is $\beta$.
+
+\item Why are CB output curves flatter than CE? \\
+\ans In CB the collector voltage has little influence on the emitter current, and feedback
+through the base is small; in CE the Early effect and feedback make the slope larger.
+
+\item What is the Early effect? \\
+\ans Base-width modulation by $V_{CB}$: increasing the reverse bias narrows the base, raises
+$\beta$ slightly and slopes the output curves; extrapolating them gives $-V_A$.
+
+\item Why is the measured $\beta$ 174 when the model's $B_F$ is 416? \\
+\ans $B_F$ is the ideal maximum; the model's recombination current ($I_{SE}=I_S$, $N_E=1.259$)
+adds base current and lowers the effective gain. The datasheet range at 10 mA is about 100 to
+300.
+
+\item Which configuration has the highest input resistance and which the lowest? \\
+\ans CC has the highest (base driven, emitter load), CB the lowest ($r_e$); CE is in between,
+about $\beta r_e$.
+
+\item Why is the CC stage called an emitter follower? \\
+\ans The emitter follows the base, one $V_{BE}$ below it, giving unity voltage gain, high input
+resistance and low output resistance.
+
+\item Why is the CE stage inverting? \\
+\ans An increase in base current increases the collector current, which increases the drop
+across the collector resistor and therefore lowers the collector voltage.
+
+\item How do you read $\beta$ from the output family? \\
+\ans Take the collector-current difference between two adjacent traces and divide by the
+base-current step that separates them.
+
+\item Why must $r_{out}$ be measured along one trace? \\
+\ans Because it is defined at constant input current; moving between traces would mix the
+output resistance with the current gain.
+\end{viva}
+
+\subsection{Cross-cutting questions}
+\begin{viva}
+\item Why does simulation not match theory exactly? \\
+\ans The theory uses ideal models (constant 0.7 V drop, ideal switches, lossless inductors);
+the simulator uses exponential and charge-storage models with finite resistances.
+
+\item What are the main sources of error in these experiments? \\
+\ans Component rounding to standard values, the constant-drop approximation, finite switch
+off-resistance, cursor reading resolution, and the finite sweep or timestep.
+
+\item If a simulated result is 50\,\% off, what do you check first? \\
+\ans Units and the \texttt{M}/\texttt{MEG} suffix, then diode and supply orientation, then the
+node being probed, then whether the analysis type matches the question.
+
+\item What is a model card and why does it matter? \\
+\ans A list of physical parameters (saturation current, gain, breakdown, capacitances) that
+determines the device behaviour. Different cards give different knees, gains and breakdown
+voltages for the same part number.
+
+\item How would you validate a simulation? \\
+\ans Check the operating point against hand calculation, check limiting cases (open switch,
+zero frequency, DC), check that the waveform shape matches the predicted exponential or
+sinusoid, and compare one extracted parameter with theory.
+
+\item Which experiment is the most nonlinear, and why? \\
+\ans Experiments 5 and 6, because the diode switches between two completely different
+equivalent circuits; the output is piecewise, not a single analytic function.
+
+\item Why do we quote the theoretical value from standard components rather than from the
+class-roll formula? \\
+\ans Because the components actually used determine the circuit. The formula is a design
+target; the rounded components produce a different, computable value.
+
+\item What is the difference between a simulation lab and a hardware lab? \\
+\ans Simulation removes tolerance, temperature and parasitic variation but keeps the model's
+nonlinearity; hardware adds all of those, so agreement is looser.
+
+\item When is a percentage error meaningless? \\
+\ans When the theoretical value is zero or very small; then the absolute difference and the
+resolution of the reading are the honest measures.
+
+\item What single habit prevents most errors in this course? \\
+\ans Label every node and every diode terminal on your sketch before writing a formula or a
+netlist, and state the sign convention you are using.
+\end{viva}

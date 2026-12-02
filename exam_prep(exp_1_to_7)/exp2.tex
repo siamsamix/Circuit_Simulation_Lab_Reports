@@ -1,0 +1,375 @@
+% =====================================================================
+%  EXPERIMENT 2
+% =====================================================================
+\section{Experiment 2: Passive filters and frequency response}
+\label{sec:exp2}
+
+\begin{snapshot}
+Four circuits, one idea: \textbf{impedance division as a function of frequency}. A capacitor
+impedance falls with frequency and an inductor impedance rises, so the same divider gives
+low-pass, high-pass, band-pass or band-stop depending only on where the output is taken.
+Every characteristic frequency in this experiment comes from setting the magnitude of
+$H(j\omega)$ equal to $1/\sqrt2$ (the 70.7\,\% criterion, that is, $-3$ dB) and solving for
+$\omega$. Design is the same equation rearranged: pick $C$, solve for $R$.
+\end{snapshot}
+
+\subsection{The class-roll specification, and what we actually built}
+
+For a roll number $n$ (ours is $n=6$):
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lll@{}}
+\toprule
+\headtab \textbf{Filter} & \textbf{Formula} & \textbf{Our target}\\
+\midrule
+Low-pass & $f_{c,LP}=100+10(n-1)$ Hz & $100+50=150$ Hz\\
+High-pass & $f_{c,HP}=2000+100(n-1)$ Hz & $2000+500=2500$ Hz\\
+Band-pass, band-stop & $f_L=100+10(n-1)$, $f_H=2000+100(n-1)$ & $f_L=150$ Hz, $f_H=2500$ Hz\\
+Center & $f_0=\sqrt{f_Lf_H}$ & $\sqrt{150\cdot2500}=612.4$ Hz\\
+Bandwidth & $BW=f_H-f_L$ & $2350$ Hz\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Standard E-series values cannot hit these exactly, so the design is: choose a standard
+capacitor, compute the resistor, round to the nearest standard resistor, then
+\textbf{recompute the frequency from the rounded values}. That recomputed frequency is the
+\emph{theoretical} value against which the simulation is judged. This distinction is worth
+marks: the small gap between the formula target and the theoretical value is rounding, not
+simulation error.
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}llll@{}}
+\toprule
+\headtab \textbf{Circuit} & \textbf{Design step} & \textbf{Chosen values} & \textbf{Theoretical}\\
+\midrule
+1, low-pass & $R=\dfrac{1}{2\pi f_cC}$, $C=100$ nF & $R=10.61$ k $\to$ 10.7 k & $f_c=148.7$ Hz\\
+2, high-pass & $R=\dfrac{1}{2\pi f_cC}$, $C=10$ nF & $R=6.37$ k $\to$ 6.34 k & $f_c=2510.3$ Hz\\
+3, band-pass & $L=\dfrac{1}{(2\pi f_0)^2C}$, $C=10\,\mu$F & $L=6.75$ m $\to$ 6.8 mH & $f_0=610.3$ Hz\\
+ & $R=2\pi L\,BW$ & $R=100.4\to100\,\Omega$ & $f_L=149.6$, $f_H=2490.1$ Hz\\
+4, band-stop & same loop, output moved & same $R,L,C$ & same $f_0$, $BW$, $Q$\\
+7, modified & LP with $R=2.2$ k, $C=1\,\mu$F & from the E12 series & $f_c=72.3$ Hz\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tip}[Design in one line, for any first-order RC filter]
+$RC=\dfrac{1}{2\pi f_c}$. Fix either component from a standard value and the other follows.
+To \emph{raise} $f_c$ you must \emph{reduce} $RC$; to lower it, increase $RC$. Nothing else
+matters, which is exactly why task 7 (R down by 4.86 times, C up by 10 times) still lowered
+$f_c$ by 2.05 times: the product grew.
+\end{tip}
+
+\subsection{Theory and derivations}
+
+\subsubsection{Transfer function, gain in decibels, and the 70.7\,\% criterion}
+
+For any linear circuit driven by a sinusoid, define
+
+\begin{equation}
+H(j\omega)=\frac{\mathbf{V}_{\text{out}}}{\mathbf{V}_{\text{in}}},
+\qquad \omega=2\pi f,\qquad
+G_{\text{dB}}=20\log_{10}\left|H(j\omega)\right| .
+\label{eq:e2-H}
+\end{equation}
+
+The cutoff is the frequency at which the output falls to $1/\sqrt2=0.707$ of its passband
+value. Since $20\log_{10}(1/\sqrt2)=-3.01$ dB, the 70.7\,\% criterion and the $-3$ dB
+criterion are the same criterion. This is the only definition you need for all four filters.
+
+\subsubsection{First-order low-pass (output across $C$)}
+
+With $Z_C=1/(j\omega C)$,
+
+\begin{equation}
+H_{LP}=\frac{Z_C}{R+Z_C}=\frac{1}{1+j\omega RC},
+\qquad
+|H_{LP}|=\frac{1}{\sqrt{1+(\omega RC)^2}} .
+\label{eq:e2-lp}
+\end{equation}
+
+Setting $|H_{LP}|=1/\sqrt2$ gives $\omega RC=1$, hence
+
+\begin{equation}
+\boxed{\;f_c=\frac{1}{2\pi RC},\qquad |H_{LP}(f)|=\frac{1}{\sqrt{1+(f/f_c)^2}}.\;}
+\label{eq:e2-fc}
+\end{equation}
+
+Below $f_c$ the gain tends to 1 (0 dB); above it the gain falls at 20 dB per decade and the
+phase approaches $-90^\circ$. At $f_c$ the phase is exactly $-45^\circ$.
+
+\subsubsection{First-order high-pass (output across $R$)}
+
+\begin{equation}
+H_{HP}=\frac{R}{R+Z_C}=\frac{j\omega RC}{1+j\omega RC},
+\qquad
+|H_{HP}|=\frac{\omega RC}{\sqrt{1+(\omega RC)^2}} .
+\label{eq:e2-hp}
+\end{equation}
+
+The half-power condition $\omega RC/\sqrt{1+(\omega RC)^2}=1/\sqrt2$ again gives
+$\omega RC=1$, so $f_c=1/2\pi RC$, the same formula with the same components: only the
+output position changed. Below $f_c$ the slope is $+20$ dB/decade; above it the gain tends
+to unity. At $f_c$ the phase is $+45^\circ$.
+
+\begin{tip}[The complementarity shortcut]
+$H_{LP}+H_{HP}=1$ at every frequency, because the two outputs are the two elements of the
+same divider and their voltages sum to the input. So if you have measured one response you
+have the other: $|H_{HP}|=\sqrt{1-|H_{LP}|^2}$ for an ideal RC divider.
+\end{tip}
+
+\subsubsection{Series RLC: resonance, bandwidth and $Q$}
+
+For a series loop with $R$, $L$, $C$ the total impedance is
+
+\begin{equation}
+Z=R+j\left(\omega L-\frac{1}{\omega C}\right).
+\label{eq:e2-z}
+\end{equation}
+
+\textbf{Band-pass: output across $R$.}
+
+\begin{equation}
+H_{BP}=\frac{R}{R+j\left(\omega L-\dfrac{1}{\omega C}\right)},
+\qquad
+|H_{BP}|=\frac{R}{\sqrt{R^2+\left(\omega L-\dfrac{1}{\omega C}\right)^2}} .
+\label{eq:e2-bp}
+\end{equation}
+
+The numerator is constant, so the maximum occurs where the denominator is smallest, that is
+where the reactances cancel:
+
+\begin{equation}
+\omega_0L=\frac{1}{\omega_0C}
+\quad\Longrightarrow\quad
+\boxed{\;f_0=\frac{1}{2\pi\sqrt{LC}}.\;}
+\label{eq:e2-f0}
+\end{equation}
+
+At $f_0$ the impedance is purely resistive, $|H_{BP}|=1$, and the phase is $0^\circ$. The
+half-power points satisfy $\left|\omega L-1/(\omega C)\right|=R$. Writing this as a quadratic
+in $\omega$,
+
+\begin{equation}
+\omega^2\mp\frac{R}{L}\omega-\frac{1}{LC}=0
+\quad\Longrightarrow\quad
+\omega_{H,L}=\pm\frac{R}{2L}+\sqrt{\left(\frac{R}{2L}\right)^2+\frac{1}{LC}} ,
+\label{eq:e2-roots}
+\end{equation}
+
+so that
+
+\begin{equation}
+\boxed{\;BW=f_H-f_L=\frac{R}{2\pi L},\qquad
+Q=\frac{f_0}{BW}=\frac{1}{R}\sqrt{\frac{L}{C}},\qquad
+f_Lf_H=f_0^2.\;}
+\label{eq:e2-bw}
+\end{equation}
+
+The product relation is why the center frequency is defined as the \emph{geometric} mean
+$\sqrt{f_Lf_H}$: for this circuit it is exactly $f_0$, whereas the arithmetic mean
+$(f_L+f_H)/2$ is not. Also useful: the damping ratio is $\zeta=1/(2Q)$, and the sharpness of
+the peak grows with $Q$.
+
+\textbf{Band-stop: output across the series $LC$ branch.}
+
+\begin{equation}
+H_{BS}=\frac{j\left(\omega L-\dfrac{1}{\omega C}\right)}
+{R+j\left(\omega L-\dfrac{1}{\omega C}\right)},
+\qquad
+|H_{BS}|=\frac{\left|\omega L-\dfrac{1}{\omega C}\right|}
+{\sqrt{R^2+\left(\omega L-\dfrac{1}{\omega C}\right)^2}} .
+\label{eq:e2-bs}
+\end{equation}
+
+At $f_0$ the numerator vanishes: the notch is ideal (zero output). The half-power condition
+is again $\left|\omega L-1/(\omega C)\right|=R$, so $f_L$, $f_H$, $BW$, $Q$ and $f_0$ obey
+exactly the same formulas as the band-pass. The two responses are complementary:
+$|H_{BP}|^2+|H_{BS}|^2=1$.
+
+\subsubsection{The numbers for our components}
+
+With $R=100\,\Omega$, $L=6.8$ mH, $C=10\,\mu$F:
+
+\begin{align}
+\frac{R}{2L}&=\frac{100}{2(6.8\times10^{-3})}=7352.9\ \text{rad/s},\\
+\sqrt{\left(\frac{R}{2L}\right)^2+\frac{1}{LC}}
+&=\sqrt{7352.9^2+1.4706\times10^{7}}=8292.8\ \text{rad/s},\\
+f_H&=\frac{7352.9+8292.8}{2\pi}=2490.1\ \text{Hz},\qquad
+f_L=\frac{8292.8-7352.9}{2\pi}=149.6\ \text{Hz},\\
+f_0&=\frac{1}{2\pi\sqrt{6.8\times10^{-3}\cdot10\times10^{-6}}}=610.3\ \text{Hz},\\
+BW&=\frac{100}{2\pi(6.8\times10^{-3})}=2340.5\ \text{Hz},\qquad
+Q=\frac{1}{100}\sqrt{\frac{6.8\times10^{-3}}{10\times10^{-6}}}=0.261 .
+\end{align}
+
+$Q=0.261<0.5$ means the filter is heavily damped: there is no sharp peak, the passband is
+very wide, and the response is closer to a gentle hump than to a resonant spike. That is a
+direct consequence of using $100\,\Omega$ to obtain a 2.3 kHz bandwidth from a 6.8 mH
+inductor, and it is the correct answer to ``why is your $Q$ so low?''.
+
+\subsection{Netlists}
+
+All four use an AC source with a magnitude, never a \texttt{SIN} amplitude.
+
+\begin{codebox}{Circuit 1: RC low-pass, output across C}
+* First-order low-pass filter
+VIN 1 0 AC 5
+R1 1 2 10.7k
+C1 2 0 100n
+.AC DEC 200 10 100k
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{Circuit 2: RC high-pass, output across R}
+* First-order high-pass filter
+VIN 1 0 AC 5
+C1 1 2 10n
+R1 2 0 6.34k
+.AC DEC 200 100 100k
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{Circuit 3: series RLC band-pass, output across R}
+* Band-pass filter, output V(3) across R
+VIN 1 0 AC 5
+L1 1 2 6.8m
+C1 2 3 10u
+R1 3 0 100
+.AC DEC 200 10 100k
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{Circuit 4: series RLC band-stop, output across the LC pair}
+* Band-stop filter, output V(2) across L + C
+VIN 1 0 AC 5
+R1 1 2 100
+L1 2 3 6.8m
+C1 3 0 10u
+.AC DEC 200 10 100k
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{Task 7: the low-pass filter with R and C changed}
+* Modified low-pass filter
+VIN 1 0 AC 5
+R1 1 2 2.2k
+C1 2 0 1u
+.AC DEC 200 1 10k
+.PROBE
+.END
+\end{codebox}
+
+\begin{trap}[Two ways the AC sweep silently fails]
+\textbf{1.} \texttt{VIN 1 0 SIN(0 5 1k)} with \texttt{.AC}: no AC magnitude, so the output
+is identically zero. Use \texttt{AC 5}.
+
+\textbf{2.} Sweeping 1 Hz to 10 Hz and looking for a 2.5 kHz cutoff. Set the sweep to
+straddle every frequency of interest with at least two decades on each side. A \texttt{DEC}
+sweep with 100 to 200 points per decade also gives a smooth curve; \texttt{DEC 1} gives a
+polygon.
+\end{trap}
+
+\subsection{Verified results}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\headtab \textbf{Circuit} & \textbf{Quantity} & \textbf{Formula} & \textbf{Theoretical} & \textbf{Simulated}\\
+\midrule
+1 (LP) & $f_c$ & 150.0 Hz & 148.7 Hz & 148.74 Hz\\
+2 (HP) & $f_c$ & 2500.0 Hz & 2510.3 Hz & 2510.35 Hz\\
+\multirow{5}{*}{3 (BP)} & $f_L$ & 150.0 Hz & 149.6 Hz & 149.59 Hz\\
+ & $f_H$ & 2500.0 Hz & 2490.1 Hz & 2490.05 Hz\\
+ & $f_0$ & 612.4 Hz & 610.3 Hz & 610.33 Hz\\
+ & $BW$ & 2350.0 Hz & 2340.5 Hz & 2340.5 Hz\\
+ & $Q$ & 0.2606 & 0.2608 & 0.2608\\
+\multirow{5}{*}{4 (BS)} & $f_L$ & 150.0 Hz & 149.6 Hz & 149.58 Hz\\
+ & $f_H$ & 2500.0 Hz & 2490.1 Hz & 2490.3 Hz\\
+ & $f_0$ & 612.4 Hz & 610.3 Hz & 611.8 Hz\\
+ & $BW$ & 2350.0 Hz & 2340.5 Hz & 2340.7 Hz\\
+ & $Q$ & 0.2606 & 0.2608 & 0.2614\\
+1 changed & $f_c$ & 150.0 Hz & 72.3 Hz & 72.36 Hz\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{verify}
+Every simulated value agrees with the theoretical value to better than 0.3\,\%. The largest
+gap in the table is the notch center frequency of the band-stop filter (0.25\,\%), which is
+the hardest quantity to read because the notch is steep and the curve is sampled. Note that
+the \emph{simulation} is closer to theory than theory is to the class-roll formula: the
+0.84\,\% offset between 148.7 Hz and 150 Hz is the deliberate rounding of $R$ to a standard
+value.
+\end{verify}
+
+\subsection{Reading the response correctly}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{3.4cm}L{4.4cm}X@{}}
+\toprule
+\headtab \textbf{Filter} & \textbf{Where the output is} & \textbf{What to look for}\\
+\midrule
+Low-pass & across $C$ & flat at 0 dB, then $-20$ dB/decade; $f_c$ where it is $-3$ dB\\
+High-pass & across $R$ & rising at $+20$ dB/decade, flattening at 0 dB above $f_c$\\
+Band-pass & across $R$ of the RLC loop & peak of 0 dB at $f_0$; the two $-3$ dB points
+give $f_L$, $f_H$, and their difference is $BW$\\
+Band-stop & across the $LC$ pair & deep notch at $f_0$; the same $-3$ dB points on either
+side give the same $BW$ and $Q$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[The 70.7\,\% shortcut in practice]
+Find the passband level first (it is 5 V across a 5 V source, or 0 dB in gain). Multiply by
+0.707 to get the target level, draw a horizontal line at that level, and read the two
+crossings. Reading ``$f_c$'' as the frequency where the curve is at half the \emph{input}
+works only when the passband gain is unity, which is true here but not in general.
+\end{tip}
+
+\subsection{Traps and the questions you will be asked}
+
+\begin{trap}[Five traps]
+\textbf{1.} Plotting \texttt{V(2)} in volts when asked for the gain curve. Gain means
+$V_{\text{out}}/V_{\text{in}}$, or its dB. With a 5 V source the two differ by a factor of 5
+(14 dB).
+
+\textbf{2.} Using $20\log_{10}$ for a power ratio. Voltage gain uses 20; power gain uses 10.
+A factor of $1/\sqrt2$ in voltage is $-3$ dB; in power it is also $-3$ dB, which is the
+consistency check.
+
+\textbf{3.} Confusing $f_0$ with the arithmetic mean of the cutoff frequencies. Use the
+geometric mean; it is exact for the RLC loop.
+
+\textbf{4.} Forgetting that the band-stop output is across $LC$, not across $R$. Across $R$
+you would have built a band-pass.
+
+\textbf{5.} Quoting the formula frequency as the theoretical value. The theoretical value
+comes from the standard components you actually used.
+\end{trap}
+
+\begin{plainbox}
+\textbf{Answers to have ready.}
+\begin{itemize}
+\item \emph{Why is the cutoff also called $-3$ dB?} $20\log_{10}(1/\sqrt2)=-3.01$ dB, and
+the half-power point is where the output power is half the passband power.
+\item \emph{What is the order of each filter, and its slope?} The RC filters are first
+order, 20 dB/decade (6 dB/octave). The RLC filters are second order, with 20 dB/decade on
+each side of the band.
+\item \emph{Why does the phase go to $-90^\circ$?} Above cutoff the capacitor dominates the
+divider, so the output is the integral of the input, and integration shifts by $-90^\circ$.
+\item \emph{What does $Q$ mean physically?} The sharpness of resonance,
+$Q=f_0/BW$. Low $Q$ means a wide, gently rounded passband (ours is 0.26); high $Q$ means a
+narrow, tall one.
+\item \emph{Why is the band-stop notch not perfectly zero in simulation?} Ideal $L$ and $C$
+would cancel exactly at $f_0$; the finite sweep resolution and the inductor's winding
+resistance (if modelled) leave a small residual.
+\end{itemize}
+\end{plainbox}

@@ -1,0 +1,248 @@
+% =====================================================================
+%  EXPERIMENT 6
+% =====================================================================
+\section{Experiment 6: Diode clamping circuits}
+\label{sec:exp6}
+
+\begin{snapshot}
+A clamper is a capacitor, a diode and a load. The diode charges the capacitor once, at one
+peak of the input; after that the capacitor acts as a battery in series with the signal and
+the whole waveform is shifted by a DC level. Nothing is removed, so the
+\textbf{peak-to-peak value is preserved} and only the two extremes move. The diode fixes one
+extreme at its reference; the other extreme follows $2V_m$ away from it.
+\end{snapshot}
+
+\subsection{The circuit and the mechanism}
+
+\begin{center}
+\begin{circuitikz}[scale=0.9,transform shape,american voltages]
+  \draw (0,0) to[sV,l=$v_i$] (0,2.4)
+        to[C,l=$C$] (2.6,2.4) coordinate (O);
+  \draw (O) to[short,*-o] (3.8,2.4) node[right]{$v_o$};
+  \draw (O) to[D,l_=$D$] (2.6,0) -- (0,0);
+  \draw (O) to[R,l=$R_L$] (4.6,2.4) -- (4.6,0) -- (2.6,0);
+  \node at (1.3,-0.6) {\small positive clamper};
+\end{circuitikz}
+\end{center}
+
+\textbf{First conduction.} The diode points from ground up to the output, so it conducts when
+the output tries to go \emph{below} $-V_D$. On the first negative peak of the input,
+$v_i=-V_m$, the diode conducts and holds $v_o\approx-V_D$; the capacitor therefore charges to
+
+\begin{equation}
+V_C=V_o-V_i=-V_D-(-V_m)=V_m-V_D .
+\label{eq:e6-vc}
+\end{equation}
+
+\textbf{After that} the diode stays off for the rest of the cycle (the output never again
+tries to go below $-V_D$), and the capacitor voltage cannot change quickly because
+$R_LC\gg T$. The output is simply
+
+\begin{equation}
+v_o(t)=v_i(t)+V_C=v_i(t)+V_m-V_D ,
+\label{eq:e6-shift}
+\end{equation}
+
+a copy of the input shifted upward by $V_m-V_D$. Hence
+
+\begin{equation}
+\boxed{\;v_{o,\min}=-V_D,\qquad v_{o,\max}=2V_m-V_D,\qquad
+v_{o,pp}=2V_m .\;}
+\label{eq:e6-pos}
+\end{equation}
+
+Reversing the diode gives the negative clamper, which conducts on the positive peak and
+shifts the waveform down:
+
+\begin{equation}
+\boxed{\;v_{o,\max}=+V_D,\qquad v_{o,\min}=-2V_m+V_D,\qquad
+v_{o,pp}=2V_m .\;}
+\label{eq:e6-neg}
+\end{equation}
+
+\begin{tip}[The two-line rule that answers every clamper question, biased or not]
+Let $V_{\text{ref}}$ be the DC potential at the far end of the diode branch (ground for the
+unbiased case, $\pm V_B$ with a battery). Then
+\[
+\text{positive clamper: } v_{\min}=V_{\text{ref}}-V_D,\qquad v_{\max}=v_{\min}+2V_m ;
+\]
+\[
+\text{negative clamper: } v_{\max}=V_{\text{ref}}+V_D,\qquad v_{\min}=v_{\max}-2V_m .
+\]
+Everything else (the capacitor voltage, the DC shift, the bias values) follows from these
+two numbers. If an answer contradicts them, the diode is drawn backwards.
+\end{tip}
+
+\subsection{Where the bias enters}
+
+With a battery $V_B$ in series with the diode, the clamp level moves with the battery:
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lll@{}}
+\toprule
+\headtab \textbf{Circuit} & \textbf{Clamped extreme} & \textbf{Other extreme}\\
+\midrule
+Positive clamper, no bias & $v_{\min}=-V_D$ & $2V_m-V_D$\\
+Positive clamper, $+V_B$ & $v_{\min}=V_B-V_D$ & $2V_m+V_B-V_D$\\
+Positive clamper, $-V_B$ & $v_{\min}=-V_B-V_D$ & $2V_m-V_B-V_D$\\
+Negative clamper, no bias & $v_{\max}=+V_D$ & $-2V_m+V_D$\\
+Negative clamper, $+V_B$ & $v_{\max}=V_B+V_D$ & $-2V_m+V_B+V_D$\\
+Negative clamper, $-V_B$ & $v_{\max}=-V_B+V_D$ & $-2V_m-V_B+V_D$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the positive clamper the capacitor charges to $V_C=V_m+V_B-V_D$; for the negative one to
+$V_C=-(V_m+V_B-V_D)$. Notice that the battery appears in the shift, not in the peak-to-peak
+value.
+
+\subsection{Netlists}
+
+\begin{codebox}{Positive and negative clamper, unbiased}
+* Positive clamper: diode from ground up to the output
+V1 1 0 SIN(0 20 50)
+C1 1 2 10u
+D1 0 2 D1N4002
+RL 2 0 100k
+.TRAN 10u 80m
+.PROBE
+.END
+
+* Negative clamper: diode from the output down to ground
+V1 1 0 SIN(0 20 50)
+C1 1 2 10u
+D1 2 0 D1N4002
+RL 2 0 100k
+.TRAN 10u 80m
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{Positive clamper with positive and negative bias}
+* Positive clamper, +VB: clamp level becomes VB - VD
+V1 1 0 SIN(0 30 50)
+C1 1 2 10u
+D1 3 2 D1N4002
+V2 3 0 10
+RL 2 0 100k
+.TRAN 10u 80m
+.PROBE
+.END
+
+* Positive clamper, -VB: the battery is reversed
+V1 1 0 SIN(0 30 50)
+C1 1 2 10u
+D1 3 2 D1N4002
+V2 0 3 10
+RL 2 0 100k
+.TRAN 10u 80m
+.PROBE
+.END
+\end{codebox}
+
+\begin{trap}[The 100 k$\Omega$ load is not optional]
+Without $R_L$ the output node has only a capacitor and a diode connected to it, so it has no
+DC path to ground; PSpice stops with ``no DC path to ground''. Physically the load (or the
+next stage's input resistance) is what closes the circuit and what causes the slow droop of
+the clamp level. The time constant $R_LC=10^4\cdot10\,\mu=1$ s against $T=20$ ms is 50
+cycles, so the droop is negligible here; with a 1 k$\Omega$ load it would be visible.
+\end{trap}
+
+\subsection{Verified results}
+
+\begin{verify}
+$V_m=20$ V for the unbiased cases, $V_m=30$ V with $V_B=\pm10$ V for the biased cases,
+$V_D=0.7$ V. The peak-to-peak swing stays at $2V_m$ in every case.
+\end{verify}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\headtab \textbf{Circuit} & \textbf{Extreme} & \textbf{Theory} & \textbf{Simulated}\\
+\midrule
+\multirow{2}{*}{Positive, unbiased} & maximum $2V_m-V_D$ & $+39.3$ V & $+39.220$ V (0.20\,\%)\\
+ & minimum $-V_D$ & $-0.7$ V & $-0.681$ V (2.71\,\%)\\
+\multirow{2}{*}{Negative, unbiased} & maximum $+V_D$ & $+0.7$ V & $+0.681$ V (2.71\,\%)\\
+ & minimum $-2V_m+V_D$ & $-39.3$ V & $-39.220$ V (0.20\,\%)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\headtab \textbf{Biased} & \textbf{Extreme} & \textbf{Theory} & \textbf{Simulated}\\
+\midrule
+Positive, $+10$ V & maximum $2V_m+V_B-V_D$ & $+69.3$ V & $+69.010$ V\\
+ & minimum $V_B-V_D$ & $+9.3$ V & $+9.281$ V\\
+Positive, $-10$ V & maximum $2V_m-V_B-V_D$ & $+49.3$ V & $+49.209$ V\\
+ & minimum $-V_B-V_D$ & $-10.7$ V & $-10.692$ V\\
+Negative, $+10$ V & maximum $V_B+V_D$ & $+10.7$ V & $+10.692$ V\\
+ & minimum $-2V_m+V_B+V_D$ & $-49.3$ V & $-49.209$ V\\
+Negative, $-10$ V & maximum $-V_B+V_D$ & $-9.3$ V & $-9.281$ V\\
+ & minimum $-2V_m-V_B+V_D$ & $-69.3$ V & $-69.010$ V\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{plainbox}
+\textbf{Check the invariants, not just the numbers.} The measured peak-to-peak values were
+39.9 V (unbiased, input 40 V) and 59.8 V (biased, input 60 V): the clamper preserved the swing
+to 0.3\,\%. The errors on the \emph{clamped} extreme (2.7\,\%) are larger than on the far
+extreme (0.2\,\%) because the clamped level is a small voltage set by a diode carrying very
+little current, exactly as in the clipper experiment. Both facts belong in the discussion.
+\end{plainbox}
+
+\subsection{Clamper against clipper, and why the capacitor matters}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{2.6cm}L{4.6cm}X@{}}
+\toprule
+\headtab & \textbf{Clamper} & \textbf{Clipper}\\
+\midrule
+Element that stores & capacitor & none (diode and resistor only)\\
+Peak-to-peak & unchanged, $2V_m$ & reduced, because part of the wave is removed\\
+DC level & shifted by $V_m-V_D$ (or with bias) & unchanged in the passing part\\
+Typical use & DC restoration after AC coupling, voltage multiplier input & protection, limiting, wave shaping\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}[Five traps]
+\textbf{1.} Saying the clamper removes the negative half. It does not; it moves the whole
+waveform up so that the negative peak sits at $-0.7$ V.
+
+\textbf{2.} Forgetting the $0.7$ V in the capacitor voltage. $V_C=V_m-V_D$, not $V_m$, because
+the diode holds the output at $-V_D$, not at zero.
+
+\textbf{3.} Using $V_m$ instead of $2V_m-V_D$ for the output peak. The output can be almost
+twice the input; if you bias a transistor base with it, you will destroy the transistor.
+
+\textbf{4.} Ignoring $R_LC$. If $R_LC$ is comparable to the period, the clamp level sags
+between refreshes and the output looks like a tilted, drooping copy. The condition is
+$R_LC\gg T$.
+
+\textbf{5.} Reading the first cycle as the answer. The capacitor needs a few cycles to charge;
+the steady state is what the task asks for.
+\end{trap}
+
+\begin{plainbox}
+\textbf{Answers to have ready.}
+\begin{itemize}
+\item \emph{Why does the capacitor not discharge through the diode?} Because after the first
+peak the diode is reverse-biased for the whole cycle; the only discharge path is $R_L$, which
+is made large.
+\item \emph{What is the DC shift?} $V_m-V_D$ for the unbiased positive clamper, positive
+upward; the negative clamper shifts by the same amount downward.
+\item \emph{What happens if the diode is reversed?} The positive clamper becomes a negative
+clamper: the clamp moves from the lower peak to the upper peak and the shift reverses.
+\item \emph{Why is the output peak nearly $2V_m$?} The input peak and the capacitor voltage
+add in series: $V_m+(V_m-V_D)$.
+\item \emph{Where is this used?} As a DC restorer in video and sync circuits, as the input
+stage of a voltage multiplier, and to bias a signal into an ADC's range.
+\end{itemize}
+\end{plainbox}

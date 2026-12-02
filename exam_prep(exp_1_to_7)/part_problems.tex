@@ -1,0 +1,397 @@
+% =====================================================================
+%  SECTION 11: WORKED PROBLEMS
+% =====================================================================
+\section{Worked problems: the number patterns they will use}
+\label{sec:problems}
+
+\begin{snapshot}[Why these fourteen patterns]
+Every numerical question in this course is one of fourteen patterns. Each is solved below
+with the arithmetic shown, because in a written exam the marks are for the substitution and
+the unit, not for the final decimal.
+\end{snapshot}
+
+\subsection{RC transients}
+
+\begin{plainbox}
+\textbf{Problem 1.} A $2.2\,\mathrm{k}\Omega$ resistor and a $0.1\,\mu$F capacitor are
+connected in series to a 12 V DC source at $t=0$, the capacitor being initially uncharged.
+Find (a) $\tau$, (b) $v_C$ at $0.5$ ms, (c) the time to reach 6 V, (d) the current at
+$t=0$ and at $0.5$ ms.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+\tau=RC=2200\times0.1\times10^{-6}=2.2\times10^{-4}\ \mathrm{s}=0.22\ \mathrm{ms}.
+\]
+(a) $\tau=0.22$ ms.
+
+(b) $t/\tau=0.5/0.22=2.273$,
+\[
+v_C=12\left(1-e^{-2.273}\right)=12(1-0.1031)=10.76\ \mathrm{V}.
+\]
+
+(c) $v_C/V_s=6/12=0.5$, so $e^{-t/\tau}=0.5$ and
+\[
+t=\tau\ln2=0.22\times0.6931=0.153\ \mathrm{ms}.
+\]
+
+(d) At $t=0$ the capacitor is a short, so $i=12/2200=5.45$ mA. At $0.5$ ms the resistor sees
+$12-10.76=1.24$ V, so $i=1.24/2200=0.563$ mA.
+
+\begin{plainbox}
+\textbf{Problem 2.} A $1\,\mu$F capacitor charged to 10 V is discharged through a
+$1\,\mathrm{k}\Omega$ resistor. Find the voltage at 1 ms, the time to fall to 1 V, the initial
+stored energy, and the peak power.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+\tau=10^3\times10^{-6}=1\ \mathrm{ms},\qquad
+v_C(1\,\mathrm{ms})=10e^{-1}=3.68\ \mathrm{V}.
+\]
+\[
+1=10e^{-t/\tau}\ \Rightarrow\ t=\tau\ln10=2.303\ \mathrm{ms}.
+\]
+\[
+W=\tfrac12CV^2=\tfrac12(10^{-6})(100)=50\ \mu\mathrm{J},\qquad
+P_{\max}=\frac{V^2}{R}=\frac{100}{10^3}=100\ \mathrm{mW}.
+\]
+All 50 $\mu$J is dissipated in the resistor; the capacitor ends with zero energy.
+
+\begin{plainbox}
+\textbf{Problem 3.} A 0 to 5 V pulse train with $T_{on}=2$ ms and $T=5$ ms drives an RC
+circuit with $\tau=1$ ms. The capacitor starts at 0 V. Find the voltage at the end of the
+first on-interval, at the end of the first off-interval, and the steady-state maximum and
+minimum.
+\end{plainbox}
+
+\textbf{Solution.} End of first on:
+\[
+v=5\left(1-e^{-2}\right)=5(0.8647)=4.323\ \mathrm{V}.
+\]
+End of first off (3 ms available):
+\[
+v=4.323e^{-3}=4.323(0.04979)=0.215\ \mathrm{V}.
+\]
+In the steady state the voltage is the same at the start and end of a period. Let $A$ be the
+minimum; then
+\[
+A=\left[5+(A-5)e^{-2}\right]e^{-3}.
+\]
+With $e^{-2}=0.13534$ and $e^{-3}=0.049787$,
+\[
+A=0.049787\left(5\times0.86466+0.13534A\right)
+=0.2153+0.006738A,
+\]
+\[
+A=\frac{0.2153}{0.99326}=0.2167\ \mathrm{V},\qquad
+v_{\max}=5+(A-5)e^{-2}=4.353\ \mathrm{V}.
+\]
+So the steady state swings between 0.217 V and 4.353 V, not between 0 and 4.323 V. The
+difference is the accumulation the first cycle hides.
+
+\begin{plainbox}
+\textbf{Problem 4.} A $10\sin(2\pi\cdot100t-70^\circ)$ V source drives a $1\,\mathrm{k}\Omega$
+resistor in series with a $1\,\mu$F capacitor. Find the steady-state amplitude and phase, the
+capacitor voltage at $t=0$, and the initial charge that removes the transient.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+\tau=10^{-3}\ \mathrm{s},\qquad \omega\tau=2\pi(100)(10^{-3})=0.6283.
+\]
+\[
+A=\frac{10}{\sqrt{1+0.6283^2}}=\frac{10}{1.1810}=8.467\ \mathrm{V},\qquad
+\theta=\tan^{-1}(0.6283)=32.14^\circ.
+\]
+The capacitor phase is $\phi-\theta=-70-32.14=-102.14^\circ$, so
+\[
+v_{C,ss}(t)=8.467\sin\left(2\pi100t-102.14^\circ\right)\ \mathrm{V}.
+\]
+At $t=0$,
+\[
+v_C(0)=8.467\sin(-102.14^\circ)=8.467(-0.9777)=-8.279\ \mathrm{V},
+\]
+\[
+Q_0=CV_0=(10^{-6})(-8.279)=-8.279\ \mu\mathrm{C}.
+\]
+Setting \texttt{.IC V(2)=-8.279} with \texttt{UIC} removes the transient exactly.
+
+\begin{plainbox}
+\textbf{Problem 5.} From a simulated charging curve, the capacitor reaches 4.4 V of its 8 V
+final value at $t=1.2$ ms. Find $\tau$ and $C$ if $R=1.5\,\mathrm{k}\Omega$.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+\frac{4.4}{8}=0.55=1-e^{-t/\tau}\ \Rightarrow\ e^{-t/\tau}=0.45,
+\]
+\[
+\frac{t}{\tau}=\ln\frac{1}{0.45}=0.7985,\qquad
+\tau=\frac{1.2}{0.7985}=1.503\ \mathrm{ms}.
+\]
+\[
+C=\frac{\tau}{R}=\frac{1.503\times10^{-3}}{1500}=1.002\ \mu\mathrm{F}.
+\]
+The answer is 1 $\mu$F to within the reading resolution, which is the point of the exercise.
+
+\subsection{Filters}
+
+\begin{plainbox}
+\textbf{Problem 6.} Design a first-order RC low-pass filter with $f_c=3$ kHz using a
+$10$ nF capacitor. Choose a standard resistor and compute the actual cutoff and the design
+error.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+R=\frac{1}{2\pi f_cC}=\frac{1}{2\pi(3000)(10\times10^{-9})}=5305\ \Omega.
+\]
+The nearest E24 values are 5.1 k$\Omega$ and 5.6 k$\Omega$. Choosing 5.1 k$\Omega$:
+\[
+f_c'=\frac{1}{2\pi(5100)(10\times10^{-9})}=3121\ \mathrm{Hz},
+\qquad
+\text{error}=\frac{|3000-3121|}{3000}=4.0\,\%.
+\]
+Choosing 5.6 k$\Omega$ would give 2842 Hz, a 5.3\,\% error; 5.1 k$\Omega$ is the better
+choice. Note the error is \emph{design} error from rounding, not simulation error.
+
+\begin{plainbox}
+\textbf{Problem 7.} A series RLC circuit has $L=10$ mH, $C=1\,\mu$F and $R=50\,\Omega$.
+Find $f_0$, $BW$, $Q$, $f_L$ and $f_H$.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+f_0=\frac{1}{2\pi\sqrt{LC}}
+=\frac{1}{2\pi\sqrt{10^{-2}\cdot10^{-6}}}
+=\frac{1}{2\pi(10^{-4})}=1591.5\ \mathrm{Hz}.
+\]
+\[
+BW=\frac{R}{2\pi L}=\frac{50}{2\pi(0.01)}=795.8\ \mathrm{Hz},
+\qquad
+Q=\frac{f_0}{BW}=2.00.
+\]
+For the half-power frequencies,
+\[
+\frac{R}{2L}=2500\ \mathrm{rad/s},\qquad
+\sqrt{\left(\frac{R}{2L}\right)^2+\frac{1}{LC}}
+=\sqrt{6.25\times10^6+10^8}=10307.8\ \mathrm{rad/s},
+\]
+\[
+f_H=\frac{2500+10307.8}{2\pi}=2038\ \mathrm{Hz},\qquad
+f_L=\frac{10307.8-2500}{2\pi}=1243\ \mathrm{Hz}.
+\]
+Check: $f_H-f_L=795$ Hz and $\sqrt{f_Lf_H}=1592$ Hz, both as required.
+
+\begin{plainbox}
+\textbf{Problem 8.} A measured low-pass response has $R=6.34\,\mathrm{k}\Omega$ and
+$C=10$ nF. Compute $f_c$ and compare with the class-roll target of 2.5 kHz.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+f_c=\frac{1}{2\pi(6340)(10\times10^{-9})}=2510.3\ \mathrm{Hz},
+\qquad
+\text{error}=\frac{|2500-2510.3|}{2500}=0.41\,\%.
+\]
+If the simulation reads 2510.35 Hz, the theory-to-simulation error is
+$|2510.3-2510.35|/2510.3=0.002\,\%$: the design rounding dominates, and the simulator is
+almost exact. Always separate the two errors.
+
+\subsection{Diodes and rectifiers}
+
+\begin{plainbox}
+\textbf{Problem 9.} A diode passes 2 mA at 0.65 V and 20 mA at 0.72 V, and 8 mA at 0.70 V.
+Find the dynamic resistance between the first two points, the static resistance at the third,
+and estimate the emission coefficient.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+r_f=\frac{\Delta V}{\Delta I}=\frac{0.72-0.65}{(20-2)\times10^{-3}}
+=\frac{0.07}{0.018}=3.89\ \Omega.
+\]
+\[
+R_F=\frac{0.70}{8\times10^{-3}}=87.5\ \Omega.
+\]
+For the emission coefficient, use one decade of current:
+\[
+\Delta V=nV_T\ln10\ \Rightarrow\
+n=\frac{0.07}{0.02585\times2.3026}=\frac{0.07}{0.05952}=1.18.
+\]
+The static resistance is 22 times the dynamic one: a chord and a tangent, not the same
+quantity.
+
+\begin{plainbox}
+\textbf{Problem 10.} A 6.2 V Zener with $I_{Z,\min}=5$ mA supplies a 1 k$\Omega$ load from a
+12 V supply. Find $R_s$, the Zener current at 12 V and 15 V, and the minimum load resistance
+for regulation.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+I_L=\frac{6.2}{1000}=6.2\ \mathrm{mA},\qquad
+R_s=\frac{12-6.2}{(6.2+5)\times10^{-3}}=\frac{5.8}{0.0112}=518\ \Omega.
+\]
+At 12 V, $I_{Z}=11.2-6.2=5.0$ mA; at 15 V,
+\[
+I_Z=\frac{15-6.2}{518}-6.2\ \mathrm{mA}=17.0-6.2=10.8\ \mathrm{mA}.
+\]
+$P_Z=6.2\times10.8=67$ mW, well inside a 1 W device. The load may not draw more than
+$17.0-5.0=12.0$ mA, so
+\[
+R_{L,\min}=\frac{6.2}{0.0120}=517\ \Omega.
+\]
+
+\begin{plainbox}
+\textbf{Problem 11.} A half-wave rectifier is fed with $20$ V peak at 50 Hz through a
+$1\,\mathrm{k}\Omega$ load, using a silicon diode with $V_D=0.7$ V. Find every standard
+parameter.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+V_p=20-0.7=19.3\ \mathrm{V},\qquad I_p=\frac{19.3}{1000}=19.3\ \mathrm{mA}.
+\]
+\[
+V_{DC}=\frac{19.3}{\pi}=6.143\ \mathrm{V},\qquad
+I_{DC}=6.143\ \mathrm{mA},
+\]
+\[
+V_{RMS}=\frac{19.3}{2}=9.65\ \mathrm{V},\qquad I_{RMS}=9.65\ \mathrm{mA},
+\]
+\[
+P_{DC}=I_{DC}^2R=37.7\ \mathrm{mW},\qquad
+P_{AC}=I_{RMS}^2R=93.1\ \mathrm{mW},
+\]
+\[
+\eta=\frac{37.7}{93.1}=40.5\,\%,\qquad r=1.211,\qquad FF=1.571,
+\]
+\[
+PIV=20\ \mathrm{V},\qquad PF=2,\qquad f_{out}=50\ \mathrm{Hz}.
+\]
+
+\begin{plainbox}
+\textbf{Problem 12.} A bridge rectifier with a $470\,\mu$F capacitor is fed with 24 V peak at
+60 Hz into a $220\,\Omega$ load. Find the peak output, ripple, DC level and percentage ripple,
+and check the small-ripple assumption.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+V_p=24-1.4=22.6\ \mathrm{V},\qquad
+I_L\approx\frac{22.6}{220}=102.7\ \mathrm{mA},
+\]
+\[
+V_{r(pp)}=\frac{I_L}{2fC}
+=\frac{0.1027}{2(60)(470\times10^{-6})}
+=\frac{0.1027}{0.0564}=1.82\ \mathrm{V},
+\]
+\[
+V_{DC}=22.6-\frac{1.82}{2}=21.69\ \mathrm{V},
+\]
+\[
+V_{r(rms)}=\frac{1.82}{2\sqrt3}=0.525\ \mathrm{V},\qquad
+\%r=\frac{0.525}{21.69}\times100=2.42\,\%.
+\]
+Check: $R_LC=220\times470\times10^{-6}=0.103$ s against $T/2=1/120=8.33$ ms, a ratio of 12,
+so the small-ripple formula is acceptable (the ripple is 8\,\% of the peak).
+
+\subsection{Clippers and clampers}
+
+\begin{plainbox}
+\textbf{Problem 13.} A $10\sin\omega t$ V signal drives (a) a shunt positive clipper with a
+$+3$ V bias and (b) a series negative clipper with no bias. Sketch the output and give both
+extremes and the peak-to-peak value. Take $V_D=0.7$ V.
+\end{plainbox}
+
+\textbf{Solution.}
+
+(a) Shunt positive with bias. The branch is a diode from the output to ground with its anode
+at the output, in series with the $+3$ V battery, so it conducts when $v_o$ tries to exceed
+the branch level. With a $+3$ V battery at the far end, the level is $3+0.7=3.7$ V. The positive
+excursion is therefore clipped at $+3.7$ V; the negative excursion passes unchanged at
+$-10$ V. Peak-to-peak becomes $13.7$ V instead of 20 V.
+
+(b) Series negative, unbiased: the diode conducts on the positive half and the output follows
+$v_i-0.7$; the negative half is blocked and the output rests at 0 V. Extremes: $+9.3$ V and
+$0$ V, peak-to-peak 9.3 V.
+
+\begin{plainbox}
+\textbf{Problem 14.} A $15$ V peak sine drives a positive clamper with $V_D=0.7$ V, first
+without bias and then with a $+5$ V bias. Find the capacitor voltage, both extremes and the DC
+shift in each case.
+\end{plainbox}
+
+\textbf{Solution.} Unbiased positive clamper: the diode holds the minimum at $-0.7$ V, so
+\[
+V_C=V_m-V_D=15-0.7=14.3\ \mathrm{V},
+\]
+\[
+v_{\min}=-0.7\ \mathrm{V},\qquad
+v_{\max}=v_{\min}+2V_m=29.3\ \mathrm{V}.
+\]
+The whole wave is shifted up by 14.3 V; the peak-to-peak stays 30 V.
+
+With $+5$ V bias, the clamp reference moves to $5-0.7=4.3$ V, and
+\[
+V_C=V_m+V_B-V_D=15+5-0.7=19.3\ \mathrm{V},
+\]
+\[
+v_{\min}=4.3\ \mathrm{V},\qquad v_{\max}=4.3+30=34.3\ \mathrm{V}.
+\]
+The bias has moved both extremes by 5 V; the swing is still 30 V.
+
+\subsection{A BJT in one problem}
+
+\begin{plainbox}
+\textbf{Problem 15.} An NPN transistor has $I_B=20\,\mu$A, $I_C=3$ mA and $I_E=3.02$ mA.
+Find $\alpha$, $\beta$ and $\gamma$, then $g_m$, $r_\pi$, $r_e$ and $r_o$ for
+$V_T=26$ mV and $V_A=100$ V.
+\end{plainbox}
+
+\textbf{Solution.}
+\[
+\alpha=\frac{3}{3.02}=0.9934,\qquad
+\beta=\frac{3}{0.020}=150,\qquad
+\gamma=\frac{3.02}{0.020}=151.
+\]
+Check: $\gamma=\beta+1$ and $\alpha=\beta/(1+\beta)=150/151=0.9934$.
+
+\[
+g_m=\frac{I_C}{V_T}=\frac{3\times10^{-3}}{0.026}=0.1154\ \mathrm{S},
+\]
+\[
+r_\pi=\frac{\beta}{g_m}=\frac{150}{0.1154}=1300\ \Omega,\qquad
+r_e=\frac{V_T}{I_E}=\frac{0.026}{3.02\times10^{-3}}=8.61\ \Omega,
+\]
+\[
+r_o=\frac{V_A}{I_C}=\frac{100}{3\times10^{-3}}=33.3\ \mathrm{k}\Omega.
+\]
+Check the topology: $R_{in}$ of CE should be about $\beta r_e=150(8.61)=1.29$ k$\Omega$,
+which matches $r_\pi$. That consistency is what the examiner is testing.
+
+\subsection{Rapid-fire answers}
+\begin{multicols}{2}
+\raggedcolumns
+\small
+\begin{itemize}
+\item $\tau$ for 10 k$\Omega$ and 100 nF: \textbf{1 ms}.
+\item $f_c$ for the same: \textbf{159 Hz}.
+\item Time to 63.2\,\% if $\tau=2$ ms: \textbf{2 ms}.
+\item Time to 99\,\%: \textbf{$4.6\tau$}.
+\item $V_{DC}$ of a 10 V peak half-wave: \textbf{3.18 V}.
+\item $V_{DC}$ of a 10 V peak full-wave: \textbf{6.37 V}.
+\item Ripple factor 0.483 corresponds to: \textbf{full-wave}.
+\item A 0.7 V diode in a bridge costs: \textbf{1.4 V}.
+\item Two back-to-back 5.1 V Zeners clamp at: \textbf{$\pm5.8$ V}.
+\item A positive clamper with $V_m=12$ V peaks at: \textbf{23.3 V}.
+\item $\beta=100$ gives $\alpha$: \textbf{0.9901}.
+\item $I_C=1$ mA gives $r_e$: \textbf{26 $\Omega$}.
+\item $-3$ dB in voltage: \textbf{0.707}.
+\item 20 dB per decade equals: \textbf{6 dB per octave}.
+\item $f_0$ for 10 mH and 1 $\mu$F: \textbf{1592 Hz}.
+\item A 1 M$\Omega$ resistor in SPICE: \textbf{\texttt{1MEG}}.
+\end{itemize}
+\end{multicols}

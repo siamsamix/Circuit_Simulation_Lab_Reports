@@ -1,0 +1,258 @@
+% =====================================================================
+%  SECTION 12: EXAM TACTICS
+% =====================================================================
+\section{Exam tactics: how the marks are actually won}
+\label{sec:strategy}
+
+\begin{snapshot}[What a lab exam actually asks]
+A laboratory exam is not a theory exam. It asks four things: can you set up the analysis,
+can you read a graph, can you explain a number, and can you defend a discrepancy. The
+answers below are templates. Fill in the numbers, keep the structure, and the examiner hears
+a competent engineer.
+\end{snapshot}
+
+\subsection{The one-night revision plan}
+
+If you have one evening, spend it in this order. The times assume a 7 pm start.
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{2.4cm}L{5.0cm}X@{}}
+\toprule
+\headtab \textbf{Time} & \textbf{Do this} & \textbf{Why}\\
+\midrule
+19:00 to 20:00 & Section 9, the master formula sheet, twice & It covers every calculation in
+all seven experiments\\
+20:00 to 20:40 & Section 1: netlist syntax, source cards, analysis cards & A written or
+practical PSpice question is nearly free marks\\
+20:40 to 21:40 & Experiments 1 and 2: formula card, then the two worked problems each &
+The two most calculation-heavy experiments\\
+21:40 to 22:30 & Experiments 3 and 4: rectifier formulas and the ripple derivation & Most
+likely long numerical question\\
+22:30 to 23:10 & Experiments 5 and 6: the four-step clipper recipe and the clamper two-line
+rule & Recipe questions, high marks per minute\\
+23:10 to 23:40 & Experiment 7: the gain relations and the configuration table & Definitions
+and one calculation\\
+23:40 to 00:10 & Section 10 viva bank, aloud, sections A and I & The questions that are asked
+regardless of experiment\\
+Morning & This section, then the formula sheet & Recall, not new material\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}[What not to do]
+Do not re-read the reports page by page. Do not memorise every measured number: memorise the
+\textbf{five verified values per experiment} in the green boxes, and know how to compute the
+rest. Do not practise long derivations you already understand; practise the substitutions you
+get wrong.
+\end{trap}
+
+\subsection{The first five minutes of the paper}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.9em]
+\item Read every question and mark each as \textbf{D} (derive), \textbf{N} (numerical),
+      \textbf{S} (sketch), \textbf{E} (explain). Answer in the order N, D, S, E: numbers are
+      fastest and calm you down.
+\item For each numerical question, write the formula first, before substituting. Formula
+      marks are awarded even if the arithmetic fails.
+\item Write the unit next to every number as you write it, not at the end. Units catch the
+      \texttt{M}/\texttt{MEG} and milli/micro errors.
+\item For each sketch, draw and label the axes and mark the input extremes before drawing
+      anything else.
+\item Leave a line between parts. If you later find a sign error, you can correct it without
+      rewriting the page.
+\end{enumerate}
+
+\subsection{Answer templates}
+
+\subsubsection*{Template D: derive this formula}
+
+\begin{plainbox}
+\textbf{1.} State the physical law and the assumption (KVL/KCL, ideal diode, small ripple).\\
+\textbf{2.} Write the governing equation with the variable of interest.\\
+\textbf{3.} Solve it (separate, integrate, or take the phasor ratio).\\
+\textbf{4.} Apply the initial or boundary condition explicitly.\\
+\textbf{5.} Box the result and state its limit or meaning in one line.
+\end{plainbox}
+
+Example opening: ``Applying KVL around the loop and using $i_C=C\,dv_C/dt$ gives
+$RC\,\dot v_C+v_C=V_s$. Separating and integrating from $(0,V_0)$ to $(t,v_C)$ gives
+$v_C=V_s+(V_0-V_s)e^{-t/RC}$.'' That is already most of the marks.
+
+\subsubsection*{Template N: a numerical question}
+
+\begin{plainbox}
+\textbf{1.} Given: list the values with units.\\
+\textbf{2.} Formula: write it in symbols.\\
+\textbf{3.} Substitution: put the numbers in, with powers of ten shown.\\
+\textbf{4.} Result: value with unit and a sensible number of digits.\\
+\textbf{5.} Comment: one line on whether it is plausible (e.g.\ ``$r=1.21>1$, as expected for
+half-wave'').
+\end{plainbox}
+
+\subsubsection*{Template S: sketch a waveform}
+
+\begin{plainbox}
+\textbf{1.} Axes: time horizontal in ms, voltage vertical in V, with the grid marked.\\
+\textbf{2.} Input: draw the sine or pulse lightly, marking $+V_m$ and $-V_m$.\\
+\textbf{3.} Levels: write the two flat levels (clipped or clamped) on the vertical axis.\\
+\textbf{4.} Corners: mark the instants where the diode changes state.\\
+\textbf{5.} Label: write $V_D$, $V_B$, $V_Z$ and the peak-to-peak value on the sketch.
+\end{plainbox}
+
+\subsubsection*{Template E: explain the discrepancy}
+
+This is the question that separates a good viva from a mediocre one. Use three sentences:
+
+\begin{plainbox}
+\textbf{Sentence 1, name the idealisation.} ``The theoretical value assumes a constant
+$0.7$ V drop (or an ideal switch, or a lossless inductor).''\\
+\textbf{Sentence 2, name the real behaviour.} ``The model diode has a current-dependent
+exponential knee, so at the clamp current its drop is only 0.57 V.''\\
+\textbf{Sentence 3, quantify and conclude.} ``That accounts for the 0.13 V difference, which
+is 18\,\% of a small quantity but only 1.6\,\% of the peak-to-peak output; the simulation is
+therefore consistent with the model.''
+\end{plainbox}
+
+Never say ``simulation error'' without naming a mechanism. Never say ``human error'' in a
+simulation lab.
+
+\subsection{Ten sanity checks before you hand in}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{0.6cm}L{6.0cm}X@{}}
+\toprule
+\headtab & \textbf{Check} & \textbf{If it fails}\\
+\midrule
+1 & $\alpha<1$ and $\gamma=\beta+1$ & You swapped a current or a trace pair\\
+2 & $r>0$ and $FF>1$ always & You divided the wrong way round\\
+3 & Full-wave $V_{DC}$ is twice half-wave & You used one diode drop or averaged over a half period\\
+4 & Clamper peak-to-peak $=2V_m$ & You clipped instead of clamped\\
+5 & Clipper output never exceeds the input extremes or the bias & Sign of the diode or battery\\
+6 & $R_{in}$(CB) $\ll R_{in}$(CE) $<R_{in}$(CC) & You measured the wrong terminal\\
+7 & $f_L<f_0<f_H$ and $f_Lf_H=f_0^2$ & Arithmetic or the wrong root\\
+8 & $A<V_m$ and the phase is a lag & You used $\omega\tau$ instead of $1/\omega\tau$\\
+9 & Ripple falls when $C$ rises & You inverted the formula\\
+10 & Every number has a unit & The commonest lost mark in the paper\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{If they put you in front of PSpice}
+
+A practical station usually gives you a circuit and asks for one waveform and one number. The
+sequence, and the failure mode at each step:
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{0.6cm}L{6.4cm}X@{}}
+\toprule
+\headtab & \textbf{Action} & \textbf{If it fails}\\
+\midrule
+1 & Place parts and ground; wire; set values & Missing ground: no node 0, no run\\
+2 & \texttt{Analysis $\to$ Setup}: choose the type & Wrong type: DC sweep for an I--V curve,
+AC for a filter, transient for a waveform\\
+3 & Fill the sweep or time range & Range too narrow: cutoff or peak off-screen\\
+4 & \texttt{Analysis $\to$ Simulate}, then Add Trace & Nothing plotted: no \texttt{.PROBE} or no
+\texttt{AC} magnitude\\
+5 & Set the X-axis variable if needed & I--V curve plotted against time instead of voltage\\
+6 & Cursor, read, record value and method & Reading without the 63.2\,\% / 70.7\,\% rule\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[The live-task script that always sounds competent]
+``I will run a transient analysis with a print step of one hundredth of the time constant and
+a stop time of five time constants, plot the output, and read the time constant at the 63.2
+per cent point. The expected value is $RC$, so I can check the cursor reading immediately.''
+\end{tip}
+
+\subsection{The five answers that fit almost any question}
+
+\begin{multicols}{2}
+\raggedcolumns
+\small
+\begin{itemize}
+\item \textbf{Why nonlinear?} The diode's exponential law gives a piecewise equivalent
+circuit.
+\item \textbf{Why does the shape change?} Because a reactive element stores energy and cannot
+change its state instantaneously.
+\item \textbf{Why the difference?} Ideal constant-drop theory against a current-dependent
+model.
+\item \textbf{Why this configuration?} It trades current gain against input resistance.
+\item \textbf{How do you know?} The measured number, the formula, and the percentage error.
+\end{itemize}
+\end{multicols}
+
+\subsection{Last twenty facts, in the order to say them}
+
+\begin{multicols}{2}
+\raggedcolumns
+\small
+\begin{enumerate}[label=\arabic*.,leftmargin=1.6em]
+\item Node 0 is ground; \texttt{M} is milli, \texttt{MEG} is million.
+\item \texttt{.TRAN tstep tstop [tstart [tmax]] [UIC]}.
+\item \texttt{.AC DEC 100 10 100k} means 100 points per decade.
+\item \texttt{.DC V1 -100 1 0.5} for a diode I--V curve.
+\item $\tau=RC$; 63.2\,\% charge, 36.8\,\% discharge, settled at $5\tau$.
+\item $A=V_m/\sqrt{1+(\omega\tau)^2}$, lag $\tan^{-1}\omega\tau$.
+\item No transient when $V_0=A\sin(\phi-\theta)$.
+\item $f_c=1/(2\pi RC)$; $-3$ dB is 70.7\,\%.
+\item First order: 20 dB/decade; $\mp45^\circ$ at cutoff.
+\item $f_0=1/(2\pi\sqrt{LC})$, $BW=R/(2\pi L)$, $Q=f_0/BW$.
+\item $f_Lf_H=f_0^2$; centre is the geometric mean.
+\item $I_D=I_S(e^{V_D/nV_T}-1)$, $V_T\approx26$ mV.
+\item Static $R=V/I$; dynamic $r=\Delta V/\Delta I$.
+\item Half-wave: 0.318, 0.5, 1.211, 1.571, 40.6\,\%, PIV $=V_m$.
+\item Full-wave: 0.637, 0.707, 0.483, 1.111, 81.2\,\%, PIV $=V_m$.
+\item $V_{r(pp)}=I_L/(2fC)$, $r=1/(4\sqrt3fR_LC)$.
+\item Series clipper off-level is the reference; shunt clipper on-level is $V_{ref}\pm V_D$.
+\item Clamper: $v_{\min}=V_{ref}-V_D$, $v_{\max}=v_{\min}+2V_m$; swing preserved.
+\item $I_E=I_C+I_B$, $\alpha=\beta/(1+\beta)$, $\gamma=\beta+1$.
+\item $r_e=26\,\mathrm{mV}/I_E$, $r_\pi=\beta r_e$, $r_o=V_A/I_C$.
+\end{enumerate}
+\end{multicols}
+
+\subsection{If your mind goes blank}
+
+Do not sit still. Do the following, in order, and talk while you do it.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.9em]
+\item \textbf{Define the quantity in words.} ``Cutoff is where the output falls to 70.7 per
+cent of the passband.'' Definitions earn marks.
+\item \textbf{Write the governing law.} KVL, KCL, or the device equation. Even if you cannot
+finish, the setup is marked.
+\item \textbf{Give a limiting case.} At DC a capacitor is open, at high frequency it is a
+short; a diode is a switch. Limiting cases often reconstruct the formula.
+\item \textbf{State the assumption and its consequence.} ``Assuming small ripple, the
+capacitor discharges linearly, so $V_r=I_L\Delta t/C$.''
+\item \textbf{Quote the number you remember and its method.} ``Our measured $f_c$ was 148.7 Hz,
+read at the $-3$ dB point.''
+\end{enumerate}
+
+\begin{tip}[The three sentences that make an examiner relax]
+``The formula is $\ldots$; substituting the values gives $\ldots$; the sign is negative
+because the output lags.'' Structure signals competence even when a digit is wrong.
+\end{tip}
+
+\subsection{Presentation rules that are actually marked}
+
+\begin{itemize}
+\item Draw a box around each final answer. Examiners mark boxes first.
+\item Number equations only if you refer to them; otherwise keep the page clean.
+\item Use $\mathrm{ms}$, $\mu\mathrm{F}$, $\mathrm{k}\Omega$ consistently; never mix
+      ``msec'' and ``ms''.
+\item Percentage error always with the modulus and the theoretical value in the denominator.
+\item When a measured value is an input you set (like \texttt{.IC}), say that it carries no
+      percentage error.
+\item On a sketch, the peak-to-peak value and the DC shift are separate annotations; label
+      both.
+\end{itemize}
+
+\begin{plainbox}
+\textbf{The last thing to do before you close the booklet.} Check that every experiment
+question has (i) a formula, (ii) a substitution, (iii) a unit, and (iv) one sentence of
+interpretation. Four ticks per question is worth more than a perfect answer to one question
+and a blank to the next.
+\end{plainbox}

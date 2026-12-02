@@ -1,0 +1,373 @@
+% =====================================================================
+%  EXPERIMENT 1
+% =====================================================================
+\section{Experiment 1: RC transients, pulses and sinusoids}
+\label{sec:exp1}
+
+\begin{snapshot}
+One capacitor, one or two resistors, three kinds of drive. Every waveform in this
+experiment is the same object: \textbf{a steady state plus a decaying exponential}.
+Charging is $V_s(1-e^{-t/\tau})$, discharging is $V_0e^{-t/\tau}$, a sinusoid gives an
+attenuated and phase-shifted sine plus a transient, and the transient disappears exactly
+when the capacitor already sits at the steady-state value at the switching instant.
+Master $\tau=RC$ and the 63.2\,\% / 36.8\,\% reading rule and the whole experiment collapses
+into one idea.
+\end{snapshot}
+
+\subsection{The circuit, and why it has two time constants}
+
+The switching circuit is deliberately asymmetric. The source charges the capacitor through
+$R_2$ only (the $R_1$ branch is open because $S_2$ is open), but the capacitor discharges
+through $R_1+R_2$ in series once $S_2$ closes:
+
+\begin{center}
+\begin{circuitikz}[scale=0.95,transform shape,american voltages]
+  \draw (0,0) to[V,l_=$10\ \mathrm{V}$,invert] (0,3.2)
+        to[nos,l=$S_1$] (2.6,3.2) coordinate (A)
+        to[R,l={$R_2=1\,\mathrm{k}\Omega$}] (5.4,3.2) coordinate (B)
+        to[C,l_={$C=1\,\mu\mathrm{F}$}] (5.4,0) -- (0,0);
+  \draw (A) to[R,l_={$R_1=1.8\,\mathrm{k}\Omega$}] (2.6,1.5)
+        to[nos,l_=$S_2$] (2.6,0);
+  \draw (B) to[short,*-o] (6.6,3.2) node[right]{$v_C$};
+  \draw (5.4,0) to[short,*-o] (6.6,0);
+\end{circuitikz}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lll@{}}
+\toprule
+\headtab \textbf{Interval} & \textbf{Switch state} & \textbf{Time constant}\\
+\midrule
+$0 \le t < 6$ ms, charging & $S_1$ closed, $S_2$ open & $\tau_c=R_2C=1\,\mathrm{k}\Omega\cdot1\,\mu\mathrm{F}=1$ ms\\
+$6 \le t < 7$ ms, hold & $S_1$ open, $S_2$ open & leakage only, $v_C$ almost frozen\\
+$t \ge 7$ ms, discharging & $S_1$ open, $S_2$ closed & $\tau_d=(R_1+R_2)C=2.8\,\mathrm{k}\Omega\cdot1\,\mu\mathrm{F}=2.8$ ms\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tip}[The one-line answer to ``why two time constants?'']
+The time constant is $R_{\text{Th}}C$, where $R_{\text{Th}}$ is the resistance seen by the
+capacitor \emph{with the source set to zero}. Charging: $S_1$ closed and the source ideal,
+so from the capacitor the path is $R_2$ to an ideal 10 V node, $R_{\text{Th}}=R_2$.
+Discharging: $S_1$ open, $S_2$ closed, so the path is $R_2$ then $R_1$ to ground,
+$R_{\text{Th}}=R_1+R_2$. Never add the source resistance unless it is actually in the loop.
+\end{tip}
+
+\subsection{Theory and derivations}
+
+\subsubsection{The governing equation}
+
+KCL at the capacitor node, with $i_C=C\,d\vc/dt$ and the resistor carrying the same current:
+
+\begin{equation}
+C\frac{d\vc}{dt}+\frac{\vc}{R}=0
+\quad\Longrightarrow\quad
+\frac{d\vc}{\vc}=-\frac{dt}{RC}.
+\end{equation}
+
+Integrating from $(0,V_0)$ to $(t,\vc)$ gives the natural response
+
+\begin{equation}
+\boxed{\;\vc(t)=V_0\,e^{-t/\tau},\qquad \tau=RC.\;}
+\label{eq:e1-natural}
+\end{equation}
+
+With a constant source $V_s$ the same procedure on $RC\,\dot{\vc}+\vc=V_s$ gives the
+complete step response
+
+\begin{equation}
+\boxed{\;\vc(t)=V_s+\left(V_0-V_s\right)e^{-t/\tau}.\;}
+\label{eq:e1-step}
+\end{equation}
+
+Equation~\eqref{eq:e1-step} is the only formula you need for the first four tasks. It has
+two parts: the \textbf{forced} value $V_s$ (where the capacitor is heading) and the
+\textbf{natural} part $(V_0-V_s)e^{-t/\tau}$ (the memory of where it started). For an
+initially uncharged capacitor, $\vc=V_s(1-e^{-t/\tau})$.
+
+\subsubsection{Why 63.2\,\% and 36.8\,\%}
+
+At $t=\tau$ in Eq.~\eqref{eq:e1-natural}, $\vc=V_0e^{-1}=0.3679\,V_0$: the capacitor keeps
+36.8\,\% of its starting voltage. In Eq.~\eqref{eq:e1-step} with $V_0=0$, the capacitor has
+covered $1-e^{-1}=0.6321$ of the journey: 63.2\,\%. These two numbers are the measurement
+rule for the whole course.
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\headtab $t/\tau$ & 1 & 2 & 3 & 4 & 5 & 7\\
+\midrule
+charging, fraction of final & 0.632 & 0.865 & 0.950 & 0.982 & 0.993 & 0.999\\
+discharging, fraction left & 0.368 & 0.135 & 0.0498 & 0.0183 & 0.0067 & 0.0009\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+After $5\tau$ the error is 0.67\,\%, which is the conventional definition of ``settled''.
+This is why every simulation in the lab runs for at least $5\tau$, and why a pulse of width
+$T_{on}\gg\tau$ lets the capacitor complete each charge and discharge within one cycle.
+
+\subsubsection{Pulse drive}
+
+A pulse of amplitude $V_m$, width $T_{on}$ and period $T$ is just two step responses glued
+together. In the $n$-th cycle, with $V_n$ the voltage at the start of the on-interval,
+
+\begin{equation}
+\vc(t)=
+\begin{cases}
+V_m+\left(V_n-V_m\right)e^{-(t-t_n)/\tau}, & t_n\le t<t_n+T_{on},\\[3pt]
+V_n'\,e^{-(t-t_n-T_{on})/\tau}, & t_n+T_{on}\le t<t_n+T,
+\end{cases}
+\label{eq:e1-pulse}
+\end{equation}
+
+where $V_n'=\vc(t_n+T_{on})$ from the first line. For $T_{on}\ge5\tau$ the capacitor fully
+charges and fully discharges every cycle and the waveform is periodic from the first cycle.
+For $T_{on}\lesssim\tau$ it never reaches $V_m$, and the mean level creeps upward cycle by
+cycle until the charge gained equals the charge lost.
+
+\begin{tip}[The steady-state pulse trick]
+If the pulse is fast compared with $\tau$ ($T\ll\tau$), the ripple is almost triangular and
+its peak-to-peak value is $\Delta V\approx V_m T_{on}/\tau$ (charge in) $=V_m T_{on}/RC$. If
+the pulse is slow ($T_{on}\gg\tau$), use the full exponential in each interval. In between,
+there is nothing for it but Eq.~\eqref{eq:e1-pulse}.
+\end{tip}
+
+\subsubsection{Sinusoidal drive: phasors and the transient}
+
+For $v_s=V_m\sin(\omega t+\phi)$ with $\omega=2\pi f$, the capacitor impedance is
+$Z_C=1/(j\omega C)$ and voltage division gives the transfer function
+
+\begin{equation}
+H(j\omega)=\frac{\mathbf{V}_C}{\mathbf{V}_s}
+=\frac{Z_C}{R+Z_C}=\frac{1}{1+j\omega\tau},
+\qquad \tau=RC .
+\label{eq:e1-H}
+\end{equation}
+
+Its magnitude and angle give the steady state
+
+\begin{equation}
+\boxed{\;A=\frac{V_m}{\sqrt{1+(\omega\tau)^2}},\qquad
+\theta=\tan^{-1}(\omega\tau),\qquad
+v_{C,\mathrm{ss}}(t)=A\sin(\omega t+\phi-\theta).\;}
+\label{eq:e1-amp}
+\end{equation}
+
+The output always \emph{lags}: the capacitor voltage cannot jump, so it follows the source
+with delay. At $\omega\tau=1$ ($f=f_c=1/2\pi\tau$) the output is $V_m/\sqrt2$ and lags by
+$45^\circ$.
+
+The complete response adds the natural term needed to satisfy the initial condition:
+
+\begin{equation}
+\vc(t)=v_{C,\mathrm{ss}}(t)+\left[V_0-v_{C,\mathrm{ss}}(0)\right]e^{-t/\tau}.
+\label{eq:e1-complete}
+\end{equation}
+
+\subsubsection{The transient-elimination condition (Task 5)}
+
+The exponential in Eq.~\eqref{eq:e1-complete} vanishes for all $t$ if and only if
+
+\begin{equation}
+\boxed{\;V_0=v_{C,\mathrm{ss}}(0)=A\sin(\phi-\theta),
+\qquad Q_0=CV_0=C\,A\sin(\phi-\theta).\;}
+\label{eq:e1-ic}
+\end{equation}
+
+This is not a trick: it says pre-charge the capacitor to the value the steady state will
+have at the instant you connect the source. Then there is no mismatch, hence no transient,
+and the waveform is a pure sine from $t=0$. In PSpice this is one card,
+\texttt{.IC V(2)=}$V_0$ together with \texttt{UIC} in the \texttt{.TRAN} line.
+
+\subsubsection{Energy bookkeeping}
+
+The stored energy is $\tfrac12C\vc^2$. In the steady state the capacitor absorbs no net
+power: $p_C=\vc\,C\dot{\vc}=\tfrac12\omega CA^2\sin(2(\omega t+\psi))$, which averages to
+zero over a cycle because energy is alternately borrowed and returned.
+
+\subsection{Netlists}
+
+\begin{codebox}{Task 1 and 2: switched charging and discharging (PSpice)}
+* RC charge and discharge with two voltage-controlled switches
+V1 1 0 10
+S1 1 2 4 0 SMOD
+R2 2 3 1k
+C1 3 0 1u
+R1 2 5 1.8k
+S2 5 0 6 0 SMOD
+V2 4 0 PULSE(1 0 6m 1n 1n 2.5 5)
+V3 6 0 PULSE(0 1 7m 1n 1n 2.5 5)
+.MODEL SMOD VSWITCH(RON=1m ROFF=1MEG VON=0.5 VOFF=0)
+.TRAN 20m 0 20u UIC
+.PROBE
+.END
+\end{codebox}
+
+Read the switch logic carefully, because it is the usual source of confusion.
+\texttt{V2} starts at 1 V and falls to 0 at 6 ms; with \texttt{VON=0.5} the switch
+\texttt{S1} is \emph{closed} while the control is high, so it opens at 6 ms.
+\texttt{V3} starts at 0 and rises at 7 ms, so \texttt{S2} closes at 7 ms. Charging therefore
+lasts 0 to 6 ms through $R_2$, the hold lasts 1 ms with both switches open, and discharging
+runs from 7 ms through $R_1+R_2$.
+
+\begin{codebox}{Task 3: pulse input, 0 to 5 V, 5 ms on, 10 ms period}
+* RC response to a pulse train
+V1 1 0 PULSE(0 5 0 1n 1n 5m 10m)
+R1 1 2 1k
+C1 2 0 1u
+.TRAN 20m 0 20u UIC
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{Task 4 and 5: sinusoidal input, with and without the initial charge}
+* Task 4: transient present
+V1 1 0 SIN(0 10 100 0 0 -70)
+R1 1 0 0.5k
+R2 1 2 1k
+C1 2 0 1u
+.TRAN 20m 0 20u UIC
+.PROBE
+.END
+
+* Task 5: same circuit, transient removed by the correct initial charge
+V1 1 0 SIN(0 10 100 0 0 -70)
+R1 1 0 0.5k
+R2 1 2 1k
+C1 2 0 1u
+.IC V(2)=-8.2748
+.TRAN 20m 0 20u UIC
+.PROBE
+.END
+\end{codebox}
+
+\begin{trap}[Why the 0.5 k$\Omega$ resistor does nothing]
+\texttt{R1} sits directly across an ideal voltage source. An ideal source fixes its node
+voltage no matter what is connected across it, so the bleeder carries 20 mA from the source
+and changes neither $\tau$ nor $A$. It is there to give the source a load (and, in a real
+bench circuit, to define the source resistance). If you were asked what happens when the
+source has a genuine internal resistance $R_s$, the answer is that $R_s$ adds in series
+with $R_2$, so $\tau=(R_s+R_2)C$ and $A$ falls.
+\end{trap}
+
+\subsection{Verified results}
+
+\begin{verify}
+These are the values read from our simulated waveforms, with the theoretical values computed
+from the formulas above. Quote them in the viva; they are internally consistent to the digit.
+\end{verify}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}L{6.6cm}ccc@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Theory} & \textbf{Simulated} & \textbf{\% error}\\
+\midrule
+$\tau_{\text{charge}}$ (63.2\,\% crossing) & 1.0000 ms & 1.000 ms & 0.000\\
+$\tau_{\text{discharge}}$ (36.8\,\% crossing) & 2.8000 ms & 2.805 ms & 0.179\\
+$\vc(6\,\mathrm{ms})$, end of charge & 9.9752 V & 9.975 V & 0.002\\
+$\vc(7\,\mathrm{ms})$, end of hold & 9.9752 V & 9.965 V & 0.102\\
+\midrule
+Pulse: $\tau$ & 1.0000 ms & 1.000 ms & 0.000\\
+Pulse: $\vc(1\,\mathrm{ms})$ & 3.1606 V & 3.161 V & 0.013\\
+Pulse: $\vc(5\,\mathrm{ms})$ & 4.9663 V & 4.966 V & 0.006\\
+Pulse: $\vc(6\,\mathrm{ms})$ & 1.8270 V & 1.827 V & 0.000\\
+Pulse: $\vc(10\,\mathrm{ms})$ & 0.0335 V & 0.0335 V & 0.000\\
+\midrule
+Sine: steady-state amplitude $A$ & 8.4673 V & 8.47 V & 0.032\\
+Sine: phase lag $\theta$ & 32.142$^\circ$ & 32.1$^\circ$ & 0.131\\
+Sine: phase of $\vc$ & $-102.142^\circ$ & $-102.1^\circ$ & 0.041\\
+Sine: transient amplitude & 8.278 V & 8.278 V & 0.000\\
+Sine: transient $\tau$ & 1.0000 ms & 1.000 ms & 0.000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{plainbox}
+\textbf{The 10 mV hold droop is a real effect, not an error.} An open PSpice switch is
+1 M$\Omega$, not infinity. During the hold interval the capacitor leaks through
+$R_2+R_1$ to the source, and the 1 M$\Omega$ off-resistance forms a divider, so the
+capacitor relaxes toward
+\[
+V_f=V_s\frac{R_d}{R_{\text{off}}+R_d}
+=10\,\frac{1.8\,\mathrm{k}}{1000\,\mathrm{k}+1.8\,\mathrm{k}}
+=17.97\ \mathrm{mV}
+\]
+rather than to zero. The same leakage makes the measured discharge time constant 0.179\,\%
+high. This is exactly the kind of ``explain the discrepancy'' question examiners love.
+\end{plainbox}
+
+\subsection{Task 6: what changes when you change something}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{4.3cm}L{4.0cm}X@{}}
+\toprule
+\headtab \textbf{Change} & \textbf{New values} & \textbf{Effect, and the reason}\\
+\midrule
+Larger $V_s$, larger $R_1,R_2,C$ &
+$V_1=20$ V, $R_1=2$ k, $R_2=3$ k, $C=5\,\mu$F &
+$\tau_c=15$ ms, $\tau_d=25$ ms: both responses stretch. The
+\emph{shape} is unchanged; only the time scale moves. Final voltage doubles to 20 V.\\
+Longer, slower pulse &
+5 V, 25 ms on, 50 ms period, $R=100\,\Omega$, $C=50\,\mu$F &
+$\tau=5$ ms; $T_{on}/\tau=5$, so the capacitor still just completes each excursion.\\
+Higher frequency and amplitude on the sine &
+50 V, 200 Hz, $R_2=100\,\Omega$, $C=50\,\mu$F &
+$\tau=5$ ms, $\omega\tau=6.283$, $A=50/\sqrt{1+39.48}=7.858$ V, $\theta=80.95^\circ$: the
+output collapses to 15.7\,\% of the input and lags by almost $90^\circ$. The circuit has
+become an integrator.\\
+Correct initial charge at 200 Hz &
+same, \texttt{.IC V(2)=-5.935} &
+$V_0=A\sin(-50^\circ-80.95^\circ)=-5.935$ V kills the transient; the output is a pure
+attenuated sine from $t=0$.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[How to answer ``justify the effect of $R$, $C$ and $f$'' in one sentence each]
+$R$ and $C$ enter only through the product $\tau=RC$: increasing either slows the transient
+in proportion and, in the sinusoidal case, lowers the cutoff $f_c=1/2\pi\tau$. Frequency
+enters only through the dimensionless ratio $\omega\tau$: below $f_c$ the capacitor follows
+the source, above $f_c$ the output falls as $1/\omega\tau$ and the lag approaches
+$90^\circ$. Amplitude $V_m$ scales the output but changes no time constant and no phase.
+\end{tip}
+
+\subsection{Traps and the questions you will be asked}
+
+\begin{trap}[Five ways this experiment is marked wrong]
+\textbf{1.} Reading $\tau$ at the 63.2\,\% point of a \emph{discharge}. During discharge
+you look for 36.8\,\% of the initial value, or equivalently the time to fall by 63.2\,\% of
+the initial value. Both descriptions give the same instant but students mix the reference.
+
+\textbf{2.} Adding $R_1$ to the charging time constant. The charging loop does not contain
+$R_1$; the discharge loop does.
+
+\textbf{3.} Using the sine amplitude $V_m$ as the steady-state capacitor amplitude.
+$A=V_m/\sqrt{1+(\omega\tau)^2}$, always less than $V_m$.
+
+\textbf{4.} Sign of the phase. The output lags, so the phase is $\phi-\theta$, more
+negative than the source phase. A positive lag is a sign error.
+
+\textbf{5.} Reporting the initial condition as a measured quantity. The \texttt{.IC} value
+is an input you calculated, so it carries no percentage error; say so explicitly.
+\end{trap}
+
+\begin{plainbox}
+\textbf{Answers to have ready.}
+\begin{itemize}
+\item \emph{Why can the capacitor voltage not jump?} Because a jump needs infinite current
+($i=C\,dv/dt$); the stored energy $\tfrac12Cv^2$ cannot change instantaneously.
+\item \emph{What is the physical meaning of $\tau$?} The time to complete 63.2\,\% of the
+change; after $5\tau$ the response is within 0.7\,\% of its final value.
+\item \emph{Why does the current jump but the voltage not?} The resistor current is set by
+the voltage difference, which changes instantly when the switch moves.
+\item \emph{What is the initial charge for no transient?} $Q_0=CA\sin(\phi-\theta)$; it is
+the charge corresponding to the steady-state voltage at the switching instant.
+\item \emph{Why is the source bleeder irrelevant?} It is across an ideal source, so it
+changes only the source current.
+\end{itemize}
+\end{plainbox}

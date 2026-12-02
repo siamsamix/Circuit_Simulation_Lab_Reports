@@ -1,0 +1,128 @@
+% =====================================================================
+%  MASTER EXAM COMPANION
+%  EEE-2102 Circuit Simulation Laboratory, Experiments 1 to 7
+%
+%  Compile from this directory:
+%     env pdflatex -interaction=nonstopmode master.tex   (twice)
+% =====================================================================
+\input{preamble}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+%  TITLE PAGE
+% ---------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ink] (current page.north west) rectangle ([yshift=-72mm]current page.north east);
+  \fill[accent] ([yshift=-72mm]current page.north west) rectangle ([yshift=-76mm]current page.north east);
+  \node[anchor=north west,text=white,font=\small\scshape]
+    at ([xshift=18mm,yshift=-16mm]current page.north west)
+    {Department of Electrical and Electronic Engineering};
+  \node[anchor=north west,text=white,font=\footnotesize,text opacity=0.85]
+    at ([xshift=18mm,yshift=-23mm]current page.north west)
+    {University of Dhaka \quad$\cdot$\quad Course 0714-EEE-2102 \quad$\cdot$\quad 2nd Year 1st Semester};
+\end{tikzpicture}
+
+\vspace*{62mm}
+{\color{ink}\fontsize{34}{38}\selectfont\bfseries The Circuit Simulation\\[2mm] Laboratory Playbook\par}
+\vspace{5mm}
+{\color{accent}\fontsize{15}{19}\selectfont\bfseries Experiments 1 to 7, distilled for the exam\par}
+
+\vspace{9mm}
+{\color{slate}\large Everything that can be asked, in the order you will need it.\par}
+
+\vspace{14mm}
+\begin{tcolorbox}[colback=sand,colframe=slate!45,boxrule=0.6pt,arc=2pt,
+                  left=8pt,right=8pt,top=7pt,bottom=7pt]
+\small
+\begin{tabularx}{\linewidth}{@{}r@{\hspace{6mm}}X@{}}
+\textbf{1} & RC transients: switching, pulse and sinusoidal drive, time constants, transient elimination\\
+\textbf{2} & Passive filters: low-pass, high-pass, band-pass, band-stop, resonance and $Q$\\
+\textbf{3} & Diode I--V characteristics and the half-wave rectifier\\
+\textbf{4} & Full-wave bridge rectifier, with and without the filter capacitor\\
+\textbf{5} & Series and shunt clippers, unbiased and biased (16 configurations)\\
+\textbf{6} & Positive and negative clampers, unbiased and biased\\
+\textbf{7} & BJT input and output characteristics in CB, CE and CC, for NPN and PNP\\
+\end{tabularx}
+\end{tcolorbox}
+
+\vfill
+\begin{tcolorbox}[colback=white,colframe=accent,boxrule=0.8pt,arc=2pt,
+                  left=8pt,right=8pt,top=7pt,bottom=7pt]
+\small
+\textbf{Built from your own lab work.} Every numerical value quoted in the green
+boxes was read from the simulated waveforms of these seven reports, so the answer
+you give in the viva matches the answer in your report. Netlists are given in
+PSpice syntax exactly as they run in PSpice A/D.
+\end{tcolorbox}
+\end{titlepage}
+
+% ---------------------------------------------------------------------
+%  FRONT MATTER
+% ---------------------------------------------------------------------
+\pagenumbering{roman}
+\pagestyle{plain}
+
+\section*{How to use this book in the time you have left}
+\addcontentsline{toc}{section}{How to use this book}
+
+This is not a textbook. It is an operating manual for one exam. Read it in this order.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em,itemsep=3pt]
+\item \textbf{Section 1 (PSpice kit)}: if you can write a netlist and set up the four
+      analysis types from memory, you can already answer a third of the paper.
+      Learn the syntax tables, not the prose.
+\item \textbf{Sections 2 to 8 (one per experiment)}: for each, read the blue snapshot box,
+      then the formula card, then the green measured-values box, then the traps.
+      The derivation blocks are there for the ``derive this'' questions; skim them on the
+      first pass and return to the two or three you cannot reproduce.
+\item \textbf{Section 9 (master formula sheet)}: the single most valuable four pages.
+      If you learn nothing else tonight, learn this. It is designed to be re-read in
+      the corridor ten minutes before the exam.
+\item \textbf{Section 10 (viva bank)}: cover the answers with a sheet of paper and
+      answer aloud. Anything you hesitate on, go back to that experiment's section.
+\item \textbf{Section 11 (worked problems)}: the exam will contain numbers. These are the
+      standard number patterns, fully solved, with the arithmetic shown.
+\item \textbf{Section 12 (exam tactics)}: how marks are actually lost, and the five
+      sanity checks that catch almost every mistake.
+\end{enumerate}
+
+\begin{trap}[Three things that decide your grade]
+\textbf{1. Sign and orientation.} Half the marks in the diode experiments are lost by
+drawing a diode backwards or mis-signing a bias. Use the recipes in Sections 6 and 7;
+they are mechanical, not clever.
+
+\textbf{2. The 0.7 V drop.} It appears everywhere, it is sometimes two diodes in series
+(1.4 V), and it is the first thing an examiner asks you to justify.
+
+\textbf{3. Reading the graph.} ``Determine from the simulated waveform'' means
+quote a number and a method: the 63.2\,\% point, the 36.8\,\% point, the 70.7\,\%
+criterion, or the cursor coordinates. Never just say ``it matches''.
+\end{trap}
+
+\newpage
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+% ---------------------------------------------------------------------
+%  BODY
+% ---------------------------------------------------------------------
+\input{part0_pspice}
+\input{exp1}
+\input{exp2}
+\input{exp3}
+\input{exp4}
+\input{exp5}
+\input{exp6}
+\input{exp7}
+\input{part_formulas}
+\input{part_viva}
+\input{part_problems}
+\input{part_strategy}
+
+\end{document}

@@ -1,0 +1,384 @@
+% =====================================================================
+%  SECTION 9: MASTER FORMULA SHEET
+% =====================================================================
+\section{The master formula sheet}
+\label{sec:formulas}
+
+\begin{snapshot}[The only sheet you revise last]
+Everything numeric in this course, on four pages. This is the section to re-read last,
+in the corridor, with the book closed between passes. If a formula here contradicts
+something you remember, this sheet is the one that follows from the derivations in
+Sections 2 to 8.
+\end{snapshot}
+
+\subsection{Constants and conversions}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}llll@{}}
+\toprule
+\headtab \textbf{Constant} & \textbf{Value} & \textbf{Constant} & \textbf{Value}\\
+\midrule
+Thermal voltage $V_T=kT/q$ at 27$^\circ$C & 25.85 mV (use 26 mV) & Silicon diode drop $V_D$ & 0.7 V\\
+Germanium drop & 0.3 V & $1/\sqrt2$ & 0.7071\\
+$1-e^{-1}$ & 0.6321 & $e^{-1}$ & 0.3679\\
+$2/\pi$ & 0.6366 & $1/\pi$ & 0.3183\\
+$\pi/2$ & 1.5708 & $\pi^2/4$ & 2.4674\\
+$4/\pi^2$ & 0.4053 & $8/\pi^2$ & 0.8106\\
+$\sqrt3$ & 1.7321 & $2\sqrt3$ & 3.4641\\
+$\sqrt2$ & 1.4142 & $\ln10$ & 2.303\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}llll@{}}
+\toprule
+\headtab \textbf{Decibels} & \textbf{Ratio} & \textbf{Decibels} & \textbf{Ratio}\\
+\midrule
+0 dB & 1.000 & $-3.01$ dB & 0.707\\
+$-6.02$ dB & 0.500 & $-10$ dB & 0.316\\
+$-20$ dB & 0.100 & $+6.02$ dB & 1.995\\
+$+20$ dB & 10.0 & $-40$ dB & 0.010\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Experiment 1: RC circuits}
+
+\begin{multicols}{2}
+\raggedcolumns
+\subsubsection*{Definitions}
+\[
+\tau=RC,\qquad \omega=2\pi f,\qquad f_c=\frac{1}{2\pi RC}
+\]
+\[
+i_C=C\frac{d\vc}{dt},\qquad W_C=\tfrac12C\vc^2,\qquad Q=C\vc
+\]
+
+\subsubsection*{Natural response}
+\[
+\vc(t)=V_0e^{-t/\tau}
+\]
+\[
+\vc(\tau)=0.368V_0,\qquad \vc(5\tau)=0.0067V_0
+\]
+
+\subsubsection*{Step response}
+\[
+\vc(t)=V_s+(V_0-V_s)e^{-t/\tau}
+\]
+\[
+V_0=0:\quad \vc=V_s(1-e^{-t/\tau})
+\]
+\[
+\vc(\tau)=0.632V_s
+\]
+
+\subsubsection*{Pulse}
+On-interval: step toward $V_m$ from $V_n$.\\
+Off-interval: decay from $V_n'$ toward 0.\\
+If $T_{on}\gg\tau$: full excursion each cycle.\\
+If $T\ll\tau$: $\Delta V\approx V_mT_{on}/\tau$.
+
+\subsubsection*{Sinusoidal steady state}
+\[
+H(j\omega)=\frac{1}{1+j\omega\tau}
+\]
+\[
+A=\frac{V_m}{\sqrt{1+(\omega\tau)^2}},\qquad
+\theta=\tan^{-1}(\omega\tau)
+\]
+\[
+v_{C,ss}(t)=A\sin(\omega t+\phi-\theta)
+\]
+At $f=f_c$: $A=V_m/\sqrt2$, $\theta=45^\circ$.\\
+At $f\gg f_c$: $A\approx V_m/(\omega\tau)$, $\theta\to90^\circ$.
+
+\subsubsection*{Complete response and transient killing}
+\[
+\vc=v_{C,ss}(t)+\left[V_0-v_{C,ss}(0)\right]e^{-t/\tau}
+\]
+\[
+V_0=A\sin(\phi-\theta),\qquad Q_0=CA\sin(\phi-\theta)
+\]
+
+\subsubsection*{Measurement rules}
+Charging: $\tau$ at 63.2\,\% of final.\\
+Discharging: $\tau$ at 36.8\,\% of initial.\\
+Phase from time shift: $\theta=360^\circ f\,\Delta t$.\\
+Settling: $5\tau$ (0.67\,\% error).
+
+\subsubsection*{Pedestal from a finite switch}
+\[
+V_f=V_s\frac{R_d}{R_{\text{off}}+R_d}
+\]
+\end{multicols}
+
+\subsection{Experiment 2: filters}
+
+\begin{multicols}{2}
+\raggedcolumns
+\subsubsection*{General}
+\[
+H(j\omega)=\frac{\mathbf{V}_{out}}{\mathbf{V}_{in}},\qquad
+G_{\text{dB}}=20\log_{10}|H|
+\]
+\[
+|H|=\frac{1}{\sqrt2}\ \Longleftrightarrow\ -3.01\ \text{dB}
+\]
+
+\subsubsection*{First order, RC}
+\[
+H_{LP}=\frac{1}{1+j\omega RC},\qquad
+|H_{LP}|=\frac{1}{\sqrt{1+(f/f_c)^2}}
+\]
+\[
+H_{HP}=\frac{j\omega RC}{1+j\omega RC},\qquad
+|H_{HP}|=\frac{f/f_c}{\sqrt{1+(f/f_c)^2}}
+\]
+\[
+f_c=\frac{1}{2\pi RC},\qquad RC=\frac{1}{2\pi f_c}
+\]
+Slopes: $\mp20$ dB/decade. Phase $\mp45^\circ$ at $f_c$.
+
+\subsubsection*{Series RLC}
+\[
+Z=R+j\left(\omega L-\frac{1}{\omega C}\right)
+\]
+\[
+f_0=\frac{1}{2\pi\sqrt{LC}},\qquad
+BW=\frac{R}{2\pi L},\qquad
+Q=\frac{f_0}{BW}=\frac{1}{R}\sqrt{\frac{L}{C}}
+\]
+\[
+\omega_{H,L}=\pm\frac{R}{2L}+\sqrt{\left(\frac{R}{2L}\right)^2+\frac{1}{LC}}
+\]
+\[
+f_Lf_H=f_0^2,\qquad \zeta=\frac{1}{2Q}
+\]
+
+\subsubsection*{Band-pass (output across $R$)}
+\[
+H_{BP}=\frac{R}{R+j(\omega L-1/\omega C)},\qquad |H_{BP}(f_0)|=1
+\]
+Skirts: 20 dB/decade each side; phase $0^\circ$ at $f_0$, $\pm45^\circ$ at the cuts.
+
+\subsubsection*{Band-stop (output across $LC$)}
+\[
+H_{BS}=\frac{j(\omega L-1/\omega C)}{R+j(\omega L-1/\omega C)}
+\]
+$|H_{BS}(f_0)|=0$ ideally; same $f_L,f_H,BW,Q$ as the band-pass.\\
+Complement: $|H_{BP}|^2+|H_{BS}|^2=1$.
+
+\subsubsection*{Design recipe}
+Pick $C$ from E6, compute $R=1/(2\pi f_cC)$, round to E12, recompute $f_c$.\\
+For RLC: pick $C$, $L=1/((2\pi f_0)^2C)$, $R=2\pi L\,BW$.
+\end{multicols}
+
+\subsection{Experiments 3 and 4: diodes and rectifiers}
+
+\begin{multicols}{2}
+\raggedcolumns
+\subsubsection*{Diode law}
+\[
+I_D=I_S\left(e^{V_D/(nV_T)}-1\right),\qquad V_T=\frac{kT}{q}
+\]
+Decade rule: $I$ doubles every $nV_T\ln2\approx18$ mV (60 mV per decade).
+
+\subsubsection*{Resistances}
+\[
+R_F=\frac{V_D}{I_D},\qquad
+r_f=\frac{\Delta V_D}{\Delta I_D}=\frac{nV_T}{I_D}
+\]
+Same definitions in reverse for $R_r$, $r_r$.
+
+\subsubsection*{Zener regulator}
+\[
+R_s=\frac{V_{in}-V_Z}{I_Z+I_L},\qquad
+P_Z=V_ZI_Z,\qquad
+r_z=\frac{\Delta V_Z}{\Delta I_Z}
+\]
+
+\subsubsection*{Half-wave (peak $V_p=V_m-V_D$)}
+\[
+V_{DC}=\frac{V_p}{\pi}=0.318V_p,\qquad
+V_{RMS}=\frac{V_p}{2}=0.500V_p
+\]
+\[
+r=1.211,\quad FF=1.571,\quad \eta=40.6\,\%,\quad PIV=V_m
+\]
+\[
+PF=2,\qquad f_{out}=f_{in}
+\]
+
+\subsubsection*{Full-wave (peak $V_p=V_m-2V_D$)}
+\[
+V_{DC}=\frac{2V_p}{\pi}=0.637V_p,\qquad
+V_{RMS}=\frac{V_p}{\sqrt2}=0.707V_p
+\]
+\[
+r=0.483,\quad FF=1.111,\quad \eta=81.2\,\%,\quad PIV=V_m
+\]
+\[
+PF=\sqrt2,\qquad f_{out}=2f_{in}
+\]
+
+\subsubsection*{Rectifier definitions}
+\[
+r=\sqrt{FF^2-1},\qquad FF=\frac{V_{RMS}}{V_{DC}},\qquad
+\eta=\frac{P_{DC}}{P_{AC}}
+\]
+
+\subsubsection*{Capacitor filter}
+\[
+V_{r(pp)}=\frac{I_L}{2fC},\qquad
+V_{r(rms)}=\frac{V_{r(pp)}}{2\sqrt3}
+\]
+\[
+V_{DC}=V_p-\frac{V_{r(pp)}}{2},\qquad
+r=\frac{1}{4\sqrt3 fR_LC}
+\]
+Condition: $R_LC\gg T/2=1/(2f)$.
+
+\subsubsection*{Design numbers}
+$V_{r(pp)}\propto1/C$; doubling $C$ halves the ripple.\\
+Ripple frequency: $f$ (half-wave), $2f$ (full-wave).
+\end{multicols}
+
+\subsection{Experiments 5 and 6: clippers and clampers}
+
+\begin{multicols}{2}
+\raggedcolumns
+\subsubsection*{Clipper recipe}
+Shunt branch with far-end potential $V_{ref}$:
+\[
+\text{anode at output: } v_{clamp}=V_{ref}+V_D
+\]
+\[
+\text{cathode at output: } v_{clamp}=V_{ref}-V_D
+\]
+Series: OFF output $=V_{ref}$; ON output $=v_i\pm V_D$.
+
+\subsubsection*{Standard levels ($V_D=0.7$)}
+Series positive: $0$, $V_D-V_m$.\\
+Series negative: $V_m-V_D$, $0$.\\
+Shunt positive: $V_D$, $-V_m$.\\
+Shunt negative: $V_m$, $-V_D$.\\
+Add $\pm V_B$ to the clamped extreme only.
+
+\subsubsection*{Dual clippers}
+Parallel unbiased: $\pm V_D$.\\
+Parallel biased: $V_{B1}+V_D$ and $-(V_{B2}+V_D)$.\\
+Series unbiased: $0$ and $0$.\\
+Two Zeners back to back: $\pm(V_Z+V_D)$.
+
+\subsubsection*{Clamper two-line rule}
+Positive clamper:
+\[
+v_{\min}=V_{ref}-V_D,\qquad v_{\max}=v_{\min}+2V_m
+\]
+Negative clamper:
+\[
+v_{\max}=V_{ref}+V_D,\qquad v_{\min}=v_{\max}-2V_m
+\]
+Always: $v_{pp}=2V_m$ unchanged.
+
+\subsubsection*{Capacitor voltage}
+\[
+V_C=V_m-V_D\ \text{(unbiased)}
+\]
+\[
+V_C=V_m+V_B-V_D\ \text{(with bias)}
+\]
+Shift: $v_o=v_i\pm V_C$.
+
+\subsubsection*{Requirements}
+$R_LC\gg T$ for no sag; $R_L$ also provides the DC path.
+\end{multicols}
+
+\subsection{Experiment 7: BJT}
+
+\begin{multicols}{2}
+\raggedcolumns
+\subsubsection*{Currents}
+\[
+I_E=I_C+I_B
+\]
+\[
+\alpha=\frac{I_C}{I_E},\qquad
+\beta=\frac{I_C}{I_B},\qquad
+\gamma=\frac{I_E}{I_B}=1+\beta
+\]
+\[
+\alpha=\frac{\beta}{1+\beta},\qquad
+\beta=\frac{\alpha}{1-\alpha}
+\]
+
+\subsubsection*{Small signal}
+\[
+g_m=\frac{I_C}{V_T},\qquad
+r_\pi=\frac{\beta}{g_m}=\frac{\beta V_T}{I_C},\qquad
+r_e=\frac{V_T}{I_E}\approx\frac{26\ \text{mV}}{I_E}
+\]
+\[
+r_o=\frac{V_A+V_{CE}}{I_C}\approx\frac{V_A}{I_C}
+\]
+
+\subsubsection*{Configuration table}
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & CB & CE & CC\\
+\midrule
+$A_i$ & $\alpha\approx1$ & $\beta$ & $\beta+1$\\
+$A_v$ & high & high, inv. & $\approx1$\\
+$R_{in}$ & $r_e$ & $\beta r_e$ & high\\
+$R_{out}$ & very high & $r_o$ & very low\\
+Phase & $0^\circ$ & $180^\circ$ & $0^\circ$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{Regions}
+Cut-off: both junctions reverse.\\
+Active: BE forward, BC reverse.\\
+Saturation: both forward, $V_{CE}\approx0.2$ V.
+
+\subsubsection*{Extraction from graphs}
+\[
+\beta=\frac{\Delta I_C}{\Delta I_B}\Big|_{\text{between traces}},\qquad
+r_{out}=\frac{\Delta V_{CE}}{\Delta I_C}\Big|_{\text{along one trace}}
+\]
+\[
+r_{in}=\frac{\Delta V_{BE}}{\Delta I_B}\Big|_{\text{along one trace}}
+\]
+
+\subsubsection*{Early effect}
+Extrapolated output lines meet at $-V_A$.\\
+Higher $I_C$ $\Rightarrow$ lower $r_o$ (steeper slope).
+\end{multicols}
+
+\subsection{Error analysis and reporting}
+
+\begin{multicols}{2}
+\raggedcolumns
+\subsubsection*{Percentage error}
+\[
+\%\,\text{error}=
+\left|\frac{\text{theoretical}-\text{simulated}}{\text{theoretical}}\right|\times100
+\]
+If the theoretical value is zero, report the absolute difference and say the percentage is
+undefined.
+
+\subsubsection*{Significant figures}
+Voltages to 0.1 mV where zoomed, times to 1 $\mu$s, phase to 0.1$^\circ$, gains to 3 or 4
+digits. Do not quote 6 digits from a cursor.
+
+\subsubsection*{Rounding stages}
+The chain is: formula target $\to$ standard components $\to$ theoretical $\to$ simulated.
+Only the last step is a simulation error; the first is design rounding. Say which you are
+reporting.
+\end{multicols}

@@ -1,0 +1,300 @@
+% =====================================================================
+%  EXPERIMENT 3
+% =====================================================================
+\section{Experiment 3: Diode characteristics and the half-wave rectifier}
+\label{sec:exp3}
+
+\begin{snapshot}
+A diode is a one-way valve with an exponential law. Two numbers describe it completely for
+exam purposes: the \textbf{knee} (about 0.7 V for silicon, where conduction becomes
+appreciable) and the \textbf{breakdown voltage} (large for a rectifier, small and precise for
+a Zener). Once the diode is treated as a 0.7 V battery in the conducting direction and an
+open circuit in the blocking direction, the half-wave rectifier reduces to one sinusoid with
+its negative half removed, and every rectifier parameter becomes a definite integral.
+\end{snapshot}
+
+\subsection{Theory: the diode law and its four parameters}
+
+\subsubsection{Shockley equation}
+
+\begin{equation}
+I_D=I_S\left(e^{V_D/(nV_T)}-1\right),
+\qquad
+V_T=\frac{kT}{q}\approx 25.85\ \text{mV at }27^\circ\text{C}\ (\text{use }26\ \text{mV}).
+\label{eq:e3-shockley}
+\end{equation}
+
+$I_S$ is the reverse saturation current (nanoamperes for silicon), $n$ is the emission
+coefficient (1 for an ideal diode, about 2 for a real one). The equation explains all four
+regions:
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{2.8cm}L{3.2cm}X@{}}
+\toprule
+\headtab \textbf{Region} & \textbf{Condition} & \textbf{Behaviour}\\
+\midrule
+Forward & $V_D>0.5$ V & exponential rise; doubling $V_D$ by $nV_T\ln2\approx18$ mV multiplies $I_D$ by 2\\
+Knee & $V_D\approx0.6$ to 0.7 V & current large enough to be visible on a mA scale; the ``turn-on''\\
+Reverse & $-V_{BR}<V_D<0$ & $I_D\approx-I_S$, essentially zero on a mA scale\\
+Breakdown & $V_D<-V_{BR}$ & avalanche (or Zener) multiplication; current limited only by the external resistor\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Static and dynamic resistance}
+
+These are different quantities and the examiner will ask for both:
+
+\begin{equation}
+\boxed{\;R_F=\frac{V_D}{I_D}\ \text{(a point on the curve)},\qquad
+r_f=\frac{\Delta V_D}{\Delta I_D}=\left.\frac{dV_D}{dI_D}\right|_{\text{point}}\ \text{(the slope's reciprocal)}.\;}
+\label{eq:e3-r}
+\end{equation}
+
+The same definitions apply in reverse: $R_r=V_R/I_R$ and $r_r=\Delta V_R/\Delta I_R$.
+$R_F$ falls as the operating point moves up the curve; $r_f$ is small (a few ohms) in
+conduction and enormous below the knee. For the exponential,
+$r_f=nV_T/I_D$, so at 1 mA with $n=2$, $r_f\approx52\,\Omega$, falling to 5 $\Omega$ at
+10 mA. That is why the measured dynamic resistance is always much smaller than the static
+resistance at the same point.
+
+\subsubsection{Zener diode}
+
+A Zener is simply a diode designed to break down at a specified, stable voltage. In forward
+bias it behaves like any silicon diode (0.7 V). In reverse bias, once $V_R$ reaches $V_Z$,
+the voltage stays almost constant while the current changes widely; the slope resistance is
+$r_z=\Delta V_Z/\Delta I_Z$, typically a few ohms. The design equations for a shunt regulator
+are worth memorising:
+
+\begin{equation}
+R_s=\frac{V_{in}-V_Z}{I_Z+I_L},
+\qquad
+P_Z=V_ZI_Z,
+\qquad
+P_{R_s}=\frac{(V_{in}-V_Z)^2}{R_s}.
+\label{eq:e3-zener}
+\end{equation}
+
+$R_s$ must be small enough to keep $I_Z$ above the minimum knee current at the lowest input
+and largest load, and large enough that $P_Z$ is not exceeded at the highest input and
+smallest load.
+
+\subsection{Theory: the half-wave rectifier}
+
+With $v_s=V_m\sin\theta$ and an ideal diode, the load sees the positive half-cycles only.
+With a real diode, the conducting drop $V_D$ is subtracted, so replace $V_m$ by
+$V_m-V_D$ in every formula below. For a 10 V peak and a 0.7 V diode the effective peak is
+9.3 V, which is exactly what the simulation returns.
+
+\subsubsection{Definitions, one integral each}
+
+Over a full period $2\pi$ the output is $V_m\sin\theta$ for $0<\theta<\pi$ and zero
+otherwise. Then
+
+\begin{align}
+V_{DC}&=\frac{1}{2\pi}\int_0^{\pi}V_m\sin\theta\dd\theta
+=\frac{V_m}{\pi}=0.318V_m,
+\label{eq:e3-vdc}\\
+V_{RMS}&=\sqrt{\frac{1}{2\pi}\int_0^{\pi}V_m^2\sin^2\theta\dd\theta}
+=\frac{V_m}{2}=0.5V_m,
+\label{eq:e3-vrms}\\
+I_{DC}&=\frac{V_{DC}}{R_L},\qquad I_{RMS}=\frac{V_{RMS}}{R_L}.
+\end{align}
+
+From these, every remaining parameter follows:
+
+\begin{align}
+r&=\sqrt{\left(\frac{V_{RMS}}{V_{DC}}\right)^2-1}
+=\sqrt{\left(\frac{\pi}{2}\right)^2-1}=1.211,
+& FF&=\frac{V_{RMS}}{V_{DC}}=\frac{\pi}{2}=1.571,
+\label{eq:e3-rf}\\
+\eta&=\frac{P_{DC}}{P_{AC}}=\frac{V_{DC}I_{DC}}{V_{RMS}I_{RMS}}
+=\frac{(V_m/\pi)^2}{(V_m/2)^2}=\frac{4}{\pi^2}=0.406=40.6\,\%,
+& PF&=\frac{V_m}{V_{DC}}=2,
+\label{eq:e3-eta}\\
+PIV&=V_m,\qquad f_{out}=f_{in}.
+\end{align}
+
+\begin{tip}[The 0.318, 0.5, 1.21, 1.57, 2, 40.6\% chain]
+Learn the chain once: $V_{DC}=0.318V_m$, $V_{RMS}=0.5V_m$, so $FF=0.5/0.318=1.571$,
+$r=\sqrt{FF^2-1}=1.211$, $\eta=1/FF^2=1/1.571^2=0.406$, and $PF=V_m/V_{DC}=1/0.318=2$.
+Each follows from the previous, so if you forget one, rebuild it in ten seconds.
+\end{tip}
+
+\subsubsection{What each modification does}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{4.4cm}X@{}}
+\toprule
+\headtab \textbf{Change} & \textbf{Effect on the half-wave rectifier}\\
+\midrule
+Reverse the diode & Output is the negative half-cycles; $V_{DC}$ changes sign, all magnitudes unchanged.\\
+Two diodes in series & Drop becomes 1.4 V, so the peak falls from 9.3 to 8.6 V.\\
+Germanium instead of silicon & Drop 0.3 V, peak rises by 0.4 V.\\
+Larger $R_L$ & Currents fall proportionally; voltages, $r$, $FF$, $\eta$ are unchanged
+(they are ratios).\\
+Add a filter capacitor & Output holds near the peak between cycles; this is Experiment 4.\\
+Increase $V_m$ & Everything scales linearly; efficiency and form factor stay fixed.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Netlists}
+
+\begin{codebox}{PN diode forward and reverse sweep}
+* Diode I-V characteristic, D1N4002
+V1 1 0 0
+R1 1 2 1k
+D1 2 0 D1N4002
+.MODEL D1N4002 D
+* forward: .DC V1 0 1 0.01
+* reverse: .DC V1 -120 0 0.5
+.DC V1 -120 1 0.01
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{Zener diode sweep, D1N750}
+* Zener I-V characteristic
+V1 1 0 0
+R1 1 2 1k
+D1 2 0 D1N750
+.MODEL D1N750 D
+.DC V1 -60 2 0.01
+.PROBE
+.END
+\end{codebox}
+
+In Probe, add the trace \texttt{I(D1)} and set the X-axis variable to the diode voltage,
+\texttt{V(1,2)} (some PSpice versions accept \texttt{V(D1:1,D1:2)}). The current is positive
+anode-to-cathode, so the reverse characteristic appears in the third quadrant, which is
+correct and not a plotting error.
+
+\begin{codebox}{Half-wave rectifier, the reference circuit used in the report}
+* Experiment 03 - Half-wave rectifier
+VIN 1 0 SIN(0 10 50)
+D1 1 2 D1N4002
+RL 2 0 1K
+.MODEL D1N4002 D
+.TRAN 0.05MS 60MS 0 0.02MS
+.PROBE
+.END
+\end{codebox}
+
+\begin{tip}[Reading the rectifier in Probe]
+Add \texttt{V(1)} and \texttt{V(2)} on the same axis to see the 0.7 V gap at the peak. Then
+use \texttt{AVG(V(2))} and \texttt{RMS(V(2))} over a whole number of cycles in steady state
+(after the first period), and \texttt{MAX(V(2))} for the peak. PIV is read from the diode
+voltage \texttt{V(1,2)} during the blocking half-cycle; its most negative value is $-V_m$.
+\end{tip}
+
+\subsection{Verified results}
+
+\begin{verify}
+D1N4002, from the forward and reverse sweeps. The knee is the point where the curve turns
+up; the two marked points either side of it give the dynamic resistance.
+\end{verify}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}ll@{}}
+\toprule
+\headtab \textbf{Parameter} & \textbf{Simulated value}\\
+\midrule
+Knee voltage & 0.7090 V at 15.95 mA\\
+Static forward resistance $R_F$ & $0.7090/0.015953=44.44\,\Omega$\\
+Dynamic forward resistance $r_f$ & $(0.747995-0.610390)/(0.0370220-0.00182961)=3.910\,\Omega$\\
+Reverse breakdown voltage & $|V_{BR}|=100.191$ V at 15.91 mA\\
+Static reverse resistance $R_r$ & $100.191/0.0159096=6.298$ k$\Omega$\\
+Dynamic reverse resistance $r_r$ & $(0.014\,\text{V})/(0.0251\,\text{A})=0.558\,\Omega$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}ll@{}}
+\toprule
+\headtab \textbf{D1N750 Zener} & \textbf{Simulated value}\\
+\midrule
+Forward knee & 0.7730 V at 9.021 mA\\
+$R_F$ / $r_f$ & $85.69\,\Omega$ / $1.049\,\Omega$\\
+Zener breakdown $V_Z$ & 4.657 V at 8.974 mA\\
+$R_r$ / $r_z$ & $518.9\,\Omega$ / $1.653\,\Omega$\\
+Power at the highest marked point & $P_Z=4.7358\times0.0387542=0.1835$ W\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\headtab \textbf{Half-wave parameter} & \textbf{Theory} & \textbf{Simulated} & \textbf{Error (\%)}\\
+\midrule
+Peak output $V_m$ & 9.300 V & 9.31343 V & 0.144\\
+Peak current $I_m$ & 9.300 mA & 9.31343 mA & 0.144\\
+Average $V_{DC}$ & 2.960 V & 2.86413 V & 3.239\\
+Average $I_{DC}$ & 2.960 mA & 2.86413 mA & 3.239\\
+RMS $V_{RMS}$ & 4.650 V & 4.57717 V & 1.566\\
+RMS $I_{RMS}$ & 4.650 mA & 4.57717 mA & 1.566\\
+DC power $P_{DC}$ & 8.763 mW & 8.20324 mW & 6.388\\
+AC power $P_{AC}$ & 21.623 mW & 20.9505 mW & 3.110\\
+Efficiency $\eta$ & 40.53\,\% & 39.1554\,\% & 3.392\\
+Ripple factor $r$ & 1.211 & 1.24657 & 2.937\\
+Form factor $FF$ & 1.571 & 1.5981 & 1.725\\
+PIV & 10.0 V & 9.99998 V & 0.000\\
+Peak factor $PF$ & 2.000 & 2.03476 & 1.738\\
+Output frequency & 50 Hz & 50 Hz & 0.000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{trap}[Why the averages are 3\,\% off while the peak is 0.14\,\% off]
+The peak is set by the source amplitude minus one diode drop, so it is almost exact. The
+average depends on the \emph{shape} near the zero crossings, and the real diode conducts a
+little earlier and stops a little later than the ideal 0.7 V model predicts, with a
+soft exponential knee. A small change in the conduction angle moves the integral by a few
+per cent. This is the correct explanation, and it is worth saying explicitly: peak agreement
+does not imply average agreement.
+\end{trap}
+
+\subsection{Traps and the questions you will be asked}
+
+\begin{trap}[Five traps]
+\textbf{1.} Plotting \texttt{I(D1)} against time and calling it an I--V curve. You must set
+the X-axis variable to the diode voltage.
+
+\textbf{2.} Reporting $R_F$ and $r_f$ as if they should be equal. They are a chord and a
+tangent; the tangent is always the smaller in the conducting region.
+
+\textbf{3.} Using $V_m$ instead of $V_m-V_D$ in the rectifier formulas. With $V_D=0.7$ V and
+$V_m=10$ V that is a 7\,\% error before you start.
+
+\textbf{4.} Quoting the Zener breakdown as positive. It occurs at a negative voltage; report
+$|V_Z|$ and say so.
+
+\textbf{5.} Forgetting that $r$ and $\eta$ are dimensionless ratios, so they do not change
+when $R_L$ changes. Only currents and powers do.
+\end{trap}
+
+\begin{plainbox}
+\textbf{Answers to have ready.}
+\begin{itemize}
+\item \emph{Why is the knee at 0.7 V?} It is not a physical threshold; it is where the
+exponential current becomes large enough to matter on a milliampere scale. The current rises
+by a decade for every $\approx60$ mV ($nV_T\ln10$) near room temperature.
+\item \emph{Why is the dynamic resistance smaller than the static one?} The static
+resistance is the chord from the origin, dominated by the large voltage; the dynamic
+resistance is the local slope, which is steep in conduction.
+\item \emph{Why does a Zener regulate?} In breakdown the curve is nearly vertical: a large
+change in current produces a tiny change in voltage, so $r_z$ is small.
+\item \emph{Why is the half-wave efficiency only 40.6\,\%?} Half the input cycle is
+discarded, and even in the conducting half the current is a poor match to a constant DC;
+the theoretical maximum for a sinusoidal input is $4/\pi^2$.
+\item \emph{What is PIV and why does it matter?} The largest reverse voltage the diode must
+withstand, equal to $V_m$ here; choosing a diode with a lower PIV destroys it.
+\end{itemize}
+\end{plainbox}

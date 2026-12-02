@@ -1,0 +1,314 @@
+% =====================================================================
+%  EXPERIMENT 4
+% =====================================================================
+\section{Experiment 4: The full-wave bridge rectifier}
+\label{sec:exp4}
+
+\begin{snapshot}
+The bridge flips the negative half-cycle instead of discarding it. Two diodes conduct at a
+time, so the cost is two diode drops instead of one; the reward is double the DC voltage,
+double the ripple frequency, halved ripple, and twice the efficiency. Adding a capacitor then
+converts the pulsating DC into a nearly flat DC plus a small sawtooth whose size is set by
+the discharge of $C$ through $R_L$ for half a period.
+\end{snapshot}
+
+\subsection{Topology and conduction}
+
+The four diodes form a ring. The source is applied across one diagonal, the load across the
+other:
+
+\begin{center}
+\begin{circuitikz}[scale=0.95,transform shape,american voltages]
+  \draw (0,0) to[V,l_={$v_s=100\sin\omega t$},invert] (0,3.4) coordinate (P);
+  \draw (0,0) coordinate (N);
+  \draw (P) to[D*,l=$D_1$] (3.2,3.4) coordinate (A);
+  \draw (N) to[D,l_=$D_2$] (3.2,0) coordinate (B);
+  \draw (A) to[D,l=$D_3$] (6.4,3.4);
+  \draw (B) to[D*,l_=$D_4$] (6.4,0);
+  \draw (6.4,3.4) to[short] (6.4,3.4) -- (5.4,3.4);
+  \draw (A) to[R,l={$R_L=10\,\mathrm{k}\Omega$}] (3.2,0);
+  \node[right] at (6.5,3.4) {$+$};
+  \node[right] at (6.5,0.0) {$-$};
+\end{circuitikz}
+\end{center}
+
+The drawing is easier to read as a node list, which is exactly how the netlist sees it:
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lll@{}}
+\toprule
+\headtab \textbf{Half-cycle} & \textbf{Forward-biased pair} & \textbf{Path}\\
+\midrule
+$v_s>0$ (node 1 positive) & $D_1$ and $D_4$ & source $\to D_1\to$ load $\to D_4\to$ source return\\
+$v_s<0$ (node 1 negative) & $D_2$ and $D_3$ & source return $\to D_2\to$ load $\to D_3\to$ source\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Either way the load current flows in the same direction, so the output is
+$|V_m\sin\omega t|$ minus two diode drops. The output period is half the input period and the
+ripple frequency is $2f$.
+
+\begin{tip}[Why two drops and not four]
+Only the two conducting diodes are in series with the load. The other two are reverse-biased
+and carry no current, so they contribute no drop; they only have to survive the reverse
+voltage. The total drop is therefore $2V_D=1.4$ V, not $4V_D$.
+\end{tip}
+
+\subsection{Theory without the filter capacitor}
+
+The output is a full-wave rectified sine of peak $V_p=V_m-2V_D$. Averaging over a half
+period (which is one period of the output):
+
+\begin{align}
+V_{DC}&=\frac{1}{\pi}\int_0^{\pi}V_p\sin\theta\dd\theta=\frac{2V_p}{\pi}=0.637V_p,
+\label{eq:e4-vdc}\\
+V_{RMS}&=\sqrt{\frac{1}{\pi}\int_0^{\pi}V_p^2\sin^2\theta\dd\theta}=\frac{V_p}{\sqrt2}
+=0.707V_p,
+\label{eq:e4-vrms}\\
+I_{DC}&=\frac{V_{DC}}{R_L},\qquad I_{RMS}=\frac{V_{RMS}}{R_L},\qquad
+I_p=\frac{V_p}{R_L}.
+\end{align}
+
+Then
+
+\begin{equation}
+\boxed{\;\eta=\frac{P_{DC}}{P_{AC}}=\frac{V_{DC}^2}{V_{RMS}^2}
+=\frac{8}{\pi^2}=0.812=81.2\,\%,\qquad
+r=\sqrt{FF^2-1}=0.483,\qquad FF=1.111,\;}
+\label{eq:e4-eff}
+\end{equation}
+
+with $PIV=V_m$ per diode and $f_{out}=2f$. Note the pattern: full-wave efficiency is exactly
+twice the half-wave value, and the ripple factor falls from 1.211 to 0.483.
+
+\subsubsection{Where PIV $=V_m$ comes from}
+
+Take the positive half-cycle. $D_1$ and $D_4$ conduct and are effectively short circuits.
+$D_2$ has its cathode at the positive output node and its anode at the negative source
+terminal, so it sees the whole source voltage in reverse. Its worst case is the source peak,
+$V_m$. $D_3$ sees the same. So each diode must be rated above $V_m$, not above $2V_m$.
+
+\subsection{Theory with the filter capacitor}
+
+The capacitor is charged to $V_p$ at each output peak and discharges through $R_L$ until the
+next peak, half an output period later, $\Delta t=1/(2f)$. For small ripple the discharge is
+almost linear, so the charge lost is $\Delta Q=I_L\Delta t$ and
+
+\begin{equation}
+\boxed{\;V_{r(pp)}=\frac{\Delta Q}{C}=\frac{I_L}{2fC}
+\approx\frac{V_{DC}}{2fCR_L}.\;}
+\label{eq:e4-ripple}
+\end{equation}
+
+The output therefore sits at
+
+\begin{equation}
+V_{DC}\approx V_p-\frac{V_{r(pp)}}{2},
+\label{eq:e4-vdcf}
+\end{equation}
+
+and, taking the ripple as a triangular wave of peak-to-peak $V_{r(pp)}$, its RMS value is
+$V_{r(pp)}/(2\sqrt3)$. Hence
+
+\begin{equation}
+\boxed{\;r=\frac{V_{r(rms)}}{V_{DC}}
+=\frac{V_{r(pp)}}{2\sqrt3\,V_{DC}}
+\approx\frac{1}{4\sqrt3\,fR_LC}.\;}
+\label{eq:e4-rf}
+\end{equation}
+
+The last form is the designer's formula: \emph{the percentage ripple is inversely
+proportional to $C$ and to $R_L$, and inversely proportional to frequency}. Doubling $C$
+halves the ripple. That single sentence answers task 4.
+
+\begin{trap}[The small-ripple assumption, stated as a condition]
+Equations~\eqref{eq:e4-ripple} to~\eqref{eq:e4-rf} assume the capacitor discharges only a
+little, which requires $R_LC\gg T/2=1/(2f)$. Our numbers: $R_LC=10^4\cdot100\times10^{-6}=1$ s
+against $T/2=10$ ms, a ratio of 100, so the assumption is excellent. For
+$C=50\,\mu$F the ratio is still 50. If $R_LC$ were comparable to $T/2$, the ripple would be
+large, the discharge exponential rather than linear, and the formula would overestimate
+$V_{DC}$.
+\end{trap}
+
+\subsection{Netlists}
+
+\begin{codebox}{Bridge without filter capacitor}
+* Full-Wave Bridge Rectifier without Filter Capacitor
+V1 1 0 SIN(0 100 50)
+D1 1 2 D1N4002
+D2 0 2 D1N4002
+D3 3 1 D1N4002
+D4 3 0 D1N4002
+R1 2 3 10k
+.MODEL D1N4002 D
+.TRAN 10US 100MS
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{Bridge with 100 $\mu$F, and with the modified 50 $\mu$F}
+* Full-Wave Bridge Rectifier with Filter Capacitor
+V1 1 0 SIN(0 100 50)
+D1 1 2 D1N4002
+D2 0 2 D1N4002
+D3 3 1 D1N4002
+D4 3 0 D1N4002
+C1 2 3 100U
+R1 2 3 10k
+.MODEL D1N4002 D
+.TRAN 10US 300MS
+.PROBE
+.END
+
+* Task 4: change only the capacitor
+C1 2 3 50U
+\end{codebox}
+
+\begin{trap}[The load floats, so do not probe V(2)]
+Node 2 is the positive output and node 3 is the negative output; neither is ground. The load
+voltage is \texttt{V(2,3)} (in Schematics, \texttt{V(R1:1,R1:2)}). Probing \texttt{V(2)}
+gives the positive rail with respect to ground, which in this topology is half the output
+plus a diode drop and looks plausible enough to fool you.
+\end{trap}
+
+\subsection{Verified results}
+
+\begin{verify}
+$V_m=100$ V, $f=50$ Hz, $R_L=10$ k$\Omega$, two 0.7 V drops. Theory uses $V_D=0.7$ V; the
+full 1N4002 model gives a slightly smaller effective drop, 1.382 V measured instead of
+1.400 V.
+\end{verify}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\headtab \textbf{Without capacitor} & \textbf{Theory} & \textbf{Simulated} & \textbf{Error (\%)}\\
+\midrule
+Peak input $V_m$ & 100.0 V & 100.0 V & 0.00\\
+Total diode drop $2V_D$ & 1.400 V & 1.382 V & 1.29\\
+Peak output $V_p$ & 98.60 V & 98.62 V & 0.02\\
+Peak current $I_p$ & 9.860 mA & 9.862 mA & 0.02\\
+$V_{DC}=2V_p/\pi$ & 62.77 V & 62.36 V & 0.65\\
+$I_{DC}$ & 6.277 mA & 6.236 mA & 0.65\\
+$V_{RMS}=V_p/\sqrt2$ & 69.73 V & 69.50 V & 0.32\\
+$I_{RMS}$ & 6.972 mA & 6.950 mA & 0.32\\
+$P_{DC}=I_{DC}^2R_L$ & 394.02 mW & 388.90 mW & 1.30\\
+$P_{AC}=I_{RMS}^2R_L$ & 486.10 mW & 483.03 mW & 0.63\\
+$\eta=8/\pi^2$ & 81.06\,\% & 80.51\,\% & 0.67\\
+$FF$ & 1.111 & 1.114 & 0.34\\
+$r$ & 0.483 & 0.492 & 1.77\\
+PIV & 100 V & 99.31 V & 0.69\\
+$f_{out}=2f$ & 100 Hz & 100.01 Hz & 0.01\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\headtab \textbf{With $C=100\,\mu$F} & \textbf{Theory} & \textbf{Simulated} & \textbf{Error (\%)}\\
+\midrule
+Peak capacitor voltage & 98.60 V & 98.44 V & 0.16\\
+Ripple frequency $2f$ & 100 Hz & 99.98 Hz & 0.02\\
+$V_{r(pp)}=I_L/2fC$ & 0.986 V & 0.9086 V & 7.85\\
+$V_{r(rms)}=V_{r(pp)}/2\sqrt3$ & 0.2846 V & 0.2623 V & 7.85\\
+$V_{DC}=V_p-V_r/2$ & 98.11 V & 97.99 V & 0.12\\
+$I_L$ & 9.811 mA & 9.799 mA & 0.12\\
+$r=V_{r(rms)}/V_{DC}$ & 0.00290 & 0.00268 & 7.63\\
+$\%r$ & 0.290\,\% & 0.268\,\% & 7.63\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\headtab \textbf{Task 4: effect of halving $C$} & \textbf{$C=100\,\mu$F} & \textbf{$C=50\,\mu$F}\\
+\midrule
+Discharge time constant $R_LC$ & 1 s & 0.5 s\\
+Simulated output peak & 98.44 V & 98.50 V\\
+Theoretical $V_{r(pp)}$ & 0.986 V & 1.972 V\\
+Simulated $V_{r(pp)}$ & 0.9086 V & 1.7864 V\\
+Theoretical $V_{DC}$ & 98.11 V & 97.61 V\\
+Simulated $V_{DC}$ & 97.99 V & 97.63 V\\
+Simulated $V_{r(rms)}$ & 0.2623 V & 0.5157 V\\
+Theoretical ripple factor & 0.290\,\% & 0.583\,\%\\
+Simulated ripple factor & 0.27\,\% & 0.53\,\%\\
+Ripple frequency & 100 Hz & 100 Hz\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{trap}[The 8\,\% ripple error is not a mistake]
+The measured $V_{r(pp)}$ is consistently about 8\,\% below $I_L/2fC$ because the capacitor is
+recharged over a finite conduction angle rather than instantaneously, and because $I_L$ is
+slightly smaller than the peak-based estimate used in the formula. Note also that the
+\emph{ratio} of the two ripples is 1.7864/0.9086 $=1.966$, almost exactly the factor of 2
+that $V_{r(pp)}\propto1/C$ predicts. When an examiner asks whether the theory is confirmed,
+the scale factor and the ratio are separate questions; answer both.
+\end{trap}
+
+\subsection{Half-wave against full-wave, in one table}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Half-wave} & \textbf{Full-wave bridge}\\
+\midrule
+$V_{DC}$ & $0.318(V_m-V_D)$ & $0.637(V_m-2V_D)$\\
+$V_{RMS}$ & $0.500(V_m-V_D)$ & $0.707(V_m-2V_D)$\\
+Ripple factor $r$ & 1.211 & 0.483\\
+Form factor $FF$ & 1.571 & 1.111\\
+Maximum efficiency & 40.6\,\% & 81.2\,\%\\
+Peak factor $PF$ & 2 & 1.414\\
+PIV per diode & $V_m$ & $V_m$\\
+Output frequency & $f$ & $2f$\\
+Diodes required & 1 & 4 (2 conducting at a time)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Traps and the questions you will be asked}
+
+\begin{trap}[Six traps]
+\textbf{1.} Using one diode drop instead of two. Every full-wave formula carries $2V_D$.
+
+\textbf{2.} Probing \texttt{V(2)} as the output. The load floats between nodes 2 and 3.
+
+\textbf{3.} Forgetting that $V_{DC}$ with a capacitor is \emph{below} $V_p$ by half the
+ripple; using $V_p$ directly overestimates the DC level.
+
+\textbf{4.} Using $f$ instead of $2f$ in the ripple formula. The capacitor is recharged every
+half period of the input, so the discharge time is $1/(2f)$.
+
+\textbf{5.} Thinking the peak changes when $C$ changes. The peak is set by the source and the
+diode drops; only the valley moves.
+
+\textbf{6.} Quoting the efficiency formula with a capacitor. $\eta=8/\pi^2$ is the
+\emph{unfiltered} result. With a capacitor the conduction angle narrows, the RMS current
+through the diodes rises, and the simple ratio no longer applies.
+\end{trap}
+
+\begin{plainbox}
+\textbf{Answers to have ready.}
+\begin{itemize}
+\item \emph{Why is the ripple frequency doubled?} Because both half-cycles produce a hump, so
+there are two humps per input period.
+\item \emph{Why does the capacitor reduce ripple but not the peak?} It stores energy between
+peaks; the peak is still fixed by the source and the conducting diodes.
+\item \emph{What limits how large $C$ can be?} Inrush current. A large capacitor looks like a
+short circuit at switch-on, and the diodes must survive the surge; it also draws a narrow,
+tall current pulse each cycle.
+\item \emph{Why is the bridge preferred over the centre-tapped rectifier?} For the same
+output it needs only half the transformer secondary voltage, and the diodes are rated at
+$V_m$ rather than $2V_m$, at the cost of two diode drops.
+\item \emph{What is the PIV of the bridge?} $V_m$, not $2V_m$, because only one diode of the
+pair is reverse-biased at a time and it sees the source, not the doubled output.
+\end{itemize}
+\end{plainbox}

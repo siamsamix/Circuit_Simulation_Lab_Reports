@@ -1,0 +1,338 @@
+% =====================================================================
+%  EXPERIMENT 7
+% =====================================================================
+\section{Experiment 7: BJT characteristics in CB, CE and CC}
+\label{sec:exp7}
+
+\begin{snapshot}
+A BJT is two junctions sharing a base. The \textbf{input characteristic} is just the
+forward-biased emitter junction drawn as a diode curve; the \textbf{output characteristic}
+is a family of nearly horizontal lines whose spacing is set by the third terminal's current.
+Three configurations are three ways of choosing which terminal is common, and each choice
+trades current gain against input resistance. One relation, $I_E=I_C+I_B$, generates every
+gain formula in the experiment.
+\end{snapshot}
+
+\subsection{Device, regions and the current relation}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{2.6cm}L{3.0cm}X@{}}
+\toprule
+\headtab \textbf{Region} & \textbf{Junctions} & \textbf{What the characteristics show}\\
+\midrule
+Cut-off & both reverse & $I_C\approx0$, output curves sit on the axis\\
+Active & BE forward, BC reverse & flat output lines, $I_C=\beta I_B$, the amplifier region\\
+Saturation & both forward & output curves collapse toward the origin, $V_{CE}\approx0.2$ V\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+KCL at the transistor, with all currents defined positive into the device (NPN):
+
+\begin{equation}
+\boxed{\;I_E=I_C+I_B\;}
+\label{eq:e7-kcl}
+\end{equation}
+
+from which the three gains follow by differentiation at constant voltage:
+
+\begin{equation}
+\boxed{\;\alpha=\frac{\Delta I_C}{\Delta I_E},\qquad
+\beta=\frac{\Delta I_C}{\Delta I_B},\qquad
+\gamma=\frac{\Delta I_E}{\Delta I_B}=1+\beta,\qquad
+\alpha=\frac{\beta}{1+\beta},\qquad
+\beta=\frac{\alpha}{1-\alpha}.\;}
+\label{eq:e7-gains}
+\end{equation}
+
+The algebra is one line: divide $I_E=I_C+I_B$ by $I_C$ to get $1/\alpha=1+1/\beta$, which
+rearranges to $\alpha=\beta/(1+\beta)$. Because $\beta$ is large, $\alpha$ is just below
+unity (0.99 in our measurements), which is why a CB stage has a current gain slightly less
+than one but still delivers power gain through its voltage gain.
+
+\begin{tip}[Sanity checks that catch arithmetic slips]
+$\alpha<1$ always; $\gamma=\beta+1$ always (so $\gamma$ and $\beta$ must differ by exactly
+one at the same bias point); and $\alpha\beta=\beta-\alpha$, which is a quick check on any
+computed pair. If your $\gamma$ is 174 and your $\beta$ is 174, you have used the same
+current increment for both and skipped the base current.
+\end{tip}
+
+\subsection{The four characteristics, and what sets the family}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{2.2cm}L{2.9cm}L{3.2cm}X@{}}
+\toprule
+\headtab \textbf{Config.} & \textbf{Input plot} & \textbf{Family parameter} & \textbf{Shape and extraction}\\
+\midrule
+CB & $I_E$ vs $V_{EB}$ & $V_{CB}=5,25,45$ V & diode curve shifted a few mV by Early effect;
+slope gives $r_{in}=\Delta V_{EB}/\Delta I_E\approx r_e$\\
+CE & $I_B$ vs $V_{BE}$ & $V_{CE}=0.1,1,5$ V & same diode shape at microampere level; almost
+independent of $V_{CE}$ above 0.3 V; $r_{in}=\Delta V_{BE}/\Delta I_B\approx\beta r_e$\\
+CC & $I_B$ vs $V_{BC}$ & $V_{CE}=1\ldots5$ V & like CE but with the collector grounded and the
+emitter driven; $r_{in}=\Delta V_{BC}/\Delta I_B$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{2.2cm}L{2.9cm}L{3.2cm}X@{}}
+\toprule
+\headtab \textbf{Config.} & \textbf{Output plot} & \textbf{Family parameter} & \textbf{Shape and extraction}\\
+\midrule
+CB & $I_C$ vs $V_{CB}$ & $I_E=0,1,\ldots,4$ mA & very flat, $I_C=\alpha I_E$; slope gives
+$r_{out}=\Delta V_{CB}/\Delta I_C$ in the megohm range\\
+CE & $I_C$ vs $V_{CE}$ & $I_B=0,14,\ldots,73\,\mu$A & flat with a slight Early slope;
+$I_C=\beta I_B$; $r_{out}=\Delta V_{CE}/\Delta I_C\approx V_A/I_C$\\
+CC & $I_E$ vs $V_{EC}$ & $I_B=0,14,\ldots,74\,\mu$A & like CE with the axes relabelled;
+$r_{out}=\Delta V_{EC}/\Delta I_E$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}[Why the CE input curves are almost one line]
+$I_B$ is set by the base-emitter junction, which knows nothing about $V_{CE}$ once the
+collector is above about 0.3 V. Drawing a family at $V_{CE}=0.1$ and $5$ V shows two curves
+only near the origin; at 5 V and 20 V they would lie on top of each other. If an examiner
+asks why the manual shows several curves, the honest answer is that the family demonstrates
+the Early effect, and the separation is at most a few per cent.
+\end{trap}
+
+\subsection{Small-signal parameters, and how they predict the measurements}
+
+The hybrid-$\pi$ model links the DC readings to the small-signal resistances:
+
+\begin{equation}
+\boxed{\;g_m=\frac{I_C}{V_T},\qquad r_\pi=\frac{\beta}{g_m}=\frac{\beta V_T}{I_C},\qquad
+r_e=\frac{V_T}{I_E}\approx\frac{26\ \text{mV}}{I_E},\qquad
+r_o=\frac{V_A+V_{CE}}{I_C}\approx\frac{V_A}{I_C}.\;}
+\label{eq:e7-ss}
+\end{equation}
+
+The three input resistances then follow from the topology:
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\headtab & \textbf{CB} & \textbf{CE} & \textbf{CC}\\
+\midrule
+$R_{in}$ & $\approx r_e$ (a few ohms) & $\approx\beta r_e=r_\pi$ (hundreds of ohms) & $\approx r_\pi+\beta R_E$ (high)\\
+$R_{out}$ & $\approx r_o(1+g_mR_B)$ (very high) & $\approx r_o$ (tens of k$\Omega$) & $\approx r_e+\dfrac{R_B}{\beta}$ (low)\\
+Current gain & $\alpha\lesssim1$ & $\beta$ (large) & $\gamma=\beta+1$ (largest)\\
+Voltage gain & high, non-inverting & high, \emph{inverting} & $\lesssim1$, non-inverting\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tip}[The check that proves you understand the numbers]
+Our NPN CE output resistance was measured as 8.80 k$\Omega$ at $I_C\approx8.9$ mA. The model
+card has $V_{AF}=74.03$ V, so $r_o\approx74.03/8.9\,\text{mA}=8.3$ k$\Omega$. The two agree
+within 6\,\%, which is the correct way to answer ``verify the measured value against theory''
+when the theory is a model parameter rather than a textbook constant. The same check on the
+PNP gives $18.7/10.47\,\text{mA}=1.79$ k$\Omega$ against a measured 2.19 k$\Omega$.
+\end{tip}
+
+\subsection{Netlists}
+
+\begin{codebox}{CB input and output characteristics, NPN}
+* CB input: IE vs VEB, family VCB = 5, 25, 45 V
+VEE 0 ne 0
+RE ne e 1k
+Q1 c 0 e Q2N3904
+VCC nc 0 5
+RC nc c 0.1
+.DC VEE 0 5.3 0.001 VCC 5 45 20
+.PROBE
+.END
+
+* CB output: IC vs VCB, family IE set by VEE
+VCC nc 0 0
+RC nc c 100
+Q1 c 0 e Q2N3904
+RE ne e 1k
+VEE 0 ne 0
+.DC VCC -2 12 0.02 VEE 0 5 1
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{CE input and output characteristics, NPN}
+* CE input: IB vs VBE, family VCE
+VBB nb 0 0
+RB nb b 10k
+Q1 c b 0 Q2N3904
+VCC nc 0 5
+RC nc c 0.1
+.DC VBB 0 2 0.001 VCC 1 5 4
+.PROBE
+.END
+
+* CE output: IC vs VCE, family IB set by VBB through 100k
+VBB nb 0 0
+RB nb b 100k
+Q1 c b 0 Q2N3904
+VCC nc 0 0
+RC nc c 10
+.DC VCC 0 10.4 0.01 VBB 0 8 2
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{CC input and output characteristics, NPN}
+* CC input: base driven, collector grounded, emitter supply stepped
+VEE 0 ne 0
+RE ne e 0.1
+Q1 0 b e Q2N3904
+VBB nb 0 0
+RB nb b 22k
+.DC VBB -6 3 0.01 VEE 1 5 1
+.PROBE
+.END
+
+* CC output: IE vs VEC, family IB; 1MEG holds IB nearly constant
+VEE 0 ne 0
+RE ne e 1
+Q1 0 b e Q2N3904
+VBB nb 0 0
+RB nb b 1Meg
+.DC VEE -0.2 5.2 0.025 VBB -6 74 20
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{Model cards used}
+.MODEL Q2N3904 NPN(IS=6.734F XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259
++ ISE=6.734F IKF=.06678 XTB=1.5 BR=.7371 NC=2 ISC=0 IKR=0 RC=1
++ CJC=3.638P MJC=.3085 VJC=.75 FC=.5 CJE=4.493P MJE=.2593 VJE=.75
++ TR=239.5N TF=301.2P ITF=.4 VTF=4 XTF=2 RB=10)
+.MODEL Q2N3906 PNP(IS=1.41F XTI=3 EG=1.11 VAF=18.7 BF=180.7 NE=1.5
++ ISE=0 IKF=.06678 XTB=1.5 BR=1 NC=2 ISC=0 IKR=0 RC=1
++ CJC=9.728P MJC=.5776 VJC=.75 FC=.5 CJE=13.3P MJE=.4267 VJE=.75
++ TR=179.3N TF=301.2P ITF=.4 VTF=4 XTF=2 RB=10)
+\end{codebox}
+
+\begin{trap}[PNP: reverse everything, then use magnitudes]
+For a PNP, all supplies are negative with respect to the emitter, all currents flow out of
+the device, and the characteristic axes become $I_E$ vs $V_{EB}$ and $I_C$ vs $V_{EC}$ with
+negative numbers. Do not re-derive the formulas: use the same equations with magnitudes, and
+state that the signs are reversed. The commonest error is a PNP netlist with the emitter tied
+to ground and a positive collector supply, which reverse-biases the device and produces a
+flat zero-current plot.
+\end{trap}
+
+\subsection{Verified results}
+
+\begin{verify}
+Read from the simulated families at the marked steps. All gains are differential, taken
+between adjacent traces, which is why they differ slightly from the model's ideal $B_F$.
+\end{verify}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\headtab \textbf{Parameter} & \textbf{CB} & \textbf{CE} & \textbf{CC}\\
+\midrule
+NPN current gain & $\alpha=0.9944$ & $\beta=174.0$ & $\gamma=173.8$\\
+NPN input resistance & $7.242\,\Omega$ & $708.5\,\Omega$ & $645.4\,\Omega$\\
+NPN output resistance & $1.62$ M$\Omega$ & $8.801$ k$\Omega$ & $3.418$ k$\Omega$\\
+\midrule
+PNP current gain & $\alpha=0.9953$ & $\beta=188.0$ & $\gamma=185.5$\\
+PNP input resistance & $7.201\,\Omega$ & $631.0\,\Omega$ & $575.3\,\Omega$\\
+PNP output resistance & $0.584$ M$\Omega$ & $2.190$ k$\Omega$ & $1.499$ k$\Omega$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\headtab \textbf{Reading used} & \textbf{Step} & \textbf{NPN} & \textbf{PNP}\\
+\midrule
+CB, $I_E$ & 4 to 5 V & 3.3042 to 4.2970 mA & 3.2688 to 4.2617 mA\\
+CB, $I_C$ & 4 to 5 V & 3.2838 to 4.2710 mA & 3.2542 to 4.2424 mA\\
+CB, $V_{EB}$ & 4 to 5 V & 695.78 to 702.97 mV & 731.15 to 738.30 mV\\
+CE, $I_B$ & 4 to 6 V & 32.90 to 52.76 $\mu$A & 32.48 to 52.36 $\mu$A\\
+CE, $I_C$ & 4 to 6 V & 5.4403 to 8.8968 mA & 6.7351 to 10.4717 mA\\
+CE, $V_{BE}$ & 4 to 6 V & 709.95 to 724.02 mV & 751.89 to 764.43 mV\\
+CC, $I_B$ & 34 to 54 V & 38.29 to 58.27 $\mu$A & 38.24 to 58.23 $\mu$A\\
+CC, $I_E$ & 34 to 54 V & 6.4236 to 9.8973 mA & 7.8827 to 11.5897 mA\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{plainbox}
+\textbf{Why the measured $\beta$ is 174 when the model says $B_F=416.4$.} $B_F$ is the
+\emph{maximum} ideal gain. The Q2N3904 card sets $I_{SE}=I_S$ with $N_E=1.259$, which adds a
+recombination component to the base current at low and moderate currents; the 2N3904
+datasheet's own $h_{FE}$ range at 10 mA is roughly 100 to 300, so 174 is a normal device, not
+a failed simulation. The PNP card has $I_{SE}=0$, so its measured 188 sits close to its
+$B_F=180.7$. This is the single best ``explain the discrepancy'' answer in the experiment.
+\end{plainbox}
+
+\subsection{Comparing the three configurations}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{2.2cm}L{2.4cm}L{2.4cm}L{2.2cm}X@{}}
+\toprule
+\headtab & \textbf{CB} & \textbf{CE} & \textbf{CC} & \textbf{Typical use}\\
+\midrule
+Current gain $A_i$ & $\alpha\approx1$ & $\beta$, large & $\gamma=\beta+1$ & CE for gain, CC for buffering\\
+Voltage gain $A_v$ & high & high, inverting & $\approx1$ & CB at high frequency, CC as emitter follower\\
+$R_{in}$ & very low ($\approx r_e$) & medium ($\approx\beta r_e$) & high & CB for 50 $\Omega$ systems, CC for high-impedance sources\\
+$R_{out}$ & very high & high ($\approx r_o$) & very low & CC drives a load without loading the source\\
+Phase shift & $0^\circ$ & $180^\circ$ & $0^\circ$ & CE inverts, the other two do not\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}[Six traps]
+\textbf{1.} Using $I_C/I_E$ from the same point and calling it $\alpha$, then using
+$I_C/I_B$ from different bias points for $\beta$; the gains are differential and must come
+from the \emph{same} pair of traces. Our $\beta$ and $\gamma$ differ by 0.2 instead of exactly
+1 because they were read at slightly different base currents; say so rather than fudging.
+
+\textbf{2.} Mixing microamperes and milliamperes. In $\beta=\Delta I_C/\Delta I_B$ the
+numerator is in mA and the denominator in $\mu$A; multiply the denominator by $10^{-3}$.
+
+\textbf{3.} Reading the input resistance as $V_{BE}/I_B$ at one point (a static chord)
+instead of $\Delta V_{BE}/\Delta I_B$ (the slope). Both are legitimate but they are different
+numbers; the lab asks for the slope.
+
+\textbf{4.} Forgetting that the output resistance is measured at \emph{constant input
+current}, so you move along one trace, not between traces.
+
+\textbf{5.} Calling the saturation region ``the region where the transistor saturates at high
+current''. Saturation means both junctions forward, $V_{CE}$ small, and it is at the
+\emph{left} of the output family.
+
+\textbf{6.} Reversing collector and emitter in the netlist. The card order is
+\texttt{Q name C B E model} for both NPN and PNP.
+\end{trap}
+
+\begin{plainbox}
+\textbf{Answers to have ready.}
+\begin{itemize}
+\item \emph{Why is $R_{in}$ of CB so low?} The input is the forward-biased emitter junction
+seen from the emitter, whose dynamic resistance is $r_e=V_T/I_E$, a few ohms. In CE the same
+junction is seen through the base, and the base current is $\beta$ times smaller, so the
+resistance is $\beta$ times larger.
+\item \emph{Why is $R_{out}$ of CB so high?} The collector current is almost independent of
+$V_{CB}$; a small slope means a large $\Delta V/\Delta I$. Feedback through the base raises it
+further, by roughly $1+g_mR_B$.
+\item \emph{Which configuration is the best amplifier and why?} CE: it is the only one with
+both current gain $\beta$ and a large voltage gain, at the cost of a medium input resistance
+and inversion.
+\item \emph{What is the Early effect?} Base-width modulation by $V_{CB}$, which makes the
+output curves slope upward; extrapolating them backwards meets the voltage axis at $-V_A$,
+and $r_o=V_A/I_C$.
+\item \emph{Why does the CC stage follow the emitter?} The output is taken at the emitter,
+which sits one $V_{BE}$ below the base; the stage has unity voltage gain, high input
+resistance and low output resistance, so it buffers.
+\end{itemize}
+\end{plainbox}

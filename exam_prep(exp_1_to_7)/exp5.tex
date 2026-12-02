@@ -1,0 +1,307 @@
+% =====================================================================
+%  EXPERIMENT 5
+% =====================================================================
+\section{Experiment 5: Diode clipping circuits}
+\label{sec:exp5}
+
+\begin{snapshot}
+A clipper removes part of a waveform and replaces it with a flat level. There are only two
+topologies: the diode \textbf{in series} with the load (it disconnects the signal, so the
+output falls to the reference level) or \textbf{in shunt} across the load (it shorts the
+signal, so the output pins at a diode-drop level). Every one of the sixteen configurations is
+one of those two, with the diode flipped and a battery moved. Do not memorise sixteen
+pictures; learn one four-step recipe and apply it.
+\end{snapshot}
+
+\subsection{Series against shunt: the physical difference}
+
+\begin{center}
+\begin{circuitikz}[scale=0.85,transform shape,american voltages]
+  % series
+  \draw (0,0) to[sV,l=$v_i$] (0,2.6)
+        to[D,l=$D$] (2.6,2.6) coordinate (S)
+        to[R,l_=$R_L$] (2.6,0) -- (0,0);
+  \draw (S) to[short,*-o] (3.7,2.6) node[right]{$v_o$};
+  \node at (1.3,-0.55) {\small series clipper};
+  % shunt
+  \begin{scope}[xshift=6.2cm]
+  \draw (0,0) to[sV,l=$v_i$] (0,2.6)
+        to[R,l=$R$] (2.6,2.6) coordinate (T)
+        to[short] (3.6,2.6);
+  \draw (T) to[D,l=$D$] (2.6,0) -- (0,0);
+  \draw (T) to[short,*-o] (4.4,2.6) node[right]{$v_o$};
+  \node at (1.6,-0.55) {\small shunt (parallel) clipper};
+  \end{scope}
+\end{circuitikz}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{2.3cm}L{5.2cm}X@{}}
+\toprule
+\headtab & \textbf{Diode OFF} & \textbf{Diode ON}\\
+\midrule
+Series & No current, so no drop across $R_L$: the output sits at whatever DC level the load
+return provides ($0$ or $\pm V_B$). The signal is \emph{disconnected}. &
+The diode is a 0.7 V battery: the output follows the input, offset by one diode drop.
+The signal is \emph{passed}, slightly shifted.\\
+Shunt & The branch is open, no current is diverted: the output follows the input through the
+series $R$ with \emph{no} drop (zero current). &
+The branch is a 0.7 V battery to the reference node: the output is \emph{pinned} at the
+level set by the branch, and the excess input appears across $R$.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[The single sentence that decides the family]
+In a series clipper the clipped part of the waveform is replaced by a \textbf{DC reference};
+in a shunt clipper it is replaced by a \textbf{diode drop}. If the flat part of the output
+is at 0 V or at $\pm V_B$, it is series. If the flat part is at $\pm0.7$ V or $\pm(V_B\pm0.7)$,
+it is shunt.
+\end{tip}
+
+\subsection{The four-step recipe (use this in the exam)}
+
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=3.6em,itemsep=2pt]
+\item \textbf{Mark the diode's anode and cathode} on the diagram. Current can flow only
+      anode $\to$ cathode.
+\item \textbf{Find the condition for conduction} by writing the voltage across the diode in
+      terms of the output and the branch reference:
+      \begin{itemize}
+      \item shunt, anode at output: conducts when $v_o>V_{\text{ref}}+V_D$;
+      \item shunt, cathode at output: conducts when $v_o<V_{\text{ref}}-V_D$;
+      \item series: conducts when the input drives current in the anode-to-cathode direction.
+      \end{itemize}
+\item \textbf{Replace the diode by open or by a 0.7 V source} according to that condition,
+      and solve the resulting linear circuit for $v_o$. In the shunt case the ON level is a
+      constant; in the series case the OFF level is a constant.
+\item \textbf{Check continuity at the transition}: the two expressions must meet at the
+      threshold. If they do not, you have the polarity wrong.
+\end{enumerate}
+
+\subsection{The twelve single clippers, with $V_m=12$ V, $V_B=4$ V, $V_D=0.7$ V}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\headtab \textbf{No.} & \textbf{Configuration} & \textbf{Positive extreme} & \textbf{Negative extreme}\\
+\midrule
+1 & Series positive, no bias & $0$ & $V_D-V_m=-11.3$ V\\
+2 & Series positive, $+V_B$ & $+V_B=+4$ V & $V_D-V_m=-11.3$ V\\
+3 & Series positive, $-V_B$ & $-V_B=-4$ V & $V_D-V_m=-11.3$ V\\
+4 & Series negative, no bias & $V_m-V_D=+11.3$ V & $0$\\
+5 & Series negative, $+V_B$ & $V_m-V_D=+11.3$ V & $+V_B=+4$ V\\
+6 & Series negative, $-V_B$ & $V_m-V_D=+11.3$ V & $-V_B=-4$ V\\
+\midrule
+7 & Shunt positive, no bias & $+V_D=+0.7$ V & $-V_m=-12$ V\\
+8 & Shunt positive, $+V_B$ & $V_B+V_D=+4.7$ V & $-V_m=-12$ V\\
+9 & Shunt positive, $-V_B$ & $-V_B+V_D=-3.3$ V & $-V_m=-12$ V\\
+10 & Shunt negative, no bias & $+V_m=+12$ V & $-V_D=-0.7$ V\\
+11 & Shunt negative, $+V_B$ & $+V_m=+12$ V & $V_B-V_D=+3.3$ V\\
+12 & Shunt negative, $-V_B$ & $+V_m=+12$ V & $-V_B-V_D=-4.7$ V\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Read rows 9, 11 and 12 carefully, because they are the ones that look wrong and are not:
+a ``positive'' clipper with a negative bias can pin the top of the waveform below zero
+(row 9: the output never exceeds $-3.3$ V), and a ``negative'' clipper with a positive bias
+can pin the bottom above zero (row 11: the output never falls below $+3.3$ V). The sign comes
+from the battery, not from the name of the circuit.
+
+\begin{trap}[Sign convention, the number-one source of lost marks]
+Write the battery polarity next to the diode before you write any formula. For a shunt
+branch, the clamp level is
+\[
+v_{\text{clamp}}=V_{\text{branch}}+V_D \quad(\text{anode at output}),
+\qquad
+v_{\text{clamp}}=V_{\text{branch}}-V_D \quad(\text{cathode at output}),
+\]
+where $V_{\text{branch}}$ is the DC potential at the far end of the diode branch. If your
+answer disagrees with a memorised table, trust the derivation and state the convention.
+\end{trap}
+
+\subsection{Dual (two-level) clippers}
+
+A dual clipper has two branches, one for each polarity, so both extremes are limited.
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}L{4.2cm}L{4.4cm}X@{}}
+\toprule
+\headtab \textbf{Circuit} & \textbf{Positive level} & \textbf{Negative level}\\
+\midrule
+Dual parallel, unbiased & $+V_D=+0.7$ V & $-V_D=-0.7$ V\\
+Dual parallel, two biases $V_{B1},V_{B2}$ & $V_{B1}+V_D$ & $-(V_{B2}+V_D)$\\
+Dual series, unbiased & $0$ & $0$ (both diodes block in turn)\\
+Dual series, two biases & $+V_3$ (bias of the conducting branch) & $V_D-V_2$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+In our dual-series circuit the positive level was set by a 48 V source and the negative by a
+28 V source, giving $+48$ V and $0.7-28=-27.3$ V; the measured values were $+48.44$ V and
+$-27.73$ V, errors of 0.91\,\% and 1.56\,\%. The dual-parallel circuit with two 3 V sources
+clipped at $\pm3.7$ V and measured $\pm3.68$ V, errors of 0.5\,\%.
+
+\begin{tip}[Beyond the lab: the back-to-back Zener clipper]
+Two Zeners in series, opposing, across the output clip at $\pm(V_Z+V_D)$. This is the standard
+way to make a precise amplitude limiter, and it appears in viva questions even though the lab
+used batteries. If $V_Z=5.1$ V and $V_D=0.7$ V, the output is limited to $\pm5.8$ V. One Zener
+alone, with a series resistor, clips one side at $V_Z$ and the other at $-V_D$; that
+asymmetry is the giveaway that only one Zener is present.
+\end{tip}
+
+\subsection{Netlists}
+
+The fourteen files are one pattern with four variations: diode direction, bias presence,
+bias sign, and whether the diode is in series or shunt. Four representative cards:
+
+\begin{codebox}{Shunt positive clipper, unbiased and biased}
+* Unbiased: clamps at +0.7 V
+V1 1 0 SIN(0 12 250)
+R1 1 2 1k
+D1 2 0 D1N4002
+.TRAN 10u 80m
+.PROBE
+.END
+
+* With positive bias VB: clamps at VB + 0.7
+V1 1 0 SIN(0 12 250)
+R1 1 2 1k
+D1 2 3 D1N4002
+V2 3 0 4
+.TRAN 10u 80m
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{Shunt negative clipper, unbiased and biased}
+* Unbiased: clamps at -0.7 V
+V1 1 0 SIN(0 12 250)
+R1 1 2 1k
+D1 0 2 D1N4002
+.TRAN 10u 80m
+.PROBE
+.END
+
+* With positive bias: the output cannot fall below VB - 0.7
+V1 1 0 SIN(0 12 250)
+R1 1 2 1k
+D1 3 2 D1N4002
+V2 3 0 4
+.TRAN 10u 80m
+.PROBE
+.END
+\end{codebox}
+
+\begin{codebox}{Series positive clipper, unbiased and biased}
+* Unbiased: positive half replaced by 0 V
+V1 1 0 SIN(0 12 250)
+D1 2 1 D1N4002
+RL 2 0 1k
+.TRAN 10u 80m
+.PROBE
+.END
+
+* With bias VB in the load return: positive half rests at VB
+V1 1 0 SIN(0 12 250)
+D1 2 1 D1N4002
+RL 2 3 1k
+V2 3 0 4
+.TRAN 10u 80m
+.PROBE
+.END
+\end{codebox}
+
+\begin{trap}[Two netlist mistakes that produce a plausible but wrong picture]
+\textbf{1.} Reversing the diode and also reversing the battery, which cancels the effect and
+gives the original waveform. Change one thing at a time and note the level after each change.
+
+\textbf{2.} Leaving the load floating in a biased series clipper. The bias source must complete
+a path through $R_L$; if node 3 has no DC path, PSpice reports no DC path to ground.
+\end{trap}
+
+\subsection{Verified results}
+
+\begin{verify}
+Unbiased cases, $V_m=12$ V. The shunt levels are slightly below 0.7 V because the 1N4002 at
+the small clamp current carries less than the nominal drop.
+\end{verify}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\headtab \textbf{Configuration} & \textbf{Cycle} & \textbf{Theory} & \textbf{Simulated}\\
+\midrule
+Series positive & positive & 0 V & 0 V\\
+Series positive & negative & $-11.3$ V & $-11.43$ V (1.15\,\%)\\
+Series negative & positive & $+11.3$ V & $+11.43$ V (1.15\,\%)\\
+Series negative & negative & 0 V & 0 V\\
+Shunt positive & positive & $+0.7$ V & $+0.57$ V (18.6\,\%)\\
+Shunt positive & negative & $-12$ V & $-12$ V (0.00\,\%)\\
+Shunt negative & positive & $+12$ V & $+12$ V (0.00\,\%)\\
+Shunt negative & negative & $-0.7$ V & $-0.57$ V (18.6\,\%)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\headtab \textbf{Biased, $V_B=4$ V} & \textbf{Theory} & \textbf{Simulated}\\
+\midrule
+Series positive, $+V_B$: positive & $+4$ V & $+4.00$ V\\
+Series positive, $+V_B$: negative & $-11.3$ V & $-11.414$ V\\
+Series positive, $-V_B$: positive & $-4$ V & $-4.00$ V\\
+Series negative, $+V_B$: negative & $+4$ V & $+4.00$ V\\
+Series negative, $-V_B$: negative & $-4$ V & $-4.00$ V\\
+Shunt positive, $+V_B$: positive & $+4.7$ V & $+4.548$ V (3.23\,\%)\\
+Shunt positive, $-V_B$: positive & $-3.3$ V & $-3.414$ V (3.46\,\%)\\
+Shunt negative, $+V_B$: negative & $+3.3$ V & $+3.414$ V (3.46\,\%)\\
+Shunt negative, $-V_B$: negative & $-4.7$ V & $-4.55$ V (3.2\,\%)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{trap}[Why the 0.7 V clamp reads 0.57 V, an 18\,\% error]
+The diode model's drop is current-dependent. At the clamp the diode carries only the current
+that the 1 k$\Omega$ resistor can supply at 0.57 V, roughly 11 mA, which is below the current
+at which the model reaches 0.7 V. The percentage error looks large because the denominator is
+small; the absolute error is 0.13 V, less than the model's own uncertainty. When the error
+percentage is large on a small quantity, say so in absolute terms as well.
+\end{trap}
+
+\subsection{Sketching a clipper in 60 seconds}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.9em]
+\item Draw the input sine and mark $+V_m$ and $-V_m$.
+\item Determine which half-cycle forward-biases the diode (recipe step 2).
+\item On that half-cycle, replace the diode by its ON equivalent and draw a horizontal line
+      at the resulting level. On the other half, replace it by an open and let the output
+      follow the input or sit at the reference.
+\item Join the segments at the transition instants; there is no jump, only a corner.
+\item Label both levels and state $V_D$. That is a complete answer.
+\end{enumerate}
+
+\begin{plainbox}
+\textbf{Answers to have ready.}
+\begin{itemize}
+\item \emph{What is the difference between a clipper and a clamper?} A clipper removes part of
+the waveform (amplitude limiting, no DC shift of the rest); a clamper shifts the whole
+waveform by a DC level without changing its peak-to-peak value.
+\item \emph{Why is a series clipper's off-level a DC reference?} Because with no current
+there is no drop across the load resistor, so the load's far end potential appears at the
+output.
+\item \emph{Can a clipper amplify?} No, it is a passive nonlinear network; every output level
+is bounded by an input extreme or a bias level.
+\item \emph{What sets the transition sharpness?} The diode's exponential knee; a real clipper
+has a rounded corner over about 0.1 to 0.2 V, which is why the simulated level differs
+slightly from the ideal.
+\item \emph{Where is a clipper used?} Input protection, shaping a sine into a rough square,
+removing noise spikes, and limiting the drive to an ADC.
+\end{itemize}
+\end{plainbox}
