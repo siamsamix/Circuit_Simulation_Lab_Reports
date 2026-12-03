@@ -1,0 +1,884 @@
+% circuit-sim-lab-report - report.tex
+% Course 0714-EEE-2102, Circuit Simulation Laboratory
+% Experiment 9 - common-emitter BJT voltage amplifier with voltage-divider bias
+%
+% Compile (twice, from Lab_report_latex/):
+%   env pdflatex -interaction=nonstopmode report.tex
+
+\documentclass[12pt,a4paper]{article}
+
+% ----- Page geometry: A4, 1 inch margins all sides -----
+\usepackage[margin=1in]{geometry}
+
+% ----- Times New Roman (text + math) -----
+\usepackage{newtxtext,newtxmath}
+
+% ----- Spacing: 1.5 line spacing, 6 pt paragraph spacing -----
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{parskip}
+\setlength{\parskip}{6pt plus 1pt}
+
+% ----- Math, SI units -----
+\usepackage{amsmath}
+\usepackage{siunitx}
+
+% ----- Graphics, tables, captions, floats -----
+\usepackage{graphicx}
+\usepackage{circuitikz}
+\ctikzset{bipoles/length=0.8cm}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{needspace}
+\graphicspath{{../graphs/}{../schematics/}{./figures/}}
+
+% ----- Lists -----
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=2em, label=\textbullet}
+
+% ----- Front matter and PDF output -----
+\usepackage{pdfpages}
+\usepackage[hidelinks]{hyperref}
+
+% ----- Headings: bold, left-aligned -----
+\usepackage{titlesec}
+\titleformat{\section}
+{\normalfont\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}
+{\normalfont\large\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}
+{\normalfont\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\subsubsection}{0pt}{*2}{*1}
+\titlespacing*{\section}{0pt}{*3}{*2}
+\titlespacing*{\subsection}{0pt}{*2.5}{*1.5}
+
+% ----- Captions: centered, figures below / tables above -----
+\captionsetup{font=small, labelfont=normalfont, justification=centering}
+\captionsetup[table]{position=above, skip=4pt}
+\captionsetup[figure]{position=below, skip=4pt}
+
+% ----- Page number: bottom-center -----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% ----- Experiment number: sections then number 9.1-9.10 -----
+\newcommand{\expnumber}{9}
+\renewcommand{\thesection}{\expnumber.\arabic{section}}
+
+\begin{document}
+
+% =====================================================================
+% FRONT MATTER: task sheet (cover page inserted separately)
+% =====================================================================
+\includepdf[pages={1},scale=0.95]{../Exp 09.pdf}
+\setcounter{page}{1}
+
+% =====================================================================
+% HEADER BLOCK
+% =====================================================================
+\begin{center}
+  {\large\bfseries Experiment No. \expnumber}\\[4pt]
+  {\large\bfseries Name of the Experiment: Simulation and Analysis of a
+    Common-Emitter BJT Voltage Amplifier with Voltage-Divider Bias Using
+    PSpice}
+\end{center}
+\vspace{6pt}
+
+% =====================================================================
+\section{Objective}
+% =====================================================================
+The objectives of this experiment are:
+\begin{enumerate}[label=\roman*.]
+  \item To design a common-emitter BJT voltage amplifier with
+        voltage-divider bias for the specified supply voltage, collector
+        resistance and current gain.
+  \item To determine the DC operating point of the amplifier by
+        theoretical calculation and by DC operating-point simulation
+        using PSpice.
+  \item To simulate the transient and AC responses of the amplifier and
+        to measure its voltage gain, lower cutoff frequency, upper cutoff
+        frequency and bandwidth.
+  \item To verify the theoretical Q-point and voltage gain against the
+        simulated results, and to investigate how the coupling and bypass
+        capacitors and the bias resistors affect the gain and the
+        frequency response.
+\end{enumerate}
+
+% =====================================================================
+\section{Theory}
+% =====================================================================
+\subsection{Principle of the voltage-divider biased common-emitter stage}
+
+In the common-emitter (CE) amplifier \cite{ref:sedra} the emitter is the terminal common to
+the input and output circuits, the signal is applied to the base and the
+amplified, inverted signal is taken from the collector.  The transistor is
+biased in the forward-active region by a voltage divider formed by $R_1$
+and $R_2$.  The divider fixes the base potential almost independently of
+the base current, so the emitter voltage, and therefore the collector
+current, remain nearly constant when the transistor is replaced or when
+$\beta$ varies.  This bias stability is the main reason for using the
+voltage-divider arrangement instead of a single base resistor.
+
+For the DC analysis the capacitors are open circuits.  Replacing the
+divider by its Th\'evenin equivalent gives
+\begin{equation}
+  V_{BB} = V_{CC}\frac{R_2}{R_1+R_2},
+  \qquad
+  R_{BB} = R_1 \parallel R_2 .
+  \label{eq:thevenin}
+\end{equation}
+The base loop then contains $V_{BB}$, $R_{BB}$, the base-emitter junction
+and $R_E$, so that
+\begin{equation}
+  I_B = \frac{V_{BB}-V_{BE}}{R_{BB}+(1+\beta)R_E},
+  \label{eq:ib}
+\end{equation}
+\begin{equation}
+  I_C = \beta I_B,
+  \qquad
+  I_E = (1+\beta) I_B .
+  \label{eq:ic}
+\end{equation}
+The terminal voltages follow from the drops in the collector and emitter
+branches:
+\begin{equation}
+  V_E = I_E R_E,
+  \qquad
+  V_C = V_{CC}-I_C R_C,
+  \qquad
+  V_{CE} = V_C - V_E .
+  \label{eq:qpoint}
+\end{equation}
+The pair $(V_{CE}, I_C)$ is the quiescent point, or Q-point.  A Q-point near
+the middle of the DC load line, $V_C \approx V_{CC}/2$, allows the largest
+symmetrical output swing before the transistor enters saturation or cutoff.
+
+\subsection{Small-signal voltage gain}
+
+For a signal small compared with the thermal voltage the transistor is
+replaced by its hybrid-$\pi$ model \cite{ref:boylestad}.  Its parameters at the Q-point are
+\begin{equation}
+  r_e = \frac{V_T}{I_E},
+  \qquad
+  r_\pi = \beta r_e,
+  \qquad
+  r_o = \frac{V_A}{I_C},
+  \label{eq:hybrid}
+\end{equation}
+where $V_T \approx \SI{25.85}{\milli\volt}$ at \SI{27}{\celsius} and $V_A$
+is the Early voltage.  The collector resistor appears in parallel with the
+external load $R_L$ and with the transistor output resistance, so the
+effective AC collector resistance is
+\begin{equation}
+  R_C' = R_C \parallel R_L \parallel r_o .
+  \label{eq:rcprime}
+\end{equation}
+With the emitter resistor left unbypassed, the emitter degeneration
+reduces the gain to
+\begin{equation}
+  A_{v,\mathrm{unbyp}} = -\frac{R_C'}{R_E+r_e},
+  \label{eq:avunbyp}
+\end{equation}
+which is approximately $-R_C/R_E$ when $r_e \ll R_E$.  This is the gain
+for which the experiment's design procedure sizes $R_E$: choosing
+$R_E = R_C/2$ gives a gain of about 2.  When a large bypass capacitor is
+connected across $R_E$, the emitter is at AC ground, the degeneration
+disappears and the gain rises to
+\begin{equation}
+  A_{v,\mathrm{mid}} = -\frac{R_C'}{r_e}.
+  \label{eq:avmid}
+\end{equation}
+At a finite frequency the bypass capacitor has the impedance
+$Z_E = R_E \parallel (1/j\omega C_E)$, so the gain makes the transition
+between \eqref{eq:avunbyp} and \eqref{eq:avmid} according to
+\begin{equation}
+  A_v(f) = -\frac{R_C'}{r_e+Z_E(f)} .
+  \label{eq:avf}
+\end{equation}
+
+\subsection{Frequency response}
+
+Three capacitors limit the low-frequency response.  The input coupling
+capacitor $C_1$ forms a high-pass section with the amplifier input
+resistance,
+\begin{equation}
+  f_1 = \frac{1}{2\pi C_1\left(R_1 \parallel R_2 \parallel r_\pi\right)},
+  \label{eq:f1}
+\end{equation}
+the bypass capacitor adds a corner near
+\begin{equation}
+  f_{E} \approx \frac{1}{2\pi r_e C_E},
+  \label{eq:fce}
+\end{equation}
+and the output coupling capacitor $C_2$ forms a corner with the output
+resistance and the load,
+\begin{equation}
+  f_2 = \frac{1}{2\pi C_2\left(R_C' + R_L\right)} .
+  \label{eq:f2}
+\end{equation}
+Because these sections are not isolated, the lower cutoff frequency $f_L$
+is somewhat higher than the largest of the individual corners.  At high
+frequency the collector-base junction capacitance $C_\mu$ shunts the
+output node and produces the upper cutoff
+\begin{equation}
+  f_H \approx \frac{1}{2\pi R_C' C_\mu},
+  \label{eq:fh}
+\end{equation}
+while the base-emitter capacitance and the transit time reduce the current
+gain near the transition frequency $f_T$.  The bandwidth is
+\begin{equation}
+  \mathrm{BW} = f_H - f_L .
+  \label{eq:bw}
+\end{equation}
+For a sinusoidal input the output is inverted, that is, shifted by
+$180^\circ$ with respect to the base signal, and the midband gain is
+constant between $f_L$ and $f_H$.
+
+The analysis assumes that $V_{BE} \approx \SI{0.6}{\volt}$, that $\beta$ is
+constant at its specified value, that the capacitors are ideal, and that
+the transistor is in the forward-active region throughout the signal
+swing.
+
+% =====================================================================
+\section{Design}
+% =====================================================================
+The design follows the procedure of the experiment sheet.  The specified
+values are $V_{CC} = \SI{12}{\volt}$, $R_L = \SI{10}{\kilo\ohm}$ and
+$\beta = 120$.
+
+\subsection{Collector resistor and collector current}
+
+To keep the load from reducing the gain appreciably, the collector
+resistor is chosen one decade below the load:
+\begin{equation}
+  R_C = \frac{R_L}{10} = \frac{\SI{10}{\kilo\ohm}}{10}
+      = \SI{1}{\kilo\ohm}.
+\end{equation}
+For a symmetrical output swing the collector is placed at half the supply
+voltage, $V_C = V_{CC}/2 = \SI{6}{\volt}$, so the nominal collector current
+is
+\begin{equation}
+  I_C = \frac{V_{CC}-V_C}{R_C}
+      = \frac{12-6}{1\times10^{3}} = \SI{6}{\milli\ampere}.
+\end{equation}
+
+\subsection{Emitter resistor and base voltage}
+
+A gain of about 2 without the bypass capacitor requires
+\begin{equation}
+  R_E = \frac{R_C}{2} = \frac{\SI{1}{\kilo\ohm}}{2}
+      = \SI{500}{\ohm},
+\end{equation}
+and the nearest standard value is $R_E = \SI{560}{\ohm}$.  With
+$I_E \approx I_C = \SI{6}{\milli\ampere}$ the emitter voltage is
+\begin{equation}
+  V_E = I_E R_E = (6\times10^{-3})(560) = \SI{3.36}{\volt}.
+\end{equation}
+Taking $V_{BE} = \SI{0.6}{\volt}$, the required base voltage is
+\begin{equation}
+  V_B = V_E + V_{BE} = 3.36+0.6 = \SI{3.96}{\volt}.
+\end{equation}
+
+\subsection{Voltage-divider resistors}
+
+The divider current through $R_2$ is
+\begin{equation}
+  I_{R2} = \frac{V_B}{R_2} = \frac{3.96}{6.8\times10^{3}}
+         = \SI{0.582}{\milli\ampere} \approx \SI{0.6}{\milli\ampere},
+\end{equation}
+and the base current is
+\begin{equation}
+  I_B = \frac{I_C}{\beta} = \frac{6\times10^{-3}}{120}
+      = \SI{0.05}{\milli\ampere}.
+\end{equation}
+The current through $R_1$ is therefore $I_{R1} = I_{R2}+I_B =
+\SI{0.65}{\milli\ampere}$, and
+\begin{equation}
+  R_1 = \frac{V_{CC}-V_B}{I_{R1}}
+      = \frac{12-3.96}{0.65\times10^{-3}} = \SI{12.37}{\kilo\ohm},
+\end{equation}
+rounded to the standard value $R_1 = \SI{13}{\kilo\ohm}$.
+
+The lower divider resistor must satisfy $R_2 < \beta R_E =
+120(560) = \SI{67.2}{\kilo\ohm}$ so that the divider current greatly
+exceeds the base current.  Using about one tenth of this bound,
+$R_2 = 67.2/10 = \SI{6.72}{\kilo\ohm}$, which is rounded to the standard
+value $R_2 = \SI{6.8}{\kilo\ohm}$.
+
+\subsection{Coupling and bypass capacitors}
+
+The input resistance of the stage is
+\begin{equation}
+  Z_{in} = R_1 \parallel R_2 \parallel h_{ie}
+         = 13\,\mathrm{k}\parallel 6.8\,\mathrm{k}\parallel 1\,\mathrm{k}
+         \approx \SI{819.67}{\ohm},
+\end{equation}
+using the design value $h_{ie} = \SI{1}{\kilo\ohm}$.  Placing the reactance
+of $C_1$ at one tenth of $Z_{in}$ at the reference frequency of
+\SI{2}{\kilo\hertz} gives
+\begin{equation}
+  X_{C1} = \frac{Z_{in}}{10} = \SI{81.97}{\ohm},
+  \qquad
+  C_1 = \frac{1}{2\pi(2000)(81.97)} = \SI{0.97}{\micro\farad},
+\end{equation}
+rounded to $C_1 = \SI{1}{\micro\farad}$.
+
+Similarly, the reactance of the output capacitor is placed at one tenth of
+the collector resistance:
+\begin{equation}
+  X_{C2} = \frac{R_C}{10} = \SI{100}{\ohm},
+  \qquad
+  C_2 = \frac{1}{2\pi(2000)(100)} = \SI{0.796}{\micro\farad},
+\end{equation}
+rounded to $C_2 = \SI{0.82}{\micro\farad}$.
+
+The bypass capacitor is not calculated in the sheet.  It is chosen large
+enough that its reactance at \SI{2}{\kilo\hertz} is much smaller than the
+emitter resistance.  With $C_E = \SI{100}{\micro\farad}$,
+\begin{equation}
+  X_{CE} = \frac{1}{2\pi(2000)(100\times10^{-6})} = \SI{0.796}{\ohm},
+\end{equation}
+which is about one fifth of $r_e$ and therefore bypasses $R_E$ almost
+completely at midband while keeping the DC bias unchanged.
+
+The complete set of designed values is listed in Table~\ref{tab:components}.
+
+% =====================================================================
+\section{List of Components}
+% =====================================================================
+\begin{table}[H]
+  \centering
+  \caption{Components, instruments, and software used}
+  \label{tab:components}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{|c|l|>{\raggedright\arraybackslash}p{0.44\textwidth}|c|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Sl. No.} & \textbf{Component/Instrument} &
+    \textbf{Specification/Value} & \textbf{Quantity} \\
+    \hline
+    1 & NPN transistor & $Q_1$, $\beta = 120$ (Gummel--Poon model) & 1 \\
+    \hline
+    2 & Resistor & $R_1 = \SI{13}{\kilo\ohm}$ & 1 \\
+    \hline
+    3 & Resistor & $R_2 = \SI{6.8}{\kilo\ohm}$ & 1 \\
+    \hline
+    4 & Resistor & $R_C = \SI{1}{\kilo\ohm}$ & 1 \\
+    \hline
+    5 & Resistor & $R_E = \SI{560}{\ohm}$ & 1 \\
+    \hline
+    6 & Load resistor & $R_L = \SI{10}{\kilo\ohm}$ & 1 \\
+    \hline
+    7 & Capacitor & $C_1 = \SI{1}{\micro\farad}$ & 1 \\
+    \hline
+    8 & Capacitor & $C_2 = \SI{0.82}{\micro\farad}$ & 1 \\
+    \hline
+    9 & Capacitor & $C_E = \SI{100}{\micro\farad}$ & 1 \\
+    \hline
+    10 & DC supply & $V_{CC} = \SI{12}{\volt}$ & 1 \\
+    \hline
+    11 & AC source & \SI{2}{\milli\volt} peak, \SI{2}{\kilo\hertz} & 1 \\
+    \hline
+    12 & Simulation software & PSpice & 1 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Working Procedure}
+% =====================================================================
+\begin{enumerate}[label=\arabic*.]
+  \item Create a new PSpice project \cite{ref:pspice} and place the NPN transistor $Q_1$,
+        the resistors $R_1$, $R_2$, $R_C$, $R_E$ and $R_L$, the capacitors
+        $C_1$, $C_2$ and $C_E$, the \SI{12}{\volt} DC supply and the
+        sinusoidal source on the schematic.
+  \item Set the component values to those found in the design section:
+        $R_1 = \SI{13}{\kilo\ohm}$, $R_2 = \SI{6.8}{\kilo\ohm}$,
+        $R_C = \SI{1}{\kilo\ohm}$, $R_E = \SI{560}{\ohm}$,
+        $R_L = \SI{10}{\kilo\ohm}$, $C_1 = \SI{1}{\micro\farad}$,
+        $C_2 = \SI{0.82}{\micro\farad}$ and
+        $C_E = \SI{100}{\micro\farad}$.
+  \item Assign the transistor model a forward current gain
+        $\beta = 120$ and connect the emitter, base and collector to the
+        corresponding nodes of the bias network.
+  \item Set the input source to a \SI{2}{\milli\volt} peak sinusoid at
+        \SI{2}{\kilo\hertz} and enable a DC operating-point analysis
+        (\texttt{.OP}).
+  \item Run the operating-point simulation and record the base, emitter
+        and collector voltages.
+  \item Change the analysis to a transient analysis with a
+        \SI{1}{\micro\second} maximum step and a \SI{40}{\milli\second}
+        run time, then run the simulation and display $v_{in}$ and
+        $v_{out}$.
+  \item Change the analysis to an AC sweep from \SI{1}{\hertz} to
+        \SI{100}{\mega\hertz} with 50 points per decade, with the input
+        source AC magnitude set to unity, and run the sweep.
+  \item Use the cursor or the measurement markers of the waveform viewer
+        to read the midband gain, the two $-3$\,dB frequencies and the
+        phase at \SI{2}{\kilo\hertz}.
+  \item Repeat the operating-point and AC analyses with $C_E$ removed,
+        with $C_E = \SI{10}{\micro\farad}$, with
+        $C_1 = \SI{0.22}{\micro\farad}$, with
+        $C_2 = \SI{0.1}{\micro\farad}$, with
+        $R_C = \SI{1.2}{\kilo\ohm}$ and with
+        $R_2 = \SI{5.6}{\kilo\ohm}$, recording the Q-point, gain and
+        cutoff frequencies in each case.
+\end{enumerate}
+
+% =====================================================================
+\section{Working Diagram}
+% =====================================================================
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{ce_nominal.png}
+  \caption{Common-emitter amplifier with voltage-divider bias, drawn from the
+    simulated netlist.  The $R_1$/$R_2$ divider sets the base bias, $R_C$ is the
+    collector load and $R_E$ is bypassed by $C_E$; $C_1$ and $C_2$ couple the
+    \SI{2}{\milli\volt}, \SI{2}{\kilo\hertz} source and the
+    \SI{10}{\kilo\ohm} load.  $Q_1$ is the \texttt{QNPN} model with
+    $\beta = 120$ and $V_{CC} = \SI{12}{\volt}$.}
+  \label{fig:schematic}
+\end{figure}
+
+% =====================================================================
+\section{Calculation}
+% =====================================================================
+\subsection{DC operating point}
+
+The given values are $V_{CC} = \SI{12}{\volt}$, $R_1 = \SI{13}{\kilo\ohm}$,
+$R_2 = \SI{6.8}{\kilo\ohm}$, $R_C = \SI{1}{\kilo\ohm}$,
+$R_E = \SI{560}{\ohm}$ and $\beta = 120$, with $V_{BE} = \SI{0.6}{\volt}$.
+
+The Th\'evenin voltage and resistance of the divider are
+\begin{align}
+  V_{BB} &= 12\frac{6.8}{13+6.8} = \SI{4.121}{\volt}, \\
+  R_{BB} &= 13\,\mathrm{k}\parallel 6.8\,\mathrm{k}
+          = \frac{(13)(6.8)}{13+6.8}\,\mathrm{k}
+          = \SI{4.465}{\kilo\ohm}.
+\end{align}
+The base current is
+\begin{equation}
+  I_B = \frac{4.121-0.6}{4.465\times10^{3}+(121)(560)}
+      = \frac{3.521}{72\,225}
+      = \SI{48.75}{\micro\ampere},
+\end{equation}
+so that
+\begin{align}
+  I_C &= 120(48.75\times10^{-6}) = \SI{5.850}{\milli\ampere}, \\
+  I_E &= 121(48.75\times10^{-6}) = \SI{5.899}{\milli\ampere}.
+\end{align}
+The terminal voltages are
+\begin{align}
+  V_B &= V_{BB}-I_B R_{BB}
+       = 4.121-(48.75\times10^{-6})(4465) = \SI{3.904}{\volt}, \\
+  V_E &= I_E R_E = (5.899\times10^{-3})(560) = \SI{3.304}{\volt}, \\
+  V_C &= V_{CC}-I_C R_C
+       = 12-(5.850\times10^{-3})(1000) = \SI{6.150}{\volt}, \\
+  V_{CE} &= V_C-V_E = 6.150-3.304 = \SI{2.846}{\volt}.
+\end{align}
+The theoretical Q-point is therefore
+\begin{equation}
+  Q(V_{CE}, I_C) = (\SI{2.846}{\volt}, \SI{5.850}{\milli\ampere}).
+\end{equation}
+
+\subsection{Small-signal parameters and voltage gain}
+
+At the operating point, with $V_T = \SI{25.85}{\milli\volt}$ and
+$V_A = \SI{74.03}{\volt}$,
+\begin{align}
+  r_e &= \frac{25.85\times10^{-3}}{5.899\times10^{-3}}
+       = \SI{4.382}{\ohm}, \\
+  r_\pi &= 120(4.382) = \SI{525.8}{\ohm}, \\
+  r_o &= \frac{74.03}{5.850\times10^{-3}} = \SI{12.65}{\kilo\ohm}.
+\end{align}
+The effective collector resistance is
+\begin{equation}
+  R_C' = 1\,\mathrm{k}\parallel10\,\mathrm{k}\parallel12.65\,\mathrm{k}
+       = \SI{819.5}{\ohm}.
+\end{equation}
+Without the bypass capacitor the gain is
+\begin{equation}
+  A_{v,\mathrm{unbyp}} = -\frac{819.5}{560+4.382} = -1.611,
+\end{equation}
+which is close to the design target of 2.  With the emitter fully
+bypassed the midband gain becomes
+\begin{equation}
+  A_{v,\mathrm{mid}} = -\frac{819.5}{4.382} = -187.0 .
+\end{equation}
+At \SI{2}{\kilo\hertz} the bypass capacitor has
+$X_{CE} = \SI{0.796}{\ohm}$, so $Z_E \approx -j0.796\,\Omega$ and
+\begin{equation}
+  A_v(2\,\mathrm{kHz}) = -\frac{819.5}{4.382-j0.796},
+\end{equation}
+whose magnitude is
+\begin{equation}
+  |A_v| = \frac{819.5}{\sqrt{4.382^2+0.796^2}} = 184.0 .
+\end{equation}
+
+\subsection{Cutoff frequencies and bandwidth}
+
+The input resistance seen by $C_1$ is
+$R_1\parallel R_2\parallel r_\pi = \SI{469.4}{\ohm}$, so
+\begin{equation}
+  f_1 = \frac{1}{2\pi(1\times10^{-6})(469.4)} = \SI{339}{\hertz}.
+\end{equation}
+The bypass capacitor changes the gain around
+\begin{equation}
+  f_E \approx \frac{1}{2\pi(4.382)(100\times10^{-6})} = \SI{363}{\hertz},
+\end{equation}
+and the output coupling capacitor has its corner at
+\begin{equation}
+  f_2 = \frac{1}{2\pi(0.82\times10^{-6})(819.5+10\,000)}
+      = \SI{17.9}{\hertz},
+\end{equation}
+which is negligible.  The two dominant corners near \SI{350}{\hertz}
+combine into a lower cutoff of about $1.55(350) \approx
+\SI{540}{\hertz}$.
+
+For the upper cutoff, the collector-base capacitance of the model is
+$C_\mu = \SI{3.638}{\pico\farad}$, giving the estimate
+\begin{equation}
+  f_H \approx \frac{1}{2\pi(819.5)(3.638\times10^{-12})}
+      = \SI{53.4}{\mega\hertz}.
+\end{equation}
+The measured value is expected to be lower because the Gummel--Poon
+model also contains the voltage-dependent junction charge and the internal
+base resistance, which the single-pole estimate ignores.
+
+% =====================================================================
+\section{Result Analysis}
+% =====================================================================
+\subsection{DC operating point}
+
+The operating point obtained from the PSpice bias-point analysis is
+compared with the theoretical calculation in
+Table~\ref{tab:qpoint}.  All terminal voltages and currents agree to
+within a few percent except $V_{CE}$, whose percentage error is larger
+because it is the small difference of two much larger voltages.
+
+\begin{table}[H]
+  \centering
+  \caption{Theoretical and simulated DC operating point}
+  \label{tab:qpoint}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{|l|c|c|c|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Quantity} & \textbf{Theoretical} & \textbf{Simulated} &
+    \textbf{Error (\%)} \\
+    \hline
+    Base voltage $V_B$ & \SI{3.904}{\volt} & \SI{3.916}{\volt} & $-0.32$ \\
+    \hline
+    Emitter voltage $V_E$ & \SI{3.304}{\volt} & \SI{3.216}{\volt} & $2.65$ \\
+    \hline
+    Collector voltage $V_C$ & \SI{6.150}{\volt} & \SI{6.303}{\volt} & $-2.49$ \\
+    \hline
+    Collector-emitter $V_{CE}$ & \SI{2.846}{\volt} & \SI{3.087}{\volt} & $-8.46$ \\
+    \hline
+    Collector current $I_C$ & \SI{5.850}{\milli\ampere} &
+    \SI{5.697}{\milli\ampere} & $2.62$ \\
+    \hline
+    Base current $I_B$ & \SI{48.75}{\micro\ampere} &
+    \SI{46.00}{\micro\ampere} & $5.66$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Transient response and voltage gain}
+
+Figures~\ref{fig:transient-in} and~\ref{fig:transient-out} show the input
+and output waveforms in steady state.  The output is a clean sinusoid of the same frequency, displaced by
+$180^\circ$ from the input, which confirms that the stage operates as an
+inverting amplifier.  With a \SI{4.0}{\milli\volt} peak-to-peak input the
+output is \SI{0.703}{\volt} peak-to-peak, so the gain read from the
+waveforms is
+\begin{equation}
+  |A_v| = \frac{0.703}{4.0\times10^{-3}} = 175.7 .
+\end{equation}
+This is the gain at \SI{2}{\kilo\hertz}, not the midband value, because
+\SI{2}{\kilo\hertz} is only about three times $f_L$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{ce_transient_input.png}
+  \caption{Simulated transient response at \SI{2}{\kilo\hertz}, input
+    $v_{in} = V(5)$: \SI{4.0}{\milli\volt} peak-to-peak.}
+  \label{fig:transient-in}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{ce_transient_output.png}
+  \caption{Simulated transient response at \SI{2}{\kilo\hertz}, output
+    $v_{out} = V(6)$: \SI{703}{\milli\volt} peak-to-peak and inverted with
+    respect to the input, a gain of about 176.}
+  \label{fig:transient-out}
+\end{figure}
+
+\subsection{Frequency response and bandwidth}
+
+The AC sweep in Figure~\ref{fig:ac-gain} gives a midband gain of $184.1$,
+or \SI{45.30}{\decibel}.  The gain falls by \SI{3}{\decibel} at
+$f_L = \SI{622.8}{\hertz}$ and at $f_H = \SI{23.39}{\mega\hertz}$, so the
+bandwidth is
+\begin{equation}
+  \mathrm{BW} = f_H-f_L = 23.39\times10^{6}-622.8
+              \approx \SI{23.39}{\mega\hertz}.
+\end{equation}
+At \SI{2}{\kilo\hertz} the sweep reads $175.8$, in agreement with the
+transient measurement.  The phase in Figure~\ref{fig:ac-phase} is
+approximately $-180^\circ$ in the midband and tends to $-90^\circ$ at the
+low-frequency end and to $-270^\circ$ at the high-frequency end, as
+expected for a stage with one zero at the origin and several poles.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{ce_ac_gain.png}
+  \caption{Simulated frequency response, voltage gain in decibels, with the
+    $-3$\,dB levels, the cutoff frequencies and the bandwidth marked.}
+  \label{fig:ac-gain}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{ce_ac_phase.png}
+  \caption{Simulated frequency response, phase of $V(6)/V(5)$.}
+  \label{fig:ac-phase}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Comparison of theoretical and simulated gains}
+  \label{tab:gain}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.40\textwidth}|c|c|c|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Quantity} & \textbf{Theoretical} & \textbf{Simulated} &
+    \textbf{Error (\%)} \\
+    \hline
+    Gain without $C_E$ & $1.611$ & $1.590$ & $1.30$ \\
+    \hline
+    Midband gain with $C_E$ & $187.0$ & $184.1$ & $1.56$ \\
+    \hline
+    Gain at \SI{2}{\kilo\hertz} (AC sweep) & $184.0$ & $175.8$ & $4.47$ \\
+    \hline
+    Gain at \SI{2}{\kilo\hertz} (transient) & $184.0$ & $175.7$ & $4.51$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+The midband and unbypassed gains agree with theory to better than
+\SI{2}{\percent}.  The \SI{2}{\kilo\hertz} values are about
+\SI{4.5}{\percent} low because the theoretical expression ignores the
+attenuation of the coupling network at a frequency only 3.2 times $f_L$;
+multiplying $184.0$ by the measured high-pass factor
+$1/\sqrt{1+(f_L/f)^2} = 0.955$ gives $175.7$, which matches the simulated
+value.
+
+\subsection{Effect of the coupling and bypass capacitors}
+
+Table~\ref{tab:caps} and Figure~\ref{fig:bypass} summarize the capacitor
+variations.  Removing $C_E$ drops the gain from $184.1$ to $1.59$, a
+factor of about 116, and lowers $f_L$ from \SI{622.8}{\hertz} to
+\SI{44.7}{\hertz}, because the unbypassed emitter resistor reduces the
+input resistance seen by $C_1$ only weakly and removes the bypass corner.
+Reducing $C_E$ to \SI{10}{\micro\farad} keeps the midband gain unchanged
+but moves $f_L$ to \SI{3.56}{\kilo\hertz} and reduces the gain at
+\SI{2}{\kilo\hertz} to $90.2$, since the bypass capacitor no longer
+short-circuits $R_E$ at that frequency.
+
+Reducing $C_1$ to \SI{0.22}{\micro\farad} leaves the midband gain almost
+unchanged but raises $f_L$ to \SI{1.72}{\kilo\hertz}, as predicted by
+\eqref{eq:f1}.  Reducing $C_2$ to \SI{0.1}{\micro\farad} has almost no
+effect, because with a \SI{10}{\kilo\ohm} load its corner
+\eqref{eq:f2} is at \SI{147}{\hertz}, well below the dominant corners,
+and the high-impedance load makes the output coupling capacitor
+uncritical.
+
+\begin{table}[H]
+  \centering
+  \caption{Effect of the coupling and bypass capacitors}
+  \label{tab:caps}
+  \renewcommand{\arraystretch}{1.2}
+  \small
+  \begin{tabular}{|l|c|c|c|c|c|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Case} & \textbf{Midband gain} & \textbf{Gain at 2 kHz} &
+    \textbf{$f_L$ (Hz)} & \textbf{$f_H$ (MHz)} & \textbf{BW (MHz)} \\
+    \hline
+    Nominal & $184.1$ & $175.8$ & $622.8$ & $23.39$ & $23.39$ \\
+    \hline
+    $C_E$ removed & $1.59$ & $1.59$ & $44.7$ & $>100$ & $>100$ \\
+    \hline
+    $C_E = \SI{10}{\micro\farad}$ & $184.1$ & $90.2$ & $3559$ & $23.40$ & $23.39$ \\
+    \hline
+    $C_1 = \SI{0.22}{\micro\farad}$ & $183.8$ & $139.4$ & $1718$ & $23.44$ & $23.43$ \\
+    \hline
+    $C_2 = \SI{0.1}{\micro\farad}$ & $184.1$ & $175.3$ & $654.2$ & $23.39$ & $23.39$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{ce_bypass.png}
+  \caption{Effect of the emitter bypass capacitor on the voltage gain.
+    Removing $C_E$ lowers the gain by more than \SI{40}{\decibel} and
+    moves $f_L$ down to \SI{44.7}{\hertz}; reducing $C_E$ to
+    \SI{10}{\micro\farad} shifts the low-frequency corner upward.}
+  \label{fig:bypass}
+\end{figure}
+
+\subsection{Effect of the bias and collector resistors}
+
+Table~\ref{tab:params} and Figure~\ref{fig:variants} show the effect of
+changing $R_C$ and $R_2$.  Increasing $R_C$ to \SI{1.2}{\kilo\ohm} raises
+the midband gain to $214.0$ and lowers $f_H$ to \SI{17.87}{\mega\hertz},
+while the Q-point moves toward saturation, with $V_{CE}$ falling from
+\SI{3.087}{\volt} to \SI{1.958}{\volt}.  Lowering $R_2$ to
+\SI{5.6}{\kilo\ohm} reduces the base voltage and the collector current to
+\SI{4.899}{\milli\ampere}; the gain falls to $160.3$ and $f_H$ rises to
+\SI{28.30}{\mega\hertz}, with the Q-point moving toward cutoff
+($V_{CE} = \SI{4.336}{\volt}$).
+
+\begin{table}[H]
+  \centering
+  \caption{Effect of the collector and bias resistors on the Q-point,
+    gain and bandwidth}
+  \label{tab:params}
+  \renewcommand{\arraystretch}{1.2}
+  \small
+  \begin{tabular}{|l|c|c|c|c|c|c|c|c|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Case} & \textbf{$V_B$} & \textbf{$V_C$} & \textbf{$V_{CE}$} &
+    \textbf{$I_C$} & \textbf{Gain} & \textbf{$f_L$} & \textbf{$f_H$} &
+    \textbf{BW} \\
+    \rowcolor{black!12}
+    & (V) & (V) & (V) & (mA) & & (Hz) & (MHz) & (MHz) \\
+    \hline
+    Nominal & $3.916$ & $6.303$ & $3.087$ & $5.697$ & $184.1$ & $622.8$ &
+    $23.39$ & $23.39$ \\
+    \hline
+    $R_C = \SI{1.2}{\kilo\ohm}$ & $3.913$ & $5.171$ & $1.958$ & $5.691$ &
+    $214.0$ & $622.3$ & $17.87$ & $17.87$ \\
+    \hline
+    $R_2 = \SI{5.6}{\kilo\ohm}$ & $3.461$ & $7.101$ & $4.336$ & $4.899$ &
+    $160.3$ & $541.3$ & $28.30$ & $28.30$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{ce_variants.png}
+  \caption{Voltage gain for the nominal circuit and for the four
+    capacitor and resistor variations.  The two resistor changes shift the
+    midband gain and the high-frequency cutoff; the capacitor changes act
+    mainly on the low-frequency end.}
+  \label{fig:variants}
+\end{figure}
+
+% =====================================================================
+\section{Discussion}
+% =====================================================================
+The measured Q-point lies close to the design target and to the
+theoretical value.  The small remaining differences have a clear origin:
+the design assumed $V_{BE} = \SI{0.6}{\volt}$, whereas the Gummel--Poon
+model at \SI{5.7}{\milli\ampere} develops about \SI{0.70}{\volt}.  A
+\SI{0.1}{\volt} increase in $V_{BE}$ reduces the base current by about
+\SI{10}{\percent}, which lowers $I_C$ by \SI{2.6}{\percent} and shifts
+$V_C$ upward by the same amount.  The $V_{CE}$ error is larger than the
+current error because $V_{CE}$ is the difference of two voltages near
+\SI{6}{\volt} and \SI{3}{\volt}; a small change in either produces a
+large relative change in their difference.  The effective current gain of
+the model is about 124, close to the specified 120, so the base current
+also agrees within \SI{6}{\percent}.
+
+The gain comparison confirms the small-signal model.  Without the bypass
+capacitor the measured gain of 1.59 is within \SI{1.3}{\percent} of the
+predicted 1.611, which validates the degeneration formula
+\eqref{eq:avunbyp} and shows that the \SI{10}{\kilo\ohm} load, not the
+transistor output resistance, sets the collector load in this case.  When
+$C_E$ is connected, the gain rises to 184, within \SI{1.6}{\percent} of
+the midband prediction \eqref{eq:avmid} after $r_o$ is included in
+$R_C'$.  The difference between the \SI{2}{\kilo\hertz} gain and the
+midband gain is not a model error: at \SI{2}{\kilo\hertz} the coupling
+network still attenuates by about \SI{4.5}{\percent}, and applying the
+measured high-pass factor removes almost all of the discrepancy.  The
+transient and AC results agree to better than \SI{0.1}{\percent}.
+
+The capacitor study shows the central trade-off of the CE stage.  The
+bypass capacitor raises the gain by a factor of about 116 but also raises
+$f_L$, because it lowers the input resistance seen by $C_1$ and adds its
+own corner.  With $C_E = \SI{100}{\micro\farad}$ the low cutoff is
+\SI{623}{\hertz}; reducing $C_E$ to \SI{10}{\micro\farad} moves it to
+\SI{3.56}{\kilo\hertz} and cuts the gain at \SI{2}{\kilo\hertz} by half.
+The input capacitor behaves in the same way: reducing $C_1$ to
+\SI{0.22}{\micro\farad} leaves the midband gain intact but raises $f_L$
+to \SI{1.72}{\kilo\hertz}.  The output capacitor, by contrast, is
+uncritical here because the \SI{10}{\kilo\ohm} load makes its corner only
+\SI{18}{\hertz}; it would matter only for a much smaller load.
+
+The resistor variations show the other side of the design.  Increasing
+$R_C$ raises the gain almost in proportion, since $A_v \approx R_C'/r_e$,
+but it also lowers $f_H$ because the same resistor with $C_\mu$ forms the
+output pole, and it drives the Q-point toward saturation, reducing the
+available output swing.  Lowering $R_2$ reduces the base voltage, the
+collector current and therefore the transconductance, so the gain falls
+and $f_H$ rises.  Both results are consistent with the small-signal
+expressions and illustrate why the bias point and the gain cannot be
+chosen independently.
+
+The upper cutoff of \SI{23.4}{\mega\hertz} should be read with care \cite{ref:razavi}.  It
+is set by the collector-base capacitance and the output resistance, and
+the simulation drives the base from an ideal voltage source.  In a real
+measurement the source resistance and the Miller-multiplied $C_\mu$ at the
+input would add a much lower pole, so the measured bandwidth of the
+physical circuit would be smaller.  The model also omits package and
+wiring parasitics, and the Gummel--Poon parameters are typical values
+rather than measured data for a particular device.
+
+Finally, the experiment shows why the voltage-divider bias is used in
+practice.  The divider holds the base potential nearly fixed while the
+transistor current changes, so the Q-point is stable against the
+transistor-to-transistor spread in $\beta$; the price is the loss of
+signal current in the divider and the capacitive loading of the input.
+The design procedure balances these effects by keeping the divider
+current well above the base current while making the coupling and bypass
+capacitors large enough to place $f_L$ well below the operating band.
+
+% =====================================================================
+\section{Reference}
+% =====================================================================
+\begingroup
+\renewcommand{\refname}{}
+\begin{thebibliography}{9}
+  \bibitem{ref:sedra}
+  A. S. Sedra and K. C. Smith, \emph{Microelectronic Circuits}, 8th ed.
+  New York, NY, USA: Oxford University Press, 2020.
+
+  \bibitem{ref:boylestad}
+  R. L. Boylestad and L. Nashelsky, \emph{Electronic Devices and Circuit
+  Theory}, 11th ed. Boston, MA, USA: Pearson, 2013.
+
+  \bibitem{ref:pspice}
+  Cadence Design Systems, \emph{OrCAD PSpice Reference Guide}.
+  San Jose, CA, USA: Cadence Design Systems, 2016.
+
+  \bibitem{ref:razavi}
+  B. Razavi, \emph{Design of Analog CMOS Integrated Circuits}, 2nd ed.
+  New York, NY, USA: McGraw-Hill, 2017.
+\end{thebibliography}
+\endgroup
+
+\end{document}

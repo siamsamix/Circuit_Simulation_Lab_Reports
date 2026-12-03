@@ -1,0 +1,406 @@
+#!/usr/bin/env python3
+"""
+plot_ce.py - Probe-style figures for the Experiment 9 report.
+
+Every figure is assembled from the shared pspice_theme.py page (991 x 423 pt,
+white background, solid black major grid, dotted minor grid on y, green trace
+with hollow white square markers, hollow-marker legend and centred axis label
+underneath, thin-framed serif description box).  Where more than one trace is
+shown, the Probe colour/marker cycle of the earlier experiments is reused
+(green squares, violet triangles, red diamonds, blue circles, cyan triangles).
+
+The report figures are one Probe page each:
+
+  ce_transient_input.png   input V(5) in mV
+  ce_transient_output.png  output V(6) in V
+  ce_ac_gain.png           gain in dB with the -3 dB levels and bandwidth
+  ce_ac_phase.png          phase in degrees
+  ce_bypass.png            C_E = 100 uF / 10 uF / removed
+  ce_variants.png          nominal, R_C, R_2, C_1 and C_2 variations
+
+Data comes from the ngspice raw files in ../netlist (through simulate_ce's
+parse_raw) and from results.json.
+
+Usage: /usr/bin/python3 plot_ce.py [--dpi 260]
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib import font_manager
+from matplotlib.font_manager import FontProperties
+from matplotlib.lines import Line2D
+from matplotlib.patches import FancyBboxPatch
+
+from pspice_theme import (AX_H_PT, AX_RECT, FIG_W_PT, Frame, GREEN,
+                          MARKER_FIRST_PT, MARKER_SPACING_PT, NOTE_EDGE,
+                          NOTE_SERIF, add_y_label, choose_font, dense_curve,
+                          label_widths_pt, major_ticks, minor_between,
+                          new_page, qty_label, rect_is_free, style_axes,
+                          text_width)
+from simulate_ce import parse_raw
+
+HERE = Path(__file__).resolve().parent
+NET = HERE.parent / "netlist"
+R = json.loads((HERE / "results.json").read_text())
+
+DPI = 260
+
+PURPLE = "#5400ff"                     # second Probe trace colour (as before)
+# Trace colour and marker per curve, in drawing order: the theme's green
+# squares, then the Probe-like extras already used in exp5/exp6.
+TRACE_STYLES = ((GREEN, "s"), (PURPLE, "v"), ("#ff0000", "D"),
+                ("#0000ff", "o"), ("#00aaaa", "^"))
+
+# Probe-style x tick labels for the AC sweeps (no unit; the axis title has it).
+FREQ_LABELS = {1: "1", 10: "10", 100: "100", 1e3: "1K", 1e4: "10K",
+               1e5: "100K", 1e6: "1M", 1e7: "10M", 1e8: "100M"}
+
+
+# --------------------------------------------------------------------------- #
+# Geometry: a frame whose x axis is logarithmic in data units
+# --------------------------------------------------------------------------- #
+class LogXFrame(Frame):
+    """Like Frame, but x positions on the page follow log10(x)."""
+
+    def __init__(self, xmin, xmax, ymin, ymax, w_pt, h_pt):
+        super().__init__(xmin, xmax, ymin, ymax, w_pt, h_pt)
+        self.lx0, self.lx1 = np.log10(xmin), np.log10(xmax)
+
+    def to_pt(self, x, y):
+        x_pt = (np.log10(np.asarray(x)) - self.lx0) / (self.lx1 - self.lx0) * self.w
+        y_pt = (np.asarray(y) - self.ymin) / (self.ymax - self.ymin) * self.h
+        return x_pt, y_pt
+
+
+def marker_positions(t, y, frame, first_pt):
+    """Points spaced at a constant on-screen distance along the plotted curve."""
+    x_pt, y_pt = frame.to_pt(t, y)
+    s = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(x_pt), np.diff(y_pt)))])
+    marks = np.arange(first_pt, s[-1], MARKER_SPACING_PT)
+    return np.interp(marks, s, t), np.interp(marks, s, y)
+
+
+def draw_trace(ax, x, y, frame, color, marker, zorder, first_pt):
+    """Solid trace with hollow white markers (coloured rims) along the curve."""
+    ax.plot(x, y, color=color, linewidth=2.6, solid_joinstyle="round", zorder=zorder)
+    mx, my = marker_positions(x, y, frame, first_pt)
+    ax.plot(mx, my, linestyle="none", marker=marker, markersize=4.4,
+            markeredgewidth=1.1, markerfacecolor="white", markeredgecolor=color,
+            zorder=zorder)
+
+
+# --------------------------------------------------------------------------- #
+# Time axis helpers (Probe-style 1-2-5 ticks, shared unit)
+# --------------------------------------------------------------------------- #
+def time_ticks(tmin, tmax, target=6):
+    raw = (tmax - tmin) / target
+    base = 10.0 ** np.floor(np.log10(raw))
+    step = next(m * base for m in (1, 2, 5, 10) if m * base >= raw * (1 - 1e-9))
+    first = np.ceil(tmin / step - 1e-9) * step
+    n = int(np.floor((tmax - first) / step + 1e-9)) + 1
+    return [round(first + k * step, 15) for k in range(n)]
+
+
+def time_label(value):
+    """Tick label for a time already expressed in milliseconds."""
+    return f"{round(value, 9):g}ms"
+
+
+# --------------------------------------------------------------------------- #
+# Notes and legend footer (theme-consistent, from the exp5/exp7 scripts)
+# --------------------------------------------------------------------------- #
+def note_fontsize(prop):
+    return 8.0 * (0.2256 * AX_RECT[2] * FIG_W_PT) / text_width(
+        "Voltage across capacitor", 10, prop)
+
+
+def note_prop():
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    return FontProperties(family=next((f for f in NOTE_SERIF if f in installed),
+                                      "serif"))
+
+
+def add_note_at(ax, note, frame, curve_pts, avoid_rects, prefer, fsize, prop):
+    """White thin-framed serif note at `prefer`, moved to the nearest free spot."""
+    box_w = text_width(note, fsize, prop) + 2 * 0.0140 * AX_RECT[2] * FIG_W_PT
+    box_h = 0.0925 * AX_H_PT
+    m = 3.0
+
+    def free(cx, cy):
+        return rect_is_free((cx - box_w / 2, cy - box_h / 2,
+                             cx + box_w / 2, cy + box_h / 2),
+                            curve_pts, avoid_rects, m, frame)
+
+    cx, cy = prefer[0] * frame.w, prefer[1] * frame.h
+    if not free(cx, cy):
+        xs = np.arange(box_w / 2 + m, frame.w - box_w / 2 - m + 1e-9, 3.0)
+        ys = np.arange(box_h / 2 + m, frame.h - box_h / 2 - m + 1e-9, 3.0)
+        gx, gy = np.meshgrid(xs, ys)
+        for i in np.argsort(np.hypot(gx - cx, gy - cy), axis=None):
+            if free(gx.flat[i], gy.flat[i]):
+                cx, cy = gx.flat[i], gy.flat[i]
+                break
+
+    fx, fy, fw, fh = cx / frame.w, cy / frame.h, box_w / frame.w, box_h / frame.h
+    ax.add_patch(FancyBboxPatch((fx - fw / 2, fy - fh / 2), fw, fh,
+                                boxstyle=f"round,pad=0,rounding_size={2.0 / frame.w}",
+                                mutation_aspect=frame.w / frame.h,
+                                transform=ax.transAxes, facecolor="white",
+                                edgecolor=NOTE_EDGE, linewidth=1.0, zorder=10,
+                                clip_on=False))
+    ax.text(fx, fy, note, transform=ax.transAxes, ha="center",
+            va="center_baseline", fontproperties=prop, fontsize=fsize,
+            color="black", zorder=11)
+
+
+def _legend_row(fig, entries, x0, y, gap):
+    fsize = choose_font()[1]
+    widths = label_widths_pt([name for _, _, name in entries], fsize)
+    x = x0
+    for (marker, edge, name), w in zip(entries, widths):
+        fig.add_artist(Line2D([x], [y], marker=marker, markersize=4.4,
+                              markeredgewidth=1.1, markerfacecolor="white",
+                              markeredgecolor=edge, linestyle="none",
+                              transform=fig.transFigure))
+        fig.text(x + 0.0084, y, name, ha="left", va="center", color="black")
+        x += 0.0084 + w / FIG_W_PT + gap
+
+
+def add_legend_footer(fig, entries, axis_label, ax):
+    """Hollow-marker legend row at the left edge of the axes, axis label centred."""
+    _legend_row(fig, entries, ax.get_position().x0, 0.0314, 0.020)
+    fig.text(0.491, 0.0137, axis_label, ha="center", va="center", color="black")
+
+
+def add_family_footer(fig, entries, axis_label, ax):
+    """Legend on its own row with the centred axis label below, for wide legends."""
+    _legend_row(fig, entries, ax.get_position().x0, 0.050, 0.018)
+    fig.text(0.491, 0.016, axis_label, ha="center", va="center", color="black")
+
+
+def value_tag(ax, x, y, text, prop, ha="center", va="center", fsize=8.5):
+    """Small framed Probe-like read-out tag in data coordinates."""
+    ax.text(x, y, text, fontproperties=prop, fontsize=fsize, ha=ha, va=va,
+            zorder=12, bbox=dict(boxstyle="round,pad=0.28", facecolor="white",
+                                 edgecolor=NOTE_EDGE, linewidth=0.8))
+
+
+# --------------------------------------------------------------------------- #
+# Page assembly
+# --------------------------------------------------------------------------- #
+def save_page(fig, path):
+    fig.savefig(path, dpi=DPI, facecolor="white")
+    plt.close(fig)
+
+
+
+
+def transient_page(out, column, yunit, lim, step, legend, note,
+                   tmin=37.0, tmax=40.0):
+    """One transient page: input (mV) or output (V) against time in ms."""
+    d = parse_raw(NET / "ce_nominal_tran.raw")
+    t = d["time"] * 1e3
+    v = d[column] * (1e3 if yunit == "mV" else 1.0)
+    m = (t >= tmin) & (t <= tmax)
+    t, v = t[m], v[m]
+
+    y_majors = major_ticks(-lim, lim, step)
+    y_labels = [qty_label(y, yunit) for y in y_majors]
+    y_minors = minor_between(y_majors, 5 if step >= 1 else 4)
+
+    xticks = time_ticks(tmin, tmax, 6)
+    xlabels = [time_label(x) for x in xticks]
+
+    # a little headroom above the extreme ticks keeps their labels off the page edge
+    pad = 0.12 * lim
+    fig, ax, frame = new_page((tmin, tmax), (-lim - pad, lim + pad), y_labels)
+    style_axes(ax, xticks, xlabels, y_majors, y_labels, y_minors)
+    draw_trace(ax, t, v, frame, GREEN, "s", 4, MARKER_FIRST_PT)
+
+    prop = note_prop()
+    add_note_at(ax, note, frame, dense_curve(t, v, frame), [], (0.72, 0.70),
+                note_fontsize(prop), prop)
+
+    add_legend_footer(fig, [("s", GREEN, legend)], "Time (ms)", ax)
+    add_y_label(fig, f"Voltage ({yunit})", ax)
+    save_page(fig, out)
+
+
+def ac_gain_page(out):
+    """Gain in dB against frequency, with the -3 dB levels and bandwidth marked."""
+    d = parse_raw(NET / "ce_nominal_ac.raw")
+    f = d["frequency"].real
+    db = 20 * np.log10(np.abs(d["v(6)"] / d["v(5)"]))
+
+    a = R["nominal"]["ac"]
+    fl, fh = a["fl"], a["fh"]
+    mid_db = 20 * np.log10(a["midband"])
+
+    xlim, ylim = (1.0, 1e8), (-70.0, 70.0)
+    y_majors = major_ticks(-60, 60, 20)
+    y_labels = [f"{y:g}" for y in y_majors]
+    y_minors = minor_between(y_majors, 4)
+    xticks = sorted(FREQ_LABELS)
+    xlabels = [FREQ_LABELS[x] for x in xticks]
+
+    fig, ax, fr0 = new_page(xlim, ylim, y_labels)
+    ax.set_xscale("log")
+    ax.set_xlim(*xlim)
+    style_axes(ax, xticks, xlabels, y_majors, y_labels, y_minors)
+    frame = LogXFrame(xlim[0], xlim[1], ylim[0], ylim[1], fr0.w, fr0.h)
+
+    draw_trace(ax, f, db, frame, GREEN, "s", 4, MARKER_FIRST_PT)
+
+    # midband and -3 dB levels, cutoff frequencies
+    ax.axhline(mid_db, color="black", lw=0.8, ls=(0, (1.6, 2.4)), zorder=3)
+    ax.axhline(mid_db - 3, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
+    for fx in (fl, fh):
+        ax.axvline(fx, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
+    ax.plot([fl, fh], [mid_db - 3] * 2, linestyle="none", marker="o",
+            markersize=5.0, markerfacecolor="white", markeredgecolor="black",
+            markeredgewidth=1.2, zorder=6)
+
+    # bandwidth arrow between the two -3 dB points, labelled above it
+    ax.annotate("", xy=(fh, mid_db - 14), xytext=(fl, mid_db - 14),
+                arrowprops=dict(arrowstyle="<->", color="black", lw=1.0,
+                                shrinkA=0, shrinkB=0), zorder=5)
+    prop = note_prop()
+    tag_size = note_fontsize(prop)
+    ax.text(np.sqrt(fl * fh), mid_db - 11.5,
+            f"BW = {a['bw'] / 1e6:.2f} MHz", ha="center", va="bottom",
+            fontproperties=prop, fontsize=tag_size, zorder=12)
+    # cutoff labels pinned to the bottom of their own (vertical) cursor lines
+    value_tag(ax, fl * 1.14, -50, f"fL = {fl:.1f} Hz", prop, ha="left",
+              fsize=tag_size)
+    value_tag(ax, fh * 0.87, -50, f"fH = {fh / 1e6:.2f} MHz", prop, ha="right",
+              fsize=tag_size)
+
+    add_note_at(ax, f"Midband gain {a['midband']:.1f} ({mid_db:.1f} dB)",
+                frame, dense_curve(f, db, frame), [], (0.72, 0.60),
+                note_fontsize(prop), prop)
+
+    add_legend_footer(fig, [("s", GREEN, "DB(V(6)/V(5))")],
+                      "Frequency (Hz)", ax)
+    add_y_label(fig, "Gain (dB)", ax)
+    save_page(fig, out)
+
+
+def ac_phase_page(out):
+    """Phase in degrees against frequency."""
+    d = parse_raw(NET / "ce_nominal_ac.raw")
+    f = d["frequency"].real
+    phase = np.unwrap(np.angle(d["v(6)"] / d["v(5)"])) * 180 / np.pi
+
+    xlim, ylim = (1.0, 1e8), (-280.0, 40.0)
+    y_majors = [-270.0, -180.0, -90.0, 0.0]
+    y_labels = [f"{y:g}" for y in y_majors]
+    y_minors = minor_between(y_majors, 2)
+    xticks = sorted(FREQ_LABELS)
+    xlabels = [FREQ_LABELS[x] for x in xticks]
+
+    fig, ax, fr0 = new_page(xlim, ylim, y_labels)
+    ax.set_xscale("log")
+    ax.set_xlim(*xlim)
+    style_axes(ax, xticks, xlabels, y_majors, y_labels, y_minors)
+    frame = LogXFrame(xlim[0], xlim[1], ylim[0], ylim[1], fr0.w, fr0.h)
+
+    ax.axhline(-180, color="black", lw=0.8, ls=(0, (1.6, 2.4)), zorder=3)
+    draw_trace(ax, f, phase, frame, GREEN, "s", 4, MARKER_FIRST_PT)
+
+    add_legend_footer(fig, [("s", GREEN, "VP(V(6)/V(5))")],
+                      "Frequency (Hz)", ax)
+    add_y_label(fig, "Phase (degrees)", ax)
+    save_page(fig, out)
+
+
+def family_page(out, keys, labels, xlim, ylim, step, ytitle, note=None):
+    """One page with one dB-gain curve per entry of `keys` (results.json)."""
+    y_majors = major_ticks(ylim[0], ylim[1], step)
+    y_labels = [f"{y:g}" for y in y_majors]
+    y_minors = minor_between(y_majors, 4)
+
+    # pad the plotted range past the extreme ticks so their labels stay on the page
+    pad = 0.06 * (ylim[1] - ylim[0])
+    dlim = (ylim[0] - pad, ylim[1] + pad)
+
+    exps = (int(round(np.log10(xlim[0]))), int(round(np.log10(xlim[1]))))
+    xticks = [10.0 ** k for k in range(exps[0], exps[1] + 1)]
+    xlabels = [FREQ_LABELS[x] for x in xticks]
+
+    fig, ax, fr0 = new_page(xlim, dlim, y_labels)
+    ax.set_xscale("log")
+    ax.set_xlim(*xlim)
+    style_axes(ax, xticks, xlabels, y_majors, y_labels, y_minors)
+    frame = LogXFrame(xlim[0], xlim[1], dlim[0], dlim[1], fr0.w, fr0.h)
+
+    curves = []
+    for key in keys:
+        a = R[key]["ac"]
+        f = np.asarray(a["f"])
+        g = np.asarray(a["gain"])
+        m = (f >= xlim[0]) & (f <= xlim[1])
+        curves.append((f[m], 20 * np.log10(g[m])))
+
+    count = len(curves)
+    for k in reversed(range(count)):
+        color, marker = TRACE_STYLES[k % len(TRACE_STYLES)]
+        draw_trace(ax, curves[k][0], curves[k][1], frame, color, marker,
+                   max(4 - k, 1), MARKER_FIRST_PT + k * MARKER_SPACING_PT / count)
+
+    prop = note_prop()
+    if note:
+        pts = [dense_curve(x, y, frame) for x, y in curves]
+        every = (np.concatenate([p[0] for p in pts]),
+                 np.concatenate([p[1] for p in pts]))
+        add_note_at(ax, note, frame, every, [], (0.72, 0.62),
+                    note_fontsize(prop), prop)
+
+    entries = [(TRACE_STYLES[k % len(TRACE_STYLES)][1],
+                TRACE_STYLES[k % len(TRACE_STYLES)][0], labels[k])
+               for k in range(count)]
+    add_family_footer(fig, entries, "Frequency (Hz)", ax)
+    add_y_label(fig, ytitle, ax)
+    save_page(fig, out)
+
+
+def main():
+    global DPI
+    parser = argparse.ArgumentParser(
+        description="PSpice/Probe-style figures for the CE amplifier report")
+    parser.add_argument("--dpi", type=int, default=260)
+    args = parser.parse_args()
+    DPI = args.dpi
+
+    tran = R["nominal"]["tran"]
+    transient_page(HERE / "ce_transient_input.png", "v(5)", "mV", 3.0, 1.0,
+                   "V(5)",
+                   f"Input {tran['vin_pp'] * 1e3:.1f} mV peak-to-peak")
+    transient_page(HERE / "ce_transient_output.png", "v(6)", "V", 0.5, 0.2,
+                   "V(6)",
+                   f"Output {tran['vout_pp'] * 1e3:.0f} mV peak-to-peak")
+
+    ac_gain_page(HERE / "ce_ac_gain.png")
+    ac_phase_page(HERE / "ce_ac_phase.png")
+
+    family_page(HERE / "ce_bypass.png",
+                ["nominal", "ce_10u", "no_bypass"],
+                ["CE = 100 \u00b5F", "CE = 10 \u00b5F", "CE removed"],
+                (1.0, 1e6), (-60.0, 60.0), 20, "Gain (dB)")
+
+    family_page(HERE / "ce_variants.png",
+                ["nominal", "rc_1k2", "r2_5k6", "c1_220n", "c2_100n"],
+                ["nominal", "RC = 1.2 k\u03a9", "R2 = 5.6 k\u03a9",
+                 "C1 = 0.22 \u00b5F", "C2 = 0.1 \u00b5F"],
+                (10.0, 1e8), (-30.0, 50.0), 10, "Gain (dB)")
+
+    print("figures written to", HERE)
+
+
+if __name__ == "__main__":
+    main()

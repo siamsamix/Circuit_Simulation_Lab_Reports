@@ -1,0 +1,16 @@
+* CE amplifier - voltage-divider bias (nominal design, schematic values)
+VCC 1 0 DC 12
+RC 1 2 1k
+R1 1 3 13k
+R2 3 0 6.8k
+RE 4 0 560
+C1 5 3 1u
+C2 2 6 0.82u
+CE 4 0 100u
+VIN 5 0 DC 0 AC 1 SIN(0 2m 2k)
+Q1 2 3 4 QNPN
+RLOAD 6 0 10k
+.MODEL QNPN NPN(IS=1E-14 BF=120 VAF=74.03 RB=10 RC=1
++ CJC=3.638P MJC=.3085 VJC=.75 FC=.5 CJE=4.493P MJE=.2593 VJE=.75
++ TR=239.5N TF=301.2P)
+.END

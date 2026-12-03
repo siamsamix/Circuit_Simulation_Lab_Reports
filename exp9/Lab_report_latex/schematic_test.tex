@@ -1,0 +1,46 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[american]{circuitikz}
+\usepackage{newtxtext}
+\begin{document}
+\begin{circuitikz}[scale=1.05, transform shape, font=\small]
+  % supply rail and common ground
+  \draw (4,6.6) node[above]{$V_{CC}=12$ V} -- (5.55,6.6);
+  \draw (0,0) -- (9.5,0);
+  % signal source and input coupling capacitor
+  \draw (0.6,3.2) to[sV] (0.6,0);
+  \node[left] at (0.15,3.35) {$v_{in}$};
+  \node[below] at (0.6,3.0) {$2$ mV, $2$ kHz};
+  \draw (0.6,3.2) to[C] (3.4,3.2);
+  \node[above] at (2.0,3.55) {$C_1=1\,\mu$F};
+  % voltage divider
+  \draw (4,6.6) to[R] (4,3.2);
+  \node[left] at (3.55,4.9) {$R_1=13$ k$\Omega$};
+  \draw (4,3.2) to[R] (4,0);
+  \node[left] at (3.55,1.6) {$R_2=6.8$ k$\Omega$};
+  \node[circ] at (4,3.2) {};
+  \node[above] at (4.0,3.5) {$v_b$};
+  % transistor
+  \draw (4,3.2) -- (4.6,3.2);
+  \node[npn, anchor=B] (Q1) at (4.6,3.2) {};
+  \node[right] at (6.2,3.9) {$Q_1$ ($\beta=120$)};
+  % collector load
+  \draw (Q1.C) -- (5.55,6.0) to[R] (5.55,6.6);
+  \node[left] at (5.35,6.2) {$R_C=1$ k$\Omega$};
+  % output coupling and load
+  \node[circ] at (5.55,4.9) {};
+  \draw (5.55,4.9) to[C] (8.3,4.9);
+  \node[above] at (6.9,5.45) {$C_2=0.82\,\mu$F};
+  \draw (8.3,4.9) to[R] (8.3,0);
+  \node[right] at (8.45,2.4) {$R_L=10$ k$\Omega$};
+  \draw (8.3,4.9) -- (9.4,4.9) node[right] {$v_{out}$};
+  \node[right] at (5.68,4.7) {$v_c$};
+  % emitter network
+  \draw (Q1.E) -- (5.55,1.6) to[R] (5.55,0);
+  \node[left] at (5.28,0.8) {$R_E=560\,\Omega$};
+  \node[left] at (5.28,1.9) {$v_e$};
+  \draw (5.55,1.6) -- (7.0,1.6) to[C] (7.0,0);
+  \node[right] at (7.15,0.8) {$C_E=100\,\mu$F};
+  % grounds
+  \foreach \x in {4,5.55,7.0,8.3} \draw (\x,0) node[ground]{};
+\end{circuitikz}
+\end{document}
