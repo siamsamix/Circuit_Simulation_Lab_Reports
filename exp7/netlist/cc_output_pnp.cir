@@ -6,7 +6,7 @@
 * outer sweep: VBB = -6, 14, 34, 54, 74 V as set on the source, i.e. the base supply is
 * +6, -14, -34, -54, -74 V (I_B ~ 0, 14, 34, 54, 74 uA)
 VEE nes 0 0
-RE nes e 1
+RE nes e 0.1
 Q1 0 b e Q2N3906
 VBB 0 nbs 0
 RB nbs b 1Meg

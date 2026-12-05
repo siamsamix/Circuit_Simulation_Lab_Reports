@@ -34,7 +34,7 @@ If `Cover_Page.pdf` or `2nd_page.pdf` is missing, ask the user for it instead of
 Header block: experiment number + the full experiment name (copy it exactly from the task sheet/cover).
 
 1. **Objective** — 2–4 items, action verbs (design, simulate, analyze, verify, investigate), naming the circuit/software concepts; no theory.
-2. **Theory** — principle of operation, governing equations (numbered), parameter definitions, expected waveform behavior, assumptions; must explain *why* the circuit behaves as observed, not reproduce the textbook.
+2. **Theory** — principle of operation, governing equations (numbered), parameter definitions, expected waveform behavior, assumptions; must explain *why* the circuit behaves as observed, not reproduce the textbook. It must also carry the complementary theoretical circuit diagram(s) and expected (idealized) graphs for the concepts it introduces — these are in addition to, and distinct from, the actual simulation schematic in 1.6.
 3. **Design** — only if the experiment requires component/parameter selection; otherwise omit the section entirely.
 4. **List of Components** — table with Sl. No. / Component–Instrument / Specification–Value / Quantity; include the simulation software.
 5. **Working Procedure** — numbered steps, reproducible by another student; no results, no conclusions.
@@ -45,6 +45,8 @@ Header block: experiment number + the full experiment name (copy it exactly from
 10. **Reference** — IEEE style, numbered in order of first citation, access dates for online sources.
 
 Which sections apply is decided by the task sheet's Expected Report Contents — but read it as an abridged *content checklist*, not the final outline (exp1's sheet lists 8 items with no Design section, and folds calculations under Result Analysis). The guideline's outline still governs the structure: keep Calculation as its own section even when the sheet folds it into Result Analysis, and delete the Design section entirely when the experiment involves no design work. Deleting a section block lets the template renumber the rest gaplessly (List of Components becomes 1.3) — that's the default; a numbering gap looks like an error. If the instructor grades strictly against the guideline's fixed labels instead, keep the guideline numbers by bumping the section counter over the gap (`\setcounter{section}{3}` before List of Components when Design is omitted).
+
+**Component values.** Always specify standard values for circuit components — preferred E12/E24 resistor, capacitor, and inductor values, and common device ratings — in Design, List of Components, Calculation, and any schematic/netlist values quoted in the text. If a non-standard value is genuinely required, state why. Never present an arbitrary computed value (e.g. 3.213 kΩ) as the component to build or simulate: round it to the nearest standard value, and show the design and simulation against that value.
 
 The % error definition, per-section details, and the guideline's own examples are in `references/guideline.md`.
 

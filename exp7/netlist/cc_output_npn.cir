@@ -6,7 +6,7 @@
 * outer sweep: VBB = -6, 14, 34, 54, 74 V.  With RB = 1 MOhm the base current
 * (VBB + VCE - VBE)/RB is ~0, 14, 34, 54, 74 uA and drifts only a few uA with VCE.
 VEE 0 nes 0
-RE nes e 1
+RE nes e 0.1
 Q1 0 b e Q2N3904
 VBB nbs 0 0
 RB nbs b 1Meg

@@ -1,0 +1,188 @@
+% ==================================================================
+\section{Design Procedure and Component Values}
+% ==================================================================
+\subsection{Resistor design (Task 1)}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{c l X r}
+\toprule
+\textbf{Step} & \textbf{Quantity} & \textbf{Rule and calculation} & \textbf{Result}\\
+\midrule
+1 & $\RC$ & $\RC=\RL/10=10\un{k\Omega}/10$ & $1\un{k\Omega}$\\
+2 & $\VC$ & $\VC=\VCC/2=12/2$ & $6\un{V}$\\
+3 & $\IC$ & $\IC=(\VCC-\VC)/\RC=(12-6)/1\un{k\Omega}$ & $6\un{mA}$\\
+4 & $\RE$ & $\RE=\RC/2=500\un{\Omega}$; nearest standard value & $560\un{\Omega}$\\
+5 & $\VE,\ \VB$ & $\VE\approx\IC\RE=6\un{mA}\times560=3.36\un{V}$;\ \ $\VB=\VBE+\VE=0.6+3.36$ & $3.96\un{V}$\\
+6 & $R_2$ & $R_2<\beta\RE=120\times560=67.2\un{k\Omega}$; take one-tenth, $6.72\un{k\Omega}$; nearest standard value & $6.8\un{k\Omega}$\\
+7 & $I_2,\,\IB,\,I_1$ & $I_2=\VB/R_2=0.582\approx0.6\un{mA}$;\ $\IB=\IC/\beta=0.05\un{mA}$;\ $I_1=I_2+\IB=0.65\un{mA}$ & $0.65\un{mA}$\\
+8 & $R_1$ & $R_1=(\VCC-\VB)/I_1=(12-3.96)/0.65\un{mA}=12.37\un{k\Omega}$; nearest standard value & $13\un{k\Omega}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Coupling and bypass capacitors}
+Each capacitor is sized so that its reactance at the reference frequency $f=2\un{kHz}$ is one-tenth of the resistance it works against. This puts the corner frequency of each capacitor about a decade below $2\un{kHz}$, i.e.\ near $200\un{Hz}$.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{l X r}
+\toprule
+\textbf{Capacitor} & \textbf{Calculation} & \textbf{Chosen}\\
+\midrule
+$\Cin$ & $\Zi=R_1\parallel R_2\parallel\hie=13\un{k\Omega}\parallel6.8\un{k\Omega}\parallel1\un{k\Omega}=817\un{\Omega}\;(\approx820\un{\Omega}$ in the sheet$)$; $X_{C_{in}}=\Zi/10\approx82\un{\Omega}$; $\Cin=\dfrac{1}{2\pi(2000)(82)}=0.97\muF$ & $1\muF$\\
+$\Cc$ & $X_{C_c}=\RC/10=100\un{\Omega}$; $\Cc=\dfrac{1}{2\pi(2000)(100)}=0.796\muF$ & $0.82\muF$\\
+$\CE$ \textit{(not in the sheet; derived here)} & Resistance seen by $\CE$ with $\Rs=0$: $R_{eq}=\RE\parallel\dfrac{\hie}{\beta+1}=560\parallel8.26=8.14\un{\Omega}$; $X_{C_E}=R_{eq}/10=0.814\un{\Omega}$; $\CE=\dfrac{1}{2\pi(2000)(0.814)}=97.7\muF$ & $100\muF$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ==================================================================
+\section{DC Operating Point (Task 2)}
+% ==================================================================
+With $R_1=13\un{k\Omega}$, $R_2=6.8\un{k\Omega}$, $\RC=1\un{k\Omega}$, $\RE=560\un{\Omega}$, $\beta=120$, $\VBE=0.6\un{V}$:
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{l X r}
+\toprule
+\textbf{Quantity} & \textbf{Expression and substitution} & \textbf{Value}\\
+\midrule
+$\VTH$ & $\dfrac{12\times6.8}{13+6.8}$ & $4.121\un{V}$\\
+$\RTH$ & $13\parallel6.8=\dfrac{13\times6.8}{13+6.8}$ & $4.465\un{k\Omega}$\\
+$\IB$ & $\dfrac{\VTH-\VBE}{\RTH+(\beta+1)\RE}=\dfrac{4.121-0.6}{4465+121\times560}$ & $48.75\muA$\\
+$\IC$ & $\beta\IB=120\times48.75\muA$ & $5.85\un{mA}$\\
+$\IE$ & $(\beta+1)\IB=121\times48.75\muA$ & $5.90\un{mA}$\\
+$\VB$ & $\VTH-\IB\RTH=4.121-48.75\muA\times4.465\un{k\Omega}$ & $3.904\un{V}$\\
+$\VE$ & $\IE\RE=5.90\un{mA}\times560$ & $3.304\un{V}$\\
+$\VC$ & $\VCC-\IC\RC=12-5.85\un{mA}\times1\un{k\Omega}$ & $6.150\un{V}$\\
+$\VCE$ & $\VC-\VE=6.150-3.304$ & $2.846\un{V}$\\
+\midrule
+\multicolumn{2}{l}{\textbf{Q-point}\quad $Q(\VCE,\IC)$} & $(2.846\un{V},\,5.85\un{mA})$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Checks.} (i) $\VB-\VE=3.904-3.304=0.600\un{V}=\VBE$ \checkmark. (ii) $\VCE=\VCC-\IC\RC-\IE\RE=12-5.85-3.304=2.846\un{V}$ \checkmark. (iii) Active region: $\VBE>0$ (forward) and $V_{BC}=\VB-\VC=3.904-6.150=-2.246\un{V}$ (reverse) \checkmark. (iv) Divider current $I_2=\VB/R_2=0.574\un{mA}\approx11.8\,\IB$, so the divider is reasonably stiff.
+
+\textbf{Design target vs.\ actual.} The design aimed at $\IC=6\un{mA}$, $\VC=6\un{V}$; the actual values are $5.85\un{mA}$ and $6.15\un{V}$ (errors of $2.5\,\%$), caused by rounding $R_1$, $R_2$, $\RE$ to standard values and by the base current loading the divider.
+
+\textbf{Supply current and power.} $I_1=(12-3.904)/13\un{k\Omega}=0.623\un{mA}$, total supply current $\IC+I_1=6.47\un{mA}$, supply power $77.7\un{mW}$; transistor dissipation $\VCE\IC\approx16.7\un{mW}$.
+
+\begin{notebox}\small
+\textbf{Why the simulated Q-point will not match exactly.} The hand calculation fixes $\VBE=0.6\un{V}$. A SPICE transistor has $\VBE$ given by the exponential law; at $\IC\approx5.5$--$5.8\un{mA}$ it is typically $0.7\un{V}$ (Q2N2222) or about $0.8\un{V}$ (default \texttt{QbreakN}, $I_S=10^{-16}\un{A}$). Using $\VBE=0.7\un{V}$ in the same equations gives $\IC=5.68\un{mA}$, $\VB=3.910\un{V}$, $\VE=3.210\un{V}$, $\VCE=3.106\un{V}$; using $0.8\un{V}$ gives $\IC=5.52\un{mA}$, $\VCE=3.37\un{V}$. The library model of the Q2N2222 also has $\mathrm{BF}\approx255$, so \textbf{you must edit the model to $\mathrm{BF}=120$}.
+\end{notebox}
+
+% ==================================================================
+\section{Expected AC Results (Tasks 3--5)}
+% ==================================================================
+\subsection{Gain and impedances}
+The two columns below differ only in the value used for $\hie$ (see Section~2.2). Everything else is the same: $\rac=\RC\parallel\RL=909\un{\Omega}$, $\beta=120$.
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Quantity} & $\hie=1\un{k\Omega}$ (sheet) & $\hie=\rpi=513\un{\Omega}$ (from $\IC/\VT$)\\
+\midrule
+$\Zi$ with $\CE$ & $817\un{\Omega}$ & $460\un{\Omega}$\\
+$\Av$ with $\CE$, loaded & $-109.1$ \;($40.8\un{dB}$) & $-212.7$ \;($46.6\un{dB}$)\\
+$\Av$ with $\CE$, no load ($\RL\to\infty$) & $-120.0$ & $-234.0$\\
+$\Av$ without $\CE$, loaded & $-1.59$ & $-1.60$\\
+$\Zi$ without $\CE$ & $4.19\un{k\Omega}$ & $4.19\un{k\Omega}$\\
+$\Zo$ & $1\un{k\Omega}$ & $1\un{k\Omega}$\\
+$A_{vs}$ with $\Rs=600\un{\Omega}$ & $-62.9$ & $-92.3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+With $\VT=25.85\un{mV}$ (the SPICE value at $27^\circ$C) the second column becomes $\rpi=531\un{\Omega}$ and $\Av=-205$. If the input amplitude is $10\un{mV}$ (peak), the expected output peaks are about $1.1\un{V}$ (first column) or $2.1\un{V}$ (second), \emph{inverted}.
+
+\subsection{Cut-off frequencies and bandwidth}
+Corner frequencies by the short-circuit time-constant method ($\Rs=0$, $\CE=100\muF$, $\Cin=1\muF$, $\Cc=0.82\muF$), compared with the exact result from solving the full small-signal circuit:
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Quantity} & $\hie=1\un{k\Omega}$ & $\hie=513\un{\Omega}$\\
+\midrule
+$f_{C_{in}}=1/2\pi\Zi\Cin$ & $195\un{Hz}$ & $346\un{Hz}$\\
+$f_{C_c}=1/2\pi(\RC+\RL)\Cc$ & $17.6\un{Hz}$ & $17.6\un{Hz}$\\
+$f_{C_E}=1/2\pi R_{eq}\CE$ & $195\un{Hz}$ & $378\un{Hz}$\\
+\midrule
+$\fL\approx$ sum of the three & $408\un{Hz}$ & $742\un{Hz}$\\
+$\fL$ (exact $-3\un{dB}$ point) & $372\un{Hz}$ & $705\un{Hz}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+So $\fL$ is expected to be roughly $0.4$--$0.7\un{kHz}$, dominated by $\Cin$ and $\CE$. For $\fH$ the result depends on the SPICE capacitances and on $\Rs$: with $\Rs=50\un{\Omega}$ and 2N2222-like capacitances, $\fH\approx1.8$--$3\un{MHz}$; for an ideal source ($\Rs=0$) the Miller effect disappears and $\fH$ rises to about $22\un{MHz}$ (the output pole $1/[2\pi(\RC\parallel\RL)C_\mu]$). Hence $BW\approx\fH$.
+
+\subsection{Verification table (Task 5)}
+\[
+\%\,\text{error}=\frac{|\text{theoretical}-\text{simulated}|}{|\text{theoretical}|}\times100 .
+\]
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Quantity} & \textbf{Theory} & \textbf{Simulation} & \textbf{\% error}\\
+\midrule
+$\VB$ & $3.904\un{V}$ & \hspace{2cm} & \hspace{1.5cm}\\
+$\VE$ & $3.304\un{V}$ & & \\
+$\IC$ & $5.85\un{mA}$ & & \\
+$\VCE$ & $2.846\un{V}$ & & \\
+$\Av$ (transient) & $-109.1$ / $-212.7$ & & \\
+$A_{mid}$ (AC sweep) & $40.8$ / $46.6\un{dB}$ & & \\
+$\fL$ & $0.37$ / $0.71\un{kHz}$ & & \\
+$\fH$, $BW$ & model-dependent & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ==================================================================
+\section{PSpice Simulation Procedure}
+% ==================================================================
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=*,itemsep=3pt]
+  \item \textbf{Schematic.} Place: \texttt{VDC} ($12\un{V}$), \texttt{VSIN} (VOFF $=0$, VAMPL $=10\un{mV}$, FREQ $=2\un{kHz}$, and AC $=1$), an NPN transistor (\texttt{Q2N2222} or \texttt{QbreakN}), resistors $R_1=13\un{k\Omega}$, $R_2=6.8\un{k\Omega}$, $\RC=1\un{k\Omega}$, $\RE=560\un{\Omega}$, $\RL=10\un{k\Omega}$, capacitors $\Cin=1\muF$, $\Cc=0.82\muF$, $\CE=100\muF$, and ground (\texttt{0}). Label the nodes \texttt{Vin} and \texttt{Vout} with net aliases.
+  \item \textbf{Set $\beta=120$.} Select the transistor, \emph{Edit $\to$ PSpice Model}, and set \texttt{BF=120} (for \texttt{QbreakN} the entry is \texttt{Bf}). Save the edited model with the design.
+  \item \textbf{Bias point.} New simulation profile, analysis type \emph{Bias Point}; run. Enable the bias-voltage and bias-current displays and read $\VB$, $\VE$, $\VC$ and $\IC$; then $\VCE=\VC-\VE$.
+  \item \textbf{Transient.} Analysis type \emph{Time Domain (Transient)}: run to $5\un{ms}$ (10 cycles of $2\un{kHz}$), maximum step $1\,\mu\mathrm{s}$. Plot \texttt{V(Vin)} and \texttt{V(Vout)} (use two plots or a second axis, as the amplitudes differ by two orders of magnitude). With cursors on the last cycles, measure the peak-to-peak values: $|\Av|=V_{o,pp}/V_{in,pp}$. The waveforms are $180^\circ$ out of phase (time shift $T/2=0.25\un{ms}$).
+  \item \textbf{AC sweep.} Analysis type \emph{AC Sweep/Noise}, \emph{Logarithmic} (Decade), start $1\un{Hz}$, end $100\un{MEG}$, $20$--$100$ points per decade. Plot \texttt{DB(V(Vout)/V(Vin))}. Read $A_{mid}$ at the flat region with a cursor; find the two frequencies where the gain is $A_{mid}-3\un{dB}$ ($=0.707A_{mid}$): the lower one is $\fL$, the upper one $\fH$; $BW=\fH-\fL$. (Probe's measurement functions, e.g.\ \texttt{Bandwidth}, \texttt{Cutoff\_Lowpass\_3dB} and \texttt{Cutoff\_Highpass\_3dB}, may be used to cross-check if your version offers them.)
+  \item \textbf{Effect of $\CE$ and others.} Repeat the AC sweep after (a) deleting $\CE$, (b) changing $\CE$ to $10\muF$ and $470\muF$, (c) changing $\Cin$ and $\Cc$ one at a time. Overlay the curves.
+  \item \textbf{Parameter sweeps (Task 7).} Replace a value, e.g.\ $\RE$, by \texttt{\{Rval\}}, add a \texttt{PARAM} part with \texttt{Rval}, and use \emph{Parametric Sweep} (global parameter, value list \texttt{330, 560, 1k}) with the bias-point, transient and AC profiles. Tabulate $\IC$, $\VCE$, gain, $\fL$ and $\fH$ for each value.
+\end{enumerate}
+
+\begin{notebox}\small
+\textbf{Choose the input amplitude with care.} Keep $v_{in}$ at about $10\un{mV}$ (peak). For small-signal operation $|v_{be}|$ must stay well below $2\VT\approx50\un{mV}$, and the output must not clip: with $|\Av|\approx109$--$213$ and a maximum undistorted output of about $2.65\un{V}$, the input must stay below roughly $12$--$24\un{mV}$ (peak).
+\end{notebox}
+
+% ==================================================================
+\section{Effect of Changing Component Values (Task 7)}
+% ==================================================================
+The table below was obtained by recomputing the Q-point (exact method, $\VBE=0.6\un{V}$) and the small-signal model ($\rpi=\beta\VT/\IC$, $\Rs=0$) for one change at a time from the base design. Use it as a guide to what your parametric sweeps should show; absolute values in PSpice will differ somewhat for the reasons given in Section~5.
+
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{l r r r r X}
+\toprule
+\textbf{Change} & $\IC$ (mA) & $\VCE$ (V) & $|\Av|$ & $\fL$ (Hz) & \textbf{Comment}\\
+\midrule
+Base design & 5.85 & 2.85 & 213 & 705 & Reference\\
+\midrule
+$\RE=1\un{k\Omega}$ & 3.37 & 5.24 & 123 & 414 & Q moves towards centre; gain falls\\
+$\RE=330\un{\Omega}$ & 9.52 (calc.) & $-0.69$ & --- & --- & Saturated ($\IC\approx8.9\un{mA}$); output clips\\
+$\RC=470\un{\Omega}$ & 5.85 & 5.95 & 105 & 705 & Same $\IC$; gain halves ($\rac$ falls)\\
+$\RC=2.2\un{k\Omega}$ & 5.85 (calc.) & $-4.17$ & --- & --- & Saturated ($\IC\approx4.3\un{mA}$)\\
+$R_2=4.7\un{k\Omega}$ & 4.36 & 5.18 & 159 & 536 & Lower $\VB$, lower $\IC$\\
+$R_2=10\un{k\Omega}$ & 7.55 (calc.) & 0.19 & --- & --- & At the edge of saturation\\
+$R_1=22\un{k\Omega}$ & 3.67 & 6.25 & 134 & 448 & Lower $\VB$, lower $\IC$\\
+$R_1=10\un{k\Omega}$ & 7.11 & 0.87 & --- & --- & Near saturation, heavy distortion\\
+$\RL=1\un{k\Omega}$ & 5.85 & 2.85 & 117 & 718 & Q unchanged; gain falls (loading)\\
+$\RL=100\un{k\Omega}$ & 5.85 & 2.85 & 232 & 705 & Q unchanged; gain rises\\
+$\beta=60$ & 5.47 & 3.42 & 199 & 958 & $\IC$ changes only $-6.5\,\%$ for $\beta\to\beta/2$\\
+$\beta=240$ & 6.06 & 2.53 & 220 & 563 & $\IC$ changes only $+3.6\,\%$ for $\beta\to2\beta$\\
+$\VCC=15\un{V}$ & 7.56 & 3.17 & 275 & 905 & Larger $\IC$, higher gain\\
+\midrule
+$\CE=10\muF$ & 5.85 & 2.85 & 213 & 4095 & $\fL$ rises $\approx6\times$; $\CE$ dominates\\
+$\CE=470\muF$ & 5.85 & 2.85 & 213 & 420 & $\fL$ falls, then limited by $\Cin$\\
+$\Cin=0.1\muF$ & 5.85 & 2.85 & 213 & 3801 & $\Cin$ now dominates\\
+$\Cin=10\muF$ & 5.85 & 2.85 & 213 & 410 & $\fL$ falls, limited by $\CE$\\
+$\Cc=0.082\muF$ & 5.85 & 2.85 & 213 & 745 & Small effect ($\RC+\RL$ is large)\\
+$\Cc=8.2\muF$ & 5.85 & 2.85 & 213 & 705 & Negligible effect\\
+no $\CE$ & 5.85 & 2.85 & 1.6 & --- & Gain collapses; wide bandwidth\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\emph{General trends.} DC components ($R_1$, $R_2$, $\RE$, $\RC$, $\VCC$, $\beta$) move the Q-point; the Q-point then changes $\gm=\IC/\VT$ and hence the gain. $\RC$ and $\RL$ change only the gain (through $\rac$), not $\IC$. Capacitors never move the Q-point and never change the midband gain (except $\CE$); they only move $\fL$ (and $\CE$ also changes the gain). Rows marked ``---'' are saturated, so the small-signal formulas do not apply.

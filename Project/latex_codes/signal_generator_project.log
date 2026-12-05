@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  8 NOV 2026 08:07
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  3 DEC 2026 15:08
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1697,14 +1697,14 @@ Package pdftex.def Info: ../ltspice_data/3.1.png  used on input line 854.
 (pdftex.def)             Requested size: 452.9679pt x 144.00311pt.
  [17]
 [18 <../ltspice_data/3.1.png>]
-<../ltspice_data/4.png, id=383, 1434.86063pt x 342.5297pt>
-File: ../ltspice_data/4.png Graphic file (type png)
-<use ../ltspice_data/4.png>
-Package pdftex.def Info: ../ltspice_data/4.png  used on input line 862.
-(pdftex.def)             Requested size: 686.49373pt x 163.88449pt.
+<figures/4_schematic.pdf, id=383, 719.91444pt x 173.90039pt>
+File: figures/4_schematic.pdf Graphic file (type pdf)
+<use figures/4_schematic.pdf>
+Package pdftex.def Info: figures/4_schematic.pdf  used on input line 862.
+(pdftex.def)             Requested size: 686.49373pt x 165.83595pt.
  [19
 
- <../ltspice_data/4.png>] [20
+ <./figures/4_schematic.pdf>] [20
 
 ]
 
@@ -1745,9 +1745,32 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 1022.
 
+<../graphs/supply_waveforms.png, id=445, 405.4347pt x 249.8133pt>
+File: ../graphs/supply_waveforms.png Graphic file (type png)
+<use ../graphs/supply_waveforms.png>
+Package pdftex.def Info: ../graphs/supply_waveforms.png  used on input line 103
+9.
+(pdftex.def)             Requested size: 452.9679pt x 279.11807pt.
+<../graphs/test_point_waveforms.png, id=447, 397.7259pt x 410.0118pt>
+File: ../graphs/test_point_waveforms.png Graphic file (type png)
+<use ../graphs/test_point_waveforms.png>
+Package pdftex.def Info: ../graphs/test_point_waveforms.png  used on input line
+ 1048.
+(pdftex.def)             Requested size: 452.9679pt x 466.9616pt.
+[23]
+ignored: Infinite glue shrinkage found in box being split [24 <../graphs/supply_wave
+forms.png>] [25]
+<../graphs/output_spectrum.png, id=474, 343.2825pt x 205.9695pt>
+File: ../graphs/output_spectrum.png Graphic file (type png)
+<use ../graphs/output_spectrum.png>
+Package pdftex.def Info: ../graphs/output_spectrum.png  used on input line 1168
+.
+(pdftex.def)             Requested size: 326.13744pt x 195.68246pt.
+ [26 <../graphs/output_spectrum.png>]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/it' will be
-(Font)              scaled to size 12.0pt on input line 1040.
-[23] [24] [25] [26] [27] [28] (./signal_generator_project.aux)
+(Font)              scaled to size 12.0pt on input line 1188.
+ [27] [28] [29 <../graphs/test_point_waveforms.png>]
+(./signal_generator_project.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2020/03/25>
@@ -1757,10 +1780,10 @@ d.
 (rerunfilecheck)             Checksum: 5999B00BA6D4D8D10159F388763223CF;5312.
  ) 
 Here is how much of TeX's memory you used:
- 64869 strings out of 469515
- 1648217 string characters out of 5470806
- 3106540 words of memory out of 5000000
- 92603 multiletter control sequences out of 15000+600000
+ 64895 strings out of 469515
+ 1649179 string characters out of 5470806
+ 3106877 words of memory out of 5000000
+ 92628 multiletter control sequences out of 15000+600000
  709947 words of font info for 211 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  99i,19n,117p,1356b,2560s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1773,10 +1796,10 @@ ype1/public/newtx/txsys.pfb></usr/share/texmf-dist/fonts/type1/public/txfonts/t
 xtt.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmb.pfb></usr/share/te
 xmf-dist/fonts/type1/public/newtx/ztmr.pfb></usr/share/texmf-dist/fonts/type1/p
 ublic/newtx/ztmri.pfb>
-Output written on signal_generator_project.pdf (30 pages, 881965 bytes).
+Output written on signal_generator_project.pdf (31 pages, 1170997 bytes).
 PDF statistics:
- 562 PDF objects out of 1000 (max. 8388607)
- 492 compressed objects within 5 object streams
- 148 named destinations out of 1000 (max. 500000)
- 302 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 583 PDF objects out of 1000 (max. 8388607)
+ 503 compressed objects within 6 object streams
+ 149 named destinations out of 1000 (max. 500000)
+ 317 words of extra memory for PDF output out of 10000 (max. 10000000)
 

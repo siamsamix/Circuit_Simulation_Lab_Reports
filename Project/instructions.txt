@@ -1,0 +1,2 @@
+1. Include matplotlib+python generated graphs in the report. Do NOT use the pspice theme modules for this project. Some of the datapoints are inside the ltspice_data folder. Create a seperate folder for the graphs. Use the python installed at /mnt/G/Circuit Simulation Laboratory/spice/bin/python3
+2. Replace the "LTspice schematic of the complete analog signal generator" image with 4.svg

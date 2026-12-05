@@ -27,7 +27,7 @@
 \contentsline {subsection}{\numberline {7.6}Output stage ($Q_3$)}{23}{subsection.7.6}%
 \contentsline {section}{\numberline {8}Result Analysis}{23}{section.8}%
 \contentsline {subsection}{\numberline {8.1}Simulated waveforms}{23}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Calculated and simulated values}{25}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Harmonic distortion}{26}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.2}Calculated and simulated values}{24}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Harmonic distortion}{25}{subsection.8.3}%
 \contentsline {section}{\numberline {9}Discussion}{27}{section.9}%
-\contentsline {section}{\numberline {10}Reference}{28}{section.10}%
+\contentsline {section}{\numberline {10}Reference}{27}{section.10}%

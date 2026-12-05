@@ -36,7 +36,7 @@
 \usepackage{float}
 \usepackage{pdflscape}
 \usepackage[table]{xcolor}    % header shading for Word-style tables
-\graphicspath{{figures/}{./figures/}{../ltspice_data/}}
+\graphicspath{{figures/}{./figures/}{../graphs/}{../ltspice_data/}}
 
 % ----- Lists: compact, guide-style itemization -----
 \usepackage{enumitem}
@@ -859,7 +859,7 @@
 	\begin{landscape}
 		\begin{figure}[H]
 			\centering
-			\includegraphics[width=0.98\linewidth]{4.png}
+			\includegraphics[width=0.98\linewidth]{4_schematic.pdf}
 			\caption{LTspice schematic of the complete analog signal generator}
 			\label{fig:wd-chain}
 		\end{figure}
@@ -1034,29 +1034,21 @@
 	\subsection{Simulated waveforms}
 	The waveforms obtained from the simulation of the complete circuit are shown in Figs.~\ref{fig:ra-psu}--\ref{fig:ra-fft}. All readings were taken from the settled part of the run, and the coupling capacitors require several hundred milliseconds to settle, so the first cycles of the transient are not representative.
 
-	% TODO (figures): insert the LTspice waveform exports here.
-	\begin{figure}[H]
+	\begin{figure}[t]
 		\centering
-		\figph[6.0cm]{LTspice waveforms of the power supply: voltage across $C_1$ and the regulated \SI{12}{\volt} rail (two mains cycles)}
-		\caption{Simulated waveforms of the regulated dc supply}
+		\includegraphics[width=\textwidth]{supply_waveforms.png}
+		\caption{Simulated waveforms of the regulated dc supply over two mains cycles (\SI{20}{\milli\second}): (a) voltage across $C_1$ and (b) the regulated \SI{12}{\volt} rail. The rail ripple is drawn to a 2\,mV full scale.}
 		\label{fig:ra-psu}
 	\end{figure}
 
-	\begin{figure}[H]
+	With the \SI{100}{\kilo\ohm} load used for the supply test, the voltage across $C_1$ settles at \SI{16.284}{\volt} with \SI{67}{\milli\volt} peak-to-peak ripple, and the regulated rail settles at \SI{12.157}{\volt} with a ripple of \SI{0.68}{\milli\volt} peak-to-peak, the Zener current being \SI{3.32}{\milli\ampere}. The ripple across $C_1$ is much smaller than the \SI{0.745}{\volt} of the design calculation because the calculation assumes the \SI{35}{\milli\ampere} drawn by the complete signal chain, whereas the \SI{100}{\kilo\ohm} test resistor draws only \SI{0.12}{\milli\ampere} and $R_S$ draws about \SI{3.4}{\milli\ampere}; the Zener holds the rail to within \SI{0.16}{\volt} of its nominal value even at this light load.
+
+	\begin{figure}[t]
 		\centering
-		\figph[7.5cm]{LTspice waveforms at TP1--TP5 of the complete circuit (three \SI{1}{\milli\second} periods)}
-		\caption{Simulated waveforms at the five test points of the complete generator}
+		\includegraphics[width=\textwidth]{test_point_waveforms.png}
+		\caption{Simulated waveforms at the five test points of the complete generator (three \SI{1}{\milli\second} periods): square, triangle, amplified triangle, shaped wave and output sine.}
 		\label{fig:ra-tp}
 	\end{figure}
-
-	\begin{figure}[H]
-		\centering
-		\figph[6.0cm]{Spectrum of the output at TP5 obtained from the FFT of the simulated waveform}
-		\caption{Harmonic spectrum of the simulated output}
-		\label{fig:ra-fft}
-	\end{figure}
-
-	With the \SI{100}{\kilo\ohm} load used for the supply test, the voltage across $C_1$ settles at \SI{16.287}{\volt} with \SI{13.6}{\milli\volt} peak-to-peak ripple, and the regulated rail settles at \SI{12.157}{\volt} with a ripple too small to be resolved, the Zener current being \SI{3.32}{\milli\ampere}. The ripple is much smaller than the \SI{0.745}{\volt} of the design calculation because the calculation assumes the \SI{35}{\milli\ampere} drawn by the complete signal chain, whereas the \SI{100}{\kilo\ohm} test resistor draws only \SI{0.12}{\milli\ampere}; the Zener holds the rail to within \SI{0.16}{\volt} of its nominal value even at this light load.
 
 	Down the signal chain the waveforms have the expected shapes. TP1 is a square wave of $10.000\,\mathrm{V_{pp}}$, TP2 a triangle of $0.4897\,\mathrm{V_{pp}}$ whose small residual curvature is the non-linearity predicted by Eq.~\eqref{eq:int-nl} and evaluated in Eq.~\eqref{eq:calc-intnl}, and TP3 the same triangle inverted and amplified to $6.057\,\mathrm{V_{pp}}$ about a dc level of \SI{6.105}{\volt}. TP4 is the shaped wave of $3.783\,\mathrm{V_{pp}}$ about \SI{6.026}{\volt}, and TP5 is a sine wave of $3.757\,\mathrm{V_{pp}}$ centred on zero, its mean of \SI{-0.029}{\volt} being the only offset left by the output coupling capacitor.
 
@@ -1170,6 +1162,13 @@
 			\hline
 		\end{tabular}
 	\end{table}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.72\textwidth]{output_spectrum.png}
+		\caption{Harmonic spectrum of the simulated output at TP5, obtained from an FFT of four \SI{1}{\milli\second} periods, as a percentage of the fundamental.}
+		\label{fig:ra-fft}
+	\end{figure}
 
 	The triangle shows only odd harmonics, and their amplitudes fall almost exactly as $1/n^2$: the measured 11.12, 4.00, 2.04 and 1.24\,\% of the third to the ninth harmonic are within 0.1\,\% of the ideal values, so the integrator converts the square wave into a triangle with negligible additional distortion. After the shaper the third harmonic has fallen from 10.67\,\% to 0.96\,\%, which is the purpose of the shaper, and the total distortion of the output is 2.57\,\%. The residual is dominated by the 2.12\,\% second harmonic, which the shaper does not create: the amplified triangle at TP3 already carries a second harmonic of 1.53\,\%, because the collector current of $Q_1$ swings from 0.66 to 3.60\,mA about a bias of 2.11\,mA and the stage is therefore driven well into its exponential region. The shaper then raises the relative weight of that component from 1.53\,\% to 2.12\,\%, since it compresses the fundamental to 73\,\% of its amplitude at node $X$ while the asymmetry is not reduced in the same proportion.
 

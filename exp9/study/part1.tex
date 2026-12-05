@@ -1,0 +1,422 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+%  Packages
+% ------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=2.2cm,right=2.2cm,top=2.6cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta}
+\usepackage[american]{circuitikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy]{hyperref}
+
+% ------------------------------------------------------------------
+%  Colours and layout
+% ------------------------------------------------------------------
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{accent}{HTML}{B5451B}
+\definecolor{softblue}{HTML}{EAF1F8}
+\definecolor{softgray}{HTML}{F5F5F5}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\renewcommand{\arraystretch}{1.18}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\captionsetup{font=small,labelfont=bf}
+\setcounter{tocdepth}{2}
+
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.7em}{}[\vspace{-0.4em}\color{navy}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{accent}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{navy}Experiment 09 --- Common-Emitter BJT Amplifier (PSpice)}
+\fancyhead[R]{\small\color{navy}Theory \& Continuous Assessment}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{navy}\leaders\hrule height \headrulewidth\hfill}}
+
+% ------------------------------------------------------------------
+%  Notation macros
+% ------------------------------------------------------------------
+\newcommand{\un}[1]{\,\mathrm{#1}}
+\newcommand{\muF}{\,\mu\mathrm{F}}
+\newcommand{\muA}{\,\mu\mathrm{A}}
+\newcommand{\VCC}{V_{CC}}
+\newcommand{\VBE}{V_{BE}}
+\newcommand{\VCE}{V_{CE}}
+\newcommand{\VB}{V_{B}}
+\newcommand{\VE}{V_{E}}
+\newcommand{\VC}{V_{C}}
+\newcommand{\VTH}{V_{TH}}
+\newcommand{\VT}{V_{T}}
+\newcommand{\RTH}{R_{TH}}
+\newcommand{\RC}{R_{C}}
+\newcommand{\RE}{R_{E}}
+\newcommand{\RL}{R_{L}}
+\newcommand{\Rs}{R_{s}}
+\newcommand{\rac}{r_{ac}}
+\newcommand{\IC}{I_{C}}
+\newcommand{\IB}{I_{B}}
+\newcommand{\IE}{I_{E}}
+\newcommand{\Av}{A_{v}}
+\newcommand{\Zi}{Z_{i}}
+\newcommand{\Zo}{Z_{o}}
+\newcommand{\gm}{g_{m}}
+\newcommand{\rpi}{r_{\pi}}
+\newcommand{\hie}{h_{ie}}
+\newcommand{\Cin}{C_{in}}
+\newcommand{\Cc}{C_{c}}
+\newcommand{\CE}{C_{E}}
+\newcommand{\fL}{f_{L}}
+\newcommand{\fH}{f_{H}}
+
+% Question/answer box
+\newtcolorbox[auto counter]{qa}[1]{%
+  enhanced,breakable,colback=white,colframe=navy,colbacktitle=navy,coltitle=white,
+  fonttitle=\bfseries\sffamily\small,title={Q\thetcbcounter.\enspace #1},
+  boxrule=0.5pt,arc=1.2mm,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  before skip=7pt,after skip=7pt,toptitle=2pt,bottomtitle=2pt}
+\newcommand{\Ans}{\textbf{\textcolor{accent}{Ans.}}\ }
+
+% Highlight box
+\newtcolorbox{keybox}[1]{%
+  enhanced,breakable,colback=softblue,colframe=navy,boxrule=0.5pt,arc=1.2mm,
+  title={#1},fonttitle=\bfseries\sffamily\small,colbacktitle=navy,coltitle=white,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,before skip=8pt,after skip=8pt}
+\newtcolorbox{notebox}{%
+  enhanced,breakable,colback=softgray,colframe=accent,boxrule=0.5pt,arc=1.2mm,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,before skip=8pt,after skip=8pt}
+
+\begin{document}
+
+% ------------------------------------------------------------------
+%  Title block
+% ------------------------------------------------------------------
+\begin{tcolorbox}[enhanced,colback=navy,colframe=navy,coltext=white,arc=2mm,
+  left=12pt,right=12pt,top=10pt,bottom=10pt]
+  {\sffamily\small\textbf{EXPERIMENT 09}}\par\vspace{3pt}
+  {\sffamily\LARGE\bfseries Simulation and Analysis of a Common-Emitter BJT Voltage Amplifier with Voltage-Divider Bias Using PSpice}\par\vspace{6pt}
+  {\sffamily\large Theory, Design Summary and Continuous-Assessment Question Bank}
+\end{tcolorbox}
+
+\vspace{4pt}
+\begin{notebox}\small
+\textbf{How to use this document.} Sections~1--8 collect the theory, the design values and the PSpice procedure for the experiment. Section~9 is a question bank (with model answers) covering what a teacher is likely to ask during Continuous Assessment. Section~10 gives worked numerical problems and Section~11 is a one-page formula sheet. All numerical values were re-computed and checked; the assumptions behind them are stated explicitly (see Section~2.2), because a few of them decide whether your simulation agrees with the hand calculation.
+\end{notebox}
+
+\tableofcontents
+
+\newpage
+% ==================================================================
+\section{Aim, Objectives and Tasks}
+% ==================================================================
+\textbf{Aim.} To design a common-emitter (CE) BJT voltage amplifier with voltage-divider bias for $\VCC=12\un{V}$, $\RL=10\un{k\Omega}$ and $\beta=120$, and to study its DC operating point, transient response and frequency response in PSpice.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{c X c}
+\toprule
+\textbf{No.} & \textbf{Task} & \textbf{CO--PO / Level}\\
+\midrule
+1 & \textbf{Design} and \textbf{simulate} the CE amplifier with voltage-divider bias in PSpice ($\VCC=12\un{V}$, $\RL=10\un{k\Omega}$, $\beta=120$). & CO2--PO3, L6\\
+2 & \textbf{Determine} the Q-point ($\VB$, $\VE$, $\IC$, $\VCE$) by theory and by DC bias-point simulation. & CO2--PO2, L5\\
+3 & \textbf{Simulate} the transient response and \textbf{determine} the voltage gain from the input/output waveforms. & CO2--PO3, L6\\
+4 & \textbf{Simulate} the AC sweep and \textbf{determine} the midband gain, $\fL$, $\fH$ and bandwidth. & CO2--PO3, L6\\
+5 & \textbf{Verify} theoretical gain and Q-point against simulation; \textbf{evaluate} the percentage errors. & CO2--PO2, L5\\
+6 & \textbf{Analyze} the frequency response; \textbf{identify} the effect of coupling and bypass capacitors on $\fL$ and gain. & CO2--PO2, L4\\
+7 & \textbf{Modify} resistances and capacitances and \textbf{analyze} the effect on Q-point, gain and frequency response. & CO2--PO3, L4\\
+\bottomrule
+\end{tabularx}
+\caption{Tasks of Experiment 09 (as given in the laboratory sheet).}
+\end{table}
+
+% ==================================================================
+\section{Circuit Description and Given Data}
+% ==================================================================
+\subsection{The circuit}
+Figure~\ref{fig:circuit} shows the amplifier. $R_1$ and $R_2$ form the voltage divider that sets the base bias, $\RC$ is the collector load, $\RE$ stabilises the Q-point, $\Cin$ and $\Cc$ are the input and output coupling capacitors, and $\CE$ is the emitter bypass capacitor.
+
+\begin{figure}[h]
+\centering
+\begin{circuitikz}[american,line width=0.6pt]
+  \node[npn] (Q) at (0,0) {};
+  \coordinate (J) at (-2.6,0);
+  \coordinate (top) at (-2.6,4.2);
+  \coordinate (gl) at (-2.6,-3.4);
+  % bias divider
+  \draw (J) -- (Q.B);
+  \draw (J) to[R,l_=$R_1$,*-] (top);
+  \draw (J) to[R,l=$R_2$,*-] (gl);
+  % collector side
+  \draw (Q.C) -- ++(0,0.9) coordinate (cn);
+  \draw (top) to[short,*-o] ++(6.4,0) node[right] {$+V_{CC}$};
+  \draw (cn |- top) to[R,l=$R_C$,*-] (cn);
+  % input
+  \draw (-5.8,0) node[left] {$v_s$} to[short,o-] (-5.0,0) to[C,l=$C_{in}$] (J);
+  % output
+  \draw (cn) to[short,*-] ++(0.7,0) to[C,l=$C_c$] ++(2.4,0) coordinate (out);
+  \draw (out) to[short,*-o] ++(1.0,0) node[right] {$v_o$};
+  \draw (out) to[R,l=$R_L$] (out |- gl) node[ground] {};
+  % emitter side
+  \draw (Q.E) -- ++(0,-0.9) coordinate (en);
+  \draw (en) to[R,l=$R_E$,*-] (en |- gl) node[ground] {};
+  \draw (en) to[short,*-] ++(1.7,0) coordinate (e2) to[eC,l=$C_E$] (e2 |- gl);
+  \draw (gl) -- (e2 |- gl);
+\end{circuitikz}
+\caption{Common-emitter amplifier with voltage-divider bias (circuit of Experiment 09).}
+\label{fig:circuit}
+\end{figure}
+
+\subsection{Specified data and assumptions}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llp{7.2cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Value} & \textbf{Remark}\\
+\midrule
+Supply & $\VCC = 12\un{V}$ & Given\\
+Load & $\RL = 10\un{k\Omega}$ & Given\\
+Current gain & $\beta = 120$ & Given (set \texttt{BF=120} in the PSpice model)\\
+Base--emitter drop & $\VBE = 0.6\un{V}$ & Assumed in hand calculation\\
+Thermal voltage & $\VT = 25\un{mV}$ & Assumed ($\approx 25.85\un{mV}$ at $27^\circ$C in SPICE)\\
+Input resistance used in handout & $\hie = 1\un{k\Omega}$ & Assumed for $\Zi$ in the handout\\
+Reference frequency & $f = 2\un{kHz}$ & Used to size $\Cin$, $\Cc$ (and $\CE$)\\
+Source resistance & $\Rs = 0$ & Ideal source assumed unless stated\\
+\bottomrule
+\end{tabular}
+\caption{Given data and assumptions used throughout this document.}
+\end{table}
+
+\begin{notebox}\small
+\textbf{Two points to be aware of.}\\
+(i) The laboratory sheet sizes $\Cin$ and $\Cc$ but \emph{does not give a value for the bypass capacitor} $\CE$. Section~4.2 derives it with the same ``reactance $=$ one-tenth of the resistance seen'' rule, which gives $\CE\approx100\muF$. Change this if your instructor specified another value.\\
+(ii) The sheet takes $\hie=1\un{k\Omega}$, whereas the value consistent with the computed Q-point is $\rpi=\beta\VT/\IC\approx 513\un{\Omega}$. The two choices give different hand-calculated gains ($-109$ vs.\ $-213$). Both are shown in this document, because the simulated gain will normally land closer to the second one.
+\end{notebox}
+
+% ==================================================================
+\section{Theory}
+% ==================================================================
+\subsection{BJT operation and regions}
+An NPN BJT has three regions of operation, set by the junction polarities:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Region} & \textbf{Junctions} & \textbf{Typical conditions}\\
+\midrule
+Cut-off & BE reverse, BC reverse & $\IB\approx0$, $\IC\approx0$\\
+Active & BE forward, BC reverse & $\VBE\approx0.6$--$0.7\un{V}$, $\VCE>\VCE^{sat}\approx0.2\un{V}$, $\IC=\beta\IB$\\
+Saturation & BE forward, BC forward & $\VCE\approx0.2\un{V}$, $\IC<\beta\IB$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+An amplifier must work in the \textbf{active region}. There
+\[
+\IC=\beta\,\IB,\qquad \IE=\IC+\IB=(\beta+1)\IB,\qquad \alpha=\frac{\beta}{\beta+1},\qquad
+\IC=I_S\,e^{\VBE/\VT}\Bigl(1+\tfrac{\VCE}{V_A}\Bigr),
+\]
+where $\VT=kT/q\approx25$--$26\un{mV}$ and $V_A$ is the Early voltage.
+
+\subsection{Q-point and load lines}
+The \textbf{quiescent (Q) point} is the pair $(\VCE,\IC)$ present with no signal. It must lie in the middle of the active region so that the signal can swing both ways without clipping.
+
+\textbf{DC load line.} Writing KVL around the collector--emitter loop (with $\IE\approx\IC$),
+\[
+\VCC=\IC\RC+\VCE+\IE\RE\;\Rightarrow\;\IC=\frac{\VCC-\VCE}{\RC+\RE}.
+\]
+The intercepts are $\VCE=\VCC=12\un{V}$ and $\IC^{sat}=\VCC/(\RC+\RE)=12/1.56\un{k\Omega}=7.69\un{mA}$.
+
+\textbf{AC load line.} For signals, $\CE$ short-circuits $\RE$ and $\Cc$ puts $\RL$ in parallel with $\RC$, so the load seen by the collector is
+\[
+\rac=\RC\parallel\RL=\frac{1\times10}{1+10}\un{k\Omega}=909\un{\Omega}.
+\]
+The AC load line passes through Q with slope $-1/\rac$, so it is steeper than the DC load line (Figure~\ref{fig:loadline}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.52cm]
+  \draw[->] (0,0) -- (13,0) node[right] {$\VCE$ (V)};
+  \draw[->] (0,0) -- (0,10) node[above] {$\IC$ (mA)};
+  \foreach \x in {2,4,...,12} \draw (\x,0.12) -- (\x,-0.12) node[below] {\small\x};
+  \foreach \y in {2,4,6,8} \draw (0.12,\y) -- (-0.12,\y) node[left] {\small\y};
+  \draw[very thick,navy] (0,7.692) -- (12,0) node[pos=0.72,above,sloped,font=\small] {DC load line};
+  \draw[very thick,accent] (0,8.981) -- (8.165,0) node[pos=0.78,below,sloped,font=\small] {AC load line};
+  \draw[dashed,gray] (2.846,0) -- (2.846,5.85) -- (0,5.85);
+  \fill (2.846,5.85) circle (2.2pt);
+  \node[anchor=south west,font=\small,xshift=3pt] at (2.846,5.85) {$Q\,(2.846\un{V},\,5.85\un{mA})$};
+  \node[font=\scriptsize,gray,anchor=west] at (12.2,0.9) {cut-off};
+  \node[font=\scriptsize,gray,anchor=west] at (0.25,9.6) {saturation edge};
+\end{tikzpicture}
+\caption{DC and AC load lines with the Q-point of the designed amplifier. The Q-point lies closer to saturation than to cut-off.}
+\label{fig:loadline}
+\end{figure}
+
+\textbf{Maximum undistorted swing.} With the Q-point above, the output can move \emph{down} (towards saturation) by $\VCEQ-\VCE^{sat}\approx2.846-0.2=2.65\un{V}$ and \emph{up} (towards cut-off) by $\IC\rac=5.85\un{mA}\times909\un{\Omega}=5.32\un{V}$. The smaller of the two limits the peak output, so $v_{o,pk}^{max}\approx2.65\un{V}$ and the negative peaks of $v_o$ clip first.
+
+\subsection{Why biasing is needed; comparison of bias circuits}
+Biasing places the Q-point in the active region so that the base--emitter junction stays forward-biased throughout the input cycle. The Q-point must also be \emph{stable}: $\beta$ varies from device to device (and with temperature), $\VBE$ falls by about $2\un{mV/^\circ C}$ and the leakage current $I_{CBO}$ doubles about every $10^\circ$C.
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.2cm}p{4.4cm}p{3.6cm}p{3.3cm}@{}}
+\toprule
+\textbf{Bias circuit} & \textbf{Stability factor} $S=\partial\IC/\partial I_{CO}$ & \textbf{$\IC$ depends on $\beta$?} & \textbf{Comment}\\
+\midrule
+Fixed bias & $S\approx\beta+1$ (very poor) & Directly, $\IC=\beta\IB$ & Almost never used\\
+Emitter-stabilised & $S=\dfrac{\beta+1}{1+\beta\RE/(R_B+\RE)}$ & Weakly & Needs a large $\RE$\\
+Voltage-divider & $S=\dfrac{\beta+1}{1+\beta\RE/(\RE+\RTH)}\le1+\dfrac{\RTH}{\RE}$ & Very weakly & Best stability; one supply\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the present design $S=121/(1+120\cdot560/5025)=8.42$, against $S=121$ for fixed bias, so the circuit is roughly 14 times less sensitive to $\beta$, $\VBE$ and temperature than fixed bias.
+
+\textbf{Role of $\RE$ (DC negative feedback).} If $\IC$ rises, $\VE=\IE\RE$ rises, $\VBE=\VB-\VE$ falls, $\IB$ falls and $\IC$ is pulled back. This prevents thermal runaway.
+
+\subsection{DC analysis of the voltage-divider bias}
+\textbf{Thevenin equivalent of the divider} (looking from the base):
+\[
+\VTH=\frac{\VCC R_2}{R_1+R_2},\qquad \RTH=R_1\parallel R_2 .
+\]
+\textbf{Base loop} (KVL): $\VTH=\IB\RTH+\VBE+\IE\RE$. With $\IE=(\beta+1)\IB$,
+\[
+\IB=\frac{\VTH-\VBE}{\RTH+(\beta+1)\RE},\quad
+\IC=\beta\IB,\quad \IE=(\beta+1)\IB,
+\]
+\[
+\VB=\VTH-\IB\RTH,\quad \VE=\IE\RE,\quad \VC=\VCC-\IC\RC,\quad \VCE=\VC-\VE .
+\]
+\textbf{Approximate analysis.} If $\beta\RE\ge10R_2$ the divider is ``stiff'', $\VB\approx\VTH$, $\VE\approx\VTH-\VBE$ and $\IE\approx\VE/\RE$ independently of $\beta$. In this design $\beta\RE=67.2\un{k\Omega}$ is only just equal to $10R_2=68\un{k\Omega}$, so the approximation is marginal (about 6.6\,\% error in $\IE$) and the exact expressions are used.
+
+\textbf{Design rules used in the handout.}
+\begin{itemize}
+  \item $\RC=\RL/10$ so that the load hardly reduces the gain ($\RC\parallel\RL=0.909\RC$).
+  \item $\VC=\VCC/2$ for a roughly symmetrical collector swing.
+  \item $\RE\approx\RC/2$ so that the \emph{unbypassed} gain is about $-\RC/\RE\approx-2$ (a stable, resistor-set gain).
+  \item $R_2<\beta\RE$, and about one-tenth of it, so that the divider current is $\gg\IB$.
+\end{itemize}
+
+\subsection{Role of the capacitors}
+\begin{center}\small
+\begin{tabular}{@{}p{1.6cm}p{5.1cm}p{4.5cm}p{3.1cm}@{}}
+\toprule
+\textbf{Capacitor} & \textbf{Function} & \textbf{Effect if too small} & \textbf{Affects}\\
+\midrule
+$\Cin$ & Couples the source to the base; blocks DC so the bias is not disturbed by the source & Low-frequency loss; raises $\fL$ & $\fL$ only\\
+$\Cc$ & Couples the collector to the load; blocks the collector DC level & Low-frequency loss; raises $\fL$ & $\fL$ only\\
+$\CE$ & Bypasses $\RE$ for AC, restoring the full gain $-\gm(\RC\parallel\RL)$ & Gain falls towards $-\RC/\RE$ at low and mid frequencies; raises $\fL$ strongly & Midband gain \textbf{and} $\fL$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At DC every capacitor is an open circuit ($X_C=1/\omega C\to\infty$), so none of them changes the Q-point; in the midband $X_C\approx0$ and they act as short circuits.
+
+\subsection{Small-signal (AC) analysis}
+\textbf{AC equivalent circuit.} Short the DC supply to ground, replace the capacitors by short circuits (midband) and replace the BJT by its hybrid-$\pi$ model (Figure~\ref{fig:hybridpi}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\small]
+  % nodes
+  \draw (0,0) node[left] {$v_i$} to[short,o-] (1,0) coordinate (B);
+  \draw (B) to[short,*-] (1,-0.0) -- (1.8,0) to[R,l=$r_\pi$] (1.8,-2.6) -- (1.8,-2.6) coordinate (E);
+  \draw (B) -- (1,0);
+  % R1||R2
+  \draw (1,0) to[short] (1,0);
+  \draw (1,0) -- (1,-0.3) to[R,l_=$R_1\parallel R_2$] (1,-2.6) -- (E);
+  % controlled source
+  \draw (1.8,0) -- (3.4,0) coordinate (C0);
+  \draw (3.4,0) to[cC,l=$g_m v_\pi$,invert] (3.4,-2.6);
+  \draw (E) -- (3.4,-2.6) -- (7.2,-2.6) node[ground] {};
+  % RC and RL
+  \draw (3.4,0) to[short,*-] (4.8,0) to[R,l=$R_C$] (4.8,-2.6);
+  \draw (4.8,0) to[short,*-] (6.4,0) to[R,l=$R_L$] (6.4,-2.6);
+  \draw (6.4,0) to[short,-o] (7.4,0) node[right] {$v_o$};
+\end{tikzpicture}
+\caption{Midband small-signal equivalent circuit with $\CE$ present ($\RE$ is short-circuited). Without $\CE$, $\RE$ appears in series with the emitter.}
+\label{fig:hybridpi}
+\end{figure}
+
+\textbf{Model parameters} at the Q-point:
+\[
+\gm=\frac{\IC}{\VT},\qquad \rpi=\hie=\frac{\beta}{\gm}=\frac{\beta\VT}{\IC},\qquad r_e=\frac{\VT}{\IE}\approx\frac1{\gm},\qquad r_o=\frac{V_A+\VCE}{\IC}\;(\text{neglected}).
+\]
+For $\IC=5.85\un{mA}$, $\VT=25\un{mV}$: $\gm=0.234\un{S}$, $\rpi=513\un{\Omega}$, $r_e=4.24\un{\Omega}$.
+
+\textbf{Voltage gain, input and output impedance.}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{With $\CE$ (bypassed)} & \textbf{Without $\CE$ (unbypassed)}\\
+\midrule
+$\Av$ & $-\gm(\RC\parallel\RL)=-\dfrac{\beta(\RC\parallel\RL)}{\rpi}$ & $-\dfrac{\beta(\RC\parallel\RL)}{\rpi+(\beta+1)\RE}\approx-\dfrac{\RC\parallel\RL}{\RE+r_e}$\\
+$\Zi$ & $R_1\parallel R_2\parallel\rpi$ & $R_1\parallel R_2\parallel[\rpi+(\beta+1)\RE]$\\
+$\Zo$ & $\approx\RC$ (excluding $\RL$) & $\approx\RC$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The minus sign means a $180^\circ$ phase shift between $v_o$ and $v_i$. With a source resistance, the overall gain is $A_{vs}=\Av\,\Zi/(\Zi+\Rs)$. An upper bound on the gain is $|\Av|\le\gm\RC=\IC\RC/\VT=5.85\un{V}/25\un{mV}=234$: the gain can never exceed the DC drop across $\RC$ divided by $\VT$.
+
+\subsection{Frequency response}
+Over the \textbf{midband} the capacitors are short circuits and the transistor capacitances are open circuits, so the gain is flat at $A_{mid}$. The gain falls on both sides (Figure~\ref{fig:bode}).
+
+\textbf{Lower cut-off frequency $\fL$ (short-circuit time-constant method).} Each of the three capacitors forms an RC high-pass network with the resistance it sees when the other two are short circuits:
+\[
+f_{C_{in}}=\frac{1}{2\pi(\Rs+\Zi)\Cin},\qquad
+f_{C_c}=\frac{1}{2\pi(\RC+\RL)\Cc},\qquad
+f_{C_E}=\frac{1}{2\pi R_{eq}\CE},
+\]
+\[
+R_{eq}=\RE\parallel\frac{\rpi+(\RTH\parallel\Rs)}{\beta+1},\qquad
+\fL\approx f_{C_{in}}+f_{C_c}+f_{C_E}.
+\]
+The sum is a good (slightly conservative) estimate; the largest term dominates. $\CE$ sees a very small resistance ($R_{eq}\approx8\un{\Omega}$), so it needs a large value ($\sim100\muF$).
+
+\textbf{Upper cut-off frequency $\fH$.} It is set by the internal capacitances $C_\pi$ (base--emitter) and $C_\mu$ (base--collector) and by wiring capacitance. $C_\mu$ is multiplied by the \textbf{Miller effect}:
+\[
+C_M=C_\mu\bigl(1+\gm(\RC\parallel\RL)\bigr),\qquad
+\fH\approx\frac{1}{2\pi R_{in}'\,(C_\pi+C_M)},\quad R_{in}'=\Rs\parallel\RTH\parallel\rpi .
+\]
+There is also an output pole $1/[2\pi(\RC\parallel\RL)C_\mu]$. Because $\fH$ depends on the SPICE model parameters (CJE, CJC, TF) and on $\Rs$, take it from the simulation. As an \emph{illustration} with 2N2222-like values ($f_T=300\un{MHz}$, $C_\mu=8\un{pF}$, $\Rs=50\un{\Omega}$): $C_\pi\approx116\un{pF}$, $C_M\approx1.7\un{nF}$, $R'_{in}\approx45\un{\Omega}$, so $\fH\approx1.9\un{MHz}$.
+
+\textbf{Bandwidth and gain--bandwidth product.} $BW=\fH-\fL\approx\fH$ because $\fL\ll\fH$. The gain--bandwidth product $|A_{mid}|\cdot BW$ is roughly constant, so gain can be traded for bandwidth (e.g.\ removing $\CE$ lowers the gain to $-1.6$ but widens the bandwidth enormously). At a cut-off the gain is $A_{mid}/\sqrt2$ ($-3\un{dB}$) and the phase has moved by $45^\circ$ per pole.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[
+  width=0.92\textwidth,height=7.4cm,
+  xlabel={Frequency (Hz)},ylabel={$|A_v|$ (dB)},
+  xmin=1,xmax=1e8,ymin=-30,ymax=52,
+  grid=both,major grid style={gray!35},minor grid style={gray!15},
+  legend style={font=\small,at={(0.03,0.04)},anchor=south west,fill=white,fill opacity=0.9,text opacity=1},
+  tick label style={font=\small}]
+\addplot[thick,navy,no markers] coordinates {%%DATA_WITH%%};
+\addplot[thick,accent,dashed,no markers] coordinates {%%DATA_NO%%};
+\addplot[gray,dotted,thick,no markers] coordinates {(1,42.63)(1e8,42.63)};
+\addplot[only marks,mark=*,mark size=2pt,black] coordinates {(637,42.63)(1.79e6,42.63)};
+\node[font=\small,anchor=north west] at (axis cs:300,41) {$\fL\approx0.64$ kHz};
+\node[font=\small,anchor=north east] at (axis cs:4e6,41) {$\fH\approx1.8$ MHz};
+\legend{with $\CE=100\muF$,without $\CE$,$A_{mid}-3$ dB}
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{Expected shape of the frequency response from the small-signal model ($\rpi=513\un{\Omega}$, $\Rs=50\un{\Omega}$, $C_\mu=8\un{pF}$, $f_T=300\un{MHz}$; \emph{illustrative}, not a measured result). Removing $\CE$ collapses the midband gain from about $46\un{dB}$ to about $4\un{dB}$ but extends the bandwidth.}
+\label{fig:bode}
+\end{figure}

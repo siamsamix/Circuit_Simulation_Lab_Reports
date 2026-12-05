@@ -1,0 +1,445 @@
+% ==================================================================
+\section{Continuous Assessment: Questions and Model Answers}
+% ==================================================================
+The questions are grouped by topic, roughly in the order a teacher would follow the experiment. Numerical answers refer to the base design ($R_1=13\un{k\Omega}$, $R_2=6.8\un{k\Omega}$, $\RC=1\un{k\Omega}$, $\RE=560\un{\Omega}$, $\RL=10\un{k\Omega}$, $\beta=120$, $\Cin=1\muF$, $\Cc=0.82\muF$, $\CE=100\muF$).
+
+% ------------------------------------------------------------------
+\subsection{General and objective}
+% ------------------------------------------------------------------
+\begin{qa}{What is the objective of this experiment?}
+\Ans To design a voltage-divider-biased CE amplifier for $\VCC=12\un{V}$, $\RL=10\un{k\Omega}$, $\beta=120$; find its Q-point by theory and by PSpice bias-point analysis; measure its gain from the transient response; obtain midband gain, $\fL$, $\fH$ and bandwidth from an AC sweep; compare theory with simulation using percentage error; and study how the capacitors and other component values affect the Q-point, gain and frequency response.
+\end{qa}
+
+\begin{qa}{Why do we simulate in PSpice before (or instead of) building the circuit?}
+\Ans PSpice uses non-linear device models, so it gives the DC operating point, time-domain waveforms and frequency response of the circuit quickly, without hardware. Component values can be changed and swept in seconds (parametric sweep), no component is damaged by a wrong design, and results are repeatable. Its accuracy is limited by the quality of the device model, so a final design should still be verified on hardware.
+\end{qa}
+
+\begin{qa}{Why is the circuit called a ``common-emitter'' amplifier?}
+\Ans For AC signals the emitter is at ground potential (because $\CE$ bypasses $\RE$), so the emitter terminal is common to the input port (base--emitter) and the output port (collector--emitter). The input is applied to the base and the output is taken from the collector.
+\end{qa}
+
+\begin{qa}{State the main characteristics of a CE amplifier.}
+\Ans Moderate input impedance (here $\approx0.5$--$0.8\un{k\Omega}$), high voltage gain (tens to hundreds), high current gain ($\approx\beta$), hence high power gain; moderate-to-high output impedance ($\approx\RC$); a $180^\circ$ phase shift between input and output; and a bandwidth limited by the Miller effect. This combination makes it the most widely used voltage-amplifier stage.
+\end{qa}
+
+\begin{qa}{Name some applications of the CE amplifier.}
+\Ans Audio pre-amplifiers, general small-signal voltage amplification, intermediate-frequency and low-frequency RF stages, sensor signal conditioning, and the gain stage of multistage amplifiers (e.g.\ in op-amp internals).
+\end{qa}
+
+\begin{qa}{What do CO2, PO2/PO3 and the levels L4, L5, L6 in the task table mean?}
+\Ans CO2 is the course outcome the experiment serves (analysis and design of BJT amplifier circuits). PO2 and PO3 are programme outcomes, in the usual Washington-Accord list \emph{problem analysis} and \emph{design/development of solutions}. L4, L5, L6 are cognitive levels of Bloom's taxonomy: \emph{Analyze}, \emph{Evaluate} and \emph{Create (design)}. Hence tasks 1, 3, 4 (design/simulate) are L6, tasks 2, 5 (determine/verify) are L5 and tasks 6, 7 (analyse effects) are L4.
+\end{qa}
+
+% ------------------------------------------------------------------
+\subsection{BJT, Q-point and biasing}
+% ------------------------------------------------------------------
+\begin{qa}{Which region of the BJT is used for amplification and why?}
+\Ans The \textbf{active region} (BE junction forward-biased, BC junction reverse-biased). There $\IC=\beta\IB$, so a small change of the base signal produces a proportional, larger change in collector current, giving linear amplification. In cut-off ($\IC\approx0$) and saturation ($\VCE\approx0.2\un{V}$, $\IC<\beta\IB$) the collector current no longer follows the base signal, so those regions are used for switching, not amplification.
+\end{qa}
+
+\begin{qa}{What is the Q-point? What does $Q(\VCE,\IC)=(2.846\un{V},\,5.85\un{mA})$ tell us?}
+\Ans The Q-point (quiescent or operating point) is the DC collector current and collector--emitter voltage with no input signal. Here the transistor sits at $\IC=5.85\un{mA}$ and $\VCE=2.846\un{V}$ on the DC load line, i.e.\ in the active region but closer to saturation than to cut-off. The signal swings the instantaneous operating point about this point along the AC load line.
+\end{qa}
+
+\begin{qa}{How do you verify that the transistor is in the active region?}
+\Ans Check the junction polarities: $\VBE=\VB-\VE=0.6\un{V}>0$ (forward) and $V_{BC}=\VB-\VC=3.904-6.150=-2.246\un{V}<0$ (reverse). Equivalently, $\VCE=2.846\un{V}>\VCE^{sat}\approx0.2\un{V}$ and $\IB>0$.
+\end{qa}
+
+\begin{qa}{Why is biasing necessary?}
+\Ans Without bias the BE junction would conduct only for the positive half of the input (and only above about $0.6\un{V}$), causing severe distortion. Biasing sets a DC base--emitter voltage and collector current so that the transistor stays in the active region during the whole input cycle, and it fixes the Q-point at which $\gm$, $\rpi$ and hence the gain are defined. It must also keep the Q-point stable against changes of $\beta$, $\VBE$ and temperature.
+\end{qa}
+
+\begin{qa}{What happens if the Q-point is too close to saturation or cut-off?}
+\Ans The output clips. If the Q-point is close to saturation, the transistor saturates on the half-cycle that raises $\IC$; if close to cut-off, it cuts off on the half-cycle that lowers $\IC$. In this design the Q-point is nearer to saturation ($\VCE=2.85\un{V}$ of $12\un{V}$), so for a large input the \emph{negative} peaks of the (inverted) output are clipped first, at about $-2.65\un{V}$.
+\end{qa}
+
+\begin{qa}{Compare fixed bias, emitter-stabilised bias and voltage-divider bias.}
+\Ans See the table in Section~3.3. Fixed bias has $S\approx\beta+1=121$ and $\IC\propto\beta$, so the Q-point shifts widely from device to device. Emitter bias adds $\RE$ feedback and improves stability. Voltage-divider bias fixes the base \emph{voltage}, so $\IE\approx(\VTH-\VBE)/\RE$ is almost independent of $\beta$: here $S=8.42$, the best of the three.
+\end{qa}
+
+\begin{qa}{Why is voltage-divider bias the preferred bias circuit for amplifiers?}
+\Ans (1) The Q-point is nearly independent of $\beta$ and nearly independent of temperature-induced changes of $\VBE$ and $I_{CBO}$ (small stability factor). (2) It works from a single supply. (3) The design is straightforward and reproducible for mass production, as transistor spread does not matter. Its drawbacks are the two extra resistors (which load the input and waste a little power) and the voltage dropped across $\RE$.
+\end{qa}
+
+\begin{qa}{What is the role of $\RE$ in the DC bias?}
+\Ans $\RE$ provides DC negative feedback. If $\IC$ tends to increase (higher temperature or larger $\beta$), $\VE=\IE\RE$ increases, $\VBE=\VB-\VE$ decreases, $\IB$ and therefore $\IC$ decrease again. This stabilises the Q-point and prevents thermal runaway. For AC it would also reduce the gain to about $-\RC/\RE$, which is why it is bypassed by $\CE$.
+\end{qa}
+
+\begin{qa}{What is the Thevenin equivalent of the voltage divider? Calculate $\VTH$ and $\RTH$.}
+\Ans Looking into the divider from the base, $\VTH=\VCC R_2/(R_1+R_2)$ and $\RTH=R_1\parallel R_2$:
+\[
+\VTH=\frac{12\times6.8}{13+6.8}=4.121\un{V},\qquad \RTH=\frac{13\times6.8}{13+6.8}=4.465\un{k\Omega}.
+\]
+This turns the circuit into a single base loop: $\VTH$ in series with $\RTH$, the BE junction and $\RE$.
+\end{qa}
+
+\begin{qa}{Derive the expression for the base current and calculate $\IB$, $\IC$, $\IE$.}
+\Ans KVL around the base loop: $\VTH=\IB\RTH+\VBE+\IE\RE$. Substituting $\IE=(\beta+1)\IB$,
+\[
+\IB=\frac{\VTH-\VBE}{\RTH+(\beta+1)\RE}=\frac{4.121-0.6}{4465+121\times560}=48.75\muA .
+\]
+Then $\IC=\beta\IB=120\times48.75\muA=5.85\un{mA}$ and $\IE=(\beta+1)\IB=5.90\un{mA}$.
+\end{qa}
+
+\begin{qa}{State and justify the design rule $R_2<\beta\RE$. Why is one-tenth of it used?}
+\Ans The base current drawn from the divider should have little effect on $\VB$. This is so when the Thevenin resistance seen by the base is much smaller than the resistance reflected from the emitter, $\RTH\ll(\beta+1)\RE$, so that $\VB$ stays close to $\VTH$ and $\IC$ becomes independent of $\beta$. Taking $R_2\approx\beta\RE/10$ ensures the divider current is $\gtrsim10$ times $\IB$ (here $I_2=0.574\un{mA}=11.8\,\IB$), a ``stiff'' divider. A stiffer divider (smaller $R_1,R_2$) gives better stability but lowers $\Zi$ and wastes power.
+\end{qa}
+
+\begin{qa}{Why is $\VBE=0.6\un{V}$ assumed? What changes if $\VBE=0.7\un{V}$?}
+\Ans $0.6$--$0.7\un{V}$ is the typical forward drop of a silicon BE junction at moderate current; $0.6\un{V}$ is a hand-calculation convention. The true value follows $\VBE=\VT\ln(\IC/I_S)$, so it depends on the model. With $\VBE=0.7\un{V}$ the same equations give $\IB=47.0\muA$, $\IC=5.68\un{mA}$, $\VE=3.21\un{V}$, $\VCE=3.11\un{V}$, i.e.\ $\IC$ is $2.8\,\%$ lower and $\VCE$ $9\,\%$ higher. This is the main reason the simulated Q-point differs from the hand calculation.
+\end{qa}
+
+\begin{qa}{Is the approximate analysis ($\VB\approx\VTH$) valid here?}
+\Ans Only marginally. The criterion $\beta\RE\ge10R_2$ gives $67.2\un{k\Omega}$ vs.\ $68\un{k\Omega}$. The approximate method would give $\VB\approx4.121\un{V}$, $\VE=3.521\un{V}$, $\IE=6.29\un{mA}$, $\VCE=2.19\un{V}$ --- a $6.6\,\%$ error in $\IE$ and about $23\,\%$ in $\VCE$ compared with the exact values ($5.90\un{mA}$, $2.846\un{V}$). Hence the exact (Thevenin) analysis is used.
+\end{qa}
+
+\begin{qa}{Calculate the stability factor and explain how $\IC$ responds to a change of $\beta$.}
+\Ans $S=\dfrac{\beta+1}{1+\beta\RE/(\RE+\RTH)}=\dfrac{121}{1+120\times560/5025}=8.42$ (compare $S=121$ for fixed bias). Numerically, if $\beta$ is halved to $60$, $\IC$ falls only from $5.85$ to $5.47\un{mA}$ ($-6.5\,\%$); if $\beta$ doubles to $240$, $\IC$ rises only to $6.06\un{mA}$ ($+3.6\,\%$). In fixed bias $\IC$ would change by $-50\,\%$ and $+100\,\%$.
+\end{qa}
+
+\begin{qa}{How does temperature affect the Q-point and how does the circuit compensate?}
+\Ans With rising temperature $\VBE$ falls by about $2\un{mV/^\circ C}$, $\beta$ increases and the leakage current $I_{CBO}$ roughly doubles every $10^\circ$C, all of which tend to increase $\IC$. The negative feedback through $\RE$ and the stiff divider counteract this: a rise in $\IC$ raises $\VE$ and reduces $\VBE$, bringing $\IC$ back, so thermal runaway is avoided. In PSpice the effect can be studied with a temperature sweep.
+\end{qa}
+
+\begin{qa}{Draw the DC and AC load lines and compute their intercepts. How do they differ?}
+\Ans \textbf{DC load line:} $\IC=(\VCC-\VCE)/(\RC+\RE)$; intercepts $\VCE=12\un{V}$ and $\IC=12/1.56\un{k\Omega}=7.69\un{mA}$ (Fig.~\ref{fig:loadline}). \textbf{AC load line:} passes through $Q$ with slope $-1/\rac$, $\rac=\RC\parallel\RL=909\un{\Omega}$ (since $\CE$ shorts $\RE$ and $\RL$ appears in parallel with $\RC$); intercepts $\VCE=2.846+5.85\un{mA}\times909\un{\Omega}=8.16\un{V}$ and $\IC=5.85+2.846/0.909=8.98\un{mA}$. The AC load line is steeper because the AC load resistance is smaller than the DC one.
+\end{qa}
+
+\begin{qa}{What is the maximum undistorted output swing of this amplifier?}
+\Ans Downward limit (saturation): $\VCEQ-\VCE^{sat}=2.846-0.2\approx2.65\un{V}$. Upward limit (cut-off): $\IC\rac=5.85\un{mA}\times909\un{\Omega}=5.32\un{V}$. The smaller value limits the swing, so the maximum undistorted output is about $2.65\un{V}$ peak ($5.3\un{V}$ peak-to-peak). For a gain of 109--213 the corresponding maximum input is about $24$--$12\un{mV}$ peak.
+\end{qa}
+
+\begin{qa}{How much power does the circuit draw and how much is dissipated in the transistor?}
+\Ans $I_1=(12-3.904)/13\un{k\Omega}=0.623\un{mA}$; supply current $=\IC+I_1=6.47\un{mA}$, so $P_{supply}=12\times6.47\un{mA}=77.7\un{mW}$. Transistor dissipation $\approx\VCE\IC=2.846\times5.85\un{mA}=16.7\un{mW}$ (well within the rating of a small-signal transistor such as the 2N2222). The rest is dissipated in the resistors, mostly $\RC$ ($34\un{mW}$) and $\RE$ ($19\un{mW}$).
+\end{qa}
+
+% ------------------------------------------------------------------
+\subsection{Design procedure}
+% ------------------------------------------------------------------
+\begin{qa}{Why is $\RC$ chosen as $\RL/10$?}
+\Ans The load appears in parallel with $\RC$ at AC, so the effective collector load is $\RC\parallel\RL$. With $\RC=\RL/10$ this equals $0.909\,\RC$: the load reduces the gain by only about $9\,\%$ compared with the unloaded case. It also makes the gain nearly independent of the particular load connected.
+\end{qa}
+
+\begin{qa}{Why is $\VC=\VCC/2$ chosen, and how was $\IC=6\un{mA}$ obtained?}
+\Ans Placing the collector DC level at half the supply allows an approximately symmetrical swing of the collector voltage about $6\un{V}$ (between roughly $0$ and $12\un{V}$). Then $\IC=(\VCC-\VC)/\RC=(12-6)/1\un{k\Omega}=6\un{mA}$. Note, however, that the available swing is limited by $\VCE$, not $\VC$: because $\VE=3.3\un{V}$, $\VCE=2.85\un{V}$ is far below $\VCC/2$, so the Q-point is not at the centre of the DC load line (centre would be $\VCE\approx6\un{V}$, $\IC\approx3.85\un{mA}$).
+\end{qa}
+
+\begin{qa}{Why is $\RE=\RC/2$ chosen? What gain does this correspond to, and why $560\un{\Omega}$?}
+\Ans Without $\CE$ the gain is $\Av\approx-\RC/\RE$, so $\RE=\RC/2=500\un{\Omega}$ gives a gain of about $-2$ that depends only on resistor ratios. The nearest standard (E12) value is $560\un{\Omega}$, giving $-\RC/\RE=-1.79$ (unloaded) and $-1.59$ (loaded, exact formula). Adding $\CE$ later raises the gain to about $-109$ to $-213$.
+\end{qa}
+
+\begin{qa}{$\VE=3.36\un{V}$ is about $28\,\%$ of $\VCC$. Is that not too large?}
+\Ans The usual rule of thumb is $\VE\approx0.1\,\VCC$, which keeps most of the supply for the output swing. A larger $\VE$ gives stronger negative feedback and a better-stabilised Q-point, but reduces the voltage left for $\VCE$ (here only $2.85\un{V}$), so the maximum swing is $\approx2.65\un{V}$. The design favours stability and a resistor-defined gain; for a larger swing $\RE$ should be reduced (at the cost of stability).
+\end{qa}
+
+\begin{qa}{How were $R_2$ and $R_1$ determined? Why are standard values used?}
+\Ans $R_2<\beta\RE=67.2\un{k\Omega}$; one-tenth gives $6.72\un{k\Omega}\to6.8\un{k\Omega}$ (standard). The divider current is $I_2=\VB/R_2=3.96/6.8\un{k\Omega}=0.582\approx0.6\un{mA}$, $\IB=\IC/\beta=0.05\un{mA}$, so $I_1=I_2+\IB=0.65\un{mA}$ and $R_1=(\VCC-\VB)/I_1=(12-3.96)/0.65\un{mA}=12.37\un{k\Omega}\to13\un{k\Omega}$. Resistors are manufactured only in preferred series (E12, E24, \ldots), so the calculated values are rounded to the nearest available ones; this slightly shifts the Q-point.
+\end{qa}
+
+\begin{qa}{How far is the actual Q-point from the design target? Why?}
+\Ans Target: $\IC=6\un{mA}$, $\VC=6\un{V}$, $\VB=3.96\un{V}$. Actual: $\IC=5.85\un{mA}$ ($-2.5\,\%$), $\VC=6.15\un{V}$ ($+2.5\,\%$), $\VB=3.904\un{V}$ ($-1.4\,\%$). The deviation arises from rounding $R_1$ ($12.37\to13\un{k\Omega}$), $R_2$ and $\RE$ to standard values, from $I_2$ being rounded to $0.6\un{mA}$, and from the design assuming $\IE=\IC$ and $\VB=\VBE+\IC\RE$ without the voltage drop $\IB\RTH$ in the divider.
+\end{qa}
+
+% ------------------------------------------------------------------
+\subsection{Coupling and bypass capacitors}
+% ------------------------------------------------------------------
+\begin{qa}{State the function of $\Cin$, $\Cc$ and $\CE$.}
+\Ans $\Cin$ passes the AC signal from the source to the base while blocking DC, so the source does not disturb the bias (and the bias does not flow into the source). $\Cc$ passes the amplified AC signal to the load while blocking the DC collector voltage ($6.15\un{V}$), so the load sees pure AC. $\CE$ provides a low-impedance AC path from the emitter to ground, removing the negative feedback of $\RE$ for AC and thereby raising the gain from about $-1.6$ to $-109$ to $-213$.
+\end{qa}
+
+\begin{qa}{Why do the capacitors not affect the DC bias?}
+\Ans At DC a capacitor's reactance $X_C=1/(2\pi fC)$ is infinite, so it is an open circuit. The Q-point is therefore calculated with all capacitors removed (apart from leakage in real electrolytics). In the midband $X_C\approx0$, so they behave as short circuits for the signal.
+\end{qa}
+
+\begin{qa}{How are $\Cin$ and $\Cc$ selected? Why is the reactance made one-tenth of the resistance at $2\un{kHz}$?}
+\Ans The reactance of each capacitor at the reference frequency is made one-tenth of the resistance it works with: $X_{C_{in}}=\Zi/10=82\un{\Omega}\Rightarrow\Cin=\dfrac{1}{2\pi(2000)(82)}=0.97\muF\to1\muF$; $X_{C_c}=\RC/10=100\un{\Omega}\Rightarrow\Cc=0.796\muF\to0.82\muF$. With $X_C=R/10$ the signal loss at $2\un{kHz}$ is only $1/\sqrt{1+0.1^2}=0.995$ ($-0.04\un{dB}$), and the corner frequency of each network is $2\un{kHz}/10=200\un{Hz}$, a decade below the working frequency. (Strictly, $\Cc$ also sees $\RL$ in series, so its true corner is $1/[2\pi(\RC+\RL)\Cc]=17.6\un{Hz}$ --- lower than the design rule suggests.)
+\end{qa}
+
+\begin{qa}{The sheet does not give $\CE$. How would you choose it, and why must it be large?}
+\Ans Use the same rule with the resistance seen by $\CE$: $R_{eq}=\RE\parallel\dfrac{\hie+\RTH\parallel\Rs}{\beta+1}$. For $\Rs=0$ and $\hie=1\un{k\Omega}$, $R_{eq}=560\parallel8.26=8.14\un{\Omega}$. Setting $X_{C_E}=R_{eq}/10=0.81\un{\Omega}$ at $2\un{kHz}$ gives $\CE=97.7\muF\to100\muF$. $\CE$ must be large because it works against a very small resistance (the emitter looks like roughly $\hie/(\beta+1)\approx8\un{\Omega}$, i.e.\ about $r_e$), so a large capacitance is needed to keep its corner frequency low.
+\end{qa}
+
+\begin{qa}{What happens if $\CE$ is removed or open-circuited?}
+\Ans The DC bias is unchanged, but $\RE$ now appears in the AC path as emitter degeneration:
+\begin{itemize}
+  \item The gain drops from $-109$/$-213$ to $\approx-\beta\rac/[\rpi+(\beta+1)\RE]\approx-1.6$ ($4\un{dB}$);
+  \item The input impedance rises from $\approx0.5$--$0.8\un{k\Omega}$ to $\approx4.2\un{k\Omega}$;
+  \item Linearity improves and the gain becomes almost independent of $\beta$ and temperature (negative feedback), and the bandwidth increases (gain--bandwidth trade-off);
+  \item The lower cut-off frequency drops markedly because $\CE$ no longer contributes a pole.
+\end{itemize}
+\end{qa}
+
+\begin{qa}{Why must electrolytic capacitors be connected with the correct polarity? Which way here?}
+\Ans Electrolytic capacitors have a polarised dielectric that is damaged (and may fail violently) if reverse-biased, and real ones leak when reversed. The positive terminal goes to the more positive DC side: $\Cin$ with $+$ toward the base ($\VB=3.9\un{V}$, source at $0\un{V}$), $\Cc$ with $+$ toward the collector ($6.15\un{V}$, load at $0\un{V}$) and $\CE$ with $+$ toward the emitter ($3.3\un{V}$), as marked in Fig.~\ref{fig:circuit}. Ideal PSpice capacitors have no polarity, but the schematic should still respect it.
+\end{qa}
+
+\begin{qa}{Which capacitor determines $\fL$? Which capacitor affects the midband gain?}
+\Ans $\fL$ is dominated by the capacitor with the highest corner frequency: with $\hie=1\un{k\Omega}$ these are $\CE$ ($195\un{Hz}$) and $\Cin$ ($195\un{Hz}$), while $\Cc$ contributes only $17.6\un{Hz}$; the sum is $\approx408\un{Hz}$ (exact $372\un{Hz}$). Only $\CE$ affects the midband gain (by shorting $\RE$); $\Cin$ and $\Cc$ merely set where the low-frequency roll-off begins and leave the midband gain unchanged.
+\end{qa}
+
+% ------------------------------------------------------------------
+\subsection{Small-signal analysis}
+% ------------------------------------------------------------------
+\begin{qa}{How do you draw the AC (small-signal) equivalent circuit?}
+\Ans (1) Set all DC sources to zero (the $\VCC$ rail becomes AC ground, so $R_1$ goes to ground and $\RC$ goes to ground). (2) Replace the capacitors by short circuits (midband). (3) Replace the BJT by its hybrid-$\pi$ model: $\rpi$ between base and emitter and a current source $\gm v_\pi$ from collector to emitter. (4) With $\CE$ the emitter is grounded. The result is the circuit of Fig.~\ref{fig:hybridpi}: $R_1\parallel R_2$ and $\rpi$ at the input, $\RC\parallel\RL$ at the output.
+\end{qa}
+
+\begin{qa}{Calculate $\gm$, $\rpi$, $r_e$ at the Q-point.}
+\Ans With $\VT=25\un{mV}$: $\gm=\IC/\VT=5.85\un{mA}/25\un{mV}=0.234\un{S}$; $\rpi=\beta/\gm=120/0.234=513\un{\Omega}$; $r_e=\VT/\IE=25\un{mV}/5.90\un{mA}=4.24\un{\Omega}$. (With $\VT=25.85\un{mV}$: $\gm=0.226\un{S}$, $\rpi=531\un{\Omega}$.)
+\end{qa}
+
+\begin{qa}{Derive the voltage gain with $\CE$ and calculate it.}
+\Ans In the midband $v_\pi=v_i$ and the collector current $\gm v_\pi$ flows through $\RC\parallel\RL$, so $v_o=-\gm v_i(\RC\parallel\RL)$, i.e.
+\[
+\Av=-\gm(\RC\parallel\RL)=-\frac{\beta(\RC\parallel\RL)}{\rpi}.
+\]
+With $\rpi=513\un{\Omega}$: $\Av=-0.234\times909=-212.7$ ($46.6\un{dB}$). With the sheet's $\hie=1\un{k\Omega}$: $\Av=-120\times909/1000=-109.1$ ($40.8\un{dB}$).
+\end{qa}
+
+\begin{qa}{What is the voltage gain without the bypass capacitor?}
+\Ans $\RE$ is no longer shorted, so $v_i=\ib[\rpi+(\beta+1)\RE]$ and $v_o=-\beta\ib(\RC\parallel\RL)$:
+\[
+\Av=-\frac{\beta(\RC\parallel\RL)}{\rpi+(\beta+1)\RE}\approx-\frac{\RC\parallel\RL}{\RE+r_e}=-\frac{909}{564}\approx-1.6 .
+\]
+Unloaded it is $-1.75$ to $-1.79$ ($\approx-\RC/\RE$, which is the ``about 2'' used in the design). \textbf{Note:} $\ib$ denotes the small-signal base current.
+\end{qa}
+
+\begin{qa}{Why is there a negative sign in the gain? What is the phase shift?}
+\Ans When $v_i$ increases, $\ib$ and $\ic$ increase, so the drop $\ic(\RC\parallel\RL)$ increases and the collector voltage $\VC=\VCC-\IC\RC$ \emph{decreases}. The output is thus an inverted copy of the input: a phase shift of $180^\circ$ in the midband (half a period, $0.25\un{ms}$ at $2\un{kHz}$), as seen in the transient plot.
+\end{qa}
+
+\begin{qa}{Calculate the input and output impedance.}
+\Ans \textbf{Input (with $\CE$):} $\Zi=R_1\parallel R_2\parallel\hie=13\parallel6.8\parallel1\un{k\Omega}=817\un{\Omega}$ with the sheet's $\hie$ ($\approx820\un{\Omega}$ in the handout), or $460\un{\Omega}$ with $\rpi=513\un{\Omega}$. Without $\CE$: $R_1\parallel R_2\parallel[\rpi+(\beta+1)\RE]\approx4.19\un{k\Omega}$. \textbf{Output:} looking into the collector (with $r_o\to\infty$ and excluding $\RL$) $\Zo\approx\RC=1\un{k\Omega}$, because an ideal current source $\gm v_\pi$ has infinite impedance.
+\end{qa}
+
+\begin{qa}{The sheet assumes $\hie=1\un{k\Omega}$ while $\rpi=\beta\VT/\IC=513\un{\Omega}$. Which is correct?}
+\Ans $\hie$ and $\rpi$ are the same parameter (hybrid-$h$ and hybrid-$\pi$ notation). The value $1\un{k\Omega}$ is a typical data-sheet figure at a lower collector current ($\approx3\un{mA}$ for $\beta=120$); at the actual $\IC=5.85\un{mA}$, $\rpi=\beta\VT/\IC\approx513\un{\Omega}$. Because $\Av=-\beta\rac/\hie$, using $1\un{k\Omega}$ gives half the gain ($-109$) of the Q-point-consistent value ($-213$). A simulation uses the SPICE model, so its gain is usually close to the latter. This difference is a major contributor to the ``error'' between theory and simulation and should be mentioned in the report.
+\end{qa}
+
+\begin{qa}{How does the load resistance affect the gain?}
+\Ans The AC collector load is $\RC\parallel\RL$. For $\RL\to\infty$ the gain is $-\gm\RC=-234$; with $\RL=10\un{k\Omega}$ it is $-213$, a reduction of only $9\,\%$ because $\RC=\RL/10$. For $\RL=1\un{k\Omega}$ the load would be $500\un{\Omega}$ and the gain would drop to $-117$. The Q-point is unaffected by $\RL$ (the load is isolated by $\Cc$).
+\end{qa}
+
+\begin{qa}{How does the source resistance affect the overall gain?}
+\Ans The source and $\Zi$ form a voltage divider: $A_{vs}=\Av\,\Zi/(\Zi+\Rs)$. Because $\Zi$ of a CE stage is low, a source resistance of $600\un{\Omega}$ reduces the overall gain from $-109$ to $-63$ (sheet $\hie$) or from $-213$ to $-92$ (with $\rpi$). A source resistance also lowers $\fH$ through the Miller effect and raises $\fL$ through $\Cin$.
+\end{qa}
+
+\begin{qa}{What limits the maximum gain of a CE stage? How can it be increased?}
+\Ans $|\Av|\le\gm\RC=\IC\RC/\VT$: the gain is limited by the DC voltage drop across $\RC$ divided by $\VT$ ($5.85\un{V}/25\un{mV}=234$). It can be increased by raising $\IC\RC$ (but the Q-point limits the swing), by using a larger $\RC$ with the same $\IC$ (needs a higher $\VCC$ or an active load), or by cascading stages. The Early effect ($r_o$) imposes an additional ceiling $\mu=\gm r_o=V_A/\VT$.
+\end{qa}
+
+\begin{qa}{What is the Early effect? How does it appear in the model?}
+\Ans In the active region $\IC$ increases slightly with $\VCE$ because the base width narrows as the reverse bias of the collector junction increases: $\IC=I_S e^{\VBE/\VT}(1+\VCE/V_A)$. In the small-signal model it appears as an output resistance $r_o=(V_A+\VCE)/\IC$ in parallel with the collector current source. The gain becomes $-\gm(\RC\parallel\RL\parallel r_o)$. It is neglected in hand calculations ($r_o\gg\RC$) but is included in the PSpice model (parameter \texttt{VAF}), a small source of difference.
+\end{qa}
+
+% ------------------------------------------------------------------
+\subsection{Transient response}
+% ------------------------------------------------------------------
+\begin{qa}{How is the transient simulation set up and what waveforms do you expect?}
+\Ans Source \texttt{VSIN}: VOFF $=0$, VAMPL $=10\un{mV}$, FREQ $=2\un{kHz}$. Run to $5\un{ms}$ (10 cycles) with a maximum step of $1\,\mu$s. The input is a $10\un{mV}$ sine; the output is a sine at the same frequency, \emph{inverted}, of amplitude $\approx1.1$--$2.1\un{V}$ (for gain $-109$ to $-213$), centred on $0\un{V}$ because $\Cc$ blocks the $6.15\un{V}$ DC level (cf.\ the $V_{in}$/$V_{out}$ sketch in the sheet).
+\end{qa}
+
+\begin{qa}{How do you determine the voltage gain from the waveforms?}
+\Ans With cursors, read the peak-to-peak (or peak) amplitudes of the output and input in a cycle after start-up: $|\Av|=V_{o,pp}/V_{in,pp}$. The gain is negative because the waveforms are $180^\circ$ out of phase. For example, $V_{in,pp}=20\un{mV}$ and $V_{o,pp}=4.1\un{V}$ give $\Av=-205$, i.e.\ $20\log_{10}205=46.2\un{dB}$.
+\end{qa}
+
+\begin{qa}{Why is a small input signal ($\approx10\un{mV}$) used? What is the largest input allowed?}
+\Ans (1) The BJT is non-linear ($\IC\propto e^{\VBE/\VT}$); the small-signal model holds only for $|v_{be}|\ll2\VT\approx50\un{mV}$. (2) The output must not clip: the maximum undistorted output is $\approx2.65\un{V}$ peak, so $v_{in,pk}\le2.65/|\Av|\approx12\un{mV}$ (for $-213$) or $24\un{mV}$ (for $-109$).
+\end{qa}
+
+\begin{qa}{What happens if the input amplitude is increased to, say, $50\un{mV}$?}
+\Ans The output tries to reach $\approx\pm10\un{V}$ and is clipped. Because the Q-point is closer to saturation, the \emph{negative} peaks (transistor saturating, $\VCE\to0.2\un{V}$) are clipped first, at $\approx-2.65\un{V}$; the positive peaks follow later (cut-off). The waveform shows flattened tops/bottoms and non-linear distortion; a Fourier/FFT analysis in Probe would show significant harmonics (large THD). Before clipping, the asymmetry of the exponential characteristic already causes second-harmonic distortion.
+\end{qa}
+
+\begin{qa}{Why does the output waveform have no DC component?}
+\Ans The output coupling capacitor $\Cc$ blocks the DC collector voltage ($6.15\un{V}$) and passes only the AC component. The input is likewise AC-coupled through $\Cin$, so the base DC level ($3.9\un{V}$) is also not affected by the source.
+\end{qa}
+
+\begin{qa}{Why are the first cycles of the transient plot slightly different? Which cycles should be measured?}
+\Ans The capacitors ($\Cin$, $\CE$, $\Cc$) charge towards their steady-state AC values; the time constants are of the order of $R_{eq}C$ ($\approx1\un{ms}$ for $\CE$ and $\Cin$, i.e.\ two cycles). Measurements should therefore be taken after a few cycles (e.g.\ the last two cycles of a $5\un{ms}$ run), when the waveform has settled.
+\end{qa}
+
+% ------------------------------------------------------------------
+\subsection{Frequency response (AC sweep)}
+% ------------------------------------------------------------------
+\begin{qa}{How is the AC sweep set up? What is plotted?}
+\Ans Analysis type AC Sweep/Noise, logarithmic (decade) sweep, start $1\un{Hz}$, end $100\un{MHz}$, $20$--$100$ points per decade, with the source's AC magnitude $=1$. Because the analysis is linearised around the bias point, the amplitude does not matter; with $\text{AC}=1$ the output voltage equals the gain. Plot \texttt{DB(V(Vout)/V(Vin))} versus frequency on a logarithmic axis.
+\end{qa}
+
+\begin{qa}{Define midband gain, lower and upper cut-off frequencies and bandwidth. How are they read from the plot?}
+\Ans \textbf{Midband gain} $A_{mid}$: the flat gain between the two roll-offs (all coupling/bypass capacitors act as shorts, internal capacitances as opens). \textbf{Cut-off frequencies} $\fL$, $\fH$: frequencies at which the gain has fallen by $3\un{dB}$ (to $0.707A_{mid}$, half power). \textbf{Bandwidth} $BW=\fH-\fL\approx\fH$. On the plot: put a cursor at the plateau to read $A_{mid}$, then move cursors to the points $A_{mid}-3\un{dB}$ on the left and right slopes and read their frequencies.
+\end{qa}
+
+\begin{qa}{Why does the gain fall at low frequencies and at high frequencies?}
+\Ans \textbf{Low frequency:} the reactance $1/(\omega C)$ of $\Cin$, $\Cc$ and $\CE$ becomes comparable to or larger than the resistances in series, so the signal is attenuated at input and output and $\RE$ is no longer bypassed (gain falls towards $-1.6$). \textbf{High frequency:} the internal junction capacitances $C_\pi$ and $C_\mu$ (and wiring capacitance) shunt the signal; $C_\mu$ is multiplied by the Miller effect. Also, $\beta$ itself falls with frequency (the transit-time effect, $f_T$).
+\end{qa}
+
+\begin{qa}{Calculate the lower cut-off frequency by hand.}
+\Ans Short-circuit time constants ($\Rs=0$, $\hie=1\un{k\Omega}$): $f_{C_{in}}=\dfrac{1}{2\pi(817)(1\muF)}=195\un{Hz}$; $f_{C_c}=\dfrac{1}{2\pi(11\un{k\Omega})(0.82\muF)}=17.6\un{Hz}$; $f_{C_E}=\dfrac{1}{2\pi(8.14)(100\muF)}=195\un{Hz}$. Thus $\fL\approx195+17.6+195\approx408\un{Hz}$ (the exact $-3\un{dB}$ point of the full network is $372\un{Hz}$). With $\hie=\rpi=513\un{\Omega}$ the values are $346$, $17.6$, $378\un{Hz}$: $\fL\approx742\un{Hz}$ (exact $705\un{Hz}$).
+\end{qa}
+
+\begin{qa}{What is the Miller effect and how does it determine $\fH$?}
+\Ans The capacitance $C_\mu$ between base and collector is bridged across an inverting amplifier of gain $\Av$, so it appears at the input as $C_M=C_\mu(1-\Av)=C_\mu\bigl(1+\gm(\RC\parallel\RL)\bigr)$ --- about $206\,C_\mu$ here. The input pole is then $\fH\approx1/[2\pi R'_{in}(C_\pi+C_M)]$ with $R'_{in}=\Rs\parallel\RTH\parallel\rpi$. With 2N2222-like values ($C_\mu=8\un{pF}$, $C_\pi\approx116\un{pF}$, $\Rs=50\un{\Omega}$) $C_M\approx1.7\un{nF}$ and $\fH\approx1.9\un{MHz}$. The Miller effect is why the high-gain CE stage has a much narrower bandwidth than the transistor's $f_T$.
+\end{qa}
+
+\begin{qa}{Why does the simulated $\fH$ depend so strongly on the transistor model and the source?}
+\Ans $\fH$ is set by $C_\pi$, $C_\mu$ (SPICE parameters CJE, CJC, TF, VJE, MJE, \ldots) and by the resistance driving the base ($\Rs\parallel\RTH\parallel\rpi$). With an ideal source ($\Rs=0$) the Miller effect vanishes (the input node is driven by zero impedance) and $\fH$ rises to the output pole $1/[2\pi(\RC\parallel\RL)C_\mu]\approx22\un{MHz}$. Therefore $\fH$ cannot be predicted reliably by hand without the model data, and the simulation value should be reported as obtained.
+\end{qa}
+
+\begin{qa}{What is the gain--bandwidth product? Why is it useful?}
+\Ans $GBW=|A_{mid}|\times BW$ is approximately constant for a given transistor/bias (of the order of $f_T$). It shows that gain can be traded for bandwidth: removing $\CE$ lowers the gain from $213$ to $1.6$ (about $130\times$) and the bandwidth rises by a similar factor. For the illustrative values ($|A_{mid}|=192$, $\fH\approx1.8\un{MHz}$) $GBW\approx340\un{MHz}$, close to the assumed $f_T=300\un{MHz}$.
+\end{qa}
+
+\begin{qa}{What are the roll-off slopes and phase changes near the cut-offs?}
+\Ans Each pole gives a $-20\un{dB/decade}$ (or $+20\un{dB/decade}$ at low frequency) slope beyond its corner frequency and a $45^\circ$ phase shift at the corner (approaching $90^\circ$ at a decade away). Because the three low-frequency poles in this design are close together ($\sim200\un{Hz}$ each), the low-frequency slope steepens to about $+40$--$60\un{dB/decade}$ well below $\fL$. In the midband the output is $180^\circ$ out of phase with the input; at low frequencies the phase leads, at high frequencies it lags.
+\end{qa}
+
+\begin{qa}{How does removing $\CE$ change the frequency response?}
+\Ans The midband gain falls from about $46$/$41\un{dB}$ to about $4\un{dB}$ ($-1.6$); the gain curve becomes almost flat from a few tens of Hz up to tens of MHz; the low-frequency roll-off is determined only by $\Cin$ and $\Cc$ (now with $\Zi\approx4.2\un{k\Omega}$, $f_{C_{in}}\approx38\un{Hz}$); and the bandwidth increases greatly (Fig.~\ref{fig:bode}).
+\end{qa}
+
+\begin{qa}{Why is gain expressed in dB and what is special about $-3\un{dB}$?}
+\Ans $20\log_{10}|\Av|$ compresses a very large range (from $1$ to $>200$) onto a readable scale, and it makes cascaded gains additive and roll-off slopes straight lines on a log-frequency (Bode) plot. A change of $-3\un{dB}$ corresponds to an amplitude ratio of $1/\sqrt2=0.707$, i.e.\ half power, which is the conventional definition of the cut-off frequency.
+\end{qa}
+
+% ------------------------------------------------------------------
+\subsection{Verification and percentage error (Task 5)}
+% ------------------------------------------------------------------
+\begin{qa}{How is the percentage error calculated?}
+\Ans $\%\text{ error}=\dfrac{|\text{theoretical}-\text{simulated}|}{|\text{theoretical}|}\times100$. It is computed separately for $\VB$, $\VE$, $\IC$, $\VCE$, the midband gain, $\fL$ and $\fH$/BW.
+\end{qa}
+
+\begin{qa}{Give a worked example of the error calculation for the Q-point.}
+\Ans \emph{Illustration:} if the simulator operates at $\VBE\approx0.7\un{V}$, it returns $\IC=5.68\un{mA}$, $\VB=3.910\un{V}$, $\VE=3.210\un{V}$, $\VCE=3.106\un{V}$. Errors with respect to the hand values ($5.85\un{mA}$, $3.904\un{V}$, $3.304\un{V}$, $2.846\un{V}$):
+\[
+\IC:\ \frac{5.85-5.68}{5.85}=2.8\,\%;\quad
+\VB:\ 0.16\,\%;\quad
+\VE:\ 2.8\,\%;\quad
+\VCE:\ \frac{|2.846-3.106|}{2.846}=9.1\,\%.
+\]
+(Substitute \emph{your} simulated values; these numbers only show the method.)
+\end{qa}
+
+\begin{qa}{Why is the error in $\VCE$ larger than in $\IC$?}
+\Ans $\VCE=\VCC-\IC\RC-\IE\RE$ is the difference of larger quantities, so a small error in $\IC$ is amplified: $\Delta\VCE\approx-\Delta\IC(\RC+\RE)=-1.56\un{k\Omega}\,\Delta\IC$. Relative to the small value $2.85\un{V}$ this magnifies the percentage error (a $0.17\un{mA}$ decrease in $\IC$ raises $\VCE$ by $0.26\un{V}$, i.e.\ $9\,\%$).
+\end{qa}
+
+\begin{qa}{What are the sources of discrepancy between theoretical and simulated results?}
+\Ans
+\begin{enumerate}
+  \item $\VBE$: assumed $0.6\un{V}$ vs.\ $\approx0.7$--$0.8\un{V}$ in the SPICE model (affects the Q-point).
+  \item $\beta$: the simulated $\beta$ varies with $\IC$ and $\VCE$ (BF is only the peak value; the Early effect and high-level injection reduce or raise it) and the library model may not have been set to $\mathrm{BF}=120$.
+  \item Small-signal parameters: $\hie=1\un{k\Omega}$ (sheet) vs.\ $\rpi=\beta\VT/\IC$ from the real Q-point; $\VT=25$ vs.\ $25.85\un{mV}$.
+  \item Early effect ($r_o$), base/emitter/collector bulk resistances (\texttt{RB}, \texttt{RE}, \texttt{RC} in the model), and the neglect of $\Rs$.
+  \item Rounding to standard values, and measurement (cursor/reading) errors.
+  \item $\fH$: hand analysis needs $C_\pi$, $C_\mu$ from the model; it is usually not predicted well.
+\end{enumerate}
+\end{qa}
+
+\begin{qa}{Give an example of the gain error and explain which hand value is better.}
+\Ans \emph{Illustration:} suppose the transient gives $\Av=-205$. Against $-109.1$ (sheet $\hie$) the error is $88\,\%$; against $-212.7$ (from $\rpi$ at the actual $\IC$) it is only $3.6\,\%$. The large first error does not mean the simulation is wrong; it shows that the assumed $\hie=1\un{k\Omega}$ is not representative of the Q-point. When reporting, state which $\hie$ was used and, preferably, compute $\gm$ from the simulated $\IC$.
+\end{qa}
+
+\begin{qa}{Which result is more reliable, hand calculation or simulation? How can the error be reduced?}
+\Ans The simulation is closer to a real transistor (exponential law, Early effect, parasitic resistances and capacitances), but only as accurate as its model. Hand calculation is a first-order estimate that provides insight and a check on the simulation. To reduce the discrepancy: use the actual $\VBE$ from the bias point (iterate), compute $\gm$ and $\rpi$ from the simulated $\IC$, include $r_o$ and $\Rs$, and use the exact formulas rather than approximations.
+\end{qa}
+
+% ------------------------------------------------------------------
+\subsection{Effect of changing component values (Task 7)}
+% ------------------------------------------------------------------
+\begin{qa}{What is the effect of changing $\RE$?}
+\Ans $\RE$ is the main DC feedback element. Increasing $\RE$ to $1\un{k\Omega}$ lowers $\IC$ to $3.37\un{mA}$, raises $\VCE$ to $5.24\un{V}$ (nearer the centre of the load line, more symmetrical swing), reduces $\gm$ and thus the gain from $213$ to $123$, and improves stability. Decreasing it to $330\,\Omega$ raises $\IC$ so much that the transistor saturates. $\RE$ without $\CE$ also directly sets the gain ($\approx-\rac/\RE$).
+\end{qa}
+
+\begin{qa}{What is the effect of changing $R_1$ or $R_2$?}
+\Ans They set $\VTH$ and hence $\VB$, $\IC$. Increasing $R_2$ (or decreasing $R_1$) raises $\VB$ and $\IC$ and lowers $\VCE$: $R_2=10\un{k\Omega}$ drives the transistor to the edge of saturation ($\VCE\approx0.2\un{V}$, clipping); $R_1=10\un{k\Omega}$ gives $\VCE=0.87\un{V}$. Decreasing $R_2$ to $4.7\un{k\Omega}$ or increasing $R_1$ to $22\un{k\Omega}$ lowers $\IC$ to $4.4$ and $3.7\un{mA}$ ($\VCE=5.2$, $6.3\un{V}$) and reduces the gain. Smaller $R_1,R_2$ also reduce $\Zi$.
+\end{qa}
+
+\begin{qa}{What is the effect of changing $\RC$ and $\RL$?}
+\Ans $\RC$ changes the DC drop $\IC\RC$ (hence $\VCE$) as well as the AC load: $\RC=470\,\Omega$ moves $\VCE$ to $5.9\un{V}$ and halves the gain ($105$); $\RC=2.2\un{k\Omega}$ saturates the transistor. $\RL$ does \emph{not} change the Q-point (DC-isolated by $\Cc$) but changes $\rac=\RC\parallel\RL$ and so the gain: $|\Av|=117$ for $\RL=1\un{k\Omega}$ and $232$ for $100\un{k\Omega}$. It also changes the AC load line and the maximum output swing.
+\end{qa}
+
+\begin{qa}{What is the effect of $\beta$ (device spread/temperature) and of $\VCC$?}
+\Ans $\beta$: because of the stable bias, doubling or halving $\beta$ changes $\IC$ by only $+3.6\,\%$ / $-6.5\,\%$; the gain changes slightly ($199$--$220$) and $\fL$ changes because $\rpi\propto\beta$. $\VCC$: raising it to $15\un{V}$ raises $\VTH$, $\IC$ ($7.56\un{mA}$) and $\VCE$ ($3.17\un{V}$) and hence gain ($275$); the load line shifts outwards and the available swing increases.
+\end{qa}
+
+\begin{qa}{What is the effect of the capacitor values on the response?}
+\Ans Capacitor values change only the frequency response, not the Q-point. Reducing $\CE$ to $10\muF$ raises $\fL$ from $0.7$ to $4.1\un{kHz}$; increasing it to $470\muF$ lowers $\fL$ to $420\un{Hz}$ (then limited by $\Cin$). $\Cin=0.1\muF$ raises $\fL$ to $3.8\un{kHz}$; $\Cin=10\muF$ lowers it to $410\un{Hz}$. $\Cc$ has the smallest effect ($\fL$ changes from $705$ to $745\un{Hz}$ for $0.082\muF$) because it works against the large resistance $\RC+\RL=11\un{k\Omega}$. The cut-off with the largest corner frequency always dominates.
+\end{qa}
+
+\begin{qa}{How are these parameter studies performed in PSpice?}
+\Ans Replace the component value by a parameter expression such as \texttt{\{Rval\}}, add a \texttt{PARAM} part defining \texttt{Rval}, and in the simulation profile enable \emph{Parametric Sweep} (global parameter, a list or a range of values). For each value PSpice repeats the selected analysis (bias point, transient, AC sweep), and Probe overlays the curves. Alternatively edit the component value manually and rerun. Record $\IC$, $\VCE$, gain, $\fL$, $\fH$ for every case in a table.
+\end{qa}
+
+% ------------------------------------------------------------------
+\subsection{Miscellaneous and conceptual}
+% ------------------------------------------------------------------
+\begin{qa}{Compare the CE, CB and CC (emitter-follower) configurations.}
+\Ans
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & \textbf{CE} & \textbf{CB} & \textbf{CC}\\
+\midrule
+Voltage gain & High, inverting & High, non-inverting & $\approx1$\\
+Current gain & $\approx\beta$ & $\approx\alpha<1$ & $\approx\beta+1$\\
+Input impedance & Medium & Low ($\approx r_e$) & High\\
+Output impedance & Medium--high ($\approx\RC$) & High & Low\\
+Phase shift & $180^\circ$ & $0^\circ$ & $0^\circ$\\
+Bandwidth & Limited by Miller effect & Wide & Wide\\
+Typical use & Voltage amplifier & High-frequency/RF & Buffer, impedance matching\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{qa}
+
+\begin{qa}{What happens to the circuit if a component fails? (Fault diagnosis)}
+\Ans
+\begin{center}\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Fault} & \textbf{Effect}\\
+\midrule
+$R_1$ open & $\IB=0$: transistor cut off, $\VC=12\un{V}$, $\VE\approx0$, no gain.\\
+$R_2$ open & Base driven only through $R_1$: $\IB\approx0.14\un{mA}$ would demand $\IC\approx17\un{mA}$, so the transistor saturates ($\VCE\approx0.2\un{V}$); output clipped.\\
+$\RE$ open & No emitter DC path, $\IE=0$: cut-off, $\VC=12\un{V}$.\\
+$\RC$ open & No collector current path; no output.\\
+$\CE$ open & Bias unchanged; gain falls to $\approx-1.6$.\\
+$\CE$ short-circuited & $\RE$ shorted for DC: $\VE=0$, $\IC$ very large, saturation.\\
+$\Cin$ open & No signal reaches the base, no output.\\
+$\Cc$ open & Amplifier works but nothing reaches $\RL$.\\
+$\Cc$ short-circuited & DC from collector flows into $\RL$, shifting the Q-point, and the output has a DC offset.\\
+$\RL$ open & Gain rises to $\approx-\gm\RC=-234$.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{qa}
+
+\begin{qa}{Can this amplifier amplify DC or very low frequencies? Why not?}
+\Ans No. $\Cin$, $\Cc$ and $\CE$ block DC and low frequencies, so the gain falls below $\fL$ ($\approx0.4$--$0.7\un{kHz}$) and is zero at DC. To amplify down to DC, a direct-coupled (DC) amplifier (e.g.\ a differential pair or op-amp) is needed, with the associated bias-drift problems.
+\end{qa}
+
+\begin{qa}{How can the gain stability or linearity of the amplifier be improved?}
+\Ans Leave a part of $\RE$ unbypassed (``swamping'' resistor, $\RE=R_{E1}+R_{E2}$ with $\CE$ across $R_{E2}$ only): the gain becomes $\approx-\rac/(R_{E1}+r_e)$, which is stable, nearly independent of $\beta$ and temperature, with lower distortion, higher $\Zi$ and a wider bandwidth, at the cost of gain. Alternatively use global negative feedback.
+\end{qa}
+
+\begin{qa}{What happens when two CE stages are cascaded?}
+\Ans The input impedance of the second stage ($\approx0.5$--$0.8\un{k\Omega}$) acts as the load of the first, so the first stage's gain becomes $-\gm(\RC\parallel\Zi_2)$ --- much less than the unloaded value. The total gain is the product of the loaded stage gains (the sum in dB), the phase shift is $360^\circ$ (non-inverting overall), the bandwidth shrinks (poles accumulate) and the lower cut-off rises.
+\end{qa}
+
+\begin{qa}{What common mistakes and precautions apply in the PSpice experiment?}
+\Ans
+\begin{itemize}
+  \item Forgetting to set $\mathrm{BF}=120$ (the library value is about $255$).
+  \item No ground node (\texttt{0}) or floating nodes, giving a ``no DC path to ground'' error.
+  \item Too large an input amplitude, causing clipping; use about $10\un{mV}$.
+  \item Too large a step size in the transient analysis (set the maximum step to a small fraction of the period).
+  \item AC sweep without the \texttt{AC} attribute of the source set, giving a zero output.
+  \item Measuring before the capacitors have settled; reading $\fL$/$\fH$ at the wrong level (it must be $A_{mid}-3\un{dB}$, not $-3\un{dB}$ absolute).
+  \item Comparing the simulated gain with the hand gain without stating the $\hie$/$\VBE$ assumptions.
+\end{itemize}
+\end{qa}
+
+\begin{qa}{State your conclusions from the experiment.}
+\Ans (1) A voltage-divider-biased CE amplifier was designed ($R_1=13\un{k\Omega}$, $R_2=6.8\un{k\Omega}$, $\RC=1\un{k\Omega}$, $\RE=560\,\Omega$, $\Cin=1\muF$, $\Cc=0.82\muF$, $\CE=100\muF$) with a Q-point of $(2.846\un{V},5.85\un{mA})$ in the active region. (2) The simulated Q-point agrees with theory to within a few percent, the main difference being the $\VBE$ assumption. (3) The amplifier provides a gain of about $-109$ to $-213$ with $180^\circ$ phase shift; the exact value depends on $\hie$. (4) The bandwidth is limited at the low end by $\Cin$ and $\CE$ ($\fL\approx0.4$--$0.7\un{kHz}$) and at the high end by the transistor capacitances and the Miller effect. (5) $\CE$ is essential for high gain; component changes confirm the expected trends in Q-point, gain and bandwidth.
+\end{qa}

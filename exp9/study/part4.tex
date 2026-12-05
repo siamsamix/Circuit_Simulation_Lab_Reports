@@ -1,0 +1,98 @@
+% ==================================================================
+\section{Worked Numerical Problems}
+% ==================================================================
+These are typical calculation questions a teacher may pose orally or on paper. All results were checked numerically.
+
+\subsection*{Problem 1 --- Design a new amplifier}
+\textit{Design a voltage-divider-biased CE amplifier for $\VCC=15\un{V}$, $\RL=22\un{k\Omega}$, $\beta=150$ following the same procedure, and find the actual Q-point.}
+
+\textbf{Solution.}
+$\RC=\RL/10=2.2\un{k\Omega}$; $\VC=\VCC/2=7.5\un{V}$; $\IC=(15-7.5)/2.2\un{k\Omega}=3.41\un{mA}$; $\RE=\RC/2=1.1\un{k\Omega}$ (standard); $\VE=\IC\RE=3.75\un{V}$; $\VB=3.75+0.6=4.35\un{V}$; $R_2<\beta\RE=165\un{k\Omega}$, one-tenth $=16.5\un{k\Omega}\to15\un{k\Omega}$; $I_2=4.35/15\un{k\Omega}=0.29\un{mA}$; $\IB=3.41/150=22.7\muA$; $I_1=0.313\un{mA}$; $R_1=(15-4.35)/0.313\un{mA}=34.1\un{k\Omega}\to33\un{k\Omega}$.
+
+Actual Q-point: $\VTH=15\times15/48=4.6875\un{V}$, $\RTH=33\parallel15=10.31\un{k\Omega}$, $\IB=\dfrac{4.6875-0.6}{10312+151\times1100}=23.2\muA$, $\IC=150\IB=3.48\un{mA}$ ($+1.9\,\%$ from the $3.41\un{mA}$ target), $\IE=3.50\un{mA}$, $\VB=4.449\un{V}$, $\VE=3.849\un{V}$, $\VC=15-3.476\times2.2=7.354\un{V}$, $\VCE=3.505\un{V}$. $\;Q=(3.51\un{V},\,3.48\un{mA})$.
+
+\subsection*{Problem 2 --- Sensitivity to $\beta$}
+\textit{For the base design, find $\IC$ and $\VCE$ if $\beta=60$ and $\beta=240$.}
+
+\textbf{Solution.} $\IB=(4.121-0.6)/[4465+(\beta+1)560]$. For $\beta=60$: $\IB=3.521/(4465+34160)=91.2\muA$, $\IC=5.47\un{mA}$, $\IE=5.56\un{mA}$, $\VCE=12-5.47-5.56\times0.56=3.42\un{V}$. For $\beta=240$: $\IB=3.521/(4465+134960)=25.3\muA$, $\IC=6.06\un{mA}$, $\VCE=2.53\un{V}$. So a $4\!:\!1$ range of $\beta$ changes $\IC$ by only $11\,\%$ (from $5.47$ to $6.06\un{mA}$).
+
+\subsection*{Problem 3 --- Overall gain with a source resistance}
+\textit{The source has $\Rs=600\un{\Omega}$. Find the overall gain $v_o/v_s$.}
+
+\textbf{Solution.} With $\hie=1\un{k\Omega}$: $\Zi=817\un{\Omega}$, $\Av=-109.1$, $A_{vs}=-109.1\times\dfrac{817}{817+600}=-62.9$. With $\rpi=513\un{\Omega}$: $\Zi=460\un{\Omega}$, $\Av=-212.7$, $A_{vs}=-212.7\times\dfrac{460}{460+600}=-92.3$.
+
+\subsection*{Problem 4 --- Lower cut-off frequency}
+\textit{Find $\fL$ for the base design with $\Cin=1\muF$, $\Cc=0.82\muF$, $\CE=100\muF$, $\Rs=0$, $\hie=1\un{k\Omega}$.}
+
+\textbf{Solution.} $f_{C_{in}}=\dfrac{1}{2\pi(817)(10^{-6})}=195\un{Hz}$; $f_{C_c}=\dfrac{1}{2\pi(11\,000)(0.82\times10^{-6})}=17.6\un{Hz}$; $R_{eq}=560\parallel\dfrac{1000}{121}=8.14\un{\Omega}$, $f_{C_E}=\dfrac{1}{2\pi(8.14)(10^{-4})}=195\un{Hz}$. $\fL\approx195+17.6+195=408\un{Hz}$ (exact value of the full network: $372\un{Hz}$).
+
+\subsection*{Problem 5 --- Choose capacitors for $\fL\approx100\un{Hz}$}
+\textit{Select $\Cin$, $\Cc$, $\CE$ so that $\fL\approx100\un{Hz}$ (use $\hie=1\un{k\Omega}$, $\Rs=0$).}
+
+\textbf{Solution.} Make $\CE$ dominant and let the other two contribute $10\un{Hz}$ each: $f_{C_{in}}=f_{C_c}=10\un{Hz}$, $f_{C_E}=80\un{Hz}$. Then $\Cin=\dfrac{1}{2\pi(10)(817)}=19.5\muF\to22\muF$; $\Cc=\dfrac{1}{2\pi(10)(11\,000)}=1.45\muF\to1.5\muF$; $\CE=\dfrac{1}{2\pi(80)(8.14)}=244\muF\to220\muF$. Check with the standard values: $8.9+9.6+88.8=107\un{Hz}$ \checkmark.
+
+\subsection*{Problem 6 --- Maximum input signal}
+\textit{What is the largest sinusoidal input that can be applied without clipping?}
+
+\textbf{Solution.} $v_{o,pk}^{max}=\min\{\VCEQ-\VCE^{sat},\ \IC\rac\}=\min\{2.65,\,5.32\}=2.65\un{V}$. Hence $v_{in,pk}\le2.65/|\Av|$: $24\un{mV}$ for $|\Av|=109$ and $12.4\un{mV}$ for $|\Av|=213$.
+
+\subsection*{Problem 7 --- Gain from simulation output and error}
+\textit{The transient plot gives $V_{in,pp}=20\un{mV}$ and $V_{o,pp}=4.1\un{V}$. Find the gain in V/V and dB, and the percentage error relative to the hand value $-212.7$.}
+
+\textbf{Solution.} $|\Av|=4.1/0.020=205$, i.e.\ $\Av=-205$ (inverted), $20\log_{10}205=46.2\un{dB}$. Error $=\dfrac{212.7-205}{212.7}\times100=3.6\,\%$.
+
+\subsection*{Problem 8 --- Effect of removing $\CE$ on the input impedance and gain}
+\textit{Find $\Av$ and $\Zi$ without $\CE$.}
+
+\textbf{Solution.} $\Av=-\dfrac{\beta\rac}{\rpi+(\beta+1)\RE}=-\dfrac{120\times909}{513+121\times560}=-\dfrac{109\,100}{68\,273}=-1.60$. $\Zi=13\parallel6.8\parallel(0.513+67.76)\un{k\Omega}=13\parallel6.8\parallel68.3\un{k\Omega}=4.19\un{k\Omega}$.
+
+% ==================================================================
+\section{Formula Sheet}
+% ==================================================================
+\begin{center}\small
+\renewcommand{\arraystretch}{1.55}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Topic} & \textbf{Formulae}\\
+\midrule
+BJT (active) & $\IC=\beta\IB$,\quad $\IE=(\beta+1)\IB$,\quad $\VBE\approx0.6$--$0.7\un{V}$,\quad $\VCE>0.2\un{V}$\\
+Design & $\RC=\RL/10$;\ $\VC=\VCC/2$;\ $\IC=(\VCC-\VC)/\RC$;\ $\RE=\RC/2$;\ $\VB=\VBE+\IC\RE$;\ $R_2<\beta\RE$ ($\approx\beta\RE/10$);\ $I_1=I_2+\IB$;\ $R_1=(\VCC-\VB)/I_1$\\
+Thevenin & $\VTH=\dfrac{\VCC R_2}{R_1+R_2}$,\quad $\RTH=R_1\parallel R_2$\\
+Q-point & $\IB=\dfrac{\VTH-\VBE}{\RTH+(\beta+1)\RE}$;\ $\IC=\beta\IB$;\ $\IE=(\beta+1)\IB$;\ $\VB=\VTH-\IB\RTH$;\ $\VE=\IE\RE$;\ $\VC=\VCC-\IC\RC$;\ $\VCE=\VC-\VE$\\
+Load lines & DC: $\IC=\dfrac{\VCC-\VCE}{\RC+\RE}$;\quad AC: $\rac=\RC\parallel\RL$, slope $-1/\rac$\\
+Stability & $S=\dfrac{\beta+1}{1+\beta\RE/(\RE+\RTH)}$\\
+Small-signal & $\gm=\dfrac{\IC}{\VT}$;\ $\rpi=\hie=\dfrac{\beta}{\gm}$;\ $r_e=\dfrac{\VT}{\IE}$;\ $r_o=\dfrac{V_A+\VCE}{\IC}$\\
+Gain & With $\CE$: $\Av=-\gm\rac=-\dfrac{\beta\rac}{\rpi}$.\ Without $\CE$: $\Av=-\dfrac{\beta\rac}{\rpi+(\beta+1)\RE}\approx-\dfrac{\rac}{\RE}$\\
+Impedances & $\Zi=R_1\parallel R_2\parallel\rpi$;\ $\Zo\approx\RC$;\ $A_{vs}=\Av\dfrac{\Zi}{\Zi+\Rs}$\\
+Capacitor design & $X_C=\dfrac{1}{2\pi fC}=\dfrac{R}{10}$ at $f=2\un{kHz}$ $\Rightarrow C=\dfrac{10}{2\pi f R}$\\
+Lower cut-off & $f_{C_{in}}=\dfrac{1}{2\pi(\Rs+\Zi)\Cin}$;\ $f_{C_c}=\dfrac{1}{2\pi(\RC+\RL)\Cc}$;\ $f_{C_E}=\dfrac{1}{2\pi R_{eq}\CE}$, $R_{eq}=\RE\parallel\dfrac{\rpi+\RTH\parallel\Rs}{\beta+1}$;\ $\fL\approx\sum f_C$\\
+Upper cut-off & $C_M=C_\mu(1+\gm\rac)$;\ $\fH\approx\dfrac{1}{2\pi R'_{in}(C_\pi+C_M)}$,\ $R'_{in}=\Rs\parallel\RTH\parallel\rpi$\\
+Bandwidth & $BW=\fH-\fL\approx\fH$;\ $GBW=|A_{mid}|\,BW$;\ $\text{dB}=20\log_{10}|\Av|$;\ $-3\un{dB}\leftrightarrow0.707$\\
+Percentage error & $\dfrac{|\text{theory}-\text{simulation}|}{|\text{theory}|}\times100$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Key numerical results (base design)}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{DC (theory, $\VBE=0.6\un{V}$)}}\\
+$\VTH=4.121\un{V}$ & $\RTH=4.465\un{k\Omega}$ & $\IB=48.75\muA$\\
+$\IC=5.85\un{mA}$ & $\IE=5.90\un{mA}$ & $\VB=3.904\un{V}$\\
+$\VE=3.304\un{V}$ & $\VC=6.150\un{V}$ & $\VCE=2.846\un{V}$\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{AC (theory)}}\\
+$\gm=0.234\un{S}$ & $\rpi=513\un{\Omega}$ & $\rac=909\un{\Omega}$\\
+$\Av=-109$ ($\hie=1\un{k\Omega}$) & $\Av=-213$ ($\rpi$) & $\Av\approx-1.6$ (no $\CE$)\\
+$\Zi=817\un{\Omega}$ / $460\un{\Omega}$ & $\Zo\approx1\un{k\Omega}$ & $\fL\approx0.37$--$0.71\un{kHz}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}\footnotesize\color{gray}
+End of document. Replace the illustrative simulation values with your own PSpice results before submitting a report.
+\end{center}
+
+\end{document}

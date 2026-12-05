@@ -157,9 +157,9 @@ RB_CE_IN = "10k"      # CE INPUT families: V_BB 0..2 V -> I_B up to ~120 uA
 RB_CE_OUT = "100k"    # CE OUTPUT families: I_B = (V_BB - V_BE)/R_B = 0, 14, 33, 53, 73 uA
 RC_CE = "10"          # CE OUTPUT collector resistor
 RC_CB = "100"         # CB OUTPUT collector resistor
-RC_IN = "0.1"         # collector resistor of the CB / CE INPUT families (V_CB, V_CE = source)
+RC_IN = "100"         # collector resistor of the CB / CE INPUT families (V_CB, V_CE = source)
 RE_CB = "1k"          # CB emitter resistor
-RE_CC_OUT = "1"       # CC OUTPUT emitter resistor
+RE_CC_OUT = "0.1"       # CC OUTPUT emitter resistor
 RE_CC_IN = "0.1"      # CC INPUT emitter resistor (V_CE = source value)
 RB_CC_IN = "22k"      # CC INPUT base resistor
 RB_CC_OUT = "1Meg"    # CC OUTPUT base resistor.  With V_BB in the tens of volts the
