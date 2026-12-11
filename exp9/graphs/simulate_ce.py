@@ -30,36 +30,43 @@ HERE = Path(__file__).resolve().parent
 NETLIST = HERE.parent / "netlist"
 
 # --------------------------------------------------------------------------- #
-# Transistor model: Gummel-Poon NPN card with the experiment's specified
-# current gain BF = 120.  Junction capacitances and transit time are the
-# 2N3904 datasheet values so that the high-frequency response is realistic.
+# Two transistor cards are used, as the revised task requires:
+#
+#   QNPN   Gummel-Poon card with the 2N3904 datasheet parasitics.  Carries the
+#          dc operating point and the transient run, where the junction
+#          capacitances and the base resistance do not matter.
+#   QIDEAL ideal transistor for the frequency-response sweep: no charge
+#          storage (CJE = CJC = 0, TF = TR = 0), no parasitic resistances and
+#          an infinite Early voltage.  The swept response is then set by the
+#          external coupling network alone, so the measured corner can be
+#          compared directly with the coupling calculation.
 # --------------------------------------------------------------------------- #
 MODEL = """\
 .MODEL QNPN NPN(IS=1E-14 BF={bf} VAF=74.03 RB=10 RC=1
 + CJC=3.638P MJC=.3085 VJC=.75 FC=.5 CJE=4.493P MJE=.2593 VJE=.75
 + TR=239.5N TF=301.2P)"""
 
-# Nominal design (task sheet) plus the parameter variations of task 7.
+MODEL_IDEAL = """\
+.MODEL QIDEAL NPN(IS=1E-14 BF={bf})"""
+
+# Nominal design (task sheet, emitter bypass capacitor not used) plus the
+# parameter variations of task 7.
 BASE = dict(vcc=12.0, r1=13e3, r2=6.8e3, rc=1e3, re=560.0,
-            c1=1e-6, c2=0.82e-6, ce=100e-6, bf=120.0, rload=10e3,
+            c1=1e-6, c2=0.82e-6, bf=120.0, rload=10e3,
             amp=2e-3, freq=2e3)
 
 VARIANTS = {
     "nominal":   dict(),
-    "no_bypass": dict(ce=None),                 # task 6: C_E removed
     "rc_1k2":    dict(rc=1.2e3),                # task 7: R_C increased
     "r2_5k6":    dict(r2=5.6e3),                # task 7: bias resistor
-    "ce_10u":    dict(ce=10e-6),                # task 7: bypass capacitor
     "c1_220n":   dict(c1=0.22e-6),              # task 7: input capacitor
     "c2_100n":   dict(c2=0.1e-6),               # task 7: output capacitor
 }
 
 DESCRIPTION = {
-    "nominal":   "nominal voltage-divider bias",
-    "no_bypass": "emitter bypass capacitor removed",
+    "nominal":   "nominal voltage-divider bias, R_E unbypassed",
     "rc_1k2":    "collector resistor raised to 1.2 kOhm",
     "r2_5k6":    "lower divider resistor lowered to 5.6 kOhm",
-    "ce_10u":    "bypass capacitor reduced to 10 uF",
     "c1_220n":   "input coupling capacitor reduced to 0.22 uF",
     "c2_100n":   "output coupling capacitor reduced to 0.1 uF",
 }
@@ -68,6 +75,7 @@ DESCRIPTION = {
 def netlist_text(name, params, analysis):
     p = dict(BASE)
     p.update(params)
+    ideal = analysis == "ac"
     lines = [
         f"* CE amplifier - {DESCRIPTION[name]} - {analysis}",
         f"VCC 1 0 DC {p['vcc']:g}",
@@ -78,13 +86,11 @@ def netlist_text(name, params, analysis):
         f"C1 5 3 {p['c1']:g}",
         f"C2 2 6 {p['c2']:g}",
     ]
-    if p["ce"] is not None:
-        lines.append(f"CE 4 0 {p['ce']:g}")
     lines += [
         f"VIN 5 0 DC 0 AC 1 SIN(0 {p['amp']:g} {p['freq']:g})",
-        "Q1 2 3 4 QNPN",
+        f"Q1 2 3 4 {'QIDEAL' if ideal else 'QNPN'}",
         f"RLOAD 6 0 {p['rload']:g}",
-        MODEL.format(bf=f"{p['bf']:g}"),
+        (MODEL_IDEAL if ideal else MODEL).format(bf=f"{p['bf']:g}"),
     ]
     if analysis == "op":
         lines.append(".OP")
@@ -194,10 +200,7 @@ def main():
         entry = {"params": {k: (None if v is None else v)
                             for k, v in (dict(BASE, **params)).items()},
                  "description": DESCRIPTION[name]}
-        # the un-bypassed stage settles far too slowly for a 40 ms transient,
-        # so only its operating point and ac response are simulated
-        analyses = ("op", "ac") if entry["params"]["ce"] is None else ("op", "tran", "ac")
-        for analysis in analyses:
+        for analysis in ("op", "tran", "ac"):
             cir = NETLIST / f"ce_{name}_{analysis}.cir"
             cir.write_text(netlist_text(name, params, analysis))
             raw = run_ngspice(cir)

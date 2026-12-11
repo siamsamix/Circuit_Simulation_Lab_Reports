@@ -2,7 +2,7 @@
 Note: No compatibility mode selected!
 
 
-Circuit: * ce amplifier - nominal voltage-divider bias - tran
+Circuit: * ce amplifier - nominal voltage-divider bias, r_e unbypassed - tran
 
 binary raw file "/mnt/G/Circuit Simulation Laboratory/exp9/netlist/ce_nominal_tran.raw"
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
@@ -27,16 +27,16 @@ vcc#branch                         -0.00631889
 
 No. of Data Rows : 40008
 
-Total analysis time (seconds) = 0.173268
+Total analysis time (seconds) = 0.141517
 
-Total elapsed time (seconds) = 0.184 
+Total elapsed time (seconds) = 0.152 
 
-Total DRAM available = 7868.254 MB.
-DRAM currently available =  875.086 MB.
+Total DRAM available = 7868.211 MB.
+DRAM currently available = 1381.117 MB.
 Maximum ngspice program size =   21.324 MB.
-Current ngspice program size =   12.188 MB.
+Current ngspice program size =   12.277 MB.
 
-Shared ngspice pages =   10.344 MB.
+Shared ngspice pages =   10.438 MB.
 Text (code) pages =    6.469 MB.
 Stack = 0 bytes.
 Library pages =    1.914 MB.

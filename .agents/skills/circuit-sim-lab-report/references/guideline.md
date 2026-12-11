@@ -109,7 +109,7 @@ Present and analyze the simulation results. May include:
 - Comparison tables
 - Variation of output with input/component parameters
 
-**Workspace convention (not in the guideline PDF):** every table in this section also shows the formula used and the numeric substitution that produced each value — a `Parameter | Formula | Calculation | Result` grid for derived quantities, or `Quantity | Formula | Theoretical | Simulated | % Error` for comparisons, with the % error arithmetic written out in its cells. See `SKILL.md` for the two canonical layouts and column widths.
+**Workspace convention (not in the guideline PDF):** every table in this section shows how each value was obtained as a chain inside the cell, `formula = numbers inserted into the formula = result` stacked on two lines (e.g. `V_p(out) = V_m − 2V_D = 100 − 1.4`, then `= 98.6 V`), in a `Quantity | Theoretical Value | Simulated | % Error` table. No separate Formula column and no bare numbers. exp4's comparison tables are the model. See `SKILL.md` for the `aligned` pattern and layout numbers.
 
 ## 1.9 Discussion
 

@@ -232,8 +232,45 @@ def transient_page(out, column, yunit, lim, step, legend, note,
     save_page(fig, out)
 
 
+def transient_combined_page(out, lim=4.0, step=1.0, tmin=37.0, tmax=40.0):
+    """Input and output on one page, both in mV, so the gain reads off directly."""
+    d = parse_raw(NET / "ce_nominal_tran.raw")
+    t = d["time"] * 1e3
+    vin = d["v(5)"] * 1e3
+    vout = d["v(6)"] * 1e3
+    m = (t >= tmin) & (t <= tmax)
+    t, vin, vout = t[m], vin[m], vout[m]
+
+    y_majors = major_ticks(-lim, lim, step)
+    y_labels = [qty_label(y, "mV") for y in y_majors]
+    y_minors = minor_between(y_majors, 5 if step >= 1 else 4)
+
+    xticks = time_ticks(tmin, tmax, 6)
+    xlabels = [time_label(x) for x in xticks]
+
+    pad = 0.12 * lim
+    fig, ax, frame = new_page((tmin, tmax), (-lim - pad, lim + pad), y_labels)
+    style_axes(ax, xticks, xlabels, y_majors, y_labels, y_minors)
+
+    # output first so the smaller input trace stays on top where they cross
+    draw_trace(ax, t, vout, frame, "#0000ff", "o", 4, MARKER_FIRST_PT)
+    draw_trace(ax, t, vin, frame, "#ff0000", "D", 5, MARKER_FIRST_PT)
+
+    prop = note_prop()
+    fsize = note_fontsize(prop)
+    p_in, p_out = dense_curve(t, vin, frame), dense_curve(t, vout, frame)
+    pts = (np.concatenate([p_in[0], p_out[0]]), np.concatenate([p_in[1], p_out[1]]))
+    add_note_at(ax, "Input waveform", frame, pts, [], (0.24, 0.60), fsize, prop)
+    add_note_at(ax, "Output waveform", frame, pts, [], (0.62, 0.34), fsize, prop)
+
+    add_legend_footer(fig, [("D", "#ff0000", "V(5)"), ("o", "#0000ff", "V(6)")],
+                      "Time (ms)", ax)
+    add_y_label(fig, "Voltage (mV)", ax)
+    save_page(fig, out)
+
+
 def ac_gain_page(out):
-    """Gain in dB against frequency, with the -3 dB levels and bandwidth marked."""
+    """Gain in dB against frequency, with the -3 dB level and f_L marked."""
     d = parse_raw(NET / "ce_nominal_ac.raw")
     f = d["frequency"].real
     db = 20 * np.log10(np.abs(d["v(6)"] / d["v(5)"]))
@@ -242,8 +279,8 @@ def ac_gain_page(out):
     fl, fh = a["fl"], a["fh"]
     mid_db = 20 * np.log10(a["midband"])
 
-    xlim, ylim = (1.0, 1e8), (-70.0, 70.0)
-    y_majors = major_ticks(-60, 60, 20)
+    xlim, ylim = (1.0, 1e8), (-60.0, 10.0)
+    y_majors = major_ticks(-60, 0, 10)
     y_labels = [f"{y:g}" for y in y_majors]
     y_minors = minor_between(y_majors, 4)
     xticks = sorted(FREQ_LABELS)
@@ -257,32 +294,23 @@ def ac_gain_page(out):
 
     draw_trace(ax, f, db, frame, GREEN, "s", 4, MARKER_FIRST_PT)
 
-    # midband and -3 dB levels, cutoff frequencies
+    # midband and -3 dB levels, and the lower corner
     ax.axhline(mid_db, color="black", lw=0.8, ls=(0, (1.6, 2.4)), zorder=3)
     ax.axhline(mid_db - 3, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
-    for fx in (fl, fh):
-        ax.axvline(fx, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
-    ax.plot([fl, fh], [mid_db - 3] * 2, linestyle="none", marker="o",
+    ax.axvline(fl, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
+    ax.plot([fl], [mid_db - 3], linestyle="none", marker="o",
             markersize=5.0, markerfacecolor="white", markeredgecolor="black",
             markeredgewidth=1.2, zorder=6)
 
-    # bandwidth arrow between the two -3 dB points, labelled above it
-    ax.annotate("", xy=(fh, mid_db - 14), xytext=(fl, mid_db - 14),
-                arrowprops=dict(arrowstyle="<->", color="black", lw=1.0,
-                                shrinkA=0, shrinkB=0), zorder=5)
     prop = note_prop()
     tag_size = note_fontsize(prop)
-    ax.text(np.sqrt(fl * fh), mid_db - 11.5,
-            f"BW = {a['bw'] / 1e6:.2f} MHz", ha="center", va="bottom",
-            fontproperties=prop, fontsize=tag_size, zorder=12)
-    # cutoff labels pinned to the bottom of their own (vertical) cursor lines
-    value_tag(ax, fl * 1.14, -50, f"fL = {fl:.1f} Hz", prop, ha="left",
-              fsize=tag_size)
-    value_tag(ax, fh * 0.87, -50, f"fH = {fh / 1e6:.2f} MHz", prop, ha="right",
+    # the ideal model has no charge storage, so there is no upper corner
+    value_tag(ax, fl * 1.16, mid_db - 12, f"fL = {fl:.1f} Hz", prop, ha="left",
               fsize=tag_size)
 
-    add_note_at(ax, f"Midband gain {a['midband']:.1f} ({mid_db:.1f} dB)",
-                frame, dense_curve(f, db, frame), [], (0.72, 0.60),
+    add_note_at(ax, f"Midband gain {a['midband']:.3f} ({mid_db:.2f} dB), "
+                    "no upper corner to 100 MHz",
+                frame, dense_curve(f, db, frame), [], (0.60, 0.55),
                 note_fontsize(prop), prop)
 
     add_legend_footer(fig, [("s", GREEN, "DB(V(6)/V(5))")],
@@ -297,10 +325,10 @@ def ac_phase_page(out):
     f = d["frequency"].real
     phase = np.unwrap(np.angle(d["v(6)"] / d["v(5)"])) * 180 / np.pi
 
-    xlim, ylim = (1.0, 1e8), (-280.0, 40.0)
-    y_majors = [-270.0, -180.0, -90.0, 0.0]
+    xlim, ylim = (1.0, 1e8), (-200.0, 20.0)
+    y_majors = [-180.0, -90.0, 0.0]
     y_labels = [f"{y:g}" for y in y_majors]
-    y_minors = minor_between(y_majors, 2)
+    y_minors = minor_between(y_majors, 3)
     xticks = sorted(FREQ_LABELS)
     xlabels = [FREQ_LABELS[x] for x in xticks]
 
@@ -378,26 +406,16 @@ def main():
     DPI = args.dpi
 
     tran = R["nominal"]["tran"]
-    transient_page(HERE / "ce_transient_input.png", "v(5)", "mV", 3.0, 1.0,
-                   "V(5)",
-                   f"Input {tran['vin_pp'] * 1e3:.1f} mV peak-to-peak")
-    transient_page(HERE / "ce_transient_output.png", "v(6)", "V", 0.5, 0.2,
-                   "V(6)",
-                   f"Output {tran['vout_pp'] * 1e3:.0f} mV peak-to-peak")
+    transient_combined_page(HERE / "ce_transient.png", lim=4.0, step=1.0)
 
     ac_gain_page(HERE / "ce_ac_gain.png")
     ac_phase_page(HERE / "ce_ac_phase.png")
-
-    family_page(HERE / "ce_bypass.png",
-                ["nominal", "ce_10u", "no_bypass"],
-                ["CE = 100 \u00b5F", "CE = 10 \u00b5F", "CE removed"],
-                (1.0, 1e6), (-60.0, 60.0), 20, "Gain (dB)")
 
     family_page(HERE / "ce_variants.png",
                 ["nominal", "rc_1k2", "r2_5k6", "c1_220n", "c2_100n"],
                 ["nominal", "RC = 1.2 k\u03a9", "R2 = 5.6 k\u03a9",
                  "C1 = 0.22 \u00b5F", "C2 = 0.1 \u00b5F"],
-                (10.0, 1e8), (-30.0, 50.0), 10, "Gain (dB)")
+                (10.0, 1e8), (-25.0, 10.0), 5, "Gain (dB)")
 
     print("figures written to", HERE)
 

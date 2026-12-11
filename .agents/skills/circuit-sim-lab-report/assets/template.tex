@@ -220,13 +220,14 @@ $C = \SI{100}{\micro\farad}$:
 % parameter-variation results. Every figure/table numbered, captioned,
 % and referred to in the prose.
 %
-% Every table MUST expose the formula and the substitution behind each
-% value — no bare numbers. Two sanctioned layouts:
-%   Parameter table : Parameter | Formula | Calculation | Result
-%   Comparison table: Quantity | Formula | Theoretical | Simulated | % Error
-% The one below is the comparison layout; the theoretical cell carries
-% its substitution, the simulated cell its read-off provenance, and the
-% error cell its own arithmetic.
+% Every table MUST show how each value was obtained, written as a chain
+% inside the cell: formula = numbers inserted = result, stacked on two
+% lines (\begin{aligned}). No bare numbers.
+%   Quantity | Theoretical Value | Simulated | % Error
+% (drop the last two columns for a pure-calculation table). exp4's
+% tables are the model. Layout numbers: \footnotesize, \arraystretch
+% 1.7 (2-line cells), \extrarowheight 5pt, \tabcolsep 12-17pt,
+% quantity column p{2.7cm}.
 % =====================================================================
 \begin{figure}[H]
   \centering
@@ -239,31 +240,27 @@ From Figure~\ref{fig:charging}, the simulated time constant is ...
 
 \begin{table}[H]
   \centering
-  \caption{Simulated vs. theoretical time constants, with the formula
-    and substitution used for each value}
+  \caption{Theoretical versus simulated time constants of the RC circuit}
   \label{tab:tau-compare}
-  \renewcommand{\arraystretch}{1.25}
-  \setlength{\tabcolsep}{3pt}
-  \small
-  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.14\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.10\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.30\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.19\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.17\textwidth}|}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.7}
+  \setlength{\extrarowheight}{5pt}
+  \setlength{\tabcolsep}{17pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|c|c|}
     \hline
     \rowcolor{black!12}
-    \textbf{Quantity} & \textbf{Formula} & \textbf{Theoretical} &
-    \textbf{Simulated} & \textbf{\% Error} \\
+    \textbf{Quantity} & \textbf{Theoretical Value} & \textbf{Simulated} &
+    \textbf{\% Error} \\
     \hline
-    $\tau$ (charging) & $\tau = RC$ &
-      $0.100$ s ($1\,\text{k}\Omega \times 100\,\mu\text{F}$) &
-      $0.098$ s (63.2\% crossing at 98 ms) &
-      $2.0 = (0.100-0.098)/0.100\times 100$ \\
+    Charging time constant &
+      $\begin{aligned}\tau_c &= RC = 10^{3}\times100\times10^{-6}
+        \\ &= \SI{0.100}{\second}\end{aligned}$ &
+      \SI{0.098}{\second} & $2.0$ \\
     \hline
-    $\tau$ (discharging) & $\tau = RC$ &
-      $0.100$ s ($1\,\text{k}\Omega \times 100\,\mu\text{F}$) &
-      $0.101$ s (36.8\% crossing at 101 ms) &
-      $1.0 = (0.100-0.101)/0.100\times 100$ \\
+    Discharging time constant &
+      $\begin{aligned}\tau_d &= RC = 10^{3}\times100\times10^{-6}
+        \\ &= \SI{0.100}{\second}\end{aligned}$ &
+      \SI{0.101}{\second} & $1.0$ \\
     \hline
   \end{tabular}
 \end{table}
