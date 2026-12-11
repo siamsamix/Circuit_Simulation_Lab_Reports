@@ -111,6 +111,11 @@
 % Principle of operation, governing equations (numbered), parameter
 % definitions, expected waveform behavior, assumptions. Explain why
 % the circuit behaves as observed — not a textbook dump.
+% Theoretical diagrams/graphs come from a TEXTBOOK or the internet
+% (never TikZ, never the simulator export) and each carries a
+% footnote on the SAME page. Keep [H]; the footnote goes just
+% outside the float, NOT inside it. \protect is required before
+% \footnotemark inside \caption because hyperref expands captions.
 % =====================================================================
 An RC circuit consists of a resistor $R$ in series with a capacitor
 $C$... [principle of operation]
@@ -121,6 +126,17 @@ The charging of the capacitor through $R$ is governed by
   \label{eq:charging}
 \end{equation}
 where $V_s$ is the source voltage and $\tau$ the time constant...
+
+As shown in Fig.~\ref{fig:theory-rc}, the capacitor charges with the
+exponential profile of \eqref{eq:charging}:
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{theory_rc_charging.png}
+  \caption{RC charging circuit\protect\footnotemark}
+  \label{fig:theory-rc}
+\end{figure}
+\footnotetext{[1] Fig. 7-38 from R. L. Boylestad, \emph{Introductory
+  Circuit Analysis}, 12th ed., Pearson, 2010, p. 268.}
 
 % =====================================================================
 \section{Design}

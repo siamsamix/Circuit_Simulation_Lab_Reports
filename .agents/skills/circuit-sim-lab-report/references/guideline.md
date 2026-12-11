@@ -41,6 +41,8 @@ where V_m is the peak value of the input voltage.
 
 The theory should explain **why the circuit behaves as observed**, not simply reproduce textbook material.
 
+**Workspace convention (not in the guideline PDF):** the theoretical circuit diagrams and idealized graphs in 1.2 are reproduced from a textbook or an online source, never hand-drawn or taken from the simulator, and each one is cited in a footnote on the page where it appears, with the same source also listed in 1.10. See `SKILL.md` for the extraction and LaTeX pattern.
+
 ## 1.3 Design (if applicable)
 
 Include only when the experiment requires circuit/component design or parameter selection:

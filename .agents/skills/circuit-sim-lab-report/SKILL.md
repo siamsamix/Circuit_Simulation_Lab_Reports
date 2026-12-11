@@ -34,7 +34,7 @@ If `Cover_Page.pdf` or `2nd_page.pdf` is missing, ask the user for it instead of
 Header block: experiment number + the full experiment name (copy it exactly from the task sheet/cover).
 
 1. **Objective** — 2–4 items, action verbs (design, simulate, analyze, verify, investigate), naming the circuit/software concepts; no theory.
-2. **Theory** — principle of operation, governing equations (numbered), parameter definitions, expected waveform behavior, assumptions; must explain *why* the circuit behaves as observed, not reproduce the textbook. It must also carry the complementary theoretical circuit diagram(s) and expected (idealized) graphs for the concepts it introduces — these are in addition to, and distinct from, the actual simulation schematic in 1.6.
+2. **Theory** — principle of operation, governing equations (numbered), parameter definitions, expected waveform behavior, assumptions; must explain *why* the circuit behaves as observed, not reproduce the textbook. It must also carry the complementary theoretical circuit diagram(s) and expected (idealized) graphs for the concepts it introduces — these are in addition to, and distinct from, the actual simulation schematic in 1.6. Those theoretical diagrams and graphs must be **taken from a textbook or from the internet**, never hand-drawn, and each one must be **cited in a footnote on the page where it appears** (see below).
 3. **Design** — only if the experiment requires component/parameter selection; otherwise omit the section entirely.
 4. **List of Components** — table with Sl. No. / Component–Instrument / Specification–Value / Quantity; include the simulation software.
 5. **Working Procedure** — numbered steps, reproducible by another student; no results, no conclusions.
@@ -48,6 +48,10 @@ Which sections apply is decided by the task sheet's Expected Report Contents —
 
 **Component values.** Always specify standard values for circuit components — preferred E12/E24 resistor, capacitor, and inductor values, and common device ratings — in Design, List of Components, Calculation, and any schematic/netlist values quoted in the text. If a non-standard value is genuinely required, state why. Never present an arbitrary computed value (e.g. 3.213 kΩ) as the component to build or simulate: round it to the nearest standard value, and show the design and simulation against that value.
 
+**Theory figures are sourced, not drawn.** Every circuit diagram and idealized graph in 1.2 comes from an external published source — a textbook chapter, a datasheet, a manufacturer application note, or a reputable teaching site. Do not redraw them in TikZ/circuitikz, do not sketch them by hand, and do not lift them from the simulator (the simulation schematic belongs in 1.6 only). The course textbooks are in `reference_books/` at the workspace root — Theraja (basic circuits), Boylestad, Sadiku, Floyd & Buchla (devices), Sedra & Smith (amplifiers). Extract the figure with `pdfimages`/`pdfseparate` + `pdftoppm` at ≥150 dpi, crop it tight, keep the source's own labels intact (never relabel a published figure), and save it in `Graphs/` as `theory_<topic>.png`. When no textbook carries the exact figure, take it from the internet — prefer Wikipedia/Wikimedia, university course pages, or a manufacturer's app note — and record the URL plus the access date.
+
+**Each theory figure gets a page-local footnote.** The footnote states the full bibliographic source and pinpoints where the figure came from: author(s), title, edition, publisher, year, and page/figure number — or, for an online figure, the page title, site, URL, and access date. Type it so it lands on the same page as the image (Step 3 has the LaTeX pattern); a reference that drifts to another page does not satisfy the requirement. Add the same source to 1.10 as a numbered IEEE entry and start the footnote with that number, e.g. `\footnotetext{[3] Fig. 1-12 from A. S. Sedra and K. C. Smith, \emph{Microelectronic Circuits}, 7th ed., Oxford Univ. Press, 2015, p. 34.}`. One footnote per figure, even when two figures share a source.
+
 The % error definition, per-section details, and the guideline's own examples are in `references/guideline.md`.
 
 ## Step 3 — Produce the LaTeX
@@ -55,8 +59,22 @@ The % error definition, per-section details, and the guideline's own examples ar
 1. Copy `assets/template.tex` from this skill to `<expN>/Lab_report_latex/report.tex` (create the folder if absent). If a `report.tex` already exists there, treat it as the working draft: diff it against the template and bring over only the template's preamble/header improvements, preserving filled content — don't blindly overwrite. Clean out stale build artifacts (`.aux`/`.log`/`.out`, old `pg-*.png` renders) so verification reflects the current build alone. The template already implements every formatting rule — fill and adapt it; don't restructure the section order or numbering.
 2. Set `\newcommand{\expnumber}{N}` in the preamble to the experiment number (sections then number N.1 … N.10), and fill the header block (`Experiment No. \expnumber` + the full experiment name copied exactly from the task sheet/cover). Check the front-matter paths (`../Cover_Page.pdf`, `../2nd_page.pdf` relative to `Lab_report_latex/`).
 3. Figures: prefer the rendered PNGs in `Graphs/` (`\graphicspath` in the template already points there). If an export has no figure yet, write a `plot_expN_*.py` script in `Graphs/` modeled on `plot_exp1_1.py` (the polished exemplar — files named `*_claude.py` are earlier drafts) — overlaid traces, distinct colors, hollow markers, LTspice-style legend below the axis (`ltspice_legend()`), "Time (ms)" (t × 1e3) and "Voltage (V)" axis labels. Run plot scripts with `MPLBACKEND=Agg` (no display server here). Verify a plot by introspecting the figure inside the script (e.g. assert on line data and axis labels) — image viewing is unreliable in this environment, so don't depend on it.
-4. Raw `.txt` exports are the primary data source for sections 1.7 and 1.8 — figures alone aren't enough. Read them with numpy (`np.genfromtxt(..., delimiter="\t", skip_header=1)`; the first column is time in seconds — the existing plot scripts show the exact format) and derive simulated quantities from the waveform data: a time constant is the interval from the switching instant to where the trace reaches 1 − e⁻¹ ≈ 63.2% of its final value on charging (or falls to e⁻¹ ≈ 36.8% on discharging), read off by interpolation; sinusoid steady-state amplitude and phase come from comparing output and input at corresponding zero crossings or peaks. Compute derived values from the data array, never by eyeballing the plot. These measured values feed the comparison tables and % error columns.
-5. Compile from `Lab_report_latex/`:
+4. Theory figures: place each with `[H]` (the `float` package is already loaded) so it cannot drift away from its footnote, and emit the citation as `\protect\footnotemark` inside the caption plus a `\footnotetext` immediately after `\end{figure}` — a `\footnote` written inside the float body is typeset with the float and lands on the wrong page or is dropped. The `\protect` is mandatory: `hyperref` expands caption text for the PDF outline, and an unprotected `\footnotemark` aborts the compile with `Argument of \Hy@tempa has an extra }`. The pair keeps the same number automatically because `\footnotemark` steps the counter and `\footnotetext` reuses it:
+
+   ```latex
+   \begin{figure}[H]
+     \centering
+     \includegraphics[width=0.6\textwidth]{theory_rlc_series.png}
+     \caption{Series RLC circuit used in the analysis\protect\footnotemark}
+     \label{fig:theory-rlc}
+   \end{figure}
+   \footnotetext{[2] Fig. 14-3 from R. L. Boylestad, \emph{Introductory
+     Circuit Analysis}, 12th ed., Pearson, 2010, p. 611.}
+   ```
+
+   Cite the figure in the theory prose itself (`as shown in Fig.~\ref{fig:theory-rlc}`) as well as through the footnote. If the image must not float at all (a theory page already near full), the same `\footnotemark`/`\footnotetext` pair works inside a plain `center` block.
+5. Raw `.txt` exports are the primary data source for sections 1.7 and 1.8 — figures alone aren't enough. Read them with numpy (`np.genfromtxt(..., delimiter="\t", skip_header=1)`; the first column is time in seconds — the existing plot scripts show the exact format) and derive simulated quantities from the waveform data: a time constant is the interval from the switching instant to where the trace reaches 1 − e⁻¹ ≈ 63.2% of its final value on charging (or falls to e⁻¹ ≈ 36.8% on discharging), read off by interpolation; sinusoid steady-state amplitude and phase come from comparing output and input at corresponding zero crossings or peaks. Compute derived values from the data array, never by eyeballing the plot. These measured values feed the comparison tables and % error columns.
+6. Compile from `Lab_report_latex/`:
 
    `env pdflatex -interaction=nonstopmode report.tex`
 
@@ -71,6 +89,7 @@ The % error definition, per-section details, and the guideline's own examples ar
 - Fonts: `pdffonts report.pdf` — body pages show TeXGyreTermesX/newtx (Times look-alike); front-matter pages keep the original embedded fonts from the instructor PDFs.
 - Completeness: `pdftotext report.pdf - | grep -n "\.\.\."` (and a scan of report.tex for "TODO" / bracketed placeholder notes) must come up empty — a report full of template placeholders passes every check above while being unfinished. Cross-check the body against the task sheet's Expected Report Contents so no required result (e.g. initial-charge calculation, parameter variation) is missing.
 - Content pass: objectives use action verbs; the procedure contains no results; the discussion doesn't restate the result tables; % error = (Theoretical − Simulated)/Theoretical × 100; references are IEEE-styled.
+- Theory-figure provenance: every diagram/graph in 1.2 traces to a named textbook page or URL (no TikZ/hand-drawn figures, no simulator schematics reused in 1.2). Count the `theory_*` images against the `\footnotetext` calls in `report.tex` — one each, no orphans — and confirm every source named in a footnote also appears as a numbered entry in 1.10. Then check placement on the built PDF: for each theory figure page, `pdftotext -f P -l P report.pdf -` must show the image's caption **and** its source footnote text on that same page. A footnote that spilled to the next page fails the requirement — fix by tightening the surrounding text or dropping `[H]` to a `center` block.
 - Visual page rendering (`pdftoppm -png -r 60` + Read on the PNGs) may or may not display in a given session — in this model it doesn't, so treat the programmatic checks above as the gate; other agents can view rendered pages, in which case a quick look at 2–3 pages is a reasonable extra.
 
 ## Common pitfalls
@@ -81,3 +100,5 @@ The % error definition, per-section details, and the guideline's own examples ar
 - % error computed as simulated-over-theoretical, or with the subtraction flipped.
 - The simulation software missing from the components table.
 - A hand-redrawn schematic instead of the actual simulation export.
+- Theory diagrams/graphs drawn in TikZ or lifted from the simulator instead of taken from a textbook or online source, or published figures relabeled to match the experiment.
+- A theory figure with no footnote, with the footnote on a later page than the image, or with a footnote whose source never reaches 1.10.
