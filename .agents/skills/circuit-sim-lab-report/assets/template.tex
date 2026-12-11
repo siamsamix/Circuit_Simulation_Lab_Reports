@@ -26,7 +26,8 @@
 
 % ----- Graphics, tables, captions, floats -----
 \usepackage{graphicx}
-\usepackage{booktabs}
+\usepackage[table]{xcolor}    % \rowcolor for Word-style shaded headers
+\usepackage{array}            % p{} columns, >{\raggedright\arraybackslash}
 \usepackage{caption}
 \usepackage{float}
 % Figures live in <expN>/Graphs/; add ./figures/ for report-local images
@@ -149,21 +150,31 @@ calculations, selected values, constraints]
 % =====================================================================
 \section{List of Components}
 % Table of all components, instruments, and software used.
+% Word-style grid, same for every table in the report: full black
+% frame, bold header on black!12 shading, \hline between rows,
+% \arraystretch 1.25.
 % =====================================================================
 \begin{table}[H]
   \centering
   \caption{List of components, instruments, and software}
   \label{tab:components}
-  \begin{tabular}{clcc}
-    \toprule
-    Sl. No. & Component/Instrument & Specification/Value & Quantity \\
-    \midrule
-    1 & Resistor           & \SI{1}{\kilo\ohm}     & 1 \\
-    2 & Capacitor          & \SI{100}{\micro\farad} & 1 \\
-    3 & Voltage Source     & DC, \SI{10}{\volt}    & 1 \\
-    4 & Switch             & Voltage-controlled    & 1 \\
-    5 & Simulation Software & PSpice              & 1 \\
-    \bottomrule
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{|c|l|>{\raggedright\arraybackslash}p{0.42\textwidth}|c|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Sl. No.} & \textbf{Component/Instrument} &
+    \textbf{Specification/Value} & \textbf{Quantity} \\
+    \hline
+    1 & Resistor            & \SI{1}{\kilo\ohm}      & 1 \\
+    \hline
+    2 & Capacitor           & \SI{100}{\micro\farad} & 1 \\
+    \hline
+    3 & Voltage source      & DC, \SI{10}{\volt}     & 1 \\
+    \hline
+    4 & Switch              & Voltage-controlled     & 1 \\
+    \hline
+    5 & Simulation software & PSpice                 & 1 \\
+    \hline
   \end{tabular}
 \end{table}
 
@@ -208,6 +219,14 @@ $C = \SI{100}{\micro\farad}$:
 % Waveforms, simulated vs. theoretical comparison tables, % error,
 % parameter-variation results. Every figure/table numbered, captioned,
 % and referred to in the prose.
+%
+% Every table MUST expose the formula and the substitution behind each
+% value — no bare numbers. Two sanctioned layouts:
+%   Parameter table : Parameter | Formula | Calculation | Result
+%   Comparison table: Quantity | Formula | Theoretical | Simulated | % Error
+% The one below is the comparison layout; the theoretical cell carries
+% its substitution, the simulated cell its read-off provenance, and the
+% error cell its own arithmetic.
 % =====================================================================
 \begin{figure}[H]
   \centering
@@ -220,15 +239,32 @@ From Figure~\ref{fig:charging}, the simulated time constant is ...
 
 \begin{table}[H]
   \centering
-  \caption{Simulated vs. theoretical time constants}
+  \caption{Simulated vs. theoretical time constants, with the formula
+    and substitution used for each value}
   \label{tab:tau-compare}
-  \begin{tabular}{lccc}
-    \toprule
-    Quantity & Theoretical & Simulated & \% Error \\
-    \midrule
-    $\tau$ (charging) & \SI{0.1}{\second} & \SI{0.098}{\second} & 2.0 \\
-    $\tau$ (discharging) & \SI{0.1}{\second} & \SI{0.101}{\second} & 1.0 \\
-    \bottomrule
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{3pt}
+  \small
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.14\textwidth}|
+                  >{\raggedright\arraybackslash}p{0.10\textwidth}|
+                  >{\raggedright\arraybackslash}p{0.30\textwidth}|
+                  >{\raggedright\arraybackslash}p{0.19\textwidth}|
+                  >{\raggedright\arraybackslash}p{0.17\textwidth}|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Quantity} & \textbf{Formula} & \textbf{Theoretical} &
+    \textbf{Simulated} & \textbf{\% Error} \\
+    \hline
+    $\tau$ (charging) & $\tau = RC$ &
+      $0.100$ s ($1\,\text{k}\Omega \times 100\,\mu\text{F}$) &
+      $0.098$ s (63.2\% crossing at 98 ms) &
+      $2.0 = (0.100-0.098)/0.100\times 100$ \\
+    \hline
+    $\tau$ (discharging) & $\tau = RC$ &
+      $0.100$ s ($1\,\text{k}\Omega \times 100\,\mu\text{F}$) &
+      $0.101$ s (36.8\% crossing at 101 ms) &
+      $1.0 = (0.100-0.101)/0.100\times 100$ \\
+    \hline
   \end{tabular}
 \end{table}
 

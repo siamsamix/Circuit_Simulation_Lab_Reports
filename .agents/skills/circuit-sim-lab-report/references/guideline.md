@@ -109,6 +109,8 @@ Present and analyze the simulation results. May include:
 - Comparison tables
 - Variation of output with input/component parameters
 
+**Workspace convention (not in the guideline PDF):** every table in this section also shows the formula used and the numeric substitution that produced each value — a `Parameter | Formula | Calculation | Result` grid for derived quantities, or `Quantity | Formula | Theoretical | Simulated | % Error` for comparisons, with the % error arithmetic written out in its cells. See `SKILL.md` for the two canonical layouts and column widths.
+
 ## 1.9 Discussion
 
 Discuss the experiment in a concise but analytical manner. Address:

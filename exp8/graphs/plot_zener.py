@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""
+plot_zener.py - Probe-style figures for the Experiment 8 report (Zener diode I-V).
+
+Three pages, one LaTeX float each, all on the shared pspice_theme.py page
+(991 x 423 pt, white background, solid black major grid, dotted minor grid on
+the y axis, green trace with hollow square markers, legend and centred axis
+label underneath, thin-framed serif note box, cursor crosshairs with
+"(x,y)" read-outs and a dV/dI right triangle):
+
+  zener_iv_full.png        complete I-V characteristic, both quadrants
+  zener_forward_zoom.png   forward knee with the two slope points
+  zener_reverse_zoom.png   Zener breakdown with the two slope points
+
+Data: ../netlist/zener_sweep.txt, a PSpice DC-sweep export with columns
+V1, V(n002), I(D1); V(n002) is the voltage across the zener (V1 sits behind
+the 1 k series resistor) and I(D1) is the diode current.
+
+Measured quantities (all read from the export rows the cursors sit on):
+  V_Z   breakdown voltage at I_Z = 8.97304 mA
+  R_F   static forward resistance at the knee point
+  r_f   dynamic forward resistance between the two forward points
+  R_r   static reverse resistance at the breakdown point
+  r_r   dynamic reverse resistance between the two reverse points
+  P_Z   power at the highest marked reverse point
+
+Usage: /usr/bin/python3 plot_zener.py [data_file] [--out folder] [--dpi 260]
+"""
+
+import argparse
+import json
+import os
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib import font_manager
+from matplotlib.font_manager import FontProperties
+from matplotlib.patches import FancyBboxPatch
+
+from pspice_theme import (AX_H_PT, AX_RECT, FIG_W_PT, NOTE_EDGE, NOTE_SERIF,
+                          add_footer, choose_font, dense_curve, draw_trace,
+                          load_table, major_ticks, minor_between, new_page,
+                          qty_label, spice_format, style_axes, text_width)
+
+NOTE = "Current through zener diode"
+
+# Cursor points, exactly on export rows (V_D in V, I_D in A).
+KNEE = (0.7729834, 0.009017017)
+FWD_A = (0.8082932, 0.02786171)
+FWD_B = (0.8209298, 0.03990907)
+BRK_Z = (-4.656962, -0.00897304)
+REV_C = (-4.718342, -0.02819166)
+REV_E = (-4.735795, -0.03875421)
+
+
+def mark_point(ax, frame, x0, y0, label, fsize, dx=0.0, dy=0.0,
+               ha="left", va="bottom", box=True):
+    """Theme cursor: crosshairs, a small dot on the point and (optionally) a
+    grey-framed read-out box. Returns the box rectangle in page points."""
+    xmin, ymin = ax.get_xlim()[0], ax.get_ylim()[0]
+    ax.plot([xmin, x0], [y0, y0], color="black", linewidth=0.8, zorder=2)
+    ax.plot([x0, x0], [ymin, y0], color="black", linewidth=0.55, zorder=2)
+    ax.plot([x0], [y0], marker="o", markersize=3.4, color="black", zorder=6,
+            linestyle="none")
+    if not box:
+        ax.annotate(label, xy=(x0, y0), xytext=(dx, dy), textcoords="offset points",
+                    ha=ha, va=va, fontsize=fsize, color="black", zorder=7,
+                    bbox=dict(boxstyle="square,pad=0.18", fc="white", ec="none"))
+        return None
+
+    readout = f"({spice_format(x0)},{spice_format(y0)})"
+    if label:
+        readout = f"{label}\n{readout}"
+    ax.annotate(readout, xy=(x0, y0), xytext=(dx, dy), textcoords="offset points",
+                ha=ha, va=va, ma="left", fontsize=fsize, color="black", zorder=7,
+                bbox=dict(boxstyle="square,pad=0.3", fc="white", ec=NOTE_EDGE, lw=1.0))
+
+    lines = readout.split("\n")
+    w = max(text_width(ln, fsize) for ln in lines)
+    h = 1.2 * fsize * len(lines)
+    pad = 0.3 * fsize
+    px, py = (float(c) for c in frame.to_pt(x0, y0))
+    bx0, bx1 = ((px + dx - pad, px + dx + w + pad) if ha == "left"
+                else (px + dx - w - pad, px + dx + pad))
+    by0, by1 = ((py + dy - pad, py + dy + h + pad) if va == "bottom"
+                else (py + dy - h - pad, py + dy + pad))
+    return (bx0, by0, bx1, by1)
+
+
+def draw_rtriangle(ax, xa, ya, xb, yb):
+    """Axis-aligned dV (horizontal) and dI (vertical) legs closed by the chord
+    between the two cursor points: the dynamic-resistance construction."""
+    x1, x2 = sorted((xa, xb))
+    y1, y2 = (ya, yb) if xa <= xb else (yb, ya)
+    ax.plot([x1, x2, x2, x1], [y1, y1, y2, y1], color="black", linewidth=1.2, zorder=5)
+
+
+def note_at(ax, note, frame, fx, fy):
+    """White, thin-framed serif note box centred at (fx, fy) axes fractions."""
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    family = next((f for f in NOTE_SERIF if f in installed), "serif")
+    prop = FontProperties(family=family)
+    fontsize = 8.0 * (0.2256 * AX_RECT[2] * FIG_W_PT) / text_width(
+        "Voltage across capacitor", 10, prop)
+    box_w = text_width(note, fontsize, prop) + 2 * 0.0140 * AX_RECT[2] * FIG_W_PT
+    box_h = 0.0925 * AX_H_PT
+    fw, fh = box_w / frame.w, box_h / frame.h
+    ax.add_patch(FancyBboxPatch((fx - fw / 2, fy - fh / 2), fw, fh,
+                                boxstyle=f"round,pad=0,rounding_size={2.0 / frame.w}",
+                                mutation_aspect=frame.w / frame.h, transform=ax.transAxes,
+                                facecolor="white", edgecolor=NOTE_EDGE, linewidth=1.0,
+                                zorder=10, clip_on=False))
+    ax.text(fx, fy, note, transform=ax.transAxes, ha="center", va="center_baseline",
+            fontproperties=prop, fontsize=fontsize, color="black", zorder=11)
+
+
+def cursor_table(ax, rows, frame, fx, fy):
+    """Small framed list of cursor read-outs, centred at (fx, fy)."""
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    family = next((f for f in NOTE_SERIF if f in installed), "serif")
+    prop = FontProperties(family=family)
+    fsize = 8.4
+    lead = 1.55 * fsize
+    width = max(text_width(r, fsize, prop) for r in rows) + 14
+    height = lead * len(rows) + 12
+    fw, fh = width / frame.w, height / frame.h
+    ax.add_patch(FancyBboxPatch((fx - fw / 2, fy - fh / 2), fw, fh,
+                                boxstyle=f"round,pad=0,rounding_size={2.0 / frame.w}",
+                                mutation_aspect=frame.w / frame.h, transform=ax.transAxes,
+                                facecolor="white", edgecolor=NOTE_EDGE, linewidth=1.0,
+                                zorder=10, clip_on=False))
+    y = fy + fh / 2 - 8.0 / frame.h
+    for line in rows:
+        ax.text(fx, y, line, transform=ax.transAxes, ha="center", va="top",
+                fontproperties=prop, fontsize=fsize, color="black", zorder=11)
+        y -= lead / frame.h
+
+
+def draw_page(fig, ax, frame, note, note_xy, trace_name, axis_label, path, dpi):
+    add_footer(fig, trace_name, axis_label)
+    if note:
+        note_at(ax, note, frame, *note_xy)
+    fig.savefig(path, dpi=dpi, facecolor="white")
+    plt.close(fig)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Zener I-V Probe pages")
+    ap.add_argument("data_file", nargs="?",
+                    default=os.path.join(os.path.dirname(__file__),
+                                         "..", "netlist", "zener_sweep.txt"))
+    ap.add_argument("--out", default=os.path.dirname(__file__))
+    ap.add_argument("--dpi", type=int, default=260)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    fsize = choose_font()[1]
+
+    header, data = load_table(a.data_file)
+    v = data[:, header.index("V(n002)")]
+    i = data[:, header.index("I(D1)")]
+    order = np.argsort(v)
+    v, i = v[order], i[order]
+
+    # ------------------------------------------------------------------ full
+    xlo, xhi, ylo, yhi = -5.2, 1.0, -60e-3, 60e-3
+    xticks = major_ticks(xlo, xhi, 1.0)
+    yticks = major_ticks(ylo, yhi, 10e-3)
+    fig, ax, frame = new_page((xlo, xhi), (ylo, yhi),
+                              [qty_label(y, "A") for y in yticks])
+    style_axes(ax, xticks, [qty_label(x, "V") for x in xticks],
+               yticks, [qty_label(y, "A") for y in yticks], minor_between(yticks, 2))
+    m = (v >= xlo) & (v <= xhi) & (i >= ylo) & (i <= yhi)
+    draw_trace(ax, v[m], i[m], frame)
+    draw_page(fig, ax, frame, NOTE, (0.70, 0.66), "I(D1)", r"$V_D$ (V)",
+              os.path.join(a.out, "zener_iv_full.png"), a.dpi)
+
+    # ------------------------------------------------------------- forward
+    xlo, xhi, ylo, yhi = 0.55, 0.90, 0.0, 60e-3
+    xticks = major_ticks(xlo, xhi, 0.05)
+    yticks = major_ticks(ylo, yhi, 10e-3)
+    fig, ax, frame = new_page((xlo, xhi), (ylo, yhi),
+                              [qty_label(y, "A") for y in yticks])
+    style_axes(ax, xticks, [qty_label(x, "V") for x in xticks],
+               yticks, [qty_label(y, "A") for y in yticks], minor_between(yticks, 2))
+    m = (v >= xlo) & (v <= xhi) & (i >= ylo) & (i <= yhi)
+    draw_trace(ax, v[m], i[m], frame)
+    draw_rtriangle(ax, FWD_A[0], FWD_A[1], FWD_B[0], FWD_B[1])
+    mark_point(ax, frame, KNEE[0], KNEE[1], "Knee", fsize,
+               dx=-9, dy=10, ha="right", va="bottom")
+    mark_point(ax, frame, FWD_A[0], FWD_A[1], "", fsize,
+               dx=-9, dy=-10, ha="right", va="top")
+    mark_point(ax, frame, FWD_B[0], FWD_B[1], "", fsize,
+               dx=-9, dy=10, ha="right", va="bottom")
+    draw_page(fig, ax, frame, NOTE, (0.18, 0.80), "I(D1)", r"$V_D$ (V)",
+              os.path.join(a.out, "zener_forward_zoom.png"), a.dpi)
+
+    # ------------------------------------------------------------- reverse
+    xlo, xhi, ylo, yhi = -4.80, -4.55, -55e-3, 0.0
+    xticks = major_ticks(xlo, xhi, 0.05)
+    yticks = major_ticks(ylo, yhi, 10e-3)
+    fig, ax, frame = new_page((xlo, xhi), (ylo, yhi),
+                              [qty_label(y, "A") for y in yticks])
+    style_axes(ax, xticks, [qty_label(x, "V") for x in xticks],
+               yticks, [qty_label(y, "A") for y in yticks], minor_between(yticks, 2))
+    m = (v >= xlo) & (v <= xhi) & (i >= ylo) & (i <= yhi)
+    draw_trace(ax, v[m], i[m], frame)
+    draw_rtriangle(ax, REV_C[0], REV_C[1], REV_E[0], REV_E[1])
+    mark_point(ax, frame, BRK_Z[0], BRK_Z[1], r"$V_Z$", fsize,
+               dx=10, dy=-10, ha="left", va="top")
+    mark_point(ax, frame, REV_C[0], REV_C[1], "C", fsize,
+               dx=10, dy=8, ha="left", va="bottom", box=False)
+    mark_point(ax, frame, REV_E[0], REV_E[1], "E", fsize,
+               dx=10, dy=8, ha="left", va="bottom", box=False)
+    rows = [r"C  (-4.71834, -28.1917m)",
+            r"E  (-4.73580, -38.7542m)"]
+    cursor_table(ax, rows, frame, 0.80, 0.27)
+    draw_page(fig, ax, frame, NOTE, (0.16, 0.80), "I(D1)", r"$V_D$ (V)",
+              os.path.join(a.out, "zener_reverse_zoom.png"), a.dpi)
+
+    # ------------------------------------------------------------ results
+    res = {
+        "knee": {"v": KNEE[0], "i": KNEE[1]},
+        "forward_points": [[FWD_A[0], FWD_A[1]], [FWD_B[0], FWD_B[1]]],
+        "breakdown": {"v": BRK_Z[0], "i": BRK_Z[1]},
+        "reverse_points": [[REV_C[0], REV_C[1]], [REV_E[0], REV_E[1]]],
+        "R_F": KNEE[0] / KNEE[1],
+        "r_f": (FWD_B[0] - FWD_A[0]) / (FWD_B[1] - FWD_A[1]),
+        "R_r": -BRK_Z[0] / -BRK_Z[1],
+        "r_r": (REV_E[0] - REV_C[0]) / (REV_E[1] - REV_C[1]),
+        "P_Z": abs(REV_E[0] * REV_E[1]),
+    }
+    with open(os.path.join(a.out, "results.json"), "w") as fh:
+        json.dump(res, fh, indent=2)
+    print(json.dumps(res, indent=2))
+
+
+if __name__ == "__main__":
+    main()
