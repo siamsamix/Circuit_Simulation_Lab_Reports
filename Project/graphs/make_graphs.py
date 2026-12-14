@@ -4,12 +4,17 @@ project directly from the LTspice data in ../ltspice_data.
 
 Run with the project's Python:
 
-    /mnt/G/Circuit\ Simulation\ Laboratory/spice/bin/python3 make_graphs.py
+    /mnt/G/Circuit Simulation Laboratory/spice/bin/python3 make_graphs.py
 
 Outputs (same folder):
-    supply_waveforms.png   V(C1) and the regulated 12 V rail
+    supply_waveforms.png      C1, the regulated rail and the regulator currents
     test_point_waveforms.png  TP1-TP5 of the complete circuit
-    output_spectrum.png    harmonic spectrum of the output at TP5
+    output_spectrum.png       harmonics at TP3 (triangle) and TP5 (output)
+
+Every value printed by this script is also drawn on the figure it belongs to,
+with a marker at the sample the value was read from.  The EXPECTED block below
+holds the numbers typed into the report tables; the script asserts them, so a
+figure and the report cannot drift apart.
 """
 
 from __future__ import annotations
@@ -58,6 +63,23 @@ C_TP2 = "#D1342A"
 C_TP3 = "#E08A00"
 C_TP4 = "#7B3FB5"
 C_TP5 = "#1E8E3E"
+C_AUX = "#555555"
+
+# --------------------------------------------------------------------------
+# Values printed in the report (asserted below)
+# --------------------------------------------------------------------------
+EXPECTED = {
+    "c1_mean": 16.013, "c1_pp": 0.564,
+    "rail_mean": 12.407, "rail_pp": 0.0285,
+    "irs_mean": 30.05, "iz_mean": 21.40,
+    "tp1_pp": 10.000, "tp2_pp": 0.4898,
+    "tp3_pp": 6.084, "tp3_mean": 6.246,
+    "tp4_pp": 3.792, "tp4_mean": 6.075,
+    "tp5_pp": 3.764, "tp5_mean": 0.069,
+    # harmonics in %, 2nd to 9th
+    "h_tp3": (1.44, 10.70, 0.42, 3.82, 0.19, 1.94, 0.11, 1.17),
+    "h_tp5": (3.09, 0.99, 0.13, 0.66, 0.01, 0.44, 0.13, 0.56),
+}
 
 
 # --------------------------------------------------------------------------
@@ -118,113 +140,180 @@ def read_ltspice_txt(path: Path) -> dict[str, np.ndarray]:
 
 
 # --------------------------------------------------------------------------
-# Figure 1: regulated supply, V(C1) and the 12 V rail
+# Marking helpers: every reported number gets a point and a label
+# --------------------------------------------------------------------------
+def mark_extrema(ax, t, y, colour, label, x_frac=0.045):
+    """Mark the maximum and minimum of a trace and label their difference."""
+    i_hi, i_lo = int(np.argmax(y)), int(np.argmin(y))
+    for i in (i_hi, i_lo):
+        ax.plot([t[i]], [y[i]], marker="o", ms=3.4, mfc="white", mec=colour,
+                mew=0.9, zorder=6, clip_on=False)
+    ax.annotate(
+        "", xy=(x_frac, y[i_hi]), xytext=(x_frac, y[i_lo]),
+        xycoords=("axes fraction", "data"), textcoords=("axes fraction", "data"),
+        arrowprops=dict(arrowstyle="<->", lw=0.8, color="#333333",
+                        shrinkA=1.5, shrinkB=1.5),
+    )
+    ax.text(x_frac + 0.022, 0.5 * (y[i_hi] + y[i_lo]), label,
+            transform=ax.get_yaxis_transform(), va="center", ha="left",
+            fontsize=7.6, bbox=dict(facecolor="white", edgecolor="none", pad=1.4))
+    return y[i_hi], y[i_lo]
+
+
+def mark_mean(ax, mean, label):
+    """Dotted level line, with the value written in the right-hand margin."""
+    ax.axhline(mean, color="#555555", lw=0.7, ls=(0, (2.4, 1.8)), zorder=2)
+    ax.text(1.006, mean, label, transform=ax.get_yaxis_transform(),
+            ha="left", va="center", fontsize=7.4, clip_on=False)
+
+
+def uniform(t: np.ndarray, y: np.ndarray, span: float,
+            n_samples: int = 4000) -> tuple[np.ndarray, np.ndarray]:
+    """Resample a trace on an exact number of periods (4 ms = four cycles)."""
+    tu = np.linspace(0.0, span, n_samples, endpoint=False)
+    return tu, np.interp(tu, t, y)
+
+
+def check(name, value, tol):
+    ref = EXPECTED[name]
+    if abs(value - ref) > tol:
+        raise AssertionError(f"{name}: figure has {value:.4f}, report says {ref}")
+    return value
+
+
+# --------------------------------------------------------------------------
+# Figure 1: supply - C1, the rail and the regulator currents
 # --------------------------------------------------------------------------
 def supply_figure() -> None:
-    names, raw = read_ltspice_raw(DATA / "3.1.raw")
-    t = raw[:, names.index("time")]
-    v_c1 = raw[:, names.index("V(n003)")]      # top of C1
-    v_rail = raw[:, names.index("V(+12vrail)")]
+    names, raw = read_ltspice_raw(DATA / "4.raw")
 
-    # settled part of the run: last 20 ms = two 50 Hz mains cycles
-    sel = (t >= 0.030) & (t <= 0.050)
-    ts = (t[sel] - 0.030) * 1e3
-    c1 = v_c1[sel]
-    rail = v_rail[sel]
+    def ch(name: str) -> np.ndarray:
+        return raw[:, names.index(name)]
 
-    pp_c1 = c1.max() - c1.min()
-    pp_rail = rail.max() - rail.min()
+    t = ch("time")
+    v_c1 = ch("V(n003)")            # top of C1
+    v_rail = ch("V(q3_collector)")  # the +12 V rail node
+    i_rs = -ch("I(RS1)") * 1e3      # into the rail, mA, positive
+    i_z = -ch("I(Dz1)") * 1e3       # Zener branch, mA, positive
 
-    fig, (ax1, ax2) = plt.subplots(
-        2, 1, figsize=(6.3, 3.7), sharex=True,
-        gridspec_kw={"height_ratios": [1.35, 1.0], "hspace": 0.42},
+    # the saved window is ten periods of the 1 kHz signal and one period of
+    # the 100 Hz ripple, so the whole record gives the ripple extremes;
+    # averages use a uniform grid over exactly one ripple period, because
+    # LTspice samples densely near the square-wave edges
+    ts = t * 1e3
+    tu = np.linspace(t[0], t[-1], 4000, endpoint=False)
+
+    def um(y: np.ndarray) -> np.ndarray:
+        return np.interp(tu, t, y)
+
+    pp_c1 = check("c1_pp", v_c1.max() - v_c1.min(), 0.01)
+    pp_rail = check("rail_pp", v_rail.max() - v_rail.min(), 0.001)
+    c1_mean = check("c1_mean", um(v_c1).mean(), 0.006)
+    rail_mean = check("rail_mean", um(v_rail).mean(), 0.006)
+    irs_mean = check("irs_mean", um(i_rs).mean(), 0.1)
+    iz_mean = check("iz_mean", um(i_z).mean(), 0.1)
+
+    fig, (ax1, ax2, ax3) = plt.subplots(
+        3, 1, figsize=(6.3, 5.4), sharex=True,
+        gridspec_kw={"height_ratios": [1.0, 0.9, 0.9], "hspace": 0.46},
     )
 
-    def pp_note(ax, lo, hi, text, x_arrow, text_xy):
-        """Horizontal limits, a double arrow and a two-line note."""
-        ax.axhline(hi, color="#666666", lw=0.6, ls=(0, (4, 3)))
-        ax.axhline(lo, color="#666666", lw=0.6, ls=(0, (4, 3)))
-        ax.annotate(
-            "", xy=(x_arrow, hi), xytext=(x_arrow, lo),
-            arrowprops=dict(arrowstyle="<->", lw=0.8, color="#333333",
-                            shrinkA=0, shrinkB=0),
-        )
-        ax.text(*text_xy, text, transform=ax.transAxes,
-                va="center", ha="left", fontsize=8,
-                bbox=dict(facecolor="white", edgecolor="none", pad=2.0))
-
-    ax1.plot(ts, c1, color="#1F5FBF", lw=1.1)
+    ax1.plot(ts, v_c1, color=C_TP1, lw=1.1)
     ax1.set_ylabel("Voltage (V)")
-    ax1.set_ylim(c1.min() - 0.012, c1.max() + 0.012)
+    ax1.set_ylim(v_c1.min() - 0.03, v_c1.max() + 0.05)
     ax1.grid(True, which="major")
-    ax1.set_title(r"(a) voltage across $C_1$", loc="left", pad=4)
-    pp_note(
-        ax1, c1.min(), c1.max(),
-        rf"$\Delta V = {pp_c1 * 1e3:.1f}$ mV$_{{pp}}$" + "\n" + rf"mean ${c1.mean():.3f}$ V",
-        x_arrow=8.0, text_xy=(0.42, 0.63),
-    )
+    ax1.set_title(r"(a) voltage across the filter capacitor $C_1$", loc="left", pad=4)
+    mark_extrema(ax1, ts, v_c1, C_TP1, rf"$\Delta V = {pp_c1:.3f}$ V$_{{pp}}$", 0.045)
+    mark_mean(ax1, c1_mean, rf"mean {c1_mean:.3f} V")
 
-    ax2.plot(ts, rail, color=C_TP5, lw=1.1)
+    ax2.plot(ts, v_rail, color=C_TP5, lw=1.1)
     ax2.set_ylabel("Voltage (V)")
-    ax2.set_xlabel("Time (ms)")
-    ax2.set_xlim(ts.min(), ts.max())
-    ax2.set_ylim(rail.min() - 1e-3, rail.max() + 1e-3)
-    ax2.yaxis.set_major_locator(FixedLocator([12.1562, 12.1565, 12.1568]))
-    ax2.yaxis.set_major_formatter(FormatStrFormatter("%.4f"))
+    ax2.set_ylim(v_rail.min() - 0.003, v_rail.max() + 0.004)
+    lo = np.floor(v_rail.min() * 100) / 100
+    hi = np.ceil(v_rail.max() * 100) / 100
+    ax2.yaxis.set_major_locator(FixedLocator(np.arange(lo, hi + 1e-9, 0.01)))
+    ax2.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
     ax2.grid(True, which="major")
     ax2.set_title(r"(b) regulated $+12$ V rail", loc="left", pad=4)
-    pp_note(
-        ax2, rail.min(), rail.max(),
-        rf"$\Delta V = {pp_rail * 1e3:.2f}$ mV$_{{pp}}$" + "\n" + rf"mean ${rail.mean():.3f}$ V",
-        x_arrow=8.0, text_xy=(0.42, 0.66),
-    )
+    mark_extrema(ax2, ts, v_rail, C_TP5,
+                 rf"$\Delta V = {pp_rail * 1e3:.1f}$ mV$_{{pp}}$", 0.045)
+    mark_mean(ax2, rail_mean, rf"mean {rail_mean:.3f} V")
+
+    ax3.plot(ts, i_rs, color=C_TP2, lw=1.0, label=r"$I_{R_S}$")
+    ax3.plot(ts, i_z, color=C_AUX, lw=1.0, label=r"$I_Z$")
+    ax3.set_ylabel("Current (mA)")
+    ax3.set_xlabel("Time (ms)")
+    ax3.set_xlim(ts.min(), ts.max())
+    ax3.set_ylim(0, max(i_rs.max(), i_z.max()) + 3.5)
+    ax3.grid(True, which="major")
+    ax3.legend(loc="lower right", ncol=2, frameon=False)
+    ax3.set_title(r"(c) series-resistor and Zener currents", loc="left", pad=4)
+    mark_mean(ax3, irs_mean, rf"mean {irs_mean:.1f} mA")
+    mark_mean(ax3, iz_mean, rf"mean {iz_mean:.1f} mA")
 
     fig.savefig(HERE / "supply_waveforms.png")
     plt.close(fig)
-    print(f"supply: C1 {c1.mean():.3f} V, {pp_c1*1e3:.1f} mVpp; "
-          f"rail {rail.mean():.3f} V, {pp_rail*1e3:.2f} mVpp")
+    print(f"supply: C1 {c1_mean:.3f} V, {pp_c1*1e3:.1f} mVpp; "
+          f"rail {rail_mean:.3f} V, {pp_rail*1e3:.2f} mVpp; "
+          f"IRS {irs_mean:.2f} mA, IZ {iz_mean:.2f} mA")
 
 
 # --------------------------------------------------------------------------
 # Figure 2: TP1-TP5 of the complete circuit
 # --------------------------------------------------------------------------
 def test_point_figure() -> None:
-    d = read_ltspice_txt(DATA / "4.txt")
-    t_all = d["time"]
-    win = (t_all >= 0) & (t_all <= 3e-3)
-    t = (t_all[win] - t_all[win][0]) * 1e3
+    names, raw = read_ltspice_raw(DATA / "4.raw")
+
+    def ch(name: str) -> np.ndarray:
+        return raw[:, names.index(name)]
+
+    t_all = ch("time")
+    win = (t_all >= 0) & (t_all <= 4e-3)
+    idx = np.flatnonzero(win)
+    t, _ = uniform(t_all[idx] - t_all[idx][0], t_all[idx] - t_all[idx][0], 4e-3)
 
     channels = [
-        ("Vtp1",        "TP1: square source",                        C_TP1, (-6.1, 6.1)),
-        ("Vtp2",        "TP2: triangle after the RC integrator",      C_TP2, (-0.29, 0.29)),
-        ("Vq2_emitter", "TP3: amplified triangle after $Q_1$, $Q_2$", C_TP3, (2.6, 9.7)),
-        ("Vtp4",        "TP4: shaped wave after the diode shaper",     C_TP4, (3.85, 8.15)),
-        ("Vtp5",        "TP5: output sine (ac coupled)",               C_TP5, (-2.3, 2.3)),
+        ("V(tp1)",        "TP1: square source", C_TP1, (-6.1, 6.1), "tp1_pp", None),
+        ("V(tp2)",        "TP2: triangle after the RC integrator", C_TP2,
+         (-0.34, 0.34), "tp2_pp", None),
+        ("V(q2_emitter)", r"TP3: amplified triangle after $Q_1$, $Q_2$", C_TP3,
+         (2.7, 9.6), "tp3_pp", "tp3_mean"),
+        ("V(tp4)",        "TP4: shaped wave after the diode shaper", C_TP4,
+         (3.9, 8.1), "tp4_pp", "tp4_mean"),
+        ("V(tp5)",        "TP5: output sine (ac coupled)", C_TP5,
+         (-2.3, 2.3), "tp5_pp", "tp5_mean"),
     ]
 
     fig, axes = plt.subplots(
-        5, 1, figsize=(6.3, 6.6), sharex=True,
-        gridspec_kw={"hspace": 0.38},
+        5, 1, figsize=(6.3, 6.9), sharex=True,
+        gridspec_kw={"hspace": 0.46},
     )
-    for ax, (col, title, colour, ylim) in zip(axes, channels):
-        ax.plot(t, d[col][win], color=colour, lw=1.1)
+    for ax, (col, title, colour, ylim, key_pp, key_mean) in zip(axes, channels):
+        _, y = uniform(t_all[idx] - t_all[idx][0], ch(col)[idx], 4e-3)
+        ax.plot(t * 1e3, y, color=colour, lw=1.1)
         ax.set_ylim(*ylim)
         ax.set_ylabel("Voltage (V)")
         ax.grid(True, which="major")
         ax.set_title(title, loc="left", pad=3)
         ax.tick_params(axis="y", labelsize=7.5)
 
-    axes[-1].set_xlim(0, 3)
-    axes[-1].set_xticks(np.arange(0, 3.01, 0.5))
+        pp = check(key_pp, y.max() - y.min(), 0.004)
+        mark_extrema(ax, t * 1e3, y, colour, rf"$V_{{pp}} = {pp:.4g}$ V", 0.045)
+        if key_mean:
+            mean = check(key_mean, y.mean(), 0.006)
+            mark_mean(ax, mean, rf"mean {mean:.3f} V")
+
+    axes[-1].set_xlim(0, 4)
+    axes[-1].set_xticks(np.arange(0, 4.01, 0.5))
     axes[-1].set_xlabel("Time (ms)")
 
     fig.savefig(HERE / "test_point_waveforms.png")
     plt.close(fig)
-    print("test points: 3 ms written")
+    print("test points: 4 ms written")
 
 
 # --------------------------------------------------------------------------
-# Figure 3: spectrum of the output at TP5
+# Figure 3: spectrum at TP3 and TP5
 # --------------------------------------------------------------------------
 def harmonic_amplitudes(signal: np.ndarray, t: np.ndarray, f0: float,
                         span: float, n_samples: int = 4000) -> tuple[np.ndarray, np.ndarray]:
@@ -240,34 +329,48 @@ def harmonic_amplitudes(signal: np.ndarray, t: np.ndarray, f0: float,
 
 
 def spectrum_figure() -> None:
-    d = read_ltspice_txt(DATA / "4.txt")
-    t_all = d["time"]
-    # exactly four 1 kHz periods (data ends 16 us before 5 ms)
-    win = (t_all >= 0) & (t_all <= 4e-3)
+    names, raw = read_ltspice_raw(DATA / "4.raw")
+
+    def ch(name: str) -> np.ndarray:
+        return raw[:, names.index(name)]
+
+    t_all = ch("time")
+    win = (t_all >= 0) & (t_all <= 4e-3)     # four 1 kHz periods
     t = t_all[win] - t_all[win][0]
 
-    _, harm_out = harmonic_amplitudes(d["Vtp5"][win], t, 1000.0, 4e-3)
-
     n = np.arange(2, 10)
-    fig, ax = plt.subplots(figsize=(5.4, 3.1))
-    bars = ax.bar(n, harm_out, width=0.55, color=C_TP5, edgecolor="#14572a", linewidth=0.5)
-    for b, v in zip(bars, harm_out):
-        ax.text(b.get_x() + b.get_width() / 2, v * 1.06, f"{v:.2f}",
-                ha="center", va="bottom", fontsize=7)
+    panels = [
+        ("V(q2_emitter)", r"(a) triangle at TP3", C_TP3, "h_tp3"),
+        ("V(tp5)", r"(b) output sine at TP5", C_TP5, "h_tp5"),
+    ]
 
-    ax.set_yscale("log")
-    ax.set_ylim(1e-2, 5)
-    ax.set_xlim(1.4, 9.6)
-    ax.set_xticks(n)
-    ax.set_xlabel("Harmonic number")
-    ax.set_ylabel("Amplitude (% of fundamental)")
-    ax.grid(True, which="major", axis="y")
-    ax.grid(True, which="minor", axis="y", alpha=0.18)
-    ax.set_axisbelow(True)
+    fig, axes = plt.subplots(1, 2, figsize=(6.3, 2.9), sharey=True,
+                             gridspec_kw={"wspace": 0.12})
+    for ax, (col, title, colour, key) in zip(axes, panels):
+        _, harm = harmonic_amplitudes(ch(col)[win], t, 1000.0, 4e-3)
+        for h, v, ref in zip(n, harm, EXPECTED[key]):
+            if abs(v - ref) > 0.05:
+                raise AssertionError(f"{key} h{h}: figure {v:.2f}, report {ref}")
+        bars = ax.bar(n, harm, width=0.55, color=colour, edgecolor="#333333",
+                      linewidth=0.4)
+        for b, v in zip(bars, harm):
+            ax.text(b.get_x() + b.get_width() / 2, v * 1.08, f"{v:.2f}",
+                    ha="center", va="bottom", fontsize=6.6)
 
+        ax.set_yscale("log")
+        ax.set_ylim(1e-2, 20)
+        ax.set_xlim(1.4, 9.6)
+        ax.set_xticks(n)
+        ax.set_title(title, loc="left", pad=4)
+        ax.set_xlabel("Harmonic number")
+        ax.grid(True, which="major", axis="y")
+        ax.grid(True, which="minor", axis="y", alpha=0.18)
+        ax.set_axisbelow(True)
+        print(f"{title}:", " ".join(f"h{h}={v:.2f}%" for h, v in zip(n, harm)))
+
+    axes[0].set_ylabel("Amplitude (% of fundamental)")
     fig.savefig(HERE / "output_spectrum.png")
     plt.close(fig)
-    print("spectrum:", " ".join(f"h{h}={v:.2f}%" for h, v in zip(n, harm_out)))
 
 
 if __name__ == "__main__":

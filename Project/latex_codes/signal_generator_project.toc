@@ -1,33 +1,32 @@
-\contentsline {section}{\numberline {1}Objective}{1}{section.1}%
-\contentsline {section}{\numberline {2}Theory}{1}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Power supply: rectification, filtering and regulation}{1}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}Square-to-triangle conversion by RC integration}{3}{subsection.2.2}%
-\contentsline {subsection}{\numberline {2.3}Common-emitter amplifier}{4}{subsection.2.3}%
-\contentsline {subsection}{\numberline {2.4}Emitter follower}{6}{subsection.2.4}%
-\contentsline {subsection}{\numberline {2.5}Diode shaper: triangle to sine}{7}{subsection.2.5}%
-\contentsline {subsection}{\numberline {2.6}Output stage and dc restoration}{9}{subsection.2.6}%
-\contentsline {subsection}{\numberline {2.7}Complete signal chain and expected waveforms}{11}{subsection.2.7}%
-\contentsline {section}{\numberline {3}Design}{12}{section.3}%
-\contentsline {subsection}{\numberline {3.1}Power supply}{13}{subsection.3.1}%
-\contentsline {subsection}{\numberline {3.2}Integrator}{13}{subsection.3.2}%
-\contentsline {subsection}{\numberline {3.3}Common-emitter amplifier ($Q_1$)}{14}{subsection.3.3}%
-\contentsline {subsection}{\numberline {3.4}Emitter follower ($Q_2$)}{14}{subsection.3.4}%
-\contentsline {subsection}{\numberline {3.5}Diode shaper and bias ladder}{14}{subsection.3.5}%
-\contentsline {subsection}{\numberline {3.6}Output stage ($Q_3$)}{14}{subsection.3.6}%
-\contentsline {subsection}{\numberline {3.7}Supply current budget}{14}{subsection.3.7}%
-\contentsline {section}{\numberline {4}List of Components}{15}{section.4}%
-\contentsline {section}{\numberline {5}Working Procedure}{16}{section.5}%
-\contentsline {section}{\numberline {6}Working Diagram}{17}{section.6}%
-\contentsline {section}{\numberline {7}Calculation}{20}{section.7}%
-\contentsline {subsection}{\numberline {7.1}Power supply}{20}{subsection.7.1}%
-\contentsline {subsection}{\numberline {7.2}Integrator}{21}{subsection.7.2}%
-\contentsline {subsection}{\numberline {7.3}Common-emitter amplifier ($Q_1$)}{21}{subsection.7.3}%
-\contentsline {subsection}{\numberline {7.4}Emitter follower ($Q_2$)}{22}{subsection.7.4}%
-\contentsline {subsection}{\numberline {7.5}Diode shaper}{22}{subsection.7.5}%
-\contentsline {subsection}{\numberline {7.6}Output stage ($Q_3$)}{23}{subsection.7.6}%
-\contentsline {section}{\numberline {8}Result Analysis}{23}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Simulated waveforms}{23}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Calculated and simulated values}{24}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Harmonic distortion}{25}{subsection.8.3}%
-\contentsline {section}{\numberline {9}Discussion}{27}{section.9}%
-\contentsline {section}{\numberline {10}Reference}{27}{section.10}%
+\contentsline {section}{\numberline {1.1}Objective}{1}{section.1}%
+\contentsline {section}{\numberline {1.2}Theory}{1}{section.2}%
+\contentsline {subsection}{\numberline {1.2.1}Power supply: rectification, filtering and regulation}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Square-to-triangle conversion by RC integration}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Common-emitter amplifier}{5}{subsection.2.3}%
+\contentsline {subsection}{\numberline {1.2.4}Emitter follower}{6}{subsection.2.4}%
+\contentsline {subsection}{\numberline {1.2.5}Diode shaper: triangle to sine}{7}{subsection.2.5}%
+\contentsline {subsection}{\numberline {1.2.6}Output stage and dc restoration}{8}{subsection.2.6}%
+\contentsline {section}{\numberline {1.3}Design}{8}{section.3}%
+\contentsline {subsection}{\numberline {1.3.1}Power supply}{9}{subsection.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Integrator}{9}{subsection.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}Common-emitter amplifier ($Q_1$)}{10}{subsection.3.3}%
+\contentsline {subsection}{\numberline {1.3.4}Emitter follower ($Q_2$)}{10}{subsection.3.4}%
+\contentsline {subsection}{\numberline {1.3.5}Diode shaper and bias ladder}{10}{subsection.3.5}%
+\contentsline {subsection}{\numberline {1.3.6}Output stage ($Q_3$)}{10}{subsection.3.6}%
+\contentsline {subsection}{\numberline {1.3.7}Supply current budget}{10}{subsection.3.7}%
+\contentsline {section}{\numberline {1.4}List of Components}{11}{section.4}%
+\contentsline {section}{\numberline {1.5}Working Procedure}{12}{section.5}%
+\contentsline {section}{\numberline {1.6}Working Diagram}{13}{section.6}%
+\contentsline {section}{\numberline {1.7}Calculation}{15}{section.7}%
+\contentsline {subsection}{\numberline {1.7.1}Power supply}{15}{subsection.7.1}%
+\contentsline {subsection}{\numberline {1.7.2}Integrator}{16}{subsection.7.2}%
+\contentsline {subsection}{\numberline {1.7.3}Common-emitter amplifier ($Q_1$)}{16}{subsection.7.3}%
+\contentsline {subsection}{\numberline {1.7.4}Emitter follower ($Q_2$)}{17}{subsection.7.4}%
+\contentsline {subsection}{\numberline {1.7.5}Diode shaper}{17}{subsection.7.5}%
+\contentsline {subsection}{\numberline {1.7.6}Output stage ($Q_3$)}{18}{subsection.7.6}%
+\contentsline {section}{\numberline {1.8}Result Analysis}{19}{section.8}%
+\contentsline {subsection}{\numberline {1.8.1}Simulated waveforms}{19}{subsection.8.1}%
+\contentsline {subsection}{\numberline {1.8.2}Calculated and simulated values}{21}{subsection.8.2}%
+\contentsline {subsection}{\numberline {1.8.3}Harmonic distortion}{23}{subsection.8.3}%
+\contentsline {section}{\numberline {1.9}Discussion}{25}{section.9}%
+\contentsline {section}{\numberline {1.10}Reference}{25}{section.10}%

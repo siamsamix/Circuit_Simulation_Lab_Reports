@@ -111,6 +111,8 @@ Present and analyze the simulation results. May include:
 
 **Workspace convention (not in the guideline PDF):** every table in this section shows how each value was obtained as a chain inside the cell, `formula = numbers inserted into the formula = result` stacked on two lines (e.g. `V_p(out) = V_m − 2V_D = 100 − 1.4`, then `= 98.6 V`), in a `Quantity | Theoretical Value | Simulated | % Error` table. No separate Formula column and no bare numbers. exp4's comparison tables are the model. See `SKILL.md` for the `aligned` pattern and layout numbers.
 
+Also convention: every data point used in the report (crossing time, peak, valley, slope pair, operating point) is marked and labelled on the graph it came from, so each number in these tables can be seen in the figure beside it.
+
 ## 1.9 Discussion
 
 Discuss the experiment in a concise but analytical manner. Address:

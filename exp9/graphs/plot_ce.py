@@ -126,7 +126,8 @@ def note_prop():
                                       "serif"))
 
 
-def add_note_at(ax, note, frame, curve_pts, avoid_rects, prefer, fsize, prop):
+def add_note_at(ax, note, frame, curve_pts, avoid_rects, prefer, fsize, prop,
+                color="black"):
     """White thin-framed serif note at `prefer`, moved to the nearest free spot."""
     box_w = text_width(note, fsize, prop) + 2 * 0.0140 * AX_RECT[2] * FIG_W_PT
     box_h = 0.0925 * AX_H_PT
@@ -156,7 +157,7 @@ def add_note_at(ax, note, frame, curve_pts, avoid_rects, prefer, fsize, prop):
                                 clip_on=False))
     ax.text(fx, fy, note, transform=ax.transAxes, ha="center",
             va="center_baseline", fontproperties=prop, fontsize=fsize,
-            color="black", zorder=11)
+            color=color, zorder=11)
 
 
 def _legend_row(fig, entries, x0, y, gap):
@@ -260,8 +261,10 @@ def transient_combined_page(out, lim=4.0, step=1.0, tmin=37.0, tmax=40.0):
     fsize = note_fontsize(prop)
     p_in, p_out = dense_curve(t, vin, frame), dense_curve(t, vout, frame)
     pts = (np.concatenate([p_in[0], p_out[0]]), np.concatenate([p_in[1], p_out[1]]))
-    add_note_at(ax, "Input waveform", frame, pts, [], (0.24, 0.60), fsize, prop)
-    add_note_at(ax, "Output waveform", frame, pts, [], (0.62, 0.34), fsize, prop)
+    add_note_at(ax, "Input waveform", frame, pts, [], (0.24, 0.60), fsize, prop,
+                color="#ff0000")
+    add_note_at(ax, "Output waveform", frame, pts, [], (0.62, 0.34), fsize, prop,
+                color="#0000ff")
 
     add_legend_footer(fig, [("D", "#ff0000", "V(5)"), ("o", "#0000ff", "V(6)")],
                       "Time (ms)", ax)
@@ -270,10 +273,11 @@ def transient_combined_page(out, lim=4.0, step=1.0, tmin=37.0, tmax=40.0):
 
 
 def ac_gain_page(out):
-    """Gain in dB against frequency, with the -3 dB level and f_L marked."""
+    """Input and output voltage in dB against frequency, with both corners."""
     d = parse_raw(NET / "ce_nominal_ac.raw")
     f = d["frequency"].real
-    db = 20 * np.log10(np.abs(d["v(6)"] / d["v(5)"]))
+    db_in = 20 * np.log10(np.abs(d["v(5)"]))
+    db_out = 20 * np.log10(np.abs(d["v(6)"]))
 
     a = R["nominal"]["ac"]
     fl, fh = a["fl"], a["fh"]
@@ -292,28 +296,33 @@ def ac_gain_page(out):
     style_axes(ax, xticks, xlabels, y_majors, y_labels, y_minors)
     frame = LogXFrame(xlim[0], xlim[1], ylim[0], ylim[1], fr0.w, fr0.h)
 
-    draw_trace(ax, f, db, frame, GREEN, "s", 4, MARKER_FIRST_PT)
+    draw_trace(ax, f, db_in, frame, "#ff0000", "D", 4, MARKER_FIRST_PT)
+    draw_trace(ax, f, db_out, frame, "#0000ff", "o", 5, MARKER_FIRST_PT)
 
-    # midband and -3 dB levels, and the lower corner
+    # midband and -3 dB levels, with the lower and upper corners
     ax.axhline(mid_db, color="black", lw=0.8, ls=(0, (1.6, 2.4)), zorder=3)
     ax.axhline(mid_db - 3, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
     ax.axvline(fl, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
-    ax.plot([fl], [mid_db - 3], linestyle="none", marker="o",
-            markersize=5.0, markerfacecolor="white", markeredgecolor="black",
-            markeredgewidth=1.2, zorder=6)
+    ax.axvline(fh, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
+    for fx in (fl, fh):
+        ax.plot([fx], [mid_db - 3], linestyle="none", marker="o",
+                markersize=5.0, markerfacecolor="white", markeredgecolor="black",
+                markeredgewidth=1.2, zorder=6)
 
     prop = note_prop()
     tag_size = note_fontsize(prop)
-    # the ideal model has no charge storage, so there is no upper corner
     value_tag(ax, fl * 1.16, mid_db - 12, f"fL = {fl:.1f} Hz", prop, ha="left",
               fsize=tag_size)
+    value_tag(ax, fh * 0.55, mid_db - 12, f"fH = {fh / 1e6:.2f} MHz", prop,
+              ha="right", fsize=tag_size)
 
     add_note_at(ax, f"Midband gain {a['midband']:.3f} ({mid_db:.2f} dB), "
-                    "no upper corner to 100 MHz",
-                frame, dense_curve(f, db, frame), [], (0.60, 0.55),
+                    f"BW {a['bw'] / 1e6:.2f} MHz",
+                frame, dense_curve(f, db_out, frame), [], (0.58, 0.58),
                 note_fontsize(prop), prop)
 
-    add_legend_footer(fig, [("s", GREEN, "DB(V(6)/V(5))")],
+    add_legend_footer(fig, [("D", "#ff0000", "DB(V(5))"),
+                            ("o", "#0000ff", "DB(V(6))")],
                       "Frequency (Hz)", ax)
     add_y_label(fig, "Gain (dB)", ax)
     save_page(fig, out)
@@ -325,8 +334,8 @@ def ac_phase_page(out):
     f = d["frequency"].real
     phase = np.unwrap(np.angle(d["v(6)"] / d["v(5)"])) * 180 / np.pi
 
-    xlim, ylim = (1.0, 1e8), (-200.0, 20.0)
-    y_majors = [-180.0, -90.0, 0.0]
+    xlim, ylim = (1.0, 1e8), (-380.0, 20.0)
+    y_majors = [-360.0, -270.0, -180.0, -90.0, 0.0]
     y_labels = [f"{y:g}" for y in y_majors]
     y_minors = minor_between(y_majors, 3)
     xticks = sorted(FREQ_LABELS)

@@ -119,8 +119,9 @@ The objectives of this experiment are:
   \item To determine the quiescent operating point by theoretical
         calculation and by a DC operating-point simulation in PSpice.
   \item To simulate the transient and AC responses and to determine the
-        voltage gain and the lower cutoff frequency of the amplifier, using
-        an ideal transistor model for the frequency sweep.
+        voltage gain, the lower and upper cutoff frequencies and the
+        bandwidth, using a transistor model with junction capacitances for
+        the frequency sweep.
   \item To verify the theoretical Q-point and gain against the simulated
         results and to investigate how the coupling capacitors and the bias
         resistors change the gain and the frequency response.
@@ -284,40 +285,50 @@ $1/\sqrt{2}$. Solving that condition for $f$ gives
 which reduces to $1.55f$ for two coincident corners and to
 $\sqrt{f_1^2+f_2^2}$ when one corner dominates.
 
-The frequency-response run uses an ideal transistor, with no junction
-capacitances, no base resistance and no Early effect, so that the swept
-response is set by the external coupling network alone and can be compared
-directly with \eqref{eq:f1} to \eqref{eq:fl}. In such a model there is no
-upper cutoff at all: with no charge storage inside the device the response
-stays flat to the end of the sweep. A real transistor adds the
-collector-base capacitance $C_\mu$, which appears at the base multiplied by
-the Miller factor, and the base-emitter capacitance $C_{JE}$; together with
-the internal base resistance they place the upper cutoff near
+The frequency-response run uses the card of Listing~\ref{lst:ideal}: the
+Early voltage is $V_A = \SI{100}{\volt}$ and the charge storage is
+specified by $C_{JE} = \SI{500}{\pico\farad}$,
+$C_{JC} = \SI{300}{\pico\farad}$ and $T_F = \SI{200}{\pico\second}$,
+with zero parasitic base and collector resistance. At this bias the
+transconductance is $g_m = I_C/V_T = \SI{0.2201}{\siemens}$ and the
+small-signal capacitances are
 \begin{equation}
-  f_H \approx \frac{1}{2\pi R_B C_{in}},
+  C_\pi = C_{JE}(V_{BE}) + T_F g_m = \SI{852}{\pico\farad},
   \qquad
-  C_{in} = C_{JE} + \left(1+|A_v|\right) C_\mu ,
+  C_\mu = \frac{C_{JC}}{\left(1+V_{CB}/V_{JC}\right)^{M_{JC}}}
+        = \SI{187}{\pico\farad},
+  \label{eq:caps}
+\end{equation}
+so the device now has a finite high-frequency limit.
+
+Because the source is ideal, $C_1$ is driven from zero source resistance
+and the input pole that dominates a generator-fed stage is absent. The
+upper corner is set at the collector, where $C_\mu$ loads
+$R_C\parallel R_L$ and also feeds the input forward. The hybrid-$\pi$
+circuit then gives two real poles, at \SI{0.94}{\mega\hertz} and
+\SI{41.8}{\mega\hertz}, and a right-half-plane zero at
+\SI{1.44}{\mega\hertz}; the zero is the feedthrough path, so the gain
+does not fall to zero above $f_H$ but approaches unity. Solving
+$|H(j2\pi f)| = A_{\mathrm{mid}}/\sqrt{2}$ for this response gives
+\begin{equation}
+  f_H = \SI{2.35}{\mega\hertz},
+  \qquad
+  \mathrm{BW} = f_H - f_L .
   \label{eq:fh}
 \end{equation}
-which is the corner that the ideal model deliberately removes. The
-bandwidth of the stage is
-\begin{equation}
-  \mathrm{BW} = f_H - f_L ,
-  \label{eq:bw}
-\end{equation}
-so the ideal model has a lower edge but, strictly, no upper edge to
-subtract.
-Figure~\ref{fig:theory-bode} shows the shape this produces: a flat
-midband between the dominant lower and upper critical frequencies, with
-$-20$\,dB/decade slopes on either side and the gain $3$\,dB below its
-midband value at each cutoff. For a sinusoidal input the output is
-inverted, that is, shifted by $180^\circ$ with respect to the base signal.
-With the coupling capacitors in the way the phase starts at $0^\circ$ at
-very low frequency, where each coupling section contributes $+90^\circ$ and
-cancels the inversion, swings through $-90^\circ$ while the coupling
-corners are passed, and settles at $-180^\circ$ in the midband. A real
-device would continue towards $-270^\circ$ above $f_H$; the ideal model
-stops at $-180^\circ$.
+
+Figure~\ref{fig:theory-bode} shows the textbook shape: a flat midband
+between the dominant lower and upper critical frequencies, with
+$-20$\,dB/decade slopes and the gain $3$\,dB below midband at each cutoff.
+For a sinusoidal input the output is inverted in the midband, that is,
+shifted by $180^\circ$ with respect to the base signal. With the coupling
+capacitors in the way the phase starts at $0^\circ$ at very low frequency,
+where each coupling section contributes $+90^\circ$ and cancels the
+inversion, swings through $-90^\circ$ while the coupling corners are
+passed, and settles at $-180^\circ$ in the midband. Above $f_H$ the
+collector pole and the feedthrough zero add a further $-180^\circ$, so the
+phase continues past $-270^\circ$ and approaches $-360^\circ$ at the end of
+the sweep.
 
 \begin{figure}[H]
   \centering
@@ -518,16 +529,19 @@ Table~\ref{tab:components}.
         \SI{1}{\micro\second} maximum step and a \SI{40}{\milli\second}
         run time, then run the simulation and display $v_{in}$ and
         $v_{out}$ on the same axis.
-  \item For the frequency-response run replace the transistor by the ideal
-        model of Listing~\ref{lst:ideal}, which carries no junction
-        capacitances, no base resistance and an infinite Early voltage, so
-        that the swept response depends on the coupling network alone.
+  \item For the frequency-response run change the transistor card to the
+        model of Listing~\ref{lst:ideal}, with $V_A = \SI{100}{\volt}$,
+        $C_{JE} = \SI{500}{\pico\farad}$,
+        $C_{JC} = \SI{300}{\pico\farad}$ and
+        $T_F = \SI{200}{\pico\second}$, so that the sweep includes the
+        high-frequency response of the device as well as the coupling
+        corners.
   \item Change the analysis to an AC sweep from \SI{1}{\hertz} to
         \SI{100}{\mega\hertz} with 50 points per decade, with the input
         source AC magnitude set to unity, and run the sweep.
   \item Use the cursor or the measurement markers of the waveform viewer
-        to read the midband gain, the $-3$\,dB frequency and the phase at
-        \SI{2}{\kilo\hertz}.
+        to read the midband gain, the lower and upper $-3$\,dB frequencies,
+        the bandwidth and the phase at \SI{2}{\kilo\hertz}.
   \item Repeat the operating-point and AC analyses with
         $C_1 = \SI{0.22}{\micro\farad}$, with
         $C_2 = \SI{0.1}{\micro\farad}$, with
@@ -538,9 +552,9 @@ Table~\ref{tab:components}.
 
 \begin{lstlisting}[label={lst:ideal},
   caption={Netlist of the frequency-response run. The
-    \texttt{QIDEAL} card is the ideal transistor of step 7; the operating
-    point and the transient use the \texttt{QNPN} card with the datasheet
-    parasitics.}]
+    \texttt{QAC} card carries the Early voltage and the junction and
+    diffusion capacitances of step 7; the operating point and the
+    transient use the \texttt{QNPN} card with the datasheet parasitics.}]
 * CE amplifier - frequency response - ac
 VCC  1 0 DC 12
 RC   1 2 1000
@@ -550,9 +564,9 @@ RE   4 0 560
 C1   5 3 1e-06
 C2   2 6 8.2e-07
 VIN  5 0 DC 0 AC 1 SIN(0 0.002 2000)
-Q1   2 3 4 QIDEAL
+Q1   2 3 4 QAC
 RLOAD 6 0 10000
-.MODEL QIDEAL NPN(IS=1E-14 BF=120)
+.MODEL QAC NPN(IS=1E-14 BF=120 VAF=100 CJE=500P CJC=300P TF=200P)
 .AC DEC 50 1 100Meg
 .END
 \end{lstlisting}
@@ -663,9 +677,10 @@ so \eqref{eq:f1} gives
 \begin{equation}
   f_1 = \frac{1}{2\pi(1\times10^{-6})(4190.7)} = \SI{38.0}{\hertz}.
 \end{equation}
-Because the ideal model has an infinite output resistance, the collector
-resistor appears directly in series with the load, and the output coupling
-capacitor has its corner at
+The unbypassed emitter raises the output resistance of the transistor by
+$(1+g_mR_E)$, so it is large compared with the collector resistor and the
+collector resistor appears directly in series with the load; the output
+coupling capacitor therefore has its corner at
 \begin{equation}
   f_2 = \frac{1}{2\pi(0.82\times10^{-6})(1\,000+10\,000)}
       = \SI{17.6}{\hertz}.
@@ -687,18 +702,36 @@ is $0.99975$, so the gain at \SI{2}{\kilo\hertz} is only $0.03$\,\% below
 midband and the transient run should reproduce the midband value to a
 fraction of a percent.
 
-There is no upper cutoff to calculate for the ideal model used in the
-sweep: it has $C_\mu = C_{JE} = 0$ and $R_B = \SI{0}{\ohm}$, so
-\eqref{eq:fh} returns an infinite frequency and the response stays flat.
-For the datasheet card the same expression with $C_\mu = \SI{3.638}{\pico\farad}$,
-$C_{JE} = \SI{4.493}{\pico\farad}$ and $R_B = \SI{10}{\ohm}$ would place a
-corner in the transistor itself, but at the small gain of the unbypassed
-stage the Miller factor is only $(1+1.6)$, so that corner lies far above
-the sweep and is not part of this experiment.
+The upper cutoff follows from the card of Listing~\ref{lst:ideal}. With
+$g_m = \SI{0.2201}{\siemens}$, $r_\pi = \SI{558}{\ohm}$ and
+$r_o = \SI{18.0}{\kilo\ohm}$ at the operating point, the capacitances of
+\eqref{eq:caps} are $C_\pi = \SI{852}{\pico\farad}$ and
+$C_\mu = \SI{187}{\pico\farad}$. The hybrid-$\pi$ circuit built from these
+values has poles at \SI{0.94}{\mega\hertz} and
+\SI{41.8}{\mega\hertz} and a right-half-plane zero at
+\SI{1.44}{\mega\hertz}. Substituting the resulting response into the
+$-3$\,dB condition $|H(j2\pi f)| = A_{\mathrm{mid}}/\sqrt{2}$ gives
+\begin{equation}
+  f_H = \SI{2.345}{\mega\hertz},
+\end{equation}
+so the stage has a finite bandwidth of about \SI{2.35}{\mega\hertz}. The
+corner lies well above \SI{2}{\kilo\hertz}, so the midband gain measured
+there is unaffected, but it is low enough to appear inside the sweep and
+to be read with the cursors.
 
 % =====================================================================
 \section{Result Analysis}
 % =====================================================================
+The tables in this section give, for each quantity, the theoretical value
+with its derivation, the value read from the simulation and the percentage
+error. The error is computed throughout as
+\begin{equation}
+  \%\,\mathrm{error}
+    = \frac{\text{theoretical}-\text{simulated}}{\text{theoretical}}
+      \times 100 .
+  \label{eq:perror}
+\end{equation}
+
 \subsection{DC operating point}
 
 The operating point obtained from the PSpice bias-point analysis is
@@ -709,51 +742,61 @@ difference of two much larger voltages.
 
 \begin{table}[H]
   \centering
-  \caption{Theoretical and simulated quiescent point, with the formula,
-    substitution and error arithmetic for each quantity}
+  \caption{Theoretical and simulated quiescent point, with the derivation
+    of each theoretical value}
   \label{tab:qpoint}
-  \renewcommand{\arraystretch}{1.25}
-  \setlength{\tabcolsep}{3pt}
-  \small
-  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.12\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.14\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.26\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.19\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.19\textwidth}|}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.7}
+  \setlength{\extrarowheight}{5pt}
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|c|c|}
     \hline
     \rowcolor{black!12}
-    \textbf{Quantity} & \textbf{Formula} & \textbf{Theoretical} &
+    \textbf{Quantity} & \textbf{Theoretical Value} &
     \textbf{Simulated} & \textbf{\% Error} \\
     \hline
-    $V_B$ & $V_{BB}-I_BR_{BB}$ &
-      $3.904$ V ($4.121-0.04875\times4.465$) &
-      $3.916$ V ($V(3)$) &
-      $-0.31=(3.904-3.916)/3.904\times100$ \\
+    $V_B$ &
+      $\begin{aligned}
+        V_B &= V_{BB}-I_BR_{BB} = 4.1212-0.2177\\
+            &= \SI{3.904}{\volt}
+      \end{aligned}$ &
+      \SI{3.916}{\volt} ($V(3)$) & $-0.31$ \\
     \hline
-    $V_E$ & $I_ER_E$ &
-      $3.304$ V ($5.899\,\mathrm{m}\times560$) &
-      $3.216$ V ($V(4)$) &
-      $2.66=(3.304-3.216)/3.304\times100$ \\
+    $V_E$ &
+      $\begin{aligned}
+        V_E &= I_ER_E = 5.8992\times0.560\\
+            &= \SI{3.304}{\volt}
+      \end{aligned}$ &
+      \SI{3.216}{\volt} ($V(4)$) & $2.66$ \\
     \hline
-    $V_C$ & $V_{CC}-I_CR_C$ &
-      $6.150$ V ($12-5.850\,\mathrm{m}\times1\,\mathrm{k}$) &
-      $6.303$ V ($V(2)$) &
-      $-2.49=(6.150-6.303)/6.150\times100$ \\
+    $V_C$ &
+      $\begin{aligned}
+        V_C &= V_{CC}-I_CR_C = 12-5.8504\times1\\
+            &= \SI{6.150}{\volt}
+      \end{aligned}$ &
+      \SI{6.303}{\volt} ($V(2)$) & $-2.49$ \\
     \hline
-    $V_{CE}$ & $V_C-V_E$ &
-      $2.846$ V ($6.150-3.304$) &
-      $3.087$ V ($V(2)-V(4)$) &
-      $-8.47=(2.846-3.087)/2.846\times100$ \\
+    $V_{CE}$ &
+      $\begin{aligned}
+        V_{CE} &= V_C-V_E = 6.1496-3.3036\\
+               &= \SI{2.846}{\volt}
+      \end{aligned}$ &
+      \SI{3.087}{\volt} ($V(2)-V(4)$) & $-8.47$ \\
     \hline
-    $I_C$ & $\beta I_B$ &
-      $5.850$ mA ($120\times48.75\,\mu$) &
-      $5.697$ mA (PSpice $I_C$) &
-      $2.62=(5.850-5.697)/5.850\times100$ \\
+    $I_C$ &
+      $\begin{aligned}
+        I_C &= \beta I_B = 120(48.75\,\mu\mathrm{A})\\
+            &= \SI{5.850}{\milli\ampere}
+      \end{aligned}$ &
+      \SI{5.697}{\milli\ampere} & $2.62$ \\
     \hline
-    $I_B$ & $(V_{BB}-V_{BE})/[R_{BB}+(1+\beta)R_E]$ &
-      $48.75$ $\mu$A ($3.521/72.22\,\mathrm{k}$) &
-      $46.00$ $\mu$A (PSpice $I_B$) &
-      $5.64=(48.75-46.00)/48.75\times100$ \\
+    $I_B$ &
+      $\begin{aligned}
+        I_B &= \frac{V_{BB}-V_{BE}}{R_{BB}+(1+\beta)R_E}
+             = \frac{3.521}{72.22}\\
+            &= \SI{48.75}{\micro\ampere}
+      \end{aligned}$ &
+      \SI{46.00}{\micro\ampere} & $5.64$ \\
     \hline
   \end{tabular}
 \end{table}
@@ -774,7 +817,7 @@ directly from the two waveforms is
 The output uses the open markers and the input the filled ones so that
 both remain visible where the traces cross. Since \SI{2}{\kilo\hertz} is
 about forty-five times $f_L$, this is the midband gain, and it agrees
-with the \SI{1.597} plateau of the AC sweep to $0.2$\,\%.
+with the $1.594$ plateau of the AC sweep to $0.02$\,\%.
 
 \begin{figure}[H]
   \centering
@@ -788,104 +831,117 @@ with the \SI{1.597} plateau of the AC sweep to $0.2$\,\%.
 
 \subsection{Frequency response and bandwidth}
 
-The AC sweep in Figure~\ref{fig:ac-gain}, run with the ideal transistor of
-Listing~\ref{lst:ideal}, has a flat plateau of $1.597$ ($4.07$\,dB) and a
-single lower corner at $f_L = \SI{44.5}{\hertz}$. No upper corner appears
-anywhere up to \SI{100}{\mega\hertz}, which is the expected result for a
-card with no junction capacitance and no base resistance: the swept
-response is set by the coupling network alone. At \SI{2}{\kilo\hertz} the
-sweep reads $1.597$, in agreement with the transient value. The phase in
+The AC sweep in Figure~\ref{fig:ac-gain}, run with the card of
+Listing~\ref{lst:ideal}, plots the input $\mathrm{DB}(V(5))$ as the
+\SI{0}{\decibel} reference and the output $\mathrm{DB}(V(6))$ as the gain.
+The gain plateaus at $1.594$ ($4.05$\,dB), falls to the $-3$\,dB level at
+the lower corner $f_L = \SI{44.6}{\hertz}$, and falls again through the
+upper corner $f_H = \SI{2.35}{\mega\hertz}$, giving a bandwidth of about
+\SI{2.35}{\mega\hertz}. Above $f_H$ the gain does not continue to fall but
+flattens near \SI{0}{\decibel}, because $C_\mu$ feeds the input forward
+through the collector and the load; the upper corner is therefore read
+$3$\,dB below midband rather than at the start of a
+$-20$\,dB/decade slope. At \SI{2}{\kilo\hertz} the sweep reads $1.594$, in
+agreement with the transient value. The phase in
 Figure~\ref{fig:ac-phase} starts at $0^\circ$ at the lowest frequencies,
-swings through $-90^\circ$ as the two coupling corners are passed, and
-settles at $-180^\circ$ for the rest of the band. Each coupling section
-contributes $+90^\circ$ of lead at very low frequency, and the combined
-lead of the two cancels the inversion; once both capacitors are short
-circuits only the inversion remains. A real device would add a further
-$-90^\circ$ above its upper corner, but the ideal model stops at
-$-180^\circ$. Tables~\ref{tab:gain} and~\ref{tab:cutoffs} compare the
-measured values with the calculation.
+swings through $-90^\circ$ as the two coupling corners are passed, sits at
+$-180^\circ$ in the midband, and continues through $-270^\circ$ to about
+$-360^\circ$ at \SI{100}{\mega\hertz}, as the collector pole and the
+feedthrough zero add their lag.
+Tables~\ref{tab:gain} and~\ref{tab:cutoffs} compare the measured values
+with the calculation.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.92\linewidth]{ce_ac_gain.png}
-  \caption{Simulated frequency response with the ideal transistor:
-    voltage gain in decibels, with the midband level and the $-3$\,dB
-    lower corner marked.}
+  \caption{Simulated frequency response with the transistor card of
+    Listing~\ref{lst:ideal}: input $\mathrm{DB}(V(5))$ and output
+    $\mathrm{DB}(V(6))$ on the same decibel axis, with the midband level
+    and the two $-3$\,dB corners marked.}
   \label{fig:ac-gain}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.92\linewidth]{ce_ac_phase.png}
-  \caption{Simulated frequency response, phase of $V(6)/V(5)$.}
+  \caption{Simulated frequency response, phase of $V(6)/V(5)$; it passes
+    $-180^\circ$ in the midband and $-270^\circ$ above $f_H$.}
   \label{fig:ac-phase}
 \end{figure}
 
 \begin{table}[H]
   \centering
-  \caption{Comparison of theoretical and simulated voltage gains, with
-    the formula and substitution behind each value}
+  \caption{Theoretical and simulated voltage gains, with the derivation of
+    each theoretical value}
   \label{tab:gain}
-  \renewcommand{\arraystretch}{1.25}
-  \setlength{\tabcolsep}{3pt}
-  \small
-  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.11\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.14\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.27\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.19\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.19\textwidth}|}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.7}
+  \setlength{\extrarowheight}{5pt}
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|c|c|}
     \hline
     \rowcolor{black!12}
-    \textbf{Quantity} & \textbf{Formula} & \textbf{Theoretical} &
+    \textbf{Quantity} & \textbf{Theoretical Value} &
     \textbf{Simulated} & \textbf{\% Error} \\
     \hline
-    Gain, textbook form & \eqref{eq:avunbyp} &
-      $1.6108$ ($909.1/564.4$) &
-      $1.5971$ (midband of sweep) &
-      $0.85=(1.6108-1.5971)/1.6108\times100$ \\
+    Gain, textbook form &
+      $\begin{aligned}
+        |A_v| &= \frac{R_C\parallel R_L}{R_E+r_e}
+               = \frac{909.1}{564.4}\\
+              &= 1.611
+      \end{aligned}$ &
+      $1.5945$ (midband of sweep) & $1.03$ \\
     \hline
-    Gain, exact form & \eqref{eq:avexact} &
-      $1.5976$ ($909.1/569.1$) &
-      $1.5971$ (midband of sweep) &
-      $0.03=(1.5976-1.5971)/1.5976\times100$ \\
+    Gain, exact form &
+      $\begin{aligned}
+        |A_v| &= \frac{R_C\parallel R_L}{r_e+R_E(1+1/\beta)}
+               = \frac{909.1}{569.1}\\
+              &= 1.598
+      \end{aligned}$ &
+      $1.5945$ (midband of sweep) & $0.22$ \\
     \hline
     Gain at \SI{2}{\kilo\hertz} &
-      $A_vH(f)$, \eqref{eq:hpf} &
-      $1.5972$ ($1.5976\times0.99975$) &
-      $1.5942$ (transient, peak-to-peak) &
-      $0.19=(1.5972-1.5942)/1.5972\times100$ \\
+      $\begin{aligned}
+        |A_v| &= A_{\mathrm{mid}}H(f) = 1.5976(0.99975)\\
+              &= 1.597
+      \end{aligned}$ &
+      $\frac{6.3768}{3.99998}=1.594$ (transient) & $0.19$ \\
     \hline
   \end{tabular}
 \end{table}
 
 \begin{table}[H]
   \centering
-  \caption{Comparison of the theoretical and simulated lower cutoff
-    frequency; the ideal transistor removes the upper corner, so no
-    high-frequency comparison is possible}
+  \caption{Theoretical and simulated cutoff frequencies, with the
+    derivation of each theoretical value}
   \label{tab:cutoffs}
-  \renewcommand{\arraystretch}{1.25}
-  \setlength{\tabcolsep}{3pt}
-  \small
-  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.10\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.21\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.28\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.155\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.155\textwidth}|}
+  \footnotesize
+  \renewcommand{\arraystretch}{2.6}
+  \setlength{\extrarowheight}{5pt}
+  \setlength{\tabcolsep}{7pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|c|c|}
     \hline
     \rowcolor{black!12}
-    \textbf{Quantity} & \textbf{Formula} & \textbf{Theoretical} &
+    \textbf{Quantity} & \textbf{Theoretical Value} &
     \textbf{Simulated} & \textbf{\% Error} \\
     \hline
-    $f_L$ & \eqref{eq:fl} with \eqref{eq:f1}, \eqref{eq:f2} &
-      $44.50$ Hz ($f_1=38.0$, $f_2=17.6$, \eqref{eq:fl}) &
-      $44.52$ Hz (lower $-3$\,dB of sweep) &
-      $-0.04=(44.50-44.52)/44.50\times100$ \\
+    $f_L$ &
+      $\begin{aligned}
+        f_1 &= \frac{1}{2\pi(1\,\mu)(4.19\,\mathrm{k})}
+             = 38.0\ \mathrm{Hz}\\
+        f_2 &= \frac{1}{2\pi(0.82\,\mu)(11\,\mathrm{k})}
+             = 17.6\ \mathrm{Hz}\\
+        f_L &= \left[\frac{1754+\sqrt{1754^2+4(1444)(310)}}{2}\right]^{1/2}\\
+            &= \SI{44.5}{\hertz}
+      \end{aligned}$ &
+      \SI{44.61}{\hertz} (lower $-3$\,dB) & $-0.2$ \\
     \hline
-    $f_H$ & $1/(2\pi R_BC_{in})$, \eqref{eq:fh} &
-      $\infty$ (ideal card: $C_\mu=C_{JE}=0$, $R_B=0$) &
-      none (flat to 100 MHz) &
-      n/a (no corner in sweep) \\
+    $f_H$ &
+      $\begin{aligned}
+        |H(j2\pi f)| &= A_{\mathrm{mid}}/\sqrt{2}\\
+        f_H &= \SI{2.345}{\mega\hertz}
+      \end{aligned}$ &
+      \SI{2.354}{\mega\hertz} (upper $-3$\,dB) & $-0.4$ \\
     \hline
   \end{tabular}
 \end{table}
@@ -895,48 +951,63 @@ measured values with the calculation.
 Table~\ref{tab:caps} and Figure~\ref{fig:variants} summarize the capacitor
 variations. Reducing $C_1$ to \SI{0.22}{\micro\farad} moves its corner
 from $38.0$ to \SI{172.6}{\hertz} and raises the measured $f_L$ from
-\SI{44.5}{\hertz} to \SI{174.4}{\hertz}, as \eqref{eq:fl} predicts, while
-leaving the midband gain at $1.597$: at midband the capacitor is a short
+\SI{44.6}{\hertz} to \SI{174.6}{\hertz}, as \eqref{eq:fl} predicts, while
+leaving the midband gain at $1.594$: at midband the capacitor is a short
 and its value has no effect. Reducing $C_2$ to
 \SI{0.1}{\micro\farad} moves the output corner to \SI{144.7}{\hertz} and
-raises $f_L$ to \SI{153.8}{\hertz}. In both cases the gain at
-\SI{2}{\kilo\hertz} falls slightly, to $1.591$ and $1.593$, because
+raises $f_L$ to \SI{153.9}{\hertz}. In both cases the gain at
+\SI{2}{\kilo\hertz} falls slightly, to $1.586$ and $1.590$, because
 \SI{2}{\kilo\hertz} is then only about eleven times the new corner and the
-high-pass factor is no longer within $0.03$\,\% of unity. The two
+high-pass factor is no longer within $0.5$\,\% of unity. The two
 capacitors act independently, each controlling its own corner, because the
 transistor separates the input and output sections.
 
 \begin{table}[H]
   \centering
-  \caption{Effect of the coupling capacitors on the gain and the lower
-    cutoff frequency (the last three columns are simulator output)}
+  \caption{Effect of the coupling capacitors on the lower cutoff frequency
+    and the gain at \SI{2}{\kilo\hertz}}
   \label{tab:caps}
-  \renewcommand{\arraystretch}{1.25}
-  \setlength{\tabcolsep}{3pt}
-  \small
-  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.10\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.17\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.31\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.09\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.115\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.115\textwidth}|}
+  \footnotesize
+  \renewcommand{\arraystretch}{2.2}
+  \setlength{\extrarowheight}{5pt}
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|c|c|}
     \hline
     \rowcolor{black!12}
-    \textbf{Case} & \textbf{Governing expression} &
-    \textbf{Calculation} & \textbf{$f_L$ (Hz)} &
-    \textbf{Midband gain} & \textbf{Gain at 2 kHz} \\
+    \textbf{Quantity} & \textbf{Theoretical Value} &
+    \textbf{Simulated} & \textbf{\% Error} \\
     \hline
-    Nominal & $f_L$ by \eqref{eq:fl}; $f_1$ \eqref{eq:f1} &
-      $f_1=1/(2\pi\cdot1\,\mu\cdot4.19\,\mathrm{k})=38.0$ Hz,
-      $f_2=17.6$ Hz, $f_L=44.5$ Hz & $44.5$ & $1.597$ & $1.597$ \\
+    $f_L$ ($C_1=\SI{0.22}{\micro\farad}$) &
+      $\begin{aligned}
+        f_1 &= \frac{1}{2\pi(0.22\,\mu)(4.19\,\mathrm{k})}
+             = 172.6\ \mathrm{Hz}\\
+        f_L &= \left[\frac{30\,100+\sqrt{30\,100^2+4(29\,790)(310)}}{2}\right]^{1/2}\\
+            &= \SI{174.41}{\hertz}
+      \end{aligned}$ &
+      \SI{174.57}{\hertz} & $-0.09$ \\
     \hline
-    $C_1=\SI{0.22}{\micro\farad}$ & $f_1$ by \eqref{eq:f1} &
-      $1/(2\pi\cdot0.22\,\mu\cdot4.19\,\mathrm{k})=172.6$ Hz,
-      $f_L=174.4$ Hz & $174.4$ & $1.597$ & $1.591$ \\
+    $|A_v|$ at \SI{2}{\kilo\hertz} ($C_1=\SI{0.22}{\micro\farad}$) &
+      $\begin{aligned}
+        |A_v| &= \frac{1.5976}{\sqrt{1+(174.4/2000)^2}}\\
+              &= 1.5915
+      \end{aligned}$ &
+      $1.5858$ & $0.36$ \\
     \hline
-    $C_2=\SI{0.1}{\micro\farad}$ & $f_2$ by \eqref{eq:f2} &
-      $1/(2\pi\cdot0.1\,\mu\cdot11\,\mathrm{k})=144.7$ Hz,
-      $f_L=153.8$ Hz & $153.8$ & $1.597$ & $1.593$ \\
+    $f_L$ ($C_2=\SI{0.1}{\micro\farad}$) &
+      $\begin{aligned}
+        f_2 &= \frac{1}{2\pi(0.1\,\mu)(11\,\mathrm{k})}
+             = 144.7\ \mathrm{Hz}\\
+        f_L &= \left[\frac{22\,380+\sqrt{22\,380^2+4(1\,444)(20\,940)}}{2}\right]^{1/2}\\
+            &= \SI{153.80}{\hertz}
+      \end{aligned}$ &
+      \SI{153.86}{\hertz} & $-0.04$ \\
+    \hline
+    $|A_v|$ at \SI{2}{\kilo\hertz} ($C_2=\SI{0.1}{\micro\farad}$) &
+      $\begin{aligned}
+        |A_v| &= \frac{1.5976}{\sqrt{1+(153.8/2000)^2}}\\
+              &= 1.5929
+      \end{aligned}$ &
+      $1.5901$ & $0.18$ \\
     \hline
   \end{tabular}
 \end{table}
@@ -947,12 +1018,12 @@ Table~\ref{tab:params} and Figure~\ref{fig:variants} show the effect of
 changing $R_C$ and $R_2$. Increasing $R_C$ to \SI{1.2}{\kilo\ohm} raises
 the collector-to-load resistance to
 $1.2\,\mathrm{k}\parallel10\,\mathrm{k} = 1071\,\Omega$ and the gain to
-$1.882$ (theory $1.883$), while the Q-point moves toward saturation,
+$1.878$ (theory $1.883$), while the Q-point moves toward saturation,
 $V_{CE}$ falling from \SI{3.087}{\volt} to \SI{1.958}{\volt}: the collector
 current barely changes, but it now drops \SI{6.83}{\volt} across $R_C$
 instead of \SI{5.70}{\volt}. Lowering $R_2$ to \SI{5.6}{\kilo\ohm} reduces
 the base voltage and the collector current to \SI{4.899}{\milli\ampere};
-the gain is almost unchanged ($1.595$), because $r_e$ and the $R_E$ term
+the gain is almost unchanged ($1.593$), because $r_e$ and the $R_E$ term
 are both small compared with $R_C\parallel R_L$, but the Q-point moves
 toward cutoff ($V_{CE} = \SI{4.336}{\volt}$) and $f_L$ rises to
 \SI{49.0}{\hertz}, because the lower base voltage increases $r_\pi$ and
@@ -962,39 +1033,62 @@ weakly, the low-frequency corner.
 
 \begin{table}[H]
   \centering
-  \caption{Effect of the collector and bias resistors on the Q-point,
-    gain and lower cutoff (the last four columns are simulator output)}
+  \caption{Effect of the collector and bias resistors on the quiescent
+    point and the gain}
   \label{tab:params}
-  \renewcommand{\arraystretch}{1.25}
-  \setlength{\tabcolsep}{3pt}
-  \small
-  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.10\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.16\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.29\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.09\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.09\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.08\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.08\textwidth}|}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.7}
+  \setlength{\extrarowheight}{5pt}
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|c|c|}
     \hline
     \rowcolor{black!12}
-    \textbf{Case} & \textbf{Formula} & \textbf{Calculation} &
-    \textbf{$V_{CE}$ (V)} & \textbf{$I_C$ (mA)} &
-    \textbf{$A_v$} & \textbf{$f_L$ (Hz)} \\
+    \textbf{Quantity} & \textbf{Theoretical Value} &
+    \textbf{Simulated} & \textbf{\% Error} \\
     \hline
-    Nominal & $A_v$ \eqref{eq:avexact} &
-      $909.1/569.1=1.598$ &
-      $3.087$ & $5.697$ & $1.597$ & $44.5$ \\
+    $V_{CE}$ ($R_C=\SI{1.2}{\kilo\ohm}$) &
+      $\begin{aligned}
+        V_{CE} &= 12-5.850(1.2)-5.899(0.560)\\
+               &= \SI{1.676}{\volt}
+      \end{aligned}$ &
+      \SI{1.958}{\volt} & $-16.8$ \\
     \hline
-    $R_C=\SI{1.2}{\kilo\ohm}$ &
-      $A_v$ \eqref{eq:avexact}, $R_C\parallel R_L$ &
-      $1071/569.1=1.883$ &
-      $1.958$ & $5.691$ & $1.882$ & $44.3$ \\
+    $I_C$ ($R_C=\SI{1.2}{\kilo\ohm}$) &
+      $\begin{aligned}
+        I_C &= 120(48.75\,\mu\mathrm{A})\\
+            &= \SI{5.850}{\milli\ampere}
+      \end{aligned}$ &
+      \SI{5.691}{\milli\ampere} & $2.72$ \\
     \hline
-    $R_2=\SI{5.6}{\kilo\ohm}$ &
-      \eqref{eq:ib}, \eqref{eq:ic}, \eqref{eq:avexact} &
-      $I_B=(3.613-0.6)/71.67\,\mathrm{k}=42.04\,\mu$A,
-      $I_C=5.044$ mA, $A_v=909.1/569.7=1.596$ &
-      $4.336$ & $4.899$ & $1.595$ & $49.0$ \\
+    $|A_v|$ ($R_C=\SI{1.2}{\kilo\ohm}$) &
+      $\begin{aligned}
+        |A_v| &= \frac{1071}{4.382+560(1+1/120)}\\
+              &= 1.883
+      \end{aligned}$ &
+      $1.878$ & $0.24$ \\
+    \hline
+    $I_C$ ($R_2=\SI{5.6}{\kilo\ohm}$) &
+      $\begin{aligned}
+        I_B &= \frac{3.613-0.6}{3.914+67.76} = \frac{3.013}{71.67}\\
+            &= 42.04\,\mu\mathrm{A},\quad
+               I_C = 120(42.04\,\mu\mathrm{A})
+               = \SI{5.044}{\milli\ampere}
+      \end{aligned}$ &
+      \SI{4.899}{\milli\ampere} & $2.88$ \\
+    \hline
+    $V_{CE}$ ($R_2=\SI{5.6}{\kilo\ohm}$) &
+      $\begin{aligned}
+        V_{CE} &= 12-5.044(1)-5.086(0.560)\\
+               &= \SI{4.107}{\volt}
+      \end{aligned}$ &
+      \SI{4.336}{\volt} & $-5.58$ \\
+    \hline
+    $|A_v|$ ($R_2=\SI{5.6}{\kilo\ohm}$) &
+      $\begin{aligned}
+        |A_v| &= \frac{909.1}{5.082+560(1+1/120)}\\
+              &= 1.596
+      \end{aligned}$ &
+      $1.593$ & $0.20$ \\
     \hline
   \end{tabular}
 \end{table}
@@ -1014,50 +1108,49 @@ weakly, the low-frequency corner.
 \section{Discussion}
 % =====================================================================
 The quiescent point follows the calculation because the divider holds the
-base almost fixed while the transistor current settles. The residual
+base almost fixed. The residual
 errors have one physical origin: the design assumed
-$V_{BE} = \SI{0.6}{\volt}$, while the model at this current needs about
-\SI{0.7}{\volt}, so the base and collector currents come out low and every
-terminal voltage shifts with them. $V_{CE}$ shows the largest percentage
-error because it is the difference of two voltages near \SI{6}{\volt} and
-\SI{3}{\volt}, so a small error in either branch is magnified in their
-difference; the same subtraction explains why raising $R_C$ moves $V_{CE}$
-strongly while leaving $I_C$ almost unchanged.
+$V_{BE} = \SI{0.6}{\volt}$, while the model needs about \SI{0.7}{\volt} at
+this current, so the base and collector currents come out low and every
+terminal voltage shifts. $V_{CE}$ shows the largest percentage error
+because it is a difference of two voltages near \SI{6}{\volt} and
+\SI{3}{\volt}, so a small branch error is magnified; the same subtraction
+explains why raising $R_C$ moves $V_{CE}$ strongly while leaving $I_C$
+almost unchanged.
 
 With $R_E$ unbypassed the stage behaves as a transconductance set by the
 emitter resistor, so the gain is fixed by resistor values rather than by
-$\beta$. The textbook form and the exact form differ only by the
-$R_E/\beta$ term, and the exact form reproduces the swept midband gain to
-$0.03$\,\%, while the transient run agrees to $0.2$\,\%. The measured
-$1.59$ is below the design goal of 2 for two reasons that are both visible
-in the ratio $(R_C\parallel R_L)/R_E$: the \SI{10}{\kilo\ohm} load shunts
-$R_C$, and $R_E$ was rounded up to the next standard value. Degeneration
-therefore buys bias stability and linearity at the cost of gain, and the
-loaded stage sits at about $1.6$ rather than 2 [4].
+$\beta$. The textbook and exact forms differ only by the $R_E/\beta$ term,
+and the exact form reproduces the swept midband gain to $0.2$\,\%, while
+the transient run agrees with the sweep to $0.02$\,\%. The measured $1.59$
+falls below the
+design goal of 2 because the \SI{10}{\kilo\ohm} load shunts $R_C$ and
+$R_E$ was rounded up; both effects are visible in
+$(R_C\parallel R_L)/R_E$. Degeneration therefore buys bias stability and
+linearity at the cost of gain [4].
 
 The lower corner is a cascade of the two coupling sections: their
 individual corners, \SI{38.0}{\hertz} and \SI{17.6}{\hertz}, combine to
-\SI{44.5}{\hertz}, and the measured \SI{44.52}{\hertz} confirms the
-two-corner expression to $0.03$\,\%. With the ideal transistor there is no
-upper corner, because the junction capacitances and the base resistance
-that would create it are absent, and the sweep stays flat to
-\SI{100}{\mega\hertz}. On the datasheet card the Miller capacitance would
-place a corner near \SI{1.1}{\giga\hertz}, still far outside this sweep.
-The ideal replacement is therefore a fair model of the low-frequency
-behaviour but deliberately hides the true bandwidth, and the phase stops
-at $-180^\circ$ instead of continuing to $-270^\circ$.
+\SI{44.5}{\hertz}, and the measured \SI{44.6}{\hertz} confirms the
+two-corner expression to $0.2$\,\%. The upper corner comes from the
+device: $C_\pi = \SI{852}{\pico\farad}$ and
+$C_\mu = \SI{187}{\pico\farad}$ place the collector pole and the
+feedthrough zero at $f_H = \SI{2.35}{\mega\hertz}$, and the sweep reads
+\SI{2.354}{\mega\hertz}, so the bandwidth is about
+\SI{2.35}{\mega\hertz}. Because $C_\mu$ feeds the input forward, the gain
+flattens at \SI{0}{\decibel} above $f_H$ instead of falling, and the phase
+runs on past $-270^\circ$ to about $-360^\circ$; the simple
+$-20$\,dB/decade picture holds only between the two corners.
 
-The capacitor substitutions move only their own corner, which confirms
-that the two coupling sections are independent; a smaller capacitor raises
-$f_L$ and, at the fixed \SI{2}{\kilo\hertz} test frequency, begins to
-reduce the gain. The resistor substitutions trade bias against swing:
-larger $R_C$ raises the gain but pushes the collector toward saturation,
-while a smaller $R_2$ lowers the current and the gain and raises $f_L$
-through the larger $r_\pi$. The voltage-divider bias keeps these changes
-predictable because the divider current is well above the base current, so
-the Q-point survives the transistor-to-transistor spread in $\beta$; the
-price is signal current in the divider and some capacitive loading of the
-input [4].
+The capacitor substitutions move only their own corner, so the two
+coupling sections are independent; at the fixed \SI{2}{\kilo\hertz} test
+frequency a smaller capacitor begins to reduce the gain. The resistor
+substitutions trade bias against swing: larger $R_C$ raises the gain but
+pushes the collector toward saturation, while a smaller $R_2$ lowers the
+current and raises $f_L$ through the larger $r_\pi$. The divider keeps
+the Q-point predictable because its current is well above the base
+current, at the price of extra divider current and some input loading
+[4].
 
 % =====================================================================
 \section{Reference}

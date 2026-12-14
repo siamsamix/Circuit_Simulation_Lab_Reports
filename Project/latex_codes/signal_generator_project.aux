@@ -2,154 +2,149 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\citation{ref:boylestad}
-\citation{ref:sedra}
-\@writefile{toc}{\contentsline {section}{\numberline {1}Objective}{1}{section.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Theory}{1}{section.2}\protected@file@percent }
-\newlabel{sec:theory}{{2}{1}{Theory}{section.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Power supply: rectification, filtering and regulation}{1}{subsection.2.1}\protected@file@percent }
-\newlabel{eq:vm}{{1}{1}{Power supply: rectification, filtering and regulation}{equation.1}{}}
+\citation{ref:theraja}
+\@writefile{toc}{\contentsline {section}{\numberline {1.1}Objective}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.2}Theory}{1}{section.2}\protected@file@percent }
+\newlabel{sec:theory}{{1.2}{1}{Theory}{section.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Block diagram of a function generator\footnotemark [1]: an oscillator feeds an integrator and a shaping network, and an output stage drives the load.}}{2}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:theory-block}{{1}{2}{Block diagram of a function generator\protect \footnotemark [1]: an oscillator feeds an integrator and a shaping network, and an output stage drives the load}{figure.caption.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.1}Power supply: rectification, filtering and regulation}{2}{subsection.2.1}\protected@file@percent }
+\newlabel{subsec:theory-psu}{{1.2.1}{2}{Power supply: rectification, filtering and regulation}{subsection.2.1}{}}
+\newlabel{eq:vm}{{1}{2}{Power supply: rectification, filtering and regulation}{equation.1}{}}
 \newlabel{eq:vrpp}{{2}{2}{Power supply: rectification, filtering and regulation}{equation.2}{}}
 \newlabel{eq:vdc}{{3}{2}{Power supply: rectification, filtering and regulation}{equation.3}{}}
 \newlabel{eq:rfactor}{{4}{2}{Power supply: rectification, filtering and regulation}{equation.4}{}}
-\newlabel{eq:iz}{{5}{2}{Power supply: rectification, filtering and regulation}{equation.5}{}}
-\newlabel{eq:rs}{{6}{2}{Power supply: rectification, filtering and regulation}{equation.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Regulated dc supply. Markers a--d are the nodes whose waveforms are plotted in Fig.~\ref {fig:psu-wave}. Marker b is the rectifier output with $C_1$ removed (Exp.~04, no filter); with $C_1$ connected the same node gives waveform c.}}{2}{figure.caption.1}\protected@file@percent }
-\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{fig:psu-theory}{{1}{2}{Regulated dc supply. Markers a--d are the nodes whose waveforms are plotted in Fig.~\ref {fig:psu-wave}. Marker b is the rectifier output with $C_1$ removed (Exp.~04, no filter); with $C_1$ connected the same node gives waveform c}{figure.caption.1}{}}
+\citation{ref:floyd}
+\newlabel{eq:iz}{{5}{3}{Power supply: rectification, filtering and regulation}{equation.5}{}}
+\newlabel{eq:rs}{{6}{3}{Power supply: rectification, filtering and regulation}{equation.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Centre-tap full-wave rectifier with the waveforms at the secondary, at the rectifier output and across the filter capacitor\footnotemark [2].}}{3}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:theory-rectifier}{{2}{3}{Centre-tap full-wave rectifier with the waveforms at the secondary, at the rectifier output and across the filter capacitor\protect \footnotemark [2]}{figure.caption.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Zener voltage regulator\footnotemark [2]: the series resistor absorbs the difference between the filtered input and the regulated output, and the Zener carries the excess current.}}{3}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:theory-zener}{{3}{3}{Zener voltage regulator\protect \footnotemark [2]: the series resistor absorbs the difference between the filtered input and the regulated output, and the Zener carries the excess current}{figure.caption.3}{}}
+\citation{ref:boylestad}
 \citation{ref:sedra}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Expected supply waveforms over two mains cycles (40\,ms). The ripple falls from 0.745\,V$_{pp}$ across $C_1$ to about 52\,mV$_{pp}$ after the Zener.}}{3}{figure.caption.2}\protected@file@percent }
-\newlabel{fig:psu-wave}{{2}{3}{Expected supply waveforms over two mains cycles (40\,ms). The ripple falls from 0.745\,V$_{pp}$ across $C_1$ to about 52\,mV$_{pp}$ after the Zener}{figure.caption.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Square-to-triangle conversion by RC integration}{3}{subsection.2.2}\protected@file@percent }
-\newlabel{eq:int-vc}{{7}{3}{Square-to-triangle conversion by RC integration}{equation.7}{}}
-\newlabel{eq:int-vpp}{{8}{3}{Square-to-triangle conversion by RC integration}{equation.8}{}}
-\newlabel{eq:int-nl}{{9}{3}{Square-to-triangle conversion by RC integration}{equation.9}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Square source and RC integrator. The integrator sees the input resistance of $Q_1$, $Z_{in1}=5.2\,\mathrm  {k}\Omega $, in parallel with $C_{int}$.}}{4}{figure.caption.3}\protected@file@percent }
-\newlabel{fig:int-theory}{{3}{4}{Square source and RC integrator. The integrator sees the input resistance of $Q_1$, $Z_{in1}=5.2\,\mathrm {k}\Omega $, in parallel with $C_{int}$}{figure.caption.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces The square wave is integrated into a triangle of $0.49\,\mathrm  {V_{pp}}$. The slight exponential curvature is the 1.4\,\% non-linearity of the RC charging curve.}}{4}{figure.caption.4}\protected@file@percent }
-\newlabel{fig:int-wave}{{4}{4}{The square wave is integrated into a triangle of $0.49\,\mathrm {V_{pp}}$. The slight exponential curvature is the 1.4\,\% non-linearity of the RC charging curve}{figure.caption.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Common-emitter amplifier}{4}{subsection.2.3}\protected@file@percent }
-\newlabel{eq:vth}{{10}{4}{Common-emitter amplifier}{equation.10}{}}
-\newlabel{eq:ie}{{11}{4}{Common-emitter amplifier}{equation.11}{}}
-\newlabel{eq:re}{{12}{4}{Common-emitter amplifier}{equation.12}{}}
-\citation{ref:boylestad}
-\newlabel{eq:av}{{13}{5}{Common-emitter amplifier}{equation.13}{}}
-\newlabel{eq:zin}{{14}{5}{Common-emitter amplifier}{equation.14}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces $Q_1$ common-emitter amplifier with voltage-divider bias and a partly bypassed emitter resistor (gain set by $R_{E1}$).}}{5}{figure.caption.5}\protected@file@percent }
-\newlabel{fig:q1-theory}{{5}{5}{$Q_1$ common-emitter amplifier with voltage-divider bias and a partly bypassed emitter resistor (gain set by $R_{E1}$)}{figure.caption.5}{}}
-\citation{ref:boylestad}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces $Q_1$ amplifies the $0.49\,\mathrm  {V_{pp}}$ triangle by $-12.6$ to $6.2\,\mathrm  {V_{pp}}$. The minus sign means that the output is $180^\circ $ out of phase with the input.}}{6}{figure.caption.6}\protected@file@percent }
-\newlabel{fig:q1-wave}{{6}{6}{$Q_1$ amplifies the $0.49\,\mathrm {V_{pp}}$ triangle by $-12.6$ to $6.2\,\mathrm {V_{pp}}$. The minus sign means that the output is $180^\circ $ out of phase with the input}{figure.caption.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Emitter follower}{6}{subsection.2.4}\protected@file@percent }
-\newlabel{eq:av-f}{{15}{6}{Emitter follower}{equation.15}{}}
-\newlabel{eq:zout}{{16}{6}{Emitter follower}{equation.16}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces $Q_2$ emitter follower. Its emitter sits at about \SI {6}{\volt } dc, which becomes the centre level of the shaper.}}{7}{figure.caption.7}\protected@file@percent }
-\newlabel{fig:q2-theory}{{7}{7}{$Q_2$ emitter follower. Its emitter sits at about \SI {6}{\volt } dc, which becomes the centre level of the shaper}{figure.caption.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces The follower reproduces the triangle with a gain of 0.99 and shifts it to a \SI {6}{\volt } dc level. Its low output impedance now isolates $Q_1$ from the shaper.}}{7}{figure.caption.8}\protected@file@percent }
-\newlabel{fig:q2-wave}{{8}{7}{The follower reproduces the triangle with a gain of 0.99 and shifts it to a \SI {6}{\volt } dc level. Its low output impedance now isolates $Q_1$ from the shaper}{figure.caption.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Diode shaper: triangle to sine}{7}{subsection.2.5}\protected@file@percent }
-\newlabel{eq:slope}{{17}{8}{Diode shaper: triangle to sine}{equation.17}{}}
-\newlabel{eq:rp}{{18}{8}{Diode shaper: triangle to sine}{equation.18}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Shaper (left) and its bias ladder (right). The yellow boxes are the same four tap voltages in both drawings: the ladder produces them and the branches use them. Upper branches conduct when $V_X$ rises above tap $+0.65$\,V; lower branches conduct when it falls below tap $-0.65$\,V.}}{8}{figure.caption.9}\protected@file@percent }
-\newlabel{fig:shaper}{{9}{8}{Shaper (left) and its bias ladder (right). The yellow boxes are the same four tap voltages in both drawings: the ladder produces them and the branches use them. Upper branches conduct when $V_X$ rises above tap $+0.65$\,V; lower branches conduct when it falls below tap $-0.65$\,V}{figure.caption.9}{}}
-\citation{ref:boylestad}
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Left: the slope falls from 0.94 to 0.71 to 0.26 as the branches turn on, tracking the ideal sine. Right: the pointed triangle (orange) becomes the shaped wave (purple), which is close to the ideal sine (dotted).}}{9}{figure.caption.10}\protected@file@percent }
-\newlabel{fig:shaper-transfer}{{10}{9}{Left: the slope falls from 0.94 to 0.71 to 0.26 as the branches turn on, tracking the ideal sine. Right: the pointed triangle (orange) becomes the shaped wave (purple), which is close to the ideal sine (dotted)}{figure.caption.10}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Output stage and dc restoration}{9}{subsection.2.6}\protected@file@percent }
-\newlabel{eq:clamp}{{19}{9}{Output stage and dc restoration}{equation.19}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces $Q_3$ output stage. Its high input resistance ($37.7\,\mathrm  {k}\Omega $) keeps the shaper slopes unchanged. The grey diode $D_7$ is the optional negative clamp.}}{9}{figure.caption.11}\protected@file@percent }
-\newlabel{fig:q3-theory}{{11}{9}{$Q_3$ output stage. Its high input resistance ($37.7\,\mathrm {k}\Omega $) keeps the shaper slopes unchanged. The grey diode $D_7$ is the optional negative clamp}{figure.caption.11}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Left: the output sine, $\pm 1.97$\,V. Right: with the optional clamp $D_7$ the negative peaks are held at about $-0.7$\,V, so the whole sine rides on a dc level (dashed is unclamped, solid is clamped; the diode knee is not drawn to scale).}}{10}{figure.caption.12}\protected@file@percent }
-\newlabel{fig:q3-wave}{{12}{10}{Left: the output sine, $\pm 1.97$\,V. Right: with the optional clamp $D_7$ the negative peaks are held at about $-0.7$\,V, so the whole sine rides on a dc level (dashed is unclamped, solid is clamped; the diode knee is not drawn to scale)}{figure.caption.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.7}Complete signal chain and expected waveforms}{11}{subsection.2.7}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Complete signal chain: square source, RC integrator, $Q_1$, $Q_2$, diode shaper, $Q_3$ and output. Test points TP1--TP5 are marked in red.}}{11}{figure.caption.13}\protected@file@percent }
-\newlabel{fig:chain}{{13}{11}{Complete signal chain: square source, RC integrator, $Q_1$, $Q_2$, diode shaper, $Q_3$ and output. Test points TP1--TP5 are marked in red}{figure.caption.13}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Expected waveform at every test point on the same time axis (three \SI {1}{\milli \second } periods). Read from top to bottom: square, triangle, amplified triangle, shaped wave, sine. The output is $180^\circ $ out of phase with the source because $Q_1$ inverts.}}{12}{figure.caption.14}\protected@file@percent }
-\newlabel{fig:tps}{{14}{12}{Expected waveform at every test point on the same time axis (three \SI {1}{\milli \second } periods). Read from top to bottom: square, triangle, amplified triangle, shaped wave, sine. The output is $180^\circ $ out of phase with the source because $Q_1$ inverts}{figure.caption.14}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Expected harmonic content before and after the shaper. The third harmonic falls from 11.1\,\% to 1.2\,\%. The model total harmonic distortion of the output is about 1.6\,\% for ideal diodes; real diodes have a soft knee, so the simulated value is expected to be slightly higher.}}{12}{figure.caption.15}\protected@file@percent }
-\newlabel{fig:harm-theory}{{15}{12}{Expected harmonic content before and after the shaper. The third harmonic falls from 11.1\,\% to 1.2\,\%. The model total harmonic distortion of the output is about 1.6\,\% for ideal diodes; real diodes have a soft knee, so the simulated value is expected to be slightly higher}{figure.caption.15}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3}Design}{12}{section.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Design targets of the generator}}{13}{table.caption.16}\protected@file@percent }
-\newlabel{tab:targets}{{1}{13}{Design targets of the generator}{table.caption.16}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Power supply}{13}{subsection.3.1}\protected@file@percent }
-\newlabel{eq:c1}{{20}{13}{Power supply}{equation.20}{}}
-\newlabel{eq:rs-calc}{{21}{13}{Power supply}{equation.21}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Integrator}{13}{subsection.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Common-emitter amplifier ($Q_1$)}{14}{subsection.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Emitter follower ($Q_2$)}{14}{subsection.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Diode shaper and bias ladder}{14}{subsection.3.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Output stage ($Q_3$)}{14}{subsection.3.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7}Supply current budget}{14}{subsection.3.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.2}Square-to-triangle conversion by RC integration}{4}{subsection.2.2}\protected@file@percent }
+\newlabel{eq:int-vc}{{7}{4}{Square-to-triangle conversion by RC integration}{equation.7}{}}
+\newlabel{eq:int-vpp}{{8}{4}{Square-to-triangle conversion by RC integration}{equation.8}{}}
+\newlabel{eq:int-nl}{{9}{4}{Square-to-triangle conversion by RC integration}{equation.9}{}}
+\newlabel{eq:tri-series}{{10}{4}{Square-to-triangle conversion by RC integration}{equation.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Series RC network driven by a periodic square wave\footnotemark [3]. The capacitor voltage is the integral of the input when the time constant is large compared with the half-period.}}{4}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:theory-int-ckt}{{4}{4}{Series RC network driven by a periodic square wave\protect \footnotemark [3]. The capacitor voltage is the integral of the input when the time constant is large compared with the half-period}{figure.caption.4}{}}
+\citation{ref:floyd}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Capacitor voltage of the RC network for a square-wave input with $T/2=5\tau $\footnotemark [3]: the exponential charging produces a nearly linear triangle.}}{5}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:theory-int-wave}{{5}{5}{Capacitor voltage of the RC network for a square-wave input with $T/2=5\tau $\protect \footnotemark [3]: the exponential charging produces a nearly linear triangle}{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.3}Common-emitter amplifier}{5}{subsection.2.3}\protected@file@percent }
+\newlabel{eq:vth}{{11}{5}{Common-emitter amplifier}{equation.11}{}}
+\newlabel{eq:ie}{{12}{5}{Common-emitter amplifier}{equation.12}{}}
+\newlabel{eq:re}{{13}{5}{Common-emitter amplifier}{equation.13}{}}
+\newlabel{eq:av}{{14}{5}{Common-emitter amplifier}{equation.14}{}}
+\newlabel{eq:zin}{{15}{5}{Common-emitter amplifier}{equation.15}{}}
+\citation{ref:floyd}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Common-emitter amplifier with voltage-divider bias, together with its input and output waveforms\footnotemark [2]. The output is larger than the input and inverted.}}{6}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:theory-ce}{{6}{6}{Common-emitter amplifier with voltage-divider bias, together with its input and output waveforms\protect \footnotemark [2]. The output is larger than the input and inverted}{figure.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.4}Emitter follower}{6}{subsection.2.4}\protected@file@percent }
+\newlabel{eq:av-f}{{16}{6}{Emitter follower}{equation.16}{}}
+\newlabel{eq:zout}{{17}{6}{Emitter follower}{equation.17}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Emitter follower\footnotemark [2]: the output at the emitter follows the input with a gain close to one and without inversion.}}{7}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:theory-follower}{{7}{7}{Emitter follower\protect \footnotemark [2]: the output at the emitter follows the input with a gain close to one and without inversion}{figure.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.5}Diode shaper: triangle to sine}{7}{subsection.2.5}\protected@file@percent }
+\newlabel{subsec:theory-shaper}{{1.2.5}{7}{Diode shaper: triangle to sine}{subsection.2.5}{}}
+\newlabel{eq:slope}{{18}{7}{Diode shaper: triangle to sine}{equation.18}{}}
+\newlabel{eq:rp}{{19}{7}{Diode shaper: triangle to sine}{equation.19}{}}
+\citation{ref:floyd}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Diode-resistor loading network for the sine shaper, with the threshold equations of each segment\footnotemark [1]. Each diode branch conducts when the node voltage passes its tap by one diode drop.}}{8}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:theory-shaper}{{8}{8}{Diode-resistor loading network for the sine shaper, with the threshold equations of each segment\protect \footnotemark [1]. Each diode branch conducts when the node voltage passes its tap by one diode drop}{figure.caption.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.6}Output stage and dc restoration}{8}{subsection.2.6}\protected@file@percent }
+\newlabel{eq:clamp}{{20}{8}{Output stage and dc restoration}{equation.20}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.3}Design}{8}{section.3}\protected@file@percent }
+\newlabel{sec:design}{{1.3}{8}{Design}{section.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Design targets of the generator}}{9}{table.caption.9}\protected@file@percent }
+\newlabel{tab:targets}{{1}{9}{Design targets of the generator}{table.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.1}Power supply}{9}{subsection.3.1}\protected@file@percent }
+\newlabel{subsec:design-psu}{{1.3.1}{9}{Power supply}{subsection.3.1}{}}
+\newlabel{eq:c1}{{21}{9}{Power supply}{equation.21}{}}
+\newlabel{eq:rs-calc}{{22}{9}{Power supply}{equation.22}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.2}Integrator}{9}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.3}Common-emitter amplifier ($Q_1$)}{10}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.4}Emitter follower ($Q_2$)}{10}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.5}Diode shaper and bias ladder}{10}{subsection.3.5}\protected@file@percent }
+\newlabel{subsec:design-shaper}{{1.3.5}{10}{Diode shaper and bias ladder}{subsection.3.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.6}Output stage ($Q_3$)}{10}{subsection.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.7}Supply current budget}{10}{subsection.3.7}\protected@file@percent }
 \gdef \LT@i {\LT@entry 
     {1}{47.62398pt}\LT@entry 
     {1}{133.55199pt}\LT@entry 
     {4}{202.0973pt}\LT@entry 
     {1}{58.40799pt}}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Estimated supply current of the signal chain}}{15}{table.caption.17}\protected@file@percent }
-\newlabel{tab:budget}{{2}{15}{Estimated supply current of the signal chain}{table.caption.17}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}List of Components}{15}{section.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Components, instruments and software used}}{15}{table.3}\protected@file@percent }
-\newlabel{tab:components}{{3}{15}{Components, instruments and software used}{table.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Working Procedure}{16}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Working Diagram}{17}{section.6}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces LTspice schematic of the regulated dc supply}}{18}{figure.caption.18}\protected@file@percent }
-\newlabel{fig:wd-psu}{{16}{18}{LTspice schematic of the regulated dc supply}{figure.caption.18}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces LTspice schematic of the complete analog signal generator}}{19}{figure.caption.19}\protected@file@percent }
-\newlabel{fig:wd-chain}{{17}{19}{LTspice schematic of the complete analog signal generator}{figure.caption.19}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Test points of the complete circuit}}{20}{table.caption.20}\protected@file@percent }
-\newlabel{tab:testpoints}{{4}{20}{Test points of the complete circuit}{table.caption.20}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Calculation}{20}{section.7}\protected@file@percent }
-\newlabel{eq:perror}{{22}{20}{Calculation}{equation.22}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Power supply}{20}{subsection.7.1}\protected@file@percent }
-\newlabel{eq:calc-supply}{{23}{20}{Power supply}{equation.23}{}}
-\newlabel{eq:calc-r}{{24}{20}{Power supply}{equation.24}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Zener operating conditions of the designed supply}}{21}{table.caption.21}\protected@file@percent }
-\newlabel{tab:zener}{{5}{21}{Zener operating conditions of the designed supply}{table.caption.21}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Integrator}{21}{subsection.7.2}\protected@file@percent }
-\newlabel{eq:calc-int}{{25}{21}{Integrator}{equation.25}{}}
-\newlabel{eq:calc-intvpp}{{26}{21}{Integrator}{equation.26}{}}
-\newlabel{eq:calc-intnl}{{27}{21}{Integrator}{equation.27}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Common-emitter amplifier ($Q_1$)}{21}{subsection.7.3}\protected@file@percent }
-\newlabel{eq:calc-vth1}{{28}{21}{Common-emitter amplifier ($Q_1$)}{equation.28}{}}
-\newlabel{eq:calc-ie1}{{29}{21}{Common-emitter amplifier ($Q_1$)}{equation.29}{}}
-\newlabel{eq:calc-q1dc}{{30}{21}{Common-emitter amplifier ($Q_1$)}{equation.30}{}}
-\newlabel{eq:calc-zin1}{{31}{21}{Common-emitter amplifier ($Q_1$)}{equation.31}{}}
-\newlabel{eq:calc-av1}{{32}{22}{Common-emitter amplifier ($Q_1$)}{equation.32}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}Emitter follower ($Q_2$)}{22}{subsection.7.4}\protected@file@percent }
-\newlabel{eq:calc-q2}{{33}{22}{Emitter follower ($Q_2$)}{equation.33}{}}
-\newlabel{eq:calc-zout2}{{34}{22}{Emitter follower ($Q_2$)}{equation.34}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}Diode shaper}{22}{subsection.7.5}\protected@file@percent }
-\newlabel{eq:calc-rp}{{35}{22}{Diode shaper}{equation.35}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Loaded slope of the shaper transfer characteristic}}{23}{table.caption.22}\protected@file@percent }
-\newlabel{tab:slopes}{{6}{23}{Loaded slope of the shaper transfer characteristic}{table.caption.22}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.6}Output stage ($Q_3$)}{23}{subsection.7.6}\protected@file@percent }
-\newlabel{eq:calc-q3}{{36}{23}{Output stage ($Q_3$)}{equation.36}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {8}Result Analysis}{23}{section.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Simulated waveforms}{23}{subsection.8.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Estimated supply current of the signal chain}}{11}{table.caption.10}\protected@file@percent }
+\newlabel{tab:budget}{{2}{11}{Estimated supply current of the signal chain}{table.caption.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.4}List of Components}{11}{section.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Components, instruments and software used}}{11}{table.3}\protected@file@percent }
+\newlabel{tab:components}{{3}{11}{Components, instruments and software used}{table.3}{}}
+\citation{ref:ltspice}
+\@writefile{toc}{\contentsline {section}{\numberline {1.5}Working Procedure}{12}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.6}Working Diagram}{13}{section.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces LTspice schematic of the complete multi-waveform analog signal generator}}{14}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:wd-chain}{{9}{14}{LTspice schematic of the complete multi-waveform analog signal generator}{figure.caption.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces LTspice schematic of the regulated dc supply}}{15}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:wd-psu}{{10}{15}{LTspice schematic of the regulated dc supply}{figure.caption.12}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Test points of the complete circuit}}{15}{table.caption.13}\protected@file@percent }
+\newlabel{tab:testpoints}{{4}{15}{Test points of the complete circuit}{table.caption.13}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.7}Calculation}{15}{section.7}\protected@file@percent }
+\newlabel{sec:calc}{{1.7}{15}{Calculation}{section.7}{}}
+\newlabel{eq:perror}{{23}{15}{Calculation}{equation.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.7.1}Power supply}{15}{subsection.7.1}\protected@file@percent }
+\newlabel{eq:calc-supply}{{24}{15}{Power supply}{equation.24}{}}
+\newlabel{eq:calc-r}{{25}{16}{Power supply}{equation.25}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Zener operating conditions of the designed supply}}{16}{table.caption.14}\protected@file@percent }
+\newlabel{tab:zener}{{5}{16}{Zener operating conditions of the designed supply}{table.caption.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.7.2}Integrator}{16}{subsection.7.2}\protected@file@percent }
+\newlabel{eq:calc-int}{{26}{16}{Integrator}{equation.26}{}}
+\newlabel{eq:calc-intvpp}{{27}{16}{Integrator}{equation.27}{}}
+\newlabel{eq:calc-intnl}{{28}{16}{Integrator}{equation.28}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.7.3}Common-emitter amplifier ($Q_1$)}{16}{subsection.7.3}\protected@file@percent }
+\newlabel{eq:calc-vth1}{{29}{16}{Common-emitter amplifier ($Q_1$)}{equation.29}{}}
+\newlabel{eq:calc-ie1}{{30}{17}{Common-emitter amplifier ($Q_1$)}{equation.30}{}}
+\newlabel{eq:calc-q1dc}{{31}{17}{Common-emitter amplifier ($Q_1$)}{equation.31}{}}
+\newlabel{eq:calc-zin1}{{32}{17}{Common-emitter amplifier ($Q_1$)}{equation.32}{}}
+\newlabel{eq:calc-av1}{{33}{17}{Common-emitter amplifier ($Q_1$)}{equation.33}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.7.4}Emitter follower ($Q_2$)}{17}{subsection.7.4}\protected@file@percent }
+\newlabel{eq:calc-q2}{{34}{17}{Emitter follower ($Q_2$)}{equation.34}{}}
+\newlabel{eq:calc-zout2}{{35}{17}{Emitter follower ($Q_2$)}{equation.35}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.7.5}Diode shaper}{17}{subsection.7.5}\protected@file@percent }
+\newlabel{eq:calc-rp}{{36}{18}{Diode shaper}{equation.36}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Loaded slope of the shaper transfer characteristic}}{18}{table.caption.15}\protected@file@percent }
+\newlabel{tab:slopes}{{6}{18}{Loaded slope of the shaper transfer characteristic}{table.caption.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.7.6}Output stage ($Q_3$)}{18}{subsection.7.6}\protected@file@percent }
+\newlabel{eq:calc-q3}{{37}{18}{Output stage ($Q_3$)}{equation.37}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Simulated waveforms of the regulated dc supply over one period of the \SI {100}{\hertz } ripple: (a) voltage across $C_1$, (b) the regulated rail and (c) the series-resistor and Zener currents, with the values used in Table~\ref {tab:compare} marked.}}{19}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:ra-psu}{{11}{19}{Simulated waveforms of the regulated dc supply over one period of the \SI {100}{\hertz } ripple: (a) voltage across $C_1$, (b) the regulated rail and (c) the series-resistor and Zener currents, with the values used in Table~\ref {tab:compare} marked}{figure.caption.16}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.8}Result Analysis}{19}{section.8}\protected@file@percent }
+\newlabel{sec:results}{{1.8}{19}{Result Analysis}{section.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.8.1}Simulated waveforms}{19}{subsection.8.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Simulated waveforms at the five test points of the complete generator over four \SI {1}{\kilo \hertz } periods: square, triangle, amplified triangle, shaped wave and output sine, with the peak-to-peak values used in Table~\ref {tab:compare} marked.}}{20}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:ra-tp}{{12}{20}{Simulated waveforms at the five test points of the complete generator over four \SI {1}{\kilo \hertz } periods: square, triangle, amplified triangle, shaped wave and output sine, with the peak-to-peak values used in Table~\ref {tab:compare} marked}{figure.caption.17}{}}
 \gdef \LT@ii {\LT@entry 
-    {4}{226.48398pt}\LT@entry 
-    {1}{67.732pt}\LT@entry 
-    {1}{64.40799pt}\LT@entry 
-    {1}{57.208pt}}
-\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Simulated waveforms of the regulated dc supply over two mains cycles (\SI {20}{\milli \second }): (a) voltage across $C_1$ and (b) the regulated \SI {12}{\volt } rail. The rail ripple is drawn to a 2\,mV full scale.}}{24}{figure.caption.23}\protected@file@percent }
-\newlabel{fig:ra-psu}{{18}{24}{Simulated waveforms of the regulated dc supply over two mains cycles (\SI {20}{\milli \second }): (a) voltage across $C_1$ and (b) the regulated \SI {12}{\volt } rail. The rail ripple is drawn to a 2\,mV full scale}{figure.caption.23}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Calculated and simulated values}{24}{subsection.8.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Calculated and simulated values of the complete circuit}}{24}{table.7}\protected@file@percent }
-\newlabel{tab:compare}{{7}{24}{Calculated and simulated values of the complete circuit}{table.7}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Calculated and simulated tap voltages of the bias ladder}}{25}{table.caption.25}\protected@file@percent }
-\newlabel{tab:taps}{{8}{25}{Calculated and simulated tap voltages of the bias ladder}{table.caption.25}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Harmonic distortion}{25}{subsection.8.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Measured harmonic amplitudes as a percentage of the fundamental}}{26}{table.caption.26}\protected@file@percent }
-\newlabel{tab:harmonics}{{9}{26}{Measured harmonic amplitudes as a percentage of the fundamental}{table.caption.26}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces Harmonic spectrum of the simulated output at TP5, obtained from an FFT of four \SI {1}{\milli \second } periods, as a percentage of the fundamental.}}{26}{figure.caption.27}\protected@file@percent }
-\newlabel{fig:ra-fft}{{20}{26}{Harmonic spectrum of the simulated output at TP5, obtained from an FFT of four \SI {1}{\milli \second } periods, as a percentage of the fundamental}{figure.caption.27}{}}
-\bibcite{ref:boylestad}{1}
-\bibcite{ref:sedra}{2}
-\bibcite{ref:theraja}{3}
-\bibcite{ref:mehta}{4}
+    {4}{93.62233pt}\LT@entry 
+    {1}{181.42606pt}\LT@entry 
+    {1}{90.37732pt}\LT@entry 
+    {1}{64.76958pt}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.8.2}Calculated and simulated values}{21}{subsection.8.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Calculated and simulated values of the complete circuit}}{21}{table.7}\protected@file@percent }
+\newlabel{tab:compare}{{7}{21}{Calculated and simulated values of the complete circuit}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Calculated and simulated tap voltages of the bias ladder}}{23}{table.caption.18}\protected@file@percent }
+\newlabel{tab:taps}{{8}{23}{Calculated and simulated tap voltages of the bias ladder}{table.caption.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.8.3}Harmonic distortion}{23}{subsection.8.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Measured harmonic amplitudes as a percentage of the fundamental}}{24}{table.caption.19}\protected@file@percent }
+\newlabel{tab:harmonics}{{9}{24}{Measured harmonic amplitudes as a percentage of the fundamental}{table.caption.19}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Harmonic amplitudes of the triangle at TP3 and of the output at TP5, obtained from an FFT of four \SI {1}{\milli \second } periods, with the values of Table~\ref {tab:harmonics} marked.}}{24}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:ra-fft}{{13}{24}{Harmonic amplitudes of the triangle at TP3 and of the output at TP5, obtained from an FFT of four \SI {1}{\milli \second } periods, with the values of Table~\ref {tab:harmonics} marked}{figure.caption.20}{}}
+\bibcite{ref:theraja}{1}
+\bibcite{ref:floyd}{2}
+\bibcite{ref:boylestad}{3}
+\bibcite{ref:sedra}{4}
 \bibcite{ref:ltspice}{5}
-\@writefile{toc}{\contentsline {section}{\numberline {9}Discussion}{27}{section.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10}Reference}{27}{section.10}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces Simulated waveforms at the five test points of the complete generator (three \SI {1}{\milli \second } periods): square, triangle, amplified triangle, shaped wave and output sine.}}{29}{figure.caption.24}\protected@file@percent }
-\newlabel{fig:ra-tp}{{19}{29}{Simulated waveforms at the five test points of the complete generator (three \SI {1}{\milli \second } periods): square, triangle, amplified triangle, shaped wave and output sine}{figure.caption.24}{}}
-\gdef \@abspage@last{31}
+\@writefile{toc}{\contentsline {section}{\numberline {1.9}Discussion}{25}{section.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.10}Reference}{25}{section.10}\protected@file@percent }
+\gdef \@abspage@last{28}

@@ -229,10 +229,16 @@ $C = \SI{100}{\micro\farad}$:
 % 1.7 (2-line cells), \extrarowheight 5pt, \tabcolsep 12-17pt,
 % quantity column p{2.7cm}.
 % =====================================================================
+% The reported points must be visible on this figure: the plot script
+% draws a marker and a value label at every point quoted in 1.7/1.8
+% (crossing time, peak, valley, slope pair). Never quote a value that
+% has no marked point here.
+% =====================================================================
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.85\textwidth]{exp1_1.png}
-  \caption{Transient charging response of the RC circuit}
+  \caption{Transient charging response of the RC circuit with the
+    reported points marked}
   \label{fig:charging}
 \end{figure}
 

@@ -25,18 +25,13 @@
 
 % ----- Graphics, tables, captions, floats -----
 \usepackage{graphicx}
-\usepackage{booktabs,tabularx,array}
+\usepackage{tabularx,array}
 \usepackage{longtable}
-\usepackage[american]{circuitikz}
-\usepackage{pgfplots}
-\usepgfplotslibrary{groupplots}
-\pgfplotsset{compat=1.16}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
 \usepackage{caption}
 \usepackage{float}
 \usepackage{pdflscape}
 \usepackage[table]{xcolor}    % header shading for Word-style tables
-\graphicspath{{figures/}{./figures/}{../graphs/}{../ltspice_data/}}
+\graphicspath{{figures/}{./figures/}{../graphs/}}
 
 % ----- Lists: compact, guide-style itemization -----
 \usepackage{enumitem}
@@ -61,6 +56,14 @@
 \captionsetup[table]{position=above, skip=4pt, labelfont=normalfont}
 \captionsetup[figure]{position=below, skip=4pt, labelfont=normalfont}
 
+% ----- Footnote labels follow the reference list ([1], [2], ...) -----
+\renewcommand{\thefootnote}{[\arabic{footnote}]}
+\makeatletter
+\renewcommand\@makefntext[1]{%
+	\parindent 1em\noindent
+	\hb@xt@2em{\hss\@makefnmark}\hspace{0.3em}#1}
+\makeatother
+
 % ----- Page number: bottom-center -----
 \usepackage{fancyhdr}
 \pagestyle{fancy}
@@ -68,188 +71,18 @@
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0pt}
 
-% ---------- colours (one colour per test point) ----------
-\definecolor{ctp1}{HTML}{1F5FBF}
-\definecolor{ctp2}{HTML}{D1342A}
-\definecolor{ctp3}{HTML}{E08A00}
-\definecolor{ctp4}{HTML}{7B3FB5}
-\definecolor{ctp5}{HTML}{1E8E3E}
-\definecolor{ctpa}{HTML}{555555}
+% ----- Project number: sections then number 1.1-1.10 -----
+\newcommand{\expnumber}{1}
+\renewcommand{\thesection}{\expnumber.\arabic{section}}
+% the "1.10" entry needs more room than article's 1.5 em
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{2.1em}}
+\makeatother
 
-% ---------- circuit style ----------
-\ctikzset{bipoles/length=1.1cm, label/align=straight}
-\tikzset{
-  tp/.style={circle,draw=red!70!black,text=red!70!black,fill=white,inner sep=0.8pt,font=\tiny\bfseries},
-  tap/.style={draw,rounded corners=2pt,fill=yellow!25,font=\tiny,inner sep=2pt},
-  blk/.style={draw,rounded corners=3pt,thick,minimum width=2.25cm,minimum height=1.15cm,align=center,font=\scriptsize,fill=blue!6},
-  pblk/.style={draw,rounded corners=3pt,thick,minimum width=2.3cm,minimum height=0.95cm,align=center,font=\scriptsize,fill=orange!10},
-  ph/.style={draw,rounded corners=3pt,thick,minimum width=3.6cm,minimum height=1.0cm,align=center,font=\scriptsize,fill=green!8},
-  arr/.style={-{Stealth[length=2.2mm]},thick}
-}
-\newcommand{\mF}{\,\mu\mathrm{F}}
-\newcommand{\kO}{\,\mathrm{k}\Omega}
-\newcommand{\Oh}{\,\Omega}
-\newcommand{\VCC}{$+12\,\mathrm{V}$}
-\newcommand{\tpmark}[3][above]{\node[tp,#1] at (#2) {#3};}
-
-% ---------- placeholder box for figures still to be inserted ----------
+% ---------- placeholder box for schematics still to be inserted ----------
 % usage:  \figph[height]{text}   or   \figph{text}
 \newcommand{\figph}[2][6.5cm]{%
   \fbox{\begin{minipage}[c][#1][c]{0.92\textwidth}\centering\itshape #2\end{minipage}}}
-
-% ---------- waveform maths ----------
-% RC-integrator steady-state triangle (V), t in ms; Vth=4.55 V, tau=4.64 ms, Vpk=0.245 V
-\newcommand{\TRI}[1]{ifthenelse(mod(#1,1)<0.5,4.55-4.795*exp(-mod(#1,1)/4.64),-4.55+4.795*exp(-(mod(#1,1)-0.5)/4.64))}
-% shaper transfer (relative to 6 V centre), Q3 loading included
-\pgfmathdeclarefunction{shp}{1}{%
-  \begingroup
-  \pgfmathparse{sign(#1)*ifthenelse(abs(#1)<1.0803,0.9442*abs(#1),ifthenelse(abs(#1)<2.1159,0.7049*abs(#1)+0.2585,0.2585*abs(#1)+1.2030))}%
-  \pgfmathsmuggle\pgfmathresult
-  \endgroup}
-
-\pgfplotsset{wf/.style={width=0.40\textwidth,height=3.5cm,grid=both,
-  grid style={line width=.1pt,draw=gray!30},major grid style={line width=.2pt,draw=gray!50},
-  tick label style={font=\scriptsize},label style={font=\scriptsize},
-  title style={font=\scriptsize\bfseries,yshift=-3pt},xlabel={$t$ (ms)},
-  no markers,thick,samples=600,smooth,every axis plot/.append style={line join=round}}}
-
-% =====================================================================
-%                     CIRCUIT MACROS (local coordinates)
-% =====================================================================
-
-% ---- Power supply : transformer, centre-tap rectifier, filter, Zener ----
-\newcommand{\psuckt}{%
-	\draw (0,0) to[sV] (0,3);
-	\node[font=\tiny,align=right,left] at (-0.5,1.5) {220\,V\\50\,Hz};
-	\draw (0,3) -- (1.6,3) to[L] (1.6,0) -- (0,0);
-	\draw[thick] (2.35,-0.5) -- (2.35,3.5) (2.5,-0.5) -- (2.5,3.5);
-	\draw (3.25,3.6) to[L, mirror, l={$12\,\mathrm{V}$}] (3.25,1.5) to[L, mirror, l={$12\,\mathrm{V}$}] (3.25,-0.6);
-	\draw (3.25,3.6) -- (4.2,3.6) to[D, l={$D_1$}] (6.2,3.6);
-	\draw (3.25,-0.6) -- (4.2,-0.6) to[D, l_={$D_2$}] (6.2,-0.6);
-	\draw (6.2,-0.6) -- (6.2,3.6);
-	\draw (3.25,1.5) -- (4.0,1.5) node[ground]{};
-	\draw (6.2,1.5) to[short, *-] (7.4,1.5) coordinate(psuB);
-
-	% C1: label stays on the right (left would cross the rectifier wire)
-	\draw (psuB) to[C, l={$C_1=470\,\mu\mathrm{F}$}, *-] ++(0,-2.3) node[ground]{};
-
-	% R_S: longer run so the Zener sits well clear of C1's label
-	\draw (psuB) to[R, l={$R_S=120\,\Omega$}] ++(3.4,0) coordinate(psuR);
-
-	% Zener: drawn downward, label on the right, two lines via \shortstack
-	\draw (psuR) to[zzD, l={\shortstack{$D_Z$\\$12\,\mathrm{V}$}}, *-] ++(0,-2.3) node[ground]{};
-
-	\draw (psuR) -- ++(2.4,0) coordinate(psuV);
-	\draw (psuV) to[C, l={$C_2=100\,\mu\mathrm{F}$}, *-] ++(0,-2.3) node[ground]{};
-	\draw (psuV) -- ++(2.6,0) coordinate(psuV2);
-	\draw (psuV2) to[R, l={$R_L$}, *-] ++(0,-2.3) node[ground]{};
-	\draw (psuV2) to[short, -o] ++(0.9,0) node[right]{\VCC rail};
-
-	\node[tp] at (3.0,4.0) {a};
-	\node[tp] at (6.65,2.0) {b};
-	\node[tp] at ($(psuB)+(0.5,0.55)$) {c};
-	\node[tp] at ($(psuR)+(1.0,0.55)$) {d};
-
-	\node[font=\tiny,align=center] at (5.0,2.1) {centre\\tap};
-}
-
-% ---- Square source + RC integrator ----
-\newcommand{\integckt}{%
-  \draw (0,-0.6) node[ground]{} to[sqV, l_={$V_1$}] (0,2.2) coordinate(isrc);
-  \node[font=\tiny,align=right,left] at (-0.45,0.8) {1 kHz\\$\pm5$ V};
-  \draw (isrc) to[R, l={$R_{int}=510\Oh$}] ++(3.2,0) coordinate(itp2);
-  \fill (itp2) circle(1.6pt);
-  \draw (itp2) to[C, l_={$C_{int}=10\mF$}] ++(0,-2.8) node[ground]{};
-  \draw (itp2) -- ++(1.4,0) coordinate(iout);
-  \tpmark{isrc}{TP1}
-  \tpmark{itp2}{TP2}
-}
-
-% ---- Q1 : common-emitter amplifier ----
-\newcommand{\qoneckt}{%
-  \coordinate (q1in) at (0,2.2);
-  \coordinate (q1b) at (1.9,2.2);
-  \draw (q1in) to[C, l={$C_4=10\mF$}] (q1b);
-  \draw (q1b) to[R, l_={$R_{B1}=47\kO$}, *-] ++(0,3.0) node[vcc]{\VCC};
-  \draw (q1b) to[R, l_={$R_{B2}=9.1\kO$}] ++(0,-3.0) node[ground]{};
-  \node[npn, anchor=B] (Q1) at (3.4,2.2) {};
-  \draw (q1b) -- (Q1.B);
-  \node[font=\small\bfseries] at ($(Q1.C)!0.5!(Q1.E)+(0.85,0)$) {$Q_1$};
-  \draw (Q1.E) to[R, l_={$R_{E1}=150\Oh$}] ++(0,-1.5) coordinate(q1ne);
-  \draw (q1ne) to[R, l_={$R_{E2}=430\Oh$}, *-] ++(0,-1.5) node[ground]{};
-  \draw (q1ne) -- ++(1.5,0) to[C, l={$C_E=100\mF$}] ++(0,-1.5) node[ground]{};
-  \draw (Q1.C) -- ++(0,0.6) coordinate(q1n);
-  \draw (q1n) to[R, l_={$R_{C1}=2.7\kO$}, *-] ++(0,1.9) node[vcc]{\VCC};
-  \draw (q1n) to[C, l={$C_5=10\mF$}, *-] ++(2.0,0) -- ++(0.5,0) coordinate(q1out);
-}
-
-% ---- Q2 : emitter follower ----
-\newcommand{\qtwockt}{%
-  \coordinate (q2in) at (0,2.2);
-  \coordinate (q2b) at (0.9,2.2);
-  \draw (q2in) -- (q2b);
-  \draw (q2b) to[R, l_={$R_{B3}=16\kO$}, *-] ++(0,3.0) node[vcc]{\VCC};
-  \draw (q2b) to[R, l_={$R_{B4}=22\kO$}] ++(0,-3.0) node[ground]{};
-  \node[npn, anchor=B] (Q2) at (2.3,2.2) {};
-  \draw (q2b) -- (Q2.B);
-  \node[font=\small\bfseries] at ($(Q2.C)!0.5!(Q2.E)+(0.85,0)$) {$Q_2$};
-  \draw (Q2.C) -- ++(0,2.3) node[vcc]{\VCC};
-  \draw (Q2.E) -- ++(0,-0.55) coordinate(q2e) to[R, l_={$R_{E3}=2\kO$}] ++(0,-1.8) node[ground]{};
-  \draw (q2e) to[short, *-] ++(1.8,0) coordinate(q2out);
-}
-
-% ---- diode shaper (AC-coupled, series R + 4 diode branches) ----
-\newcommand{\shapckt}{%
-  \coordinate (shin) at (0,3);
-  \draw (shin) to[C, l={$C_{sh}=10\mF$}] ++(1.9,0) coordinate(shc);
-  \draw (shc) to[R, l={$R_{SH}=2.2\kO$}] ++(2.6,0) coordinate(shx0);
-  \draw (shx0) -- ++(7.0,0) coordinate(shout);
-  % upper branches
-  \draw (6.0,3) to[R, l={$R_{P1}=6.2\kO$}, *-] (6.0,4.4) to[D, l={$D_3$}] (6.0,5.6) node[tap,above] {6.37 V};
-  \draw (8.0,3) to[R, l_={$R_{P2}=910\Oh$}, *-] (8.0,4.4) to[D, l={$D_4$}] (8.0,5.6) node[tap,above] {7.10 V};
-  % lower branches
-  \draw (6.0,0.4) node[tap,below] {5.63 V} -- (6.0,0.4) to[D, l={$D_5$}] (6.0,1.6) to[R, l={$R_{P1}=6.2\kO$}, -*] (6.0,3);
-  \draw (8.0,0.4) node[tap,below] {4.90 V} -- (8.0,0.4) to[D, l_={$D_6$}] (8.0,1.6) to[R, l_={$R_{P2}=910\Oh$}, -*] (8.0,3);
-  % reference to ladder centre
-  \draw (10.0,3) to[R, l={$R_{ref}=100\kO$}, *-] (10.0,1.2) node[tap,below] {6.00 V};
-  \tpmark[above right]{shout}{TP4}
-  \node[font=\tiny,left] at (-0.05,3.0) {from $Q_2$};
-  \node[font=\tiny,below left] at (9.9,3.0) {node $X$};
-}
-
-% ---- bias ladder for the shaper ----
-\newcommand{\ladckt}{%
-  \draw (0,7.6) node[vcc]{\VCC} to[R, l_={$R_{T1}=1.2\kO$}] (0,6.1) coordinate(lt1);
-  \draw (lt1) to[R, l_={$R_{T2}=180\Oh$}, *-] ++(0,-1.5) coordinate(lt2);
-  \draw (lt2) to[R, l_={$R_{T3a}=91\Oh$}, *-] ++(0,-1.5) coordinate(ltc);
-  \draw (ltc) to[R, l_={$R_{T3b}=91\Oh$}, *-] ++(0,-1.5) coordinate(lt3);
-  \draw (lt3) to[R, l_={$R_{T4}=180\Oh$}, *-] ++(0,-1.5) coordinate(lt4);
-  \draw (lt4) to[R, l_={$R_{T5}=1.2\kO$}, *-] ++(0,-1.9) node[ground]{};
-  \draw (lt1) -- ++(0.8,0) node[tap,right]{7.10 V};
-  \draw (lt2) -- ++(0.8,0) node[tap,right]{6.37 V};
-  \draw (ltc) -- ++(0.8,0) node[tap,right]{6.00 V};
-  \draw (lt3) -- ++(0.8,0) node[tap,right]{5.63 V};
-  \draw (lt4) -- ++(0.8,0) node[tap,right]{4.90 V};
-}
-
-% ---- Q3 : output emitter follower (+ optional clamp) ----
-\newcommand{\qthreeckt}{%
-  \coordinate (q3in) at (0,2.2);
-  \coordinate (q3b) at (2.0,2.2);
-  \draw (q3in) to[C, l={$C_{10}=10\mF$}] (q3b);
-  \draw (q3b) to[R, l_={$R_{B5}=100\kO$}, *-] ++(0,3.0) node[vcc]{\VCC};
-  \draw (q3b) to[R, l_={$R_{B6}=100\kO$}] ++(0,-3.0) node[ground]{};
-  \node[npn, anchor=B] (Q3) at (3.5,2.2) {};
-  \draw (q3b) -- (Q3.B);
-  \node[font=\small\bfseries] at ($(Q3.C)!0.5!(Q3.E)+(0.85,0)$) {$Q_3$};
-  \draw (Q3.C) -- ++(0,2.3) node[vcc]{\VCC};
-  \draw (Q3.E) -- ++(0,-0.55) coordinate(q3e) to[R, l_={$R_{E4}=1.8\kO$}] ++(0,-1.8) node[ground]{};
-  \draw (q3e) to[C, l={$C_{out}=10\mF$}, *-] ++(3.4,0) coordinate(q3o);
-  \draw (q3o) to[R, l_={$R_{Load}=10\kO$}, *-] ++(0,-1.8) node[ground]{};
-  \draw (q3o) -- ++(1.9,0) coordinate(q3d) to[short, -o] ++(0.8,0) coordinate(q3out);
-  \draw[gray] (q3d) ++(0,-1.8) node[ground]{} to[D, l_={$D_7$ (opt.)}, *-] (q3d);
-  \tpmark{q3out}{TP5}
-}
 
 \begin{document}
 
@@ -273,7 +106,8 @@
 	% =====================================================================
 	\begin{center}
 		{\large\bfseries Project Report}\\[4pt]
-		{\large\bfseries Project Name: Multi-Waveform Analog Signal Generator}
+		{\large\bfseries Project Name: Multi-Waveform Analog Signal Generator}\\[4pt]
+		{\large\bfseries Course No. 0714-EEE-2102: Circuit Simulation Laboratory}
 	\end{center}
 	\vspace{6pt}
 
@@ -282,27 +116,37 @@
 	% =====================================================================
 	The purposes of this project are-
 	\begin{enumerate}[label=\arabic*.]
-		\item To design a multi-waveform analog signal generator that converts a \SI{1}{\kilo\hertz} square wave into a triangle wave and then into a sine wave of the same frequency.
+		\item To design a multi-waveform analog signal generator that reproduces the selectable output of a bench function generator from a \SI{1}{\kilo\hertz} square wave, by converting the square wave into a triangle and then into a sine wave of the same frequency.
 		\item To design a regulated \SI{12}{\volt} dc supply from the \SI{220}{\volt}, \SI{50}{\hertz} mains using a centre-tapped transformer, a full-wave rectifier, a capacitor filter and a Zener regulator, and to bias the signal-chain stages from that rail.
 		\item To simulate the complete generator in LTspice and to determine the waveform at each test point, the dc operating points of the transistor stages and the harmonic content of the output.
 		\item To compare the simulated values with the design calculations through percentage-error analysis and to explain the differences.
+		\item To combine the rectification, filtering, regulation, wave-shaping and bipolar-transistor amplifier concepts of Exp.~01, 02 and 04 to 09 and 11 into one working instrument that solves the practical problem of producing a sine wave from a laboratory square-wave source.
 	\end{enumerate}
 
 	% =====================================================================
 	\section{Theory}
 	\label{sec:theory}
 	% =====================================================================
-	The generator is built from five stages in cascade, so that a single \SI{1}{\kilo\hertz} square wave is gradually reshaped into a sine wave. The \SI{220}{\volt} mains is first converted into a regulated \SI{12}{\volt} rail, which supplies every active stage. The square wave is then integrated into a triangle by a passive RC network, amplified by a common-emitter stage, buffered by an emitter follower, shaped into a sine wave by a diode-resistor network, and delivered to the load through a second emitter follower. Figure~\ref{fig:chain} shows the complete chain and Fig.~\ref{fig:tps} shows the intended waveform at each test point. The circuit concepts used here were studied in Exp.~04, 05 and 11 (rectification and regulation), Exp.~01 (RC transients), Exp.~06 (wave shaping) and Exp.~08 and 09 (BJT amplifiers) \cite{ref:boylestad,ref:sedra}.
+	A bench function generator produces its sine output from an internal square-wave oscillator, by changing the shape of the wave in successive stages. Fig.~\ref{fig:theory-block} shows the arrangement given in Theraja: the oscillator is followed by an integrator, which turns the square wave into a triangle, and by a shaping network, which rounds the triangle into a sine that an output stage then delivers to the load \cite{ref:theraja}. The project implements the same arrangement with the concepts taught so far. The \SI{220}{\volt} mains is first converted into a regulated \SI{12}{\volt} rail, which supplies every active stage. The square wave is then integrated into a triangle by a passive RC network, amplified by a common-emitter stage, buffered by an emitter follower, shaped into a sine wave by a diode-resistor network, and delivered to the load through a second emitter follower. The supply follows Exp.~04, 05 and 11, the integrator Exp.~01, the shaper Exp.~06 and 07, and the transistor stages Exp.~08 and 09.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.80\textwidth]{theory_block.png}
+		\caption{Block diagram of a function generator\protect\footnotemark[1]: an oscillator feeds an integrator and a shaping network, and an output stage drives the load.}
+		\label{fig:theory-block}
+	\end{figure}
+	\footnotetext[1]{B. L. Theraja and A. K. Theraja, \textit{A Textbook of Electrical Technology}, vol.~IV: \textit{Electronic Devices and Circuits}, 25th rev.\ ed.\ (New Delhi, India: S. Chand \& Company, 2005), p.~2726, Fig.~73.52.}
 
 	% ---------------------------------------------------------------------
 	\subsection{Power supply: rectification, filtering and regulation}
+	\label{subsec:theory-psu}
 	% ---------------------------------------------------------------------
 	A centre-tapped transformer with two \SI{12}{\volt} rms half-windings feeds two diodes that conduct on alternate half-cycles, so that the load receives a full-wave rectified voltage whose peak is
 	\begin{equation}
 		V_m=\sqrt{2}\,V_{\mathrm{rms}}=\sqrt{2}\,(12)=\SI{16.97}{\volt},
 		\label{eq:vm}
 	\end{equation}
-	and whose ripple frequency is twice the mains frequency, $2f=\SI{100}{\hertz}$. The filter capacitor $C_1$ charges to the peak output voltage and discharges into the load between the peaks. Assuming a nearly constant discharge current $I_L$ and a small ripple, the peak-to-peak ripple is
+	and whose ripple frequency is twice the mains frequency, $2f=\SI{100}{\hertz}$. Fig.~\ref{fig:theory-rectifier} shows this rectifier together with the voltages at its secondary, at its output and across the filter capacitor. The filter capacitor $C_1$ charges to the peak output voltage and discharges into the load between the peaks. Assuming a nearly constant discharge current $I_L$ and a small ripple, the peak-to-peak ripple is
 	\begin{equation}
 		V_{r(pp)}=\frac{I_L}{2fC_1},
 		\label{eq:vrpp}
@@ -317,7 +161,7 @@
 		r=\frac{V_{r(\mathrm{rms})}}{V_{\mathrm{dc}}}=\frac{V_{r(pp)}}{2\sqrt{3}\,V_{\mathrm{dc}}} .
 		\label{eq:rfactor}
 	\end{equation}
-	The Zener diode holds the rail at $V_Z=\SI{12}{\volt}$ as long as it remains in reverse breakdown. With the series resistor $R_S$, the Zener current for an output current $I_L$ is
+	The Zener diode of Fig.~\ref{fig:theory-zener} then holds the rail at $V_Z=\SI{12}{\volt}$ as long as it remains in reverse breakdown. With the series resistor $R_S$, the Zener current for an output current $I_L$ is
 	\begin{equation}
 		I_Z=\frac{V_{\mathrm{in}}-V_Z}{R_S}-I_L,
 		\qquad P_Z=V_ZI_Z,
@@ -328,36 +172,23 @@
 		R_S\le\frac{V_{\mathrm{in(min)}}-V_Z}{I_{L(\mathrm{max})}+I_{Z(\mathrm{min})}} .
 		\label{eq:rs}
 	\end{equation}
-	The Zener also attenuates the input ripple by the factor $r_z/(R_S+r_z)$, where $r_z$ is its dynamic resistance, so the rail ripple is much smaller than the ripple across $C_1$. Figure~\ref{fig:psu-theory} shows the supply and Fig.~\ref{fig:psu-wave} the waveform at each of its nodes.
+	The Zener also attenuates the input ripple by the factor $r_z/(R_S+r_z)$, where $r_z$ is its dynamic resistance, so the rail ripple is much smaller than the ripple across $C_1$ \cite{ref:floyd}.
 
 	\begin{figure}[H]
 		\centering
-		\resizebox{\textwidth}{!}{\begin{circuitikz}[font=\scriptsize,line width=0.7pt]
-				\psuckt
-		\end{circuitikz}}
-		\caption{Regulated dc supply. Markers a--d are the nodes whose waveforms are plotted in Fig.~\ref{fig:psu-wave}. Marker b is the rectifier output with $C_1$ removed (Exp.~04, no filter); with $C_1$ connected the same node gives waveform c.}
-		\label{fig:psu-theory}
+		\includegraphics[width=0.92\textwidth]{theory_rectifier.png}
+		\caption{Centre-tap full-wave rectifier with the waveforms at the secondary, at the rectifier output and across the filter capacitor\protect\footnotemark[2].}
+		\label{fig:theory-rectifier}
 	\end{figure}
+	\footnotetext[2]{T. L. Floyd, \textit{Electronic Devices}, conventional current version, 10th ed., Global Edition (Harlow, U.K.: Pearson, 2018), p.~65, Fig.~2-33.}
 
 	\begin{figure}[H]
 		\centering
-		\begin{tikzpicture}
-			\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.5cm,vertical sep=1.5cm},wf,width=0.43\textwidth,height=3.6cm,
-				domain=0:40,samples=900]
-				\nextgroupplot[title={(a) transformer secondary halves},ymin=-20,ymax=20,ytick={-16.97,0,16.97},yticklabels={$-17$,$0$,$17$},ylabel={V}]
-				\addplot[ctpa] {16.97*sin(18*x)};
-				\addplot[ctpa,dashed] {-16.97*sin(18*x)};
-				\nextgroupplot[title={(b) rectified, no filter},ymin=0,ymax=20,ylabel={V}]
-				\addplot[ctp2] {max(16.97*abs(sin(18*x))-0.7,0)};
-				\nextgroupplot[title={(c) with $C_1=470\,\mu$F},ymin=14,ymax=17,ylabel={V}]
-				\addplot[ctp3] {max(16.97*abs(sin(18*x))-0.7,16.27-0.0745*mod(x+5,10))};
-				\nextgroupplot[title={(d) regulated rail (zoom)},ymin=11.9,ymax=12.1,ytick={11.9,12,12.1},ylabel={V}]
-				\addplot[ctp5] {12+0.07*(max(16.97*abs(sin(18*x))-0.7,16.27-0.0745*mod(x+5,10))-15.9)};
-			\end{groupplot}
-		\end{tikzpicture}
-		\caption{Expected supply waveforms over two mains cycles (40\,ms). The ripple falls from 0.745\,V$_{pp}$ across $C_1$ to about 52\,mV$_{pp}$ after the Zener.}
-		\label{fig:psu-wave}
+		\includegraphics[width=0.72\textwidth]{theory_zener.png}
+		\caption{Zener voltage regulator\protect\footnotemark[2]: the series resistor absorbs the difference between the filtered input and the regulated output, and the Zener carries the excess current.}
+		\label{fig:theory-zener}
 	\end{figure}
+	\footnotetext[2]{T. L. Floyd, \textit{Electronic Devices}, conventional current version, 10th ed., Global Edition (Harlow, U.K.: Pearson, 2018), p.~130, Fig.~3-11.}
 
 	% ---------------------------------------------------------------------
 	\subsection{Square-to-triangle conversion by RC integration}
@@ -372,36 +203,33 @@
 		V_{pp}=\frac{A\,T}{2RC},
 		\label{eq:int-vpp}
 	\end{equation}
-	so the output amplitude is inversely proportional to frequency. The charging is exponential rather than linear, and the resulting curvature of the triangle, expressed as a fraction of its amplitude, is
+	so the output amplitude is inversely proportional to frequency. Fig.~\ref{fig:theory-int-ckt} shows the series RC network driven by a periodic square wave, which is the circuit treated in Exp.~01, and Fig.~\ref{fig:theory-int-wave} its output when the half-period is five time constants \cite{ref:boylestad}. The charging is exponential rather than linear, and the resulting curvature of the triangle, expressed as a fraction of its amplitude, is
 	\begin{equation}
 		\delta\approx\frac{(V_{th}+V_p)\left(T/2\tau\right)^2}{8\,V_{pp}},
 		\label{eq:int-nl}
 	\end{equation}
-	where $\tau=(R\parallel R_{\mathrm{in}})C$ and $V_{th}=A\,R_{\mathrm{in}}/(R+R_{\mathrm{in}})$ are the effective time constant and drive amplitude when the integrator is loaded by the finite input resistance $R_{\mathrm{in}}$ of the following stage \cite{ref:sedra}. Figure~\ref{fig:int-theory} shows the integrator and Fig.~\ref{fig:int-wave} the square and triangle waveforms.
+	where $\tau=(R\parallel R_{\mathrm{in}})C$ and $V_{th}=A\,R_{\mathrm{in}}/(R+R_{\mathrm{in}})$ are the effective time constant and drive amplitude when the integrator is loaded by the finite input resistance $R_{\mathrm{in}}$ of the following stage \cite{ref:sedra}. The Fourier series of the resulting symmetric triangle contains only odd harmonics,
+	\begin{equation}
+		v(t)=\frac{8A}{\pi^2}\sum_{n\ \mathrm{odd}}\frac{1}{n^2}\sin(n\omega t),
+		\label{eq:tri-series}
+	\end{equation}
+	so the amplitude of the $n$th harmonic is $1/n^2$ of the fundamental. This series is the reference against which the distortion of the simulated triangle is measured in Section~\ref{sec:results}.
 
 	\begin{figure}[H]
 		\centering
-		\resizebox{0.78\textwidth}{!}{\begin{circuitikz}[font=\scriptsize,line width=0.7pt]
-				\integckt
-				\node[font=\tiny,above] at ($(iout)+(0.2,0.0)$) {to $Q_1$};
-		\end{circuitikz}}
-		\caption{Square source and RC integrator. The integrator sees the input resistance of $Q_1$, $Z_{in1}=5.2\,\mathrm{k}\Omega$, in parallel with $C_{int}$.}
-		\label{fig:int-theory}
+		\includegraphics[width=0.78\textwidth]{theory_int_ckt.png}
+		\caption{Series RC network driven by a periodic square wave\protect\footnotemark[3]. The capacitor voltage is the integral of the input when the time constant is large compared with the half-period.}
+		\label{fig:theory-int-ckt}
 	\end{figure}
+	\footnotetext[3]{R. L. Boylestad, \textit{Introductory Circuit Analysis}, 11th ed. (Upper Saddle River, NJ, USA: Pearson Prentice Hall, 2007), p.~1078, Fig.~24.26.}
 
 	\begin{figure}[H]
 		\centering
-		\begin{tikzpicture}
-			\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.5cm},wf,width=0.43\textwidth,domain=0:3]
-				\nextgroupplot[title={TP1: square},ymin=-7,ymax=7,xlabel={$t$ (ms)},ylabel={V}]
-				\addplot[ctp1] {5*sign(sin(360*x))};
-				\nextgroupplot[title={TP2: triangle (RC integrator)},ymin=-0.4,ymax=0.4,ylabel={V}]
-				\addplot[ctp2] {\TRI{x}};
-			\end{groupplot}
-		\end{tikzpicture}
-		\caption{The square wave is integrated into a triangle of $0.49\,\mathrm{V_{pp}}$. The slight exponential curvature is the 1.4\,\% non-linearity of the RC charging curve.}
-		\label{fig:int-wave}
+		\includegraphics[width=0.46\textwidth]{theory_int_wave.png}
+		\caption{Capacitor voltage of the RC network for a square-wave input with $T/2=5\tau$\protect\footnotemark[3]: the exponential charging produces a nearly linear triangle.}
+		\label{fig:theory-int-wave}
 	\end{figure}
+	\footnotetext[3]{R. L. Boylestad, \textit{Introductory Circuit Analysis}, 11th ed. (Upper Saddle River, NJ, USA: Pearson Prentice Hall, 2007), p.~1080, Fig.~24.29.}
 
 	% ---------------------------------------------------------------------
 	\subsection{Common-emitter amplifier}
@@ -433,31 +261,15 @@
 		Z_{in}=R_{B1}\parallel R_{B2}\parallel \beta\left(r_e+R_{E1}\right),
 		\label{eq:zin}
 	\end{equation}
-	so splitting the emitter resistor into an unbypassed part $R_{E1}$ and a bypassed part $R_{E2}$ fixes the gain nearly independently of $\beta$ while keeping the dc bias stable \cite{ref:boylestad}. Figure~\ref{fig:q1-theory} shows the stage and Fig.~\ref{fig:q1-wave} its input and output waveforms.
+	so splitting the emitter resistor into an unbypassed part $R_{E1}$ and a bypassed part $R_{E2}$ fixes the gain nearly independently of $\beta$ while keeping the dc bias stable \cite{ref:floyd}. Fig.~\ref{fig:theory-ce} shows the stage together with the $180^\circ$ phase inversion between its input and output.
 
 	\begin{figure}[H]
 		\centering
-		\resizebox{0.86\textwidth}{!}{\begin{circuitikz}[font=\scriptsize,line width=0.7pt]
-				\qoneckt
-				\node[font=\tiny,right] at ($(q1out)+(0.05,0)$) {to $Q_2$};
-		\end{circuitikz}}
-		\caption{$Q_1$ common-emitter amplifier with voltage-divider bias and a partly bypassed emitter resistor (gain set by $R_{E1}$).}
-		\label{fig:q1-theory}
+		\includegraphics[width=0.86\textwidth]{theory_ce.png}
+		\caption{Common-emitter amplifier with voltage-divider bias, together with its input and output waveforms\protect\footnotemark[2]. The output is larger than the input and inverted.}
+		\label{fig:theory-ce}
 	\end{figure}
-
-	\begin{figure}[H]
-		\centering
-		\begin{tikzpicture}
-			\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.5cm},wf,width=0.43\textwidth,domain=0:3]
-				\nextgroupplot[title={$Q_1$ input (TP2)},ymin=-0.35,ymax=0.35,ylabel={V}]
-				\addplot[ctp2] {\TRI{x}};
-				\nextgroupplot[title={$Q_1$ collector (AC part)},ymin=-4,ymax=4,ylabel={V}]
-				\addplot[ctp3] {-12.63*\TRI{x}};
-			\end{groupplot}
-		\end{tikzpicture}
-		\caption{$Q_1$ amplifies the $0.49\,\mathrm{V_{pp}}$ triangle by $-12.6$ to $6.2\,\mathrm{V_{pp}}$. The minus sign means that the output is $180^\circ$ out of phase with the input.}
-		\label{fig:q1-wave}
-	\end{figure}
+	\footnotetext[2]{T. L. Floyd, \textit{Electronic Devices}, conventional current version, 10th ed., Global Edition (Harlow, U.K.: Pearson, 2018), p.~281, Fig.~6-8.}
 
 	% ---------------------------------------------------------------------
 	\subsection{Emitter follower}
@@ -471,39 +283,23 @@
 		Z_{out}\approx r_e+\frac{R_{\mathrm{source}}}{\beta},
 		\label{eq:zout}
 	\end{equation}
-	while the input resistance is of the form of Eq.~\eqref{eq:zin} with the emitter resistance replaced by $r_{ac}$. Because the loading of the following stage appears in series with $r_e$, the follower delivers the same amplitude to a low-impedance load that it receives, which is why one follower is placed after the amplifier and another after the shaper \cite{ref:boylestad}. Figure~\ref{fig:q2-theory} shows the buffer and Fig.~\ref{fig:q2-wave} its waveforms.
+	while the input resistance is of the form of Eq.~\eqref{eq:zin} with the emitter resistance replaced by $r_{ac}$. Because the loading of the following stage appears in series with $r_e$, the follower delivers the same amplitude to a low-impedance load that it receives, which is why one follower is placed after the amplifier and another after the shaper \cite{ref:floyd}. Fig.~\ref{fig:theory-follower} shows the stage with its input and output waveforms, which are in phase and almost equal in amplitude.
 
 	\begin{figure}[H]
 		\centering
-		\resizebox{0.62\textwidth}{!}{\begin{circuitikz}[font=\scriptsize,line width=0.7pt]
-				\qtwockt
-				\node[font=\tiny,above] at ($(q2in)+(0.0,0.0)$) {from $Q_1$};
-				\tpmark[right]{q2out}{TP3}
-		\end{circuitikz}}
-		\caption{$Q_2$ emitter follower. Its emitter sits at about \SI{6}{\volt} dc, which becomes the centre level of the shaper.}
-		\label{fig:q2-theory}
+		\includegraphics[width=0.84\textwidth]{theory_follower.png}
+		\caption{Emitter follower\protect\footnotemark[2]: the output at the emitter follows the input with a gain close to one and without inversion.}
+		\label{fig:theory-follower}
 	\end{figure}
-
-	\begin{figure}[H]
-		\centering
-		\begin{tikzpicture}
-			\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.5cm},wf,width=0.43\textwidth,domain=0:3]
-				\nextgroupplot[title={$Q_2$ input},ymin=-4,ymax=4,ylabel={V}]
-				\addplot[ctp3,dashed] {-12.63*\TRI{x}};
-				\nextgroupplot[title={TP3: $Q_2$ emitter (6\,V level)},ymin=2,ymax=10,ylabel={V}]
-				\addplot[ctp3] {6-12.47*\TRI{x}};
-			\end{groupplot}
-		\end{tikzpicture}
-		\caption{The follower reproduces the triangle with a gain of 0.99 and shifts it to a \SI{6}{\volt} dc level. Its low output impedance now isolates $Q_1$ from the shaper.}
-		\label{fig:q2-wave}
-	\end{figure}
+	\footnotetext[2]{T. L. Floyd, \textit{Electronic Devices}, conventional current version, 10th ed., Global Edition (Harlow, U.K.: Pearson, 2018), p.~294, Fig.~6-25.}
 
 	% ---------------------------------------------------------------------
 	\subsection{Diode shaper: triangle to sine}
+	\label{subsec:theory-shaper}
 	% ---------------------------------------------------------------------
 	A sine wave can be approximated by a piecewise-linear function. If the slope of the triangle is reduced in steps as the wave approaches its peaks, the pointed tip is rounded and the wave approaches a sinusoid. The quarter cycle is divided at $30^\circ$ and $60^\circ$; because a triangle is linear in angle while a sine is not, the three segments must rise by $0.500V_o$, $0.366V_o$ and $0.134V_o$, that is, in the relative slopes 1.000, 0.732 and 0.268.
 
-	The shaper is a series resistor $R_{SH}$ feeding node $X$, loaded by shunt branches made of a resistor $R_p$ in series with a diode returned to a dc tap. A branch turns on when the node voltage exceeds its tap by one diode drop, and each branch that turns on lowers the slope of the transfer characteristic:
+	The shaper is a series resistor $R_{SH}$ feeding node $X$, loaded by shunt branches made of a resistor $R_p$ in series with a diode returned to a dc tap. Fig.~\ref{fig:theory-shaper} shows this diode-resistor loading network, which is the multi-level clipper of Exp.~06 extended to two break points on each side. A branch turns on when the node voltage exceeds its tap by one diode drop, and each branch that turns on lowers the slope of the transfer characteristic:
 	\begin{equation}
 		m=\frac{R_p}{R_{SH}+R_p},
 		\label{eq:slope}
@@ -515,147 +311,31 @@
 		\frac{1}{R_{P2}}=\frac{1}{m_3R_{SH}/(1-m_3)}-\frac{1}{R_{P1}} .
 		\label{eq:rp}
 	\end{equation}
-	The taps are the break-point voltages reduced by one diode drop and mirrored above and below the centre level, which a resistor ladder generates from the same \SI{12}{\volt} rail. Because the branch diodes conduct only near the peaks, the shaper draws almost no current in the middle of the cycle, and the slopes, rather than the tap voltages alone, determine the shape of the output. Figure~\ref{fig:shaper} shows the shaper and its ladder and Fig.~\ref{fig:shaper-transfer} the resulting transfer characteristic and waveform.
+	The taps are the break-point voltages reduced by one diode drop and mirrored above and below the centre level, which a resistor ladder generates from the same \SI{12}{\volt} rail. Because the branch diodes conduct only near the peaks, the shaper draws almost no current in the middle of the cycle, and the slopes, rather than the tap voltages alone, determine the shape of the output.
 
 	\begin{figure}[H]
 		\centering
-		\resizebox{\textwidth}{!}{\begin{circuitikz}[font=\scriptsize,line width=0.7pt]
-				\shapckt
-				\begin{scope}[shift={(15.4,-0.2)}]
-					\ladckt
-				\end{scope}
-				\node[font=\scriptsize,align=center] at (15.4,-3.2) {bias ladder (each tap bypassed\\with $10\,\mu$F to ground)};
-		\end{circuitikz}}
-		\caption{Shaper (left) and its bias ladder (right). The yellow boxes are the same four tap voltages in both drawings: the ladder produces them and the branches use them. Upper branches conduct when $V_X$ rises above tap $+0.65$\,V; lower branches conduct when it falls below tap $-0.65$\,V.}
-		\label{fig:shaper}
+		\includegraphics[width=0.80\textwidth]{theory_shaper.png}
+		\caption{Diode-resistor loading network for the sine shaper, with the threshold equations of each segment\protect\footnotemark[1]. Each diode branch conducts when the node voltage passes its tap by one diode drop.}
+		\label{fig:theory-shaper}
 	\end{figure}
-
-	\begin{figure}[H]
-		\centering
-		\begin{tikzpicture}
-			\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.6cm},wf,width=0.43\textwidth,height=4.4cm]
-				\nextgroupplot[title={Shaper transfer characteristic},xlabel={input relative to 6\,V (V)},ylabel={$V_X$ rel.\ to 6\,V (V)},
-					domain=-3.4:3.4,samples=400,xmin=-3.4,xmax=3.4,ymin=-2.4,ymax=2.4,legend style={font=\tiny,at={(0.03,0.97)},anchor=north west}]
-				\addplot[gray,dashed] {0.9442*x};
-				\addplot[ctp4] {shp(x)};
-				\addplot[ctp5,dotted,domain=-3.056:3.056] {1.97*sin(90*x/3.056)};
-				\legend{no diodes,with shaper,ideal sine}
-				\nextgroupplot[title={TP3 $\rightarrow$ TP4 (one period)},domain=0:2,xmin=0,xmax=2,ymin=-4,ymax=4,
-					legend style={font=\tiny,at={(0.03,0.97)},anchor=north west},ylabel={V relative to 6\,V}]
-				\addplot[ctp3] {-12.47*\TRI{x}};
-				\addplot[ctp4] {shp(-12.47*\TRI{x})};
-				\addplot[black,dotted] {1.97*cos(360*x)};
-				\legend{TP3 triangle,TP4 shaped,ideal sine}
-			\end{groupplot}
-		\end{tikzpicture}
-		\caption{Left: the slope falls from 0.94 to 0.71 to 0.26 as the branches turn on, tracking the ideal sine. Right: the pointed triangle (orange) becomes the shaped wave (purple), which is close to the ideal sine (dotted).}
-		\label{fig:shaper-transfer}
-	\end{figure}
+	\footnotetext[1]{B. L. Theraja and A. K. Theraja, \textit{A Textbook of Electrical Technology}, vol.~IV: \textit{Electronic Devices and Circuits}, 25th rev.\ ed.\ (New Delhi, India: S. Chand \& Company, 2005), p.~2727, Fig.~73.53.}
 
 	% ---------------------------------------------------------------------
 	\subsection{Output stage and dc restoration}
 	% ---------------------------------------------------------------------
-	The output emitter follower delivers the shaped wave to the load. The coupling capacitor $C_{out}$ blocks the \SI{6}{\volt} dc level of the shaper, so the output is centred on zero and its amplitude is almost independent of the load. If the negative peak must instead be held at a defined level, a diode from the output to ground conducts on the negative half-cycle and clamps that peak at about $-V_D$. The clamp works because the discharge time constant of the output network is much larger than the period, so the capacitor cannot lose an appreciable part of its charge in one cycle:
+	The output emitter follower delivers the shaped wave to the load. The coupling capacitor $C_{out}$ blocks the \SI{6}{\volt} dc level of the shaper, so the output is centred on zero and its amplitude is almost independent of the load. If the negative peak must instead be held at a defined level, a diode from the output to ground conducts on the negative half-cycle and clamps that peak at about $-V_D$, which is the clamper of Exp.~07. The clamp works because the discharge time constant of the output network is much larger than the period, so the capacitor cannot lose an appreciable part of its charge in one cycle:
 	\begin{equation}
 		R_{Load}C_{out}\gg T .
 		\label{eq:clamp}
 	\end{equation}
-	The stage is shown in Fig.~\ref{fig:q3-theory} and its output in Fig.~\ref{fig:q3-wave} \cite{ref:boylestad}.
-
-	\begin{figure}[H]
-		\centering
-		\resizebox{0.9\textwidth}{!}{\begin{circuitikz}[font=\scriptsize,line width=0.7pt]
-				\qthreeckt
-				\node[font=\tiny,above] at ($(q3in)+(0.0,0.0)$) {from node $X$};
-		\end{circuitikz}}
-		\caption{$Q_3$ output stage. Its high input resistance ($37.7\,\mathrm{k}\Omega$) keeps the shaper slopes unchanged. The grey diode $D_7$ is the optional negative clamp.}
-		\label{fig:q3-theory}
-	\end{figure}
-
-	\begin{figure}[H]
-		\centering
-		\begin{tikzpicture}
-			\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.6cm},wf,width=0.43\textwidth,domain=0:2,xmin=0,xmax=2]
-				\nextgroupplot[title={TP5: final sine (AC coupled)},ymin=-3,ymax=3,ylabel={V}]
-				\addplot[ctp5] {0.99*shp(-12.47*\TRI{x})};
-				\nextgroupplot[title={Optional Exp.\,07 clamp output},ymin=-2.3,ymax=3.5,ylabel={V}]
-				\addplot[ctp5,dashed] {0.99*shp(-12.47*\TRI{x})};
-				\addplot[ctp5] {0.99*shp(-12.47*\TRI{x})+1.27};
-			\end{groupplot}
-		\end{tikzpicture}
-		\caption{Left: the output sine, $\pm1.97$\,V. Right: with the optional clamp $D_7$ the negative peaks are held at about $-0.7$\,V, so the whole sine rides on a dc level (dashed is unclamped, solid is clamped; the diode knee is not drawn to scale).}
-		\label{fig:q3-wave}
-	\end{figure}
-
-	\begin{landscape}
-		% ---------------------------------------------------------------------
-		\subsection{Complete signal chain and expected waveforms}
-		% ---------------------------------------------------------------------
-		Figure~\ref{fig:chain} joins the five signal stages. All $+12$\,V symbols are the same rail from the supply of Section~2.1 and every ground symbol is the common ground.
-
-		\begin{figure}[H]
-			\centering
-			\resizebox{0.97\linewidth}{!}{\begin{circuitikz}[font=\scriptsize,line width=0.7pt]
-					\begin{scope}[shift={(0,0)}]\integckt\end{scope}
-					\begin{scope}[shift={(5.2,0)}]\qoneckt\end{scope}
-					\draw (iout) -- (q1in);
-					\begin{scope}[shift={(13.0,0)}]\qtwockt\end{scope}
-					\draw (q1out) |- (q2in);
-					\begin{scope}[shift={(17.0,-1.0)}]\shapckt\end{scope}
-					\draw (q2out) -| (shin);
-					\begin{scope}[shift={(30.0,-1.0)}]\qthreeckt\end{scope}
-					\draw (shout) -- ++(0.5,0) |- (q3in);
-					\node[tap] at ($(shin)+(2.0,5.6)$) {taps from ladder (Fig.~\ref{fig:shaper})};
-					\tpmark[above right]{q2out}{TP3}
-			\end{circuitikz}}
-			\caption{Complete signal chain: square source, RC integrator, $Q_1$, $Q_2$, diode shaper, $Q_3$ and output. Test points TP1--TP5 are marked in red.}
-			\label{fig:chain}
-		\end{figure}
-	\end{landscape}
-
-	\begin{figure}[H]
-		\centering
-		\begin{tikzpicture}
-			\begin{groupplot}[group style={group size=1 by 5,vertical sep=0.55cm,xlabels at=edge bottom,xticklabels at=edge bottom},
-				wf,width=0.82\textwidth,height=3.0cm,domain=0:3,samples=900,xmin=0,xmax=3,
-				title style={font=\scriptsize\bfseries,yshift=-2pt,anchor=south west,at={(0.01,0.88)},fill=white,inner sep=1pt}]
-				\nextgroupplot[title={TP1: square source, $\pm5$ V},ymin=-7,ymax=7,ylabel={V},ytick={-5,0,5}]
-				\addplot[ctp1] {5*sign(sin(360*x))};
-				\nextgroupplot[title={TP2: triangle after RC integrator, 0.49 V$_{pp}$},ymin=-0.4,ymax=0.4,ylabel={V},ytick={-0.25,0,0.25}]
-				\addplot[ctp2] {\TRI{x}};
-				\nextgroupplot[title={TP3: after $Q_1$ and $Q_2$, 6.1 V$_{pp}$ on a 6 V level (inverted)},ymin=1,ymax=11,ylabel={V},ytick={3,6,9}]
-				\addplot[ctp3] {6-12.47*\TRI{x}};
-				\nextgroupplot[title={TP4: after diode shaper, about 4 V$_{pp}$ on a 6 V level},ymin=2,ymax=10,ylabel={V},ytick={4,6,8}]
-				\addplot[ctp4] {6+shp(-12.47*\TRI{x})};
-				\nextgroupplot[title={TP5: final output, 3.9 V$_{pp}$ (AC coupled)},ymin=-3,ymax=3,ylabel={V},ytick={-2,0,2},xlabel={$t$ (ms)}]
-				\addplot[ctp5] {0.99*shp(-12.47*\TRI{x})};
-			\end{groupplot}
-		\end{tikzpicture}
-		\caption{Expected waveform at every test point on the same time axis (three \SI{1}{\milli\second} periods). Read from top to bottom: square, triangle, amplified triangle, shaped wave, sine. The output is $180^\circ$ out of phase with the source because $Q_1$ inverts.}
-		\label{fig:tps}
-	\end{figure}
-
-	\begin{figure}[H]
-		\centering
-		\begin{tikzpicture}
-			\begin{axis}[width=0.78\textwidth,height=5.2cm,ybar,bar width=7pt,ymode=log,log origin=infty,ymin=0.03,ymax=30,
-				xtick={3,5,7,9},xlabel={harmonic number},ylabel={amplitude, \% of fundamental},grid=major,
-				grid style={line width=.2pt,draw=gray!40},tick label style={font=\scriptsize},label style={font=\scriptsize},
-				legend style={font=\scriptsize,at={(0.97,0.97)},anchor=north east},enlarge x limits=0.18,
-				nodes near coords,every node near coord/.append style={font=\tiny,/pgf/number format/.cd,fixed,precision=2}]
-				\addplot[fill=ctp3!70,nodes near coords,point meta=explicit] coordinates {(3,11.11) [11.11] (5,4.00) [4.00] (7,2.04) [2.04] (9,1.23) [1.23]};
-				\addplot[fill=ctp5!70,nodes near coords,point meta=explicit] coordinates {(3,1.23) [1.23] (5,0.15) [0.15] (7,0.07) [0.07] (9,0.24) [0.24]};
-				\legend{triangle (TP3, ideal $1/n^2$),shaped sine (TP5, model)}
-			\end{axis}
-		\end{tikzpicture}
-		\caption{Expected harmonic content before and after the shaper. The third harmonic falls from 11.1\,\% to 1.2\,\%. The model total harmonic distortion of the output is about 1.6\,\% for ideal diodes; real diodes have a soft knee, so the simulated value is expected to be slightly higher.}
-		\label{fig:harm-theory}
-	\end{figure}
+	The stage is the emitter follower of Fig.~\ref{fig:theory-follower} again, biased at about \SI{4.2}{\volt}, with the shaped wave coupled into its base \cite{ref:floyd}.
 
 	% =====================================================================
 	\section{Design}
+	\label{sec:design}
 	% =====================================================================
-	The design targets are listed in Table~\ref{tab:targets}. The stages were designed one at a time to meet them, and the values selected here are used in the calculations of Section~7.
+	The design targets are listed in Table~\ref{tab:targets}. The stages were designed one at a time to meet them, and the values selected here are used in the calculations of Section~\ref{sec:calc}.
 
 	\begin{table}[H]
 		\centering
@@ -682,6 +362,7 @@
 	\end{table}
 
 	\subsection{Power supply}
+	\label{subsec:design-psu}
 	The supply is designed for the full signal chain as its load, so $I_{L(\mathrm{max})}=\SI{20}{\milli\ampere}$, with a minimum Zener current of \SI{5}{\milli\ampere} to remain in regulation. From Eq.~\eqref{eq:vm} the peak secondary voltage of each half-winding is \SI{16.97}{\volt}, so $V_m-2V_D=\SI{16.27}{\volt}$ and the peak inverse voltage of each diode is $2V_m=\SI{33.9}{\volt}$, which is met by a 1N4007. Allowing a design ripple of about \SI{1}{\volt}, Eq.~\eqref{eq:vrpp} gives
 	\begin{equation}
 		C_1\ge\frac{I_L}{2fV_r}=\frac{35\times10^{-3}}{2(50)(1)}=\SI{350}{\micro\farad},
@@ -692,7 +373,7 @@
 		R_S\le\frac{15.53-12}{20+5\ \mathrm{mA}}=\SI{141}{\ohm},
 		\label{eq:rs-calc}
 	\end{equation}
-	so $R_S=\SI{120}{\ohm}$ at \SI{0.5}{\watt} is selected. A \SI{100}{\micro\farad} capacitor is placed across the rail, and $R_L=\SI{10}{\kilo\ohm}$ represents the load on the supply during the measurements.
+	so $R_S=\SI{120}{\ohm}$ at \SI{0.5}{\watt} is selected. A \SI{100}{\micro\farad} capacitor is placed across the rail, and the signal chain draws about \SI{12}{\milli\ampere} from it at the design point.
 
 	\subsection{Integrator}
 	To make $Q_1$ deliver about $\pm\SI{3}{\volt}$, the triangle at TP2 must be about $0.49\,\mathrm{V_{pp}}$. With $A=\SI{5}{\volt}$ and $T=\SI{1}{\milli\second}$, Eq.~\eqref{eq:int-vpp} requires $RC\approx5.2\,\mathrm{ms}$; the effective time constant is set by $R_{int}$ in parallel with the input resistance of $Q_1$, so $R_{int}=\SI{510}{\ohm}$ and $C_{int}=\SI{10}{\micro\farad}$ are selected, giving $R_{int}C_{int}=5.1\,\mathrm{ms}$ and $\tau=4.64\,\mathrm{ms}$, that is about $5T$.
@@ -704,7 +385,8 @@
 	The buffer is biased at about \SI{6}{\volt} dc, the mid-point of the rail, with $R_{B3}=\SI{16}{\kilo\ohm}$, $R_{B4}=\SI{22}{\kilo\ohm}$ and $R_{E3}=\SI{2}{\kilo\ohm}$. This level becomes the centre about which the shaper operates, and the low output impedance of the follower prevents the shaper from loading $Q_1$.
 
 	\subsection{Diode shaper and bias ladder}
-	With a target output of $V_o=\SI{2}{\volt}$ peak about the centre, the break points of Section~2.5 fall at \SI{1.00}{\volt} and \SI{1.73}{\volt} above the centre, and the taps are these values reduced by one diode drop, that is at \SI{0.35}{\volt} and \SI{1.08}{\volt}, mirrored below the centre. With $R_{SH}=\SI{2.2}{\kilo\ohm}$, Eq.~\eqref{eq:rp} gives $R_{P1}=\SI{6.0}{\kilo\ohm}$ and $R_{P2}=\SI{925}{\ohm}$, for which the standard values \SI{6.2}{\kilo\ohm} and \SI{910}{\ohm} are selected; the resulting taps are at $6.00\pm0.37\,\mathrm{V}$ and $6.00\pm1.10\,\mathrm{V}$, that is 5.63, 6.37, 4.90 and \SI{7.10}{\volt}. The ladder $R_{T1}$ to $R_{T5}$ has a total resistance of \SI{2.94}{\kilo\ohm} and draws \SI{4.08}{\milli\ampere} from the rail; each tap is bypassed to ground so that its impedance stays low at the signal frequency. The shaper is ac coupled by $C_{sh}=\SI{10}{\micro\farad}$, and node $X$ is tied to the \SI{6.00}{\volt} centre of the ladder through $R_{ref}=\SI{100}{\kilo\ohm}$, so the shaping does not depend on the exact dc level of $Q_2$. This coupling was added because the emitter of $Q_2$ settles slightly away from \SI{6}{\volt} with the transistor model used, and a mismatch between the shaper centre and the tap centre makes the shaping asymmetric.
+	\label{subsec:design-shaper}
+	With a target output of $V_o=\SI{2}{\volt}$ peak about the centre, the break points of Section~\ref{subsec:theory-shaper} fall at \SI{1.00}{\volt} and \SI{1.73}{\volt} above the centre, and the taps are these values reduced by one diode drop, that is at \SI{0.35}{\volt} and \SI{1.08}{\volt}, mirrored below the centre. With $R_{SH}=\SI{2.2}{\kilo\ohm}$, Eq.~\eqref{eq:rp} gives $R_{P1}=\SI{6.0}{\kilo\ohm}$ and $R_{P2}=\SI{925}{\ohm}$, for which the standard values \SI{6.2}{\kilo\ohm} and \SI{910}{\ohm} are selected; the resulting taps are at $6.00\pm0.37\,\mathrm{V}$ and $6.00\pm1.10\,\mathrm{V}$, that is 5.63, 6.37, 4.90 and \SI{7.10}{\volt}. The ladder $R_{T1}$ to $R_{T5}$ has a total resistance of \SI{2.94}{\kilo\ohm} and draws \SI{4.08}{\milli\ampere} from the rail; each tap is bypassed to ground so that its impedance stays low at the signal frequency. The shaper is ac coupled by $C_{sh}=\SI{10}{\micro\farad}$, and node $X$ is tied to the \SI{6.00}{\volt} centre of the ladder through $R_{ref}=\SI{100}{\kilo\ohm}$, so the shaping does not depend on the exact dc level of $Q_2$. This coupling was added because the emitter of $Q_2$ settles slightly away from \SI{6}{\volt} with the transistor model used, and a mismatch between the shaper centre and the tap centre makes the shaping asymmetric.
 
 	\subsection{Output stage ($Q_3$)}
 	The output follower is biased at about \SI{4.2}{\volt} with $R_{B5}=R_{B6}=\SI{100}{\kilo\ohm}$ and $R_{E4}=\SI{1.8}{\kilo\ohm}$. A \SI{10}{\micro\farad} capacitor couples the shaper into the stage and another couples the output to $R_{Load}=\SI{10}{\kilo\ohm}$, so that the output is centred on zero. The input resistance of the stage is about \SI{38}{\kilo\ohm}, which is high enough not to alter the shaper slopes. The optional clamp diode $D_7$ is left out of the main design and is added only when a defined negative peak is required.
@@ -825,45 +507,42 @@
 	% =====================================================================
 	\section{Working Procedure}
 	% =====================================================================
-	The generator was built and verified one stage at a time in LTspice, and the next stage was connected only after the previous one met its expected values. The procedure is as follows.
+	The generator was built and verified one stage at a time in LTspice \cite{ref:ltspice}, and the next stage was connected only after the previous one met its expected values. The procedure is as follows.
 
 	\begin{enumerate}[label=\arabic*., leftmargin=2.2em, itemsep=0.35em]
 		\item \textbf{Draw the schematic.} Create a new schematic and place the components listed in Table~\ref{tab:components}, entering the value of each from the same table. Connect the circuit reference node to ground and label the measurement nodes TP1 to TP5 so that they can be probed by name.
 		\item \textbf{Set the square-wave source.} Form the $\pm\SI{5}{\volt}$ source from a pulse source \texttt{PULSE(0 10 0 1n 1n .5m 1m)} in series with a \SI{-5}{\volt} dc source, so that TP1 swings between \SI{-5}{\volt} and \SI{+5}{\volt} at \SI{1}{\kilo\hertz}.
-		\item \textbf{Simulate the power supply.} Assemble the transformer, the two rectifier diodes, $C_1$, $R_S$, the Zener and $C_2$ as in Fig.~\ref{fig:psu-theory} and run a transient analysis with \texttt{.tran 0 800m 750m uic}. Confirm that the rail settles at \SI{12}{\volt} and record the rail voltage, the voltage across $C_1$ and the Zener current.
-		\item \textbf{Simulate the integrator.} Assemble the square source and the RC network of Fig.~\ref{fig:int-theory} and run \texttt{.tran 0 50m 45m uic}. Confirm that TP2 is a triangle of about $0.49\,\mathrm{V_{pp}}$.
-		\item \textbf{Simulate $Q_1$.} Add the common-emitter stage of Fig.~\ref{fig:q1-theory} with a \SI{12}{\volt} source as the supply. Read the base, emitter and collector voltages and the collector current in the steady state, and confirm the gain of about $-12.6$ before connecting the next stage.
-		\item \textbf{Simulate $Q_2$ and the shaper.} Add the emitter follower and its load, then the bias ladder and the shaper of Fig.~\ref{fig:shaper}. Check the ladder taps first and then the waveform at node $X$ (TP4), which should be a rounded sine.
+		\item \textbf{Simulate the power supply.} Assemble the transformer, the two rectifier diodes, $C_1$, $R_S$, the Zener and $C_2$ as in Figs.~\ref{fig:theory-rectifier} and \ref{fig:theory-zener} and run a transient analysis with \texttt{.tran 0 800m 750m uic}. Confirm that the rail settles at \SI{12}{\volt} and record the rail voltage, the voltage across $C_1$ and the Zener current.
+		\item \textbf{Simulate the integrator.} Assemble the square source and the RC network of Fig.~\ref{fig:theory-int-ckt} and run \texttt{.tran 0 50m 45m uic}. Confirm that TP2 is a triangle of about $0.49\,\mathrm{V_{pp}}$.
+		\item \textbf{Simulate $Q_1$.} Add the common-emitter stage of Fig.~\ref{fig:theory-ce} with a \SI{12}{\volt} source as the supply. Read the base, emitter and collector voltages and the collector current in the steady state, and confirm the gain of about $-12.6$ before connecting the next stage.
+		\item \textbf{Simulate $Q_2$ and the shaper.} Add the emitter follower and its load, then the bias ladder and the shaper of Fig.~\ref{fig:theory-shaper}. Check the ladder taps first and then the waveform at node $X$ (TP4), which should be a rounded sine.
 		\item \textbf{Simulate the output stage.} Add $Q_3$ with its coupling capacitors and the \SI{10}{\kilo\ohm} load. Check that TP5 is a sine wave of about $4\,\mathrm{V_{pp}}$ and that its harmonics are small; add the optional clamp diode only if a clamped output is required.
-		\item \textbf{Run the complete circuit.} Connect all stages as in Fig.~\ref{fig:chain} and run \texttt{.tran 0 500m 495m uic}. Because the coupling capacitors are \SI{10}{\micro\farad}, the waveform needs several hundred milliseconds to settle, so all readings are taken from the settled interval at the end of the run.
-		\item \textbf{Read the waveforms.} Display the nodes TP1 to TP5 together with the \texttt{Trace} menu, use the cursors to read the maximum, minimum and peak-to-peak value of each waveform over the last few periods, and read the dc levels as the average over a whole number of periods.
-		\item \textbf{Analyse the harmonics.} Perform an FFT of the output over an integer number of periods, with a fundamental of \SI{1}{\kilo\hertz}, and record the amplitude of the second to the ninth harmonic as a percentage of the fundamental. Repeat the analysis at TP2 and TP3 to compare the triangle with the ideal $1/n^2$ series.
-		\item \textbf{Export and tabulate.} Export the waveform data as text, plot the graphs for the report, and tabulate the measured values against the calculated values of Section~7, evaluating the percentage error with Eq.~\eqref{eq:perror}.
+		\item \textbf{Run the complete circuit.} Connect all stages as in Fig.~\ref{fig:wd-chain} and run \texttt{.tran 0 500m 490m uic}. The last \SI{10}{\milli\second} of the run is saved, which is one full period of the \SI{100}{\hertz} supply ripple and ten periods of the signal, so every reading comes from the settled state.
+		\item \textbf{Read the waveforms.} Display the nodes TP1 to TP5 together with the \texttt{Trace} menu, use the cursors to read the maximum, minimum and peak-to-peak value of each waveform, and read the dc levels as the average over a whole number of periods.
+		\item \textbf{Analyse the harmonics.} Perform an FFT of the triangle at TP3 and of the output at TP5 over an integer number of periods, with a fundamental of \SI{1}{\kilo\hertz}, and record the amplitude of the second to the ninth harmonic as a percentage of the fundamental. Compare the triangle with the ideal $1/n^2$ series of Eq.~\eqref{eq:tri-series}.
+		\item \textbf{Export and tabulate.} Export the waveform data as text, plot the graphs for the report, and tabulate the measured values against the calculated values of Section~\ref{sec:calc}, evaluating the percentage error with Eq.~\eqref{eq:perror}.
 	\end{enumerate}
 
 	% =====================================================================
 	\section{Working Diagram}
 	% =====================================================================
-	The two simulated circuits are shown in Figs.~\ref{fig:wd-psu} and \ref{fig:wd-chain}. Figure~\ref{fig:wd-psu} is the supply of Section~2.1 as entered in LTspice: the mains source drives the primary $L_1$, the coupled inductances $L_1$--$L_3$ form the centre-tapped transformer, $D_1$ and $D_2$ rectify, $C_1$ filters, and $R_S$, the Zener and $C_2$ regulate and smooth the rail. Figure~\ref{fig:wd-chain} is the complete generator, in which every stage of Section~2 is connected in cascade and supplied from the \SI{12.157}{\volt} rail measured on that supply. The test points TP1--TP5 and the terminals of the three transistors are labelled by name, so that they can be probed directly, and the four shaper taps are applied from ideal sources at the voltages that the bias ladder produces, the ladder itself having been simulated separately.
-
-	% TODO (figure/text): the supply schematic shows RS = 1.2 kOhm and a 100 kOhm test load,
-	% whereas Section 3.1 designs Rs = 120 Ohm for the 20 mA taken by the complete chain.
-	% Change the schematic value or reword Section 3.1 before submission.
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=\textwidth]{3.1.png}
-		\caption{LTspice schematic of the regulated dc supply}
-		\label{fig:wd-psu}
-	\end{figure}
+	The simulated circuit is shown in Fig.~\ref{fig:wd-chain}, with the supply section enlarged in Fig.~\ref{fig:wd-psu}. These are the LTspice schematics of the circuit that produced every waveform and every value of Section~\ref{sec:results}: the mains source $V_9$ drives the primary $L_1$, the coupled inductances $L_1$ to $L_3$ form the centre-tapped transformer, $D_5$ and $D_6$ rectify, $C_1$ filters, and $R_{S1}$, $D_{Z1}$ and $C_2$ regulate the rail node that supplies $Q_1$, $Q_2$ and $Q_3$. The four shaper taps are applied as ideal sources $V_3$ to $V_6$ at the voltages that the six-resistor bias ladder produces, which were verified in a separate simulation (Table~\ref{tab:taps}), and the ladder centre is held at \SI{6.00}{\volt} by $V_8$. The test points TP1 to TP5 and the terminals of the three transistors are labelled by name, so that they can be probed directly. The devices are the library models 1N4007, 1N4148, 2N2222 and BZX84C12L.
 
 	\begin{landscape}
 		\begin{figure}[H]
 			\centering
-			\includegraphics[width=0.98\linewidth]{4_schematic.pdf}
-			\caption{LTspice schematic of the complete analog signal generator}
+			\figph[13cm]{Insert the LTspice schematic of the complete analog signal generator here (export of the complete circuit, schematic file 4.asc).}
+			\caption{LTspice schematic of the complete multi-waveform analog signal generator}
 			\label{fig:wd-chain}
 		\end{figure}
 	\end{landscape}
+
+	\begin{figure}[H]
+		\centering
+		\figph[7.5cm]{Insert the enlarged LTspice schematic of the regulated dc supply here ($L_1$ to $L_3$, $D_5$, $D_6$, $C_1$, $R_{S1}$, $D_{Z1}$, $C_2$).}
+		\caption{LTspice schematic of the regulated dc supply}
+		\label{fig:wd-psu}
+	\end{figure}
 
 	\begin{table}[H]
 		\centering
@@ -878,19 +557,20 @@
 			\hline
 			TP2 & integrator node & triangle & $\approx$0.49\,V$_{pp}$ \\
 			\hline
-			TP3 & $Q_2$ emitter & amplified triangle & $\approx$6.1\,V$_{pp}$ about 6\,V (inverted) \\
+			TP3 & $Q_2$ emitter & amplified triangle & $\approx$6.1\,V$_{pp}$ about 6.2\,V (inverted) \\
 			\hline
-			TP4 & shaper node $X$ & shaped sine & $\approx$4\,V$_{pp}$ about 6\,V \\
+			TP4 & shaper node $X$ & shaped sine & $\approx$4\,V$_{pp}$ about 6.1\,V \\
 			\hline
-			TP5 & final output & sine & $\approx$3.8--4.0\,V$_{pp}$ \\
+			TP5 & final output & sine & $\approx$3.8\,V$_{pp}$ \\
 			\hline
 		\end{tabular}
 	\end{table}
 
 	% =====================================================================
 	\section{Calculation}
+	\label{sec:calc}
 	% =====================================================================
-	The given values are $f=\SI{1}{\kilo\hertz}$ ($T=\SI{1}{\milli\second}$), $V_{CC}=\SI{12}{\volt}$, $V_{BE}=V_D=\SI{0.7}{\volt}$, $V_T=\SI{25}{\milli\volt}$ and $\beta=100$, together with the component values of Section~3. The percentage error used throughout Section~8 is
+	The given values are $f=\SI{1}{\kilo\hertz}$ ($T=\SI{1}{\milli\second}$), $V_{CC}=\SI{12}{\volt}$, $V_{BE}=V_D=\SI{0.7}{\volt}$, $V_T=\SI{25}{\milli\volt}$ and $\beta=100$, together with the component values of Section~\ref{sec:design}. The percentage error used throughout Section~\ref{sec:results} is
 	\begin{equation}
 		\%\,\mathrm{Error}=\left|\frac{\text{Theoretical value}-\text{Simulated value}}{\text{Theoretical value}}\right|\times100 .
 		\label{eq:perror}
@@ -932,8 +612,8 @@
 	\subsection{Integrator}
 	With $R_{int}=\SI{510}{\ohm}$ and $R_{\mathrm{in}}=Z_{in1}=\SI{5.2}{\kilo\ohm}$,
 	\begin{align}
-		V_{th}&=5\frac{5200}{510+5200}=4.55\,\mathrm{V},\qquad R_{th}=510\parallel5200=464\,\Omega,\notag\\
-		\tau&=R_{th}C_{int}=4.64\,\mathrm{ms},
+		V_{th}&{}=5\frac{5200}{510+5200}=4.55\,\mathrm{V},\qquad R_{th}=510\parallel5200=464\,\Omega,\notag\\
+		\tau&{}=R_{th}C_{int}=4.64\,\mathrm{ms},
 		\label{eq:calc-int}
 	\end{align}
 	and Eq.~\eqref{eq:int-vpp} gives
@@ -976,16 +656,16 @@
 		A_{v1}=-\frac{2.7\parallel8.7}{0.1631}=-\frac{2.06\times10^{3}}{163.1}=-12.6 .
 		\label{eq:calc-av1}
 	\end{equation}
-	The stage therefore converts the $0.49\,\mathrm{V_{pp}}$ triangle into $6.2\,\mathrm{V_{pp}}$, that is $\pm3.1\,\mathrm{V}$, and the available swing before clipping is $I_Cr_{ac}=1.88(2.06)=\pm3.9\,\mathrm{V}$, so the stage has adequate headroom. The coupling capacitors give cut-off frequencies of about \SI{3}{\hertz} ($C_4$), \SI{1.4}{\hertz} ($C_5$) and \SI{10}{\hertz} ($C_E$), all far below \SI{1}{\kilo\hertz}.
+	The stage therefore converts the $0.49\,\mathrm{V_{pp}}$ triangle into $6.17\,\mathrm{V_{pp}}$ at its collector, that is $\pm3.1\,\mathrm{V}$, and the available swing before clipping is $I_Cr_{ac}=1.88(2.06)=\pm3.9\,\mathrm{V}$, so the stage has adequate headroom. The coupling capacitors give cut-off frequencies of about \SI{3}{\hertz} ($C_4$), \SI{1.4}{\hertz} ($C_5$) and \SI{10}{\hertz} ($C_E$), all far below \SI{1}{\kilo\hertz}.
 
 	\subsection{Emitter follower ($Q_2$)}
 	From Eq.~\eqref{eq:vth} and Eq.~\eqref{eq:ie},
 	\begin{align}
-		V_{TH}&=12\frac{22}{38}=6.95\,\mathrm{V},\qquad R_{TH}=16\parallel22=9.26\,\mathrm{k}\Omega,\notag\\
-		I_E&=\frac{6.95-0.7}{2000+9260/101}=2.99\,\mathrm{mA},
+		V_{TH}&{}=12\frac{22}{38}=6.95\,\mathrm{V},\qquad R_{TH}=16\parallel22=9.26\,\mathrm{k}\Omega,\notag\\
+		I_E&{}=\frac{6.95-0.7}{2000+9260/101}=2.99\,\mathrm{mA},
 		\label{eq:calc-q2}
 	\end{align}
-	so $V_E=5.97\approx\SI{6}{\volt}$. With $r_e=8.4\,\Omega$ and $r_{ac}=2\,\mathrm{k}\Omega$, Eq.~\eqref{eq:av-f} gives $A_v\approx0.99$, the input resistance from Eq.~\eqref{eq:zin} is $Z_{in2}=9.26\parallel151=8.7\,\mathrm{k}\Omega$, and from Eq.~\eqref{eq:zout}
+	so $V_E=5.98\approx\SI{6}{\volt}$. With $r_e=8.4\,\Omega$ and $r_{ac}=2\,\mathrm{k}\Omega$, Eq.~\eqref{eq:av-f} gives $A_v\approx0.99$, so the follower delivers $0.99(6.17)=6.11\,\mathrm{V_{pp}}$ to TP3. The input resistance from Eq.~\eqref{eq:zin} is $Z_{in2}=9.26\parallel151=8.7\,\mathrm{k}\Omega$, and from Eq.~\eqref{eq:zout}
 	\begin{equation}
 		Z_{out}\approx8.4+\frac{2.09\times10^{3}}{100}=29\,\Omega\ll R_{SH}=2.2\,\mathrm{k}\Omega,
 		\label{eq:calc-zout2}
@@ -993,13 +673,13 @@
 	so the shaper does not load the amplifier.
 
 	\subsection{Diode shaper}
-	With the segment slopes of Section~2.5 and $V_o=\SI{2}{\volt}$, the break points are at \SI{1.00}{\volt} and \SI{1.73}{\volt} above the centre. Since a branch turns on when $V_X$ exceeds its tap by one diode drop, the taps are \SI{0.35}{\volt} and \SI{1.08}{\volt} above the centre, mirrored below it. With $R_{SH}=\SI{2.2}{\kilo\ohm}$, Eq.~\eqref{eq:rp} gives
+	With the segment slopes of Section~\ref{subsec:theory-shaper} and $V_o=\SI{2}{\volt}$, the break points are at \SI{1.00}{\volt} and \SI{1.73}{\volt} above the centre. Since a branch turns on when $V_X$ exceeds its tap by one diode drop, the taps are \SI{0.35}{\volt} and \SI{1.08}{\volt} above the centre, mirrored below it. With $R_{SH}=\SI{2.2}{\kilo\ohm}$, Eq.~\eqref{eq:rp} gives
 	\begin{align}
-		R_{P1}&=\frac{0.732}{0.268}(2.2\times10^{3})=6.0\times10^{3}\approx6.2\,\mathrm{k}\Omega,\notag\\
-		\frac{1}{R_{P2}}&=\frac{1}{0.366(2.2\times10^{3})}-\frac{1}{6.2\times10^{3}},
+		R_{P1}&{}=\frac{0.732}{0.268}(2.2\times10^{3})=6.0\times10^{3}\approx6.2\,\mathrm{k}\Omega,\notag\\
+		\frac{1}{R_{P2}}&{}=\frac{1}{0.366(2.2\times10^{3})}-\frac{1}{6.2\times10^{3}},
 		\label{eq:calc-rp}
 	\end{align}
-	so $R_{P2}\approx925\,\Omega$, for which \SI{910}{\ohm} is used. The ladder $1.2\,\mathrm{k}+180+91+91+180\,\Omega+1.2\,\mathrm{k}=2.94\,\mathrm{k}\Omega$ carries $I=12/2.94\,\mathrm{k}=\SI{4.08}{\milli\ampere}$ and provides the taps 4.90, 5.63, 6.37 and \SI{7.10}{\volt}, with an explicit centre node at \SI{6.00}{\volt} obtained by splitting the middle resistor of the ladder in two. Including the loading of $Q_3$ ($Z_{in3}=37.7\,\mathrm{k}\Omega$) and the output resistance of $Q_2$, the slopes and the break points become those of Table~\ref{tab:slopes}, and the node $X$ peaks at $\pm1.99\,\mathrm{V}$, that is about $4\,\mathrm{V_{pp}}$, for a $\pm3.06\,\mathrm{V}$ triangle at TP3.
+	so $R_{P2}\approx925\,\Omega$, for which \SI{910}{\ohm} is used. The ladder $1.2\,\mathrm{k}+180+91+91+180\,\Omega+1.2\,\mathrm{k}=2.94\,\mathrm{k}\Omega$ carries $I=12/2.94\,\mathrm{k}=\SI{4.08}{\milli\ampere}$ and provides the taps 4.90, 5.63, 6.37 and \SI{7.10}{\volt}, with an explicit centre node at \SI{6.00}{\volt} obtained by splitting the middle resistor of the ladder in two. Including the loading of $Q_3$ ($Z_{in3}=37.7\,\mathrm{k}\Omega$) and the output resistance of $Q_2$, the slopes and the break points become those of Table~\ref{tab:slopes}, and the node $X$ peaks at $\pm1.99\,\mathrm{V}$ for a $\pm3.06\,\mathrm{V}$ triangle at TP3. Driven by the symmetric design triangle, this characteristic leaves third to ninth harmonics of 1.06, 0.05, 0.03 and 0.21\,\%, a residual distortion of 1.08\,\%.
 
 	\begin{table}[H]
 		\centering
@@ -1022,116 +702,128 @@
 	\subsection{Output stage ($Q_3$)}
 	The bias divider presents $V_{TH}=\SI{6}{\volt}$ through $R_{TH}=\SI{50}{\kilo\ohm}$, so
 	\begin{align}
-		I_E&=\frac{6.0-0.7}{1800+50000/101}=2.31\,\mathrm{mA},\qquad V_E=4.16\,\mathrm{V},\notag\\
-		V_{CE}&=12-4.16-2.31(1.8)=7.84\,\mathrm{V}.
+		I_E&{}=\frac{6.0-0.7}{1800+50000/101}=2.31\,\mathrm{mA},\qquad V_E=4.16\,\mathrm{V},\notag\\
+		V_{CE}&{}=12-4.16-2.31(1.8)=7.84\,\mathrm{V}.
 		\label{eq:calc-q3}
 	\end{align}
-	With $r_e=10.8\,\Omega$ and $r_{ac}=1.8\parallel10=1.525\,\mathrm{k}\Omega$, the input resistance is $Z_{in3}=50\parallel\beta(r_e+r_{ac})=50\parallel153.6=37.7\,\mathrm{k}\Omega$, the gain is $A_v\approx0.99$ and the output resistance is about \SI{31}{\ohm}. The output is therefore $0.99(1.99)\approx\SI{1.97}{\volt}$ peak, that is $3.9\,\mathrm{V_{pp}}$, and the output coupling capacitor gives a cut-off frequency of $1/(2\pi\cdot10\,\mathrm{k}\cdot10\,\mu)=\SI{1.6}{\hertz}$. For the optional clamp, $R_{Load}C_{out}=\SI{100}{\milli\second}\gg T$, so Eq.~\eqref{eq:clamp} is satisfied and the diode holds the negative peak at about \SI{-0.7}{\volt}, the sine then running from $-0.7$ to $+3.2\,\mathrm{V}$.
+	With $r_e=10.8\,\Omega$ and $r_{ac}=1.8\parallel10=1.525\,\mathrm{k}\Omega$, the input resistance is $Z_{in3}=50\parallel\beta(r_e+r_{ac})=50\parallel153.6=37.7\,\mathrm{k}\Omega$, the gain is $A_v\approx0.99$ and the output resistance is about \SI{31}{\ohm}. The output is therefore $2(0.99)(1.993)=3.95\,\mathrm{V_{pp}}$, and the output coupling capacitor gives a cut-off frequency of $1/(2\pi\cdot10\,\mathrm{k}\cdot10\,\mu)=\SI{1.6}{\hertz}$. For the optional clamp, $R_{Load}C_{out}=\SI{100}{\milli\second}\gg T$, so Eq.~\eqref{eq:clamp} is satisfied and the diode holds the negative peak at about \SI{-0.7}{\volt}, the sine then running from $-0.7$ to $+3.2\,\mathrm{V}$.
 
 	% =====================================================================
 	\section{Result Analysis}
+	\label{sec:results}
 	% =====================================================================
 	\subsection{Simulated waveforms}
-	The waveforms obtained from the simulation of the complete circuit are shown in Figs.~\ref{fig:ra-psu}--\ref{fig:ra-fft}. All readings were taken from the settled part of the run, and the coupling capacitors require several hundred milliseconds to settle, so the first cycles of the transient are not representative.
+	All values in this section are read from the saved last \SI{10}{\milli\second} of the run, that is from the steady state, and every average is taken over a whole number of periods.
 
 	\begin{figure}[t]
 		\centering
 		\includegraphics[width=\textwidth]{supply_waveforms.png}
-		\caption{Simulated waveforms of the regulated dc supply over two mains cycles (\SI{20}{\milli\second}): (a) voltage across $C_1$ and (b) the regulated \SI{12}{\volt} rail. The rail ripple is drawn to a 2\,mV full scale.}
+		\caption{Simulated waveforms of the regulated dc supply over one period of the \SI{100}{\hertz} ripple: (a) voltage across $C_1$, (b) the regulated rail and (c) the series-resistor and Zener currents, with the values used in Table~\ref{tab:compare} marked.}
 		\label{fig:ra-psu}
 	\end{figure}
 
-	With the \SI{100}{\kilo\ohm} load used for the supply test, the voltage across $C_1$ settles at \SI{16.284}{\volt} with \SI{67}{\milli\volt} peak-to-peak ripple, and the regulated rail settles at \SI{12.157}{\volt} with a ripple of \SI{0.68}{\milli\volt} peak-to-peak, the Zener current being \SI{3.32}{\milli\ampere}. The ripple across $C_1$ is much smaller than the \SI{0.745}{\volt} of the design calculation because the calculation assumes the \SI{35}{\milli\ampere} drawn by the complete signal chain, whereas the \SI{100}{\kilo\ohm} test resistor draws only \SI{0.12}{\milli\ampere} and $R_S$ draws about \SI{3.4}{\milli\ampere}; the Zener holds the rail to within \SI{0.16}{\volt} of its nominal value even at this light load.
+	Fig.~\ref{fig:ra-psu} shows the supply under the load of the complete generator. The voltage across $C_1$ averages \SI{16.013}{\volt} with \SI{0.564}{\volt} peak-to-peak ripple, and the rail averages \SI{12.407}{\volt} with \SI{28.5}{\milli\volt} peak-to-peak ripple. The series resistor carries \SI{30.0}{\milli\ampere} on average, of which the Zener takes \SI{21.4}{\milli\ampere} and the signal stages \SI{8.5}{\milli\ampere}, so the Zener works far above its \SI{5}{\milli\ampere} minimum and dissipates \SI{265}{\milli\watt}, below the \SI{1}{\watt} rating of the selected part. The rail sits \SI{0.4}{\volt} above the nominal \SI{12}{\volt} because the BZX84C12L model operates at \SI{21.4}{\milli\ampere}, more than four times its \SI{5}{\milli\ampere} test current, and the same slope resistance attenuates the \SI{0.564}{\volt} ripple of $C_1$ to \SI{28.5}{\milli\volt} at the rail. The ripple across $C_1$ is below the \SI{0.745}{\volt} of Eq.~\eqref{eq:calc-supply} because the discharge current through $R_S$ averages \SI{30.0}{\milli\ampere} rather than the \SI{35}{\milli\ampere} assumed, and because the capacitor is recharged during the conduction interval of the diodes.
 
 	\begin{figure}[t]
 		\centering
 		\includegraphics[width=\textwidth]{test_point_waveforms.png}
-		\caption{Simulated waveforms at the five test points of the complete generator (three \SI{1}{\milli\second} periods): square, triangle, amplified triangle, shaped wave and output sine.}
+		\caption{Simulated waveforms at the five test points of the complete generator over four \SI{1}{\kilo\hertz} periods: square, triangle, amplified triangle, shaped wave and output sine, with the peak-to-peak values used in Table~\ref{tab:compare} marked.}
 		\label{fig:ra-tp}
 	\end{figure}
 
-	Down the signal chain the waveforms have the expected shapes. TP1 is a square wave of $10.000\,\mathrm{V_{pp}}$, TP2 a triangle of $0.4897\,\mathrm{V_{pp}}$ whose small residual curvature is the non-linearity predicted by Eq.~\eqref{eq:int-nl} and evaluated in Eq.~\eqref{eq:calc-intnl}, and TP3 the same triangle inverted and amplified to $6.057\,\mathrm{V_{pp}}$ about a dc level of \SI{6.105}{\volt}. TP4 is the shaped wave of $3.783\,\mathrm{V_{pp}}$ about \SI{6.026}{\volt}, and TP5 is a sine wave of $3.757\,\mathrm{V_{pp}}$ centred on zero, its mean of \SI{-0.029}{\volt} being the only offset left by the output coupling capacitor.
+	Down the signal chain the waveforms have the expected shapes (Fig.~\ref{fig:ra-tp}). TP1 is a square wave of $10.000\,\mathrm{V_{pp}}$, TP2 a triangle of $0.4898\,\mathrm{V_{pp}}$ whose small residual curvature is the non-linearity predicted by Eq.~\eqref{eq:int-nl}, and TP3 the same triangle inverted and amplified to $6.084\,\mathrm{V_{pp}}$ about a dc level of \SI{6.246}{\volt}. TP4 is the shaped wave of $3.792\,\mathrm{V_{pp}}$ about \SI{6.075}{\volt}, and TP5 is a sine wave of $3.764\,\mathrm{V_{pp}}$ centred on zero, its mean of \SI{0.069}{\volt} being the only offset left by the output coupling capacitor. The shaped wave is smaller than the design value because the 1N4148 branches turn on slightly later than the \SI{0.65}{\volt} threshold assumed, so node $X$ reaches $\pm1.90\,\mathrm{V}$ rather than $\pm1.99\,\mathrm{V}$.
 
 	\subsection{Calculated and simulated values}
-	The quantities measured from the simulated waveforms are compared with the calculated values of Section~7 in Table~\ref{tab:compare}. Table~\ref{tab:taps} compares the five tap voltages produced by the bias ladder, which was simulated separately, with their design values.
+	The quantities measured from the simulated waveforms are compared with the calculated values of Section~\ref{sec:calc} in Table~\ref{tab:compare}, and the five tap voltages of the separately simulated bias ladder are compared in Table~\ref{tab:taps}.
 
-	\begin{longtable}{|l|c|c|c|}
+	\begingroup
+	\footnotesize
+	\renewcommand{\arraystretch}{1.7}
+	\setlength{\extrarowheight}{4pt}
+	\setlength{\tabcolsep}{8pt}
+	\begin{longtable}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{5.8cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{1.7cm}|}
 		\caption{Calculated and simulated values of the complete circuit}
 		\label{tab:compare}\\
 		\hline
-		\rowcolor{black!12}\textbf{Quantity} & \textbf{Calculated} & \textbf{Simulated} & \textbf{\% Error} \\
+		\rowcolor{black!12}\textbf{Quantity} & \textbf{Theoretical Value} & \textbf{Simulated} & \textbf{\% Error} \\
 		\hline
 		\endfirsthead
 		\hline
-		\rowcolor{black!12}\textbf{Quantity} & \textbf{Calculated} & \textbf{Simulated} & \textbf{\% Error} \\
+		\rowcolor{black!12}\textbf{Quantity} & \textbf{Theoretical Value} & \textbf{Simulated} & \textbf{\% Error} \\
 		\hline
 		\endhead
 		\hline
 		\endlastfoot
-		Supply rail feeding the chain & \SI{12.00}{\volt} & \SI{12.157}{\volt} & 1.31 \\
+		Supply rail, $V_{\mathrm{rail}}$ & $\begin{aligned}V_{\mathrm{rail}}&{}=V_Z\\&{}=12.00\ \mathrm{V}\end{aligned}$ & \SI{12.407}{\volt} & 3.39 \\
 		\hline
-		Square wave at TP1, $V_{pp}$ & \SI{10.00}{\volt} & \SI{10.000}{\volt} & 0.00 \\
+		Filter output, $V_{C1}$ & $\begin{aligned}V_{C1}&{}=V_m-2V_D-\frac{V_r}{2}\\&{}=16.27-0.37=15.90\ \mathrm{V}\end{aligned}$ & \SI{16.013}{\volt} & 0.71 \\
 		\hline
-		Triangle at TP2, $V_{pp}$ & \SI{0.490}{\volt} & \SI{0.4897}{\volt} & 0.06 \\
+		Square wave at TP1, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=2A\\&{}=2(5.00)=10.00\ \mathrm{V}\end{aligned}$ & \SI{10.000}{\volt} & 0.00 \\
 		\hline
-		Amplified triangle at TP3, $V_{pp}$ & \SI{6.10}{\volt} & \SI{6.057}{\volt} & 0.70 \\
+		Triangle at TP2, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=\frac{V_{th}T}{2\tau}\\&{}=\frac{4.55(1)}{2(4.64)}=0.490\ \mathrm{V}\end{aligned}$ & \SI{0.4898}{\volt} & 0.04 \\
 		\hline
-		Shaped wave at TP4, $V_{pp}$ & \SI{3.99}{\volt} & \SI{3.783}{\volt} & 5.19 \\
+		Amplified triangle at TP3, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=0.99A_{v1}V_{pp2}\\&{}=0.99(12.6)(0.490)=6.11\ \mathrm{V}\end{aligned}$ & \SI{6.084}{\volt} & 0.43 \\
 		\hline
-		Output at TP5, $V_{pp}$ & \SI{3.90}{\volt} & \SI{3.757}{\volt} & 3.67 \\
+		Shaped wave at TP4, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=2V_{X,\mathrm{peak}}\\&{}=2(1.993)=3.99\ \mathrm{V}\end{aligned}$ & \SI{3.792}{\volt} & 4.96 \\
 		\hline
-		$Q_1$ base voltage $V_{B1}$ & \SI{1.80}{\volt} & \SI{1.891}{\volt} & 5.06 \\
+		Output at TP5, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=2A_{v3}V_{X,\mathrm{peak}}\\&{}=2(0.99)(1.993)=3.95\ \mathrm{V}\end{aligned}$ & \SI{3.764}{\volt} & 4.71 \\
 		\hline
-		$Q_1$ emitter voltage $V_{E1}$ & \SI{1.10}{\volt} & \SI{1.222}{\volt} & 11.09 \\
+		$Q_1$ base voltage $V_{B1}$ & $\begin{aligned}V_{B1}&{}=V_{TH}-I_BR_{TH}\\&{}=1.95-0.15=1.80\ \mathrm{V}\end{aligned}$ & \SI{1.929}{\volt} & 7.17 \\
 		\hline
-		$Q_1$ collector voltage $V_{C1}$ & \SI{6.92}{\volt} & \SI{6.504}{\volt} & 6.01 \\
+		$Q_1$ emitter voltage $V_{E1}$ & $\begin{aligned}V_{E1}&{}=V_{B1}-V_{BE}\\&{}=1.80-0.70=1.10\ \mathrm{V}\end{aligned}$ & \SI{1.256}{\volt} & 14.18 \\
 		\hline
-		$Q_1$ collector current $I_{C1}$ & \SI{1.88}{\milli\ampere} & \SI{2.106}{\milli\ampere} & 12.02 \\
+		$Q_1$ collector voltage $V_{C1}$ & $\begin{aligned}V_{C1}&{}=V_{CC}-I_CR_{C1}\\&{}=12.00-1.88(2.7)=6.92\ \mathrm{V}\end{aligned}$ & \SI{6.604}{\volt} & 4.57 \\
 		\hline
-		$Q_2$ emitter voltage $V_{E2}$ & \SI{5.97}{\volt} & \SI{6.105}{\volt} & 2.26 \\
+		$Q_1$ collector current $I_{C1}$ & $\begin{aligned}I_{C1}&{}=\alpha I_E\\&{}=0.99(1.90)=1.88\ \mathrm{mA}\end{aligned}$ & \SI{2.16}{\milli\ampere} & 14.9 \\
 		\hline
-		$Q_2$ emitter current $I_{E2}$ & \SI{2.99}{\milli\ampere} & \SI{3.060}{\milli\ampere} & 2.34 \\
+		$Q_2$ emitter voltage $V_{E2}$ & $\begin{aligned}V_{E2}&{}=I_ER_{E3}\\&{}=2.99(2)=5.98\ \mathrm{V}\end{aligned}$ & \SI{6.246}{\volt} & 4.45 \\
 		\hline
-		$Q_3$ emitter voltage $V_{E3}$ & \SI{4.16}{\volt} & \SI{4.965}{\volt} & 19.35 \\
+		$Q_2$ emitter current $I_{E2}$ & $\begin{aligned}I_{E2}&{}=\frac{V_{TH}-V_{BE}}{R_{E3}+R_{TH}/(\beta+1)}\\&{}=\frac{6.25}{2000+91.7}=2.99\ \mathrm{mA}\end{aligned}$ & \SI{3.13}{\milli\ampere} & 4.68 \\
 		\hline
-		$Q_3$ emitter current $I_{E3}$ & \SI{2.31}{\milli\ampere} & \SI{2.755}{\milli\ampere} & 19.26 \\
+		$Q_3$ emitter voltage $V_{E3}$ & $\begin{aligned}V_{E3}&{}=I_ER_{E4}\\&{}=2.31(1.8)=4.16\ \mathrm{V}\end{aligned}$ & \SI{4.731}{\volt} & 13.73 \\
 		\hline
-		Supply current of the generator & \SI{11.9}{\milli\ampere} & \SI{12.58}{\milli\ampere} & 5.71 \\
+		$Q_3$ emitter current $I_{E3}$ & $\begin{aligned}I_{E3}&{}=\frac{6.00-0.70}{1800+50\,000/101}\\&{}=\frac{5.30}{2295}=2.31\ \mathrm{mA}\end{aligned}$ & \SI{2.64}{\milli\ampere} & 14.29 \\
 		\hline
-		Distortion of the triangle at TP3 (2nd to 9th) & 12.05\,\% & 11.69\,\% & 2.99 \\
+		Rail current of the chain & $\begin{aligned}I_{CC}&{}=2.1+3.3+2.4\\&{}=7.8\ \mathrm{mA}\end{aligned}$ & \SI{8.53}{\milli\ampere} & 9.36 \\
 		\hline
-		Distortion of the output at TP5 (2nd to 9th) & 1.60\,\% & 2.57\,\% & 60.6 \\
+		Distortion of the triangle at TP3, 2nd to 9th & $\begin{aligned}\mathrm{THD}&{}=\sqrt{h_3^2+h_5^2+h_7^2+h_9^2}\\&{}=\sqrt{11.11^2+4.00^2+2.04^2+1.23^2}\\&{}=12.05\,\%\end{aligned}$ & 11.68\,\% & 3.07 \\
+		\hline
+		Distortion of the output at TP5, 3rd to 9th & $\begin{aligned}\mathrm{THD}&{}=\sqrt{h_3^2+h_5^2+h_7^2+h_9^2}\\&{}=\sqrt{1.06^2+0.05^2+0.03^2+0.21^2}\\&{}=1.08\,\%\end{aligned}$ & 1.39\,\% & 28.7 \\
 		\hline
 	\end{longtable}
+	\endgroup
 
 	\begin{table}[H]
-		\centering
-		\caption{Calculated and simulated tap voltages of the bias ladder}
-		\label{tab:taps}
-		\renewcommand{\arraystretch}{1.25}
-		\begin{tabular}{|l|c|c|c|}
-			\hline
-			\rowcolor{black!12}\textbf{Tap} & \textbf{Calculated} & \textbf{Simulated} & \textbf{\% Error} \\
-			\hline
-			Upper tap, $R_{T1}$--$R_{T2}$ & \SI{7.10}{\volt} & \SI{7.105}{\volt} & 0.08 \\
-			\hline
-			Second tap, $R_{T2}$--$R_{T3a}$ & \SI{6.37}{\volt} & \SI{6.371}{\volt} & 0.02 \\
-			\hline
-			Centre, $R_{T3a}$--$R_{T3b}$ & \SI{6.00}{\volt} & \SI{6.000}{\volt} & 0.00 \\
-			\hline
-			Fourth tap, $R_{T3b}$--$R_{T4}$ & \SI{5.63}{\volt} & \SI{5.629}{\volt} & 0.02 \\
-			\hline
-			Lower tap, $R_{T4}$--$R_{T5}$ & \SI{4.90}{\volt} & \SI{4.895}{\volt} & 0.11 \\
-			\hline
-			Ladder current & \SI{4.08}{\milli\ampere} & \SI{4.079}{\milli\ampere} & 0.02 \\
-			\hline
-		\end{tabular}
-	\end{table}
+	\centering
+	\caption{Calculated and simulated tap voltages of the bias ladder}
+	\label{tab:taps}
+	{\footnotesize
+	\renewcommand{\arraystretch}{1.7}
+	\setlength{\extrarowheight}{4pt}
+	\setlength{\tabcolsep}{5pt}
+	\begin{tabular}{|p{3.8cm}|p{5.6cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{1.5cm}|}
+		\hline
+		\rowcolor{black!12}\textbf{Tap} & \textbf{Theoretical Value} & \textbf{Simulated} & \textbf{\% Error} \\
+		\hline
+		Upper tap, $R_{T1}$--$R_{T2}$ & $\begin{aligned}V&{}=12(R_{T2}+\dots+R_{T5})/\Sigma R\\&{}=12(1.742)/2.942=7.105\ \mathrm{V}\end{aligned}$ & \SI{7.105}{\volt} & 0.00 \\
+		\hline
+		Second tap, $R_{T2}$--$R_{T3a}$ & $\begin{aligned}V&{}=12(1.562)/2.942\\&{}=6.371\ \mathrm{V}\end{aligned}$ & \SI{6.371}{\volt} & 0.00 \\
+		\hline
+		Centre, $R_{T3a}$--$R_{T3b}$ & $\begin{aligned}V&{}=12(1.471)/2.942\\&{}=6.000\ \mathrm{V}\end{aligned}$ & \SI{6.000}{\volt} & 0.00 \\
+		\hline
+		Fourth tap, $R_{T3b}$--$R_{T4}$ & $\begin{aligned}V&{}=12(1.380)/2.942\\&{}=5.629\ \mathrm{V}\end{aligned}$ & \SI{5.629}{\volt} & 0.00 \\
+		\hline
+		Lower tap, $R_{T4}$--$R_{T5}$ & $\begin{aligned}V&{}=12(1.200)/2.942\\&{}=4.895\ \mathrm{V}\end{aligned}$ & \SI{4.895}{\volt} & 0.00 \\
+		\hline
+		Ladder current & $\begin{aligned}I&{}=V_{CC}/\Sigma R\\&{}=12/2.942=4.079\ \mathrm{mA}\end{aligned}$ & \SI{4.079}{\milli\ampere} & 0.00 \\
+		\hline
+	\end{tabular}}
+\end{table}
 
-	The signal amplitudes agree closely with the design: the triangle is within 0.1\,\%, the amplified triangle within 0.7\,\% and the shaped wave and output within about 5\,\% of their calculated values, and the distortion of the triangle is within 3\,\% of the ideal $1/n^2$ series. The largest errors are in the dc quantities of the transistor stages, reaching 19\,\% in the emitter voltage and current of $Q_3$. They share one cause. The 2N2222 model has a current gain of about 205 at these operating currents (the measured base currents are 10 to 15\,$\mu$A for collector currents of 2 to 3\,mA), twice the $\beta=100$ assumed in Section~7, so the bias dividers are loaded less than the hand calculation assumes. For $Q_3$ the divider term $R_{TH}/(\beta+1)$ falls from \SI{495}{\ohm} to \SI{237}{\ohm}, which raises $I_E$ from \SI{2.31}{\milli\ampere} to about \SI{2.65}{\milli\ampere} and $V_E$ to about \SI{4.8}{\volt}, close to the measured \SI{2.755}{\milli\ampere} and \SI{4.965}{\volt}. The base of $Q_1$ is raised in the same way, and its emitter follows the model's base-emitter voltage of \SI{0.67}{\volt} rather than the assumed \SI{0.70}{\volt}.
+	The signal amplitudes agree closely with the design: the triangle is within 0.04\,\%, the amplified triangle within 0.4\,\% and the shaped wave and output within about 5\,\% of their calculated values, and the distortion of the triangle is within 3\,\% of the ideal $1/n^2$ series. The five taps of the ladder reproduce the divider to three decimal places. The largest errors are in the dc quantities of the transistor stages, reaching about 14\,\% in the emitter voltage and current of $Q_1$ and $Q_3$. They share one cause. The 2N2222 model has a current gain of 166 to 196 at these operating currents (base currents of 11 to 16\,$\mu$A for collector currents of 2.2 to 2.6\,mA), roughly twice the $\beta=100$ assumed in Section~\ref{sec:calc}, so the bias dividers are loaded less than the hand calculation assumes. For $Q_3$ the divider term $R_{TH}/(\beta+1)$ falls from \SI{495}{\ohm} to about \SI{300}{\ohm}, which raises $I_E$ from \SI{2.31}{\milli\ampere} to \SI{2.64}{\milli\ampere} and $V_E$ to \SI{4.73}{\volt}, the measured value. The base of $Q_1$ is raised in the same way, and its emitter follows the model's base-emitter voltage of \SI{0.67}{\volt} rather than the assumed \SI{0.70}{\volt}. The rail current of \SI{8.53}{\milli\ampere} exceeds the \SI{7.8}{\milli\ampere} of the three transistor blocks in Table~\ref{tab:budget} by 9.4\,\%, and with the \SI{4.1}{\milli\ampere} of the ladder added in hardware the total becomes about \SI{12.6}{\milli\ampere}, still within the \SI{20}{\milli\ampere} design limit.
 
 	\subsection{Harmonic distortion}
-	The measured harmonic amplitudes of the triangle and of the output are listed in Table~\ref{tab:harmonics}, and the spectrum of the output is shown in Fig.~\ref{fig:ra-fft}.
+	The measured harmonic amplitudes of the triangle and of the output are listed in Table~\ref{tab:harmonics}, and their spectra are shown in Fig.~\ref{fig:ra-fft}.
 
 	\begin{table}[H]
 		\centering
@@ -1140,63 +832,63 @@
 		\renewcommand{\arraystretch}{1.25}
 		\begin{tabular}{|c|c|c|c|}
 			\hline
-			\rowcolor{black!12}\textbf{Harmonic} & \textbf{Triangle at TP2} & \textbf{Triangle at TP3} & \textbf{Output at TP5} \\
+			\rowcolor{black!12}\textbf{Harmonic} & \textbf{Ideal triangle ($1/n^2$)} & \textbf{Triangle at TP3} & \textbf{Output at TP5} \\
 			\hline
-			2nd & 0.00 & 1.53 & 2.12 \\
+			2nd & 0.00 & 1.44 & 3.09 \\
 			\hline
-			3rd & 11.12 & 10.67 & 0.96 \\
+			3rd & 11.11 & 10.70 & 0.99 \\
 			\hline
-			4th & 0.00 & 0.45 & 0.07 \\
+			4th & 0.00 & 0.42 & 0.13 \\
 			\hline
-			5th & 4.00 & 3.81 & 0.58 \\
+			5th & 4.00 & 3.82 & 0.66 \\
 			\hline
-			6th & 0.00 & 0.21 & 0.04 \\
+			6th & 0.00 & 0.19 & 0.01 \\
 			\hline
-			7th & 2.04 & 1.94 & 0.33 \\
+			7th & 2.04 & 1.94 & 0.44 \\
 			\hline
-			8th & 0.00 & 0.12 & 0.07 \\
+			8th & 0.00 & 0.11 & 0.13 \\
 			\hline
-			9th & 1.24 & 1.17 & 0.58 \\
+			9th & 1.23 & 1.17 & 0.56 \\
 			\hline
-			Total distortion (2nd to 9th) & 12.08 & 11.69 & 2.57 \\
+			Total (2nd to 9th) & 12.05 & 11.68 & 3.39 \\
 			\hline
 		\end{tabular}
 	\end{table}
 
 	\begin{figure}[H]
 		\centering
-		\includegraphics[width=0.72\textwidth]{output_spectrum.png}
-		\caption{Harmonic spectrum of the simulated output at TP5, obtained from an FFT of four \SI{1}{\milli\second} periods, as a percentage of the fundamental.}
+		\includegraphics[width=0.86\textwidth]{output_spectrum.png}
+		\caption{Harmonic amplitudes of the triangle at TP3 and of the output at TP5, obtained from an FFT of four \SI{1}{\milli\second} periods, with the values of Table~\ref{tab:harmonics} marked.}
 		\label{fig:ra-fft}
 	\end{figure}
 
-	The triangle shows only odd harmonics, and their amplitudes fall almost exactly as $1/n^2$: the measured 11.12, 4.00, 2.04 and 1.24\,\% of the third to the ninth harmonic are within 0.1\,\% of the ideal values, so the integrator converts the square wave into a triangle with negligible additional distortion. After the shaper the third harmonic has fallen from 10.67\,\% to 0.96\,\%, which is the purpose of the shaper, and the total distortion of the output is 2.57\,\%. The residual is dominated by the 2.12\,\% second harmonic, which the shaper does not create: the amplified triangle at TP3 already carries a second harmonic of 1.53\,\%, because the collector current of $Q_1$ swings from 0.66 to 3.60\,mA about a bias of 2.11\,mA and the stage is therefore driven well into its exponential region. The shaper then raises the relative weight of that component from 1.53\,\% to 2.12\,\%, since it compresses the fundamental to 73\,\% of its amplitude at node $X$ while the asymmetry is not reduced in the same proportion.
+	The triangle shows only odd harmonics, and their amplitudes fall almost exactly as $1/n^2$: the measured 10.70, 3.82, 1.94 and 1.17\,\% of the third to the ninth harmonic are within 0.4 points of the ideal 11.11, 4.00, 2.04 and 1.23\,\%, so the integrator converts the square wave into a triangle with negligible additional distortion. After the shaper the third harmonic has fallen from 10.70\,\% to 0.99\,\% and the odd-harmonic total from 11.68\,\% to 1.39\,\%, against 1.08\,\% for the loaded model, which is the purpose of the shaper. The residual is dominated by the 3.09\,\% second harmonic, which the shaper does not create: the amplified triangle at TP3 already carries 1.44\,\%, because the collector current of $Q_1$ swings from 0.72 to 3.67\,mA about a bias of 2.16\,mA and the stage is therefore driven well into its exponential region. The shaper raises the relative weight of that even component while compressing the odd ones, so the total distortion of the output is 3.39\,\%. A third branch on each side would reduce the odd residual further, but the even component is set by the amplifier.
 
 	% =====================================================================
 	\section{Discussion}
 	% =====================================================================
-	The generator behaved as designed. The integrator turned the $10.000\,\mathrm{V_{pp}}$ square wave into a triangle of $0.4897\,\mathrm{V_{pp}}$ against the calculated $0.490\,\mathrm{V_{pp}}$, whose harmonics follow the $1/n^2$ series of an ideal triangle, so the conversion is essentially distortion-free. The amplifier raised this to $6.057\,\mathrm{V_{pp}}$ against $6.10\,\mathrm{V_{pp}}$, and the shaper delivered $3.757\,\mathrm{V_{pp}}$ against $3.90\,\mathrm{V_{pp}}$, errors of 0.7\,\% and 3.7\,\%, while reducing the third harmonic from 10.67\,\% to 0.96\,\%. The total distortion of the output is 2.57\,\% against 1.60\,\% predicted for ideal diodes, and the bias ladder was the most accurate part of the circuit, its five taps matching the design to better than 0.1\,\%.
+	The generator behaved as designed. The integrator turned the $10.000\,\mathrm{V_{pp}}$ square wave into a triangle of $0.4898\,\mathrm{V_{pp}}$ against the calculated $0.490\,\mathrm{V_{pp}}$, whose harmonics follow the $1/n^2$ series of an ideal triangle, so the conversion is essentially distortion-free. The amplifier raised this to $6.084\,\mathrm{V_{pp}}$ against $6.11\,\mathrm{V_{pp}}$, and the shaper delivered $3.764\,\mathrm{V_{pp}}$ at the output against $3.95\,\mathrm{V_{pp}}$, errors of 0.4\,\% and 4.7\,\%, while reducing the third harmonic from 10.70\,\% to 0.99\,\%. The supply held the rail at \SI{12.407}{\volt} with \SI{28.5}{\milli\volt} ripple while feeding \SI{30.0}{\milli\ampere}, of which the Zener took \SI{21.4}{\milli\ampere}, and the bias ladder reproduced its five taps to three decimal places. The instrument therefore meets its target of a sine wave from a laboratory square-wave source.
 
-	The remaining differences are traceable to the transistor model rather than to the design. Its current gain is about 205 at the operating currents, twice the 100 assumed, so the bias dividers are loaded less than the calculation expects and every dc level shifts, most visibly at $Q_3$, whose emitter reaches \SI{4.965}{\volt} against \SI{4.16}{\volt}; the amplitudes survive unharmed because each stage is ac coupled and the emitter degeneration fixes the gain. The distortion is limited by the amplifier, not by the shaper: $Q_1$ swings its collector current over a factor of five, so the triangle already carries a 1.53\,\% second harmonic before shaping, and the shaper only makes its relative weight larger while removing the third. The remaining limitations are inherent to the topology: the triangle amplitude is proportional to $1/f$, so the generator is a fixed-frequency design, and the sine is piecewise linear, so its distortion is set by the number of break points and would improve with a third branch on each side.
+	The remaining differences are traceable to the transistor model and the diodes rather than to the design. The current gain of the model is 166 to 196 at the operating currents, roughly twice the 100 assumed, so the bias dividers are loaded less than the calculation expects and every dc level shifts, most visibly at $Q_3$, whose emitter reaches \SI{4.73}{\volt} against \SI{4.16}{\volt}; the amplitudes survive unharmed because each stage is ac coupled and the emitter degeneration fixes the gain. The distortion is limited by the amplifier, not by the shaper: $Q_1$ swings its collector current over a factor of five, so the triangle already carries a 1.44\,\% second harmonic before shaping, and the output's total of 3.39\,\% is dominated by that component. The remaining limitations are inherent to the topology: the triangle amplitude is proportional to $1/f$, so the generator is a fixed-frequency design, and the sine is piecewise linear, so its odd-harmonic distortion would improve with a third branch on each side.
 
 	% =====================================================================
 	\section{Reference}
 	% =====================================================================
 	\renewcommand{\refname}{} % suppress duplicate heading; \section{Reference} above serves
 	\begin{thebibliography}{9}
-		\bibitem{ref:boylestad} R. L. Boylestad and L. Nashelsky,
-		\textit{Electronic Devices and Circuit Theory}, 11th ed.
-		Harlow, U.K.: Pearson, 2014.
+		\bibitem{ref:theraja} B. L. Theraja and A. K. Theraja,
+		\textit{A Textbook of Electrical Technology}, vol.~IV:
+		\textit{Electronic Devices and Circuits}, 25th rev.\ ed.
+		New Delhi, India: S. Chand \& Company, 2005.
+		\bibitem{ref:floyd} T. L. Floyd,
+		\textit{Electronic Devices}, conventional current version, 10th ed., Global Edition.
+		Harlow, U.K.: Pearson, 2018.
+		\bibitem{ref:boylestad} R. L. Boylestad,
+		\textit{Introductory Circuit Analysis}, 11th ed.
+		Upper Saddle River, NJ, USA: Pearson Prentice Hall, 2007.
 		\bibitem{ref:sedra} A. S. Sedra and K. C. Smith,
 		\textit{Microelectronic Circuits}, 7th ed.
 		New York, NY, USA: Oxford University Press, 2015.
-		\bibitem{ref:theraja} B. L. Theraja and A. K. Theraja,
-		\textit{A Textbook of Electrical Technology}, vol.~IV:
-		\textit{Electronic Devices and Circuits}, multicolour ed.
-		New Delhi, India: S. Chand \& Company, 2006.
-		\bibitem{ref:mehta} V. K. Mehta and R. Mehta,
-		\textit{Principles of Electronics}, rev. ed.
-		New Delhi, India: S. Chand Publishing, 2022.
 		\bibitem{ref:ltspice} Analog Devices,
 		\textit{LTspice XVII Simulator and Waveform Viewer}, ver.~26.
 		Norwood, MA, USA: Analog Devices, 2026.

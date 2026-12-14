@@ -35,19 +35,19 @@ NETLIST = HERE.parent / "netlist"
 #   QNPN   Gummel-Poon card with the 2N3904 datasheet parasitics.  Carries the
 #          dc operating point and the transient run, where the junction
 #          capacitances and the base resistance do not matter.
-#   QIDEAL ideal transistor for the frequency-response sweep: no charge
-#          storage (CJE = CJC = 0, TF = TR = 0), no parasitic resistances and
-#          an infinite Early voltage.  The swept response is then set by the
-#          external coupling network alone, so the measured corner can be
-#          compared directly with the coupling calculation.
+#   QAC    frequency-response card specified for the sweep: Early voltage
+#          100 V, CJE 500 pF, CJC 300 pF and TF 200 ps, with no parasitic
+#          base or collector resistance.  The swept response therefore has
+#          both coupling corners and a high-frequency corner set by the
+#          junction and diffusion capacitances.
 # --------------------------------------------------------------------------- #
 MODEL = """\
 .MODEL QNPN NPN(IS=1E-14 BF={bf} VAF=74.03 RB=10 RC=1
 + CJC=3.638P MJC=.3085 VJC=.75 FC=.5 CJE=4.493P MJE=.2593 VJE=.75
 + TR=239.5N TF=301.2P)"""
 
-MODEL_IDEAL = """\
-.MODEL QIDEAL NPN(IS=1E-14 BF={bf})"""
+MODEL_AC = """\
+.MODEL QAC NPN(IS=1E-14 BF={bf} VAF=100 CJE=500P CJC=300P TF=200P)"""
 
 # Nominal design (task sheet, emitter bypass capacitor not used) plus the
 # parameter variations of task 7.
@@ -88,9 +88,9 @@ def netlist_text(name, params, analysis):
     ]
     lines += [
         f"VIN 5 0 DC 0 AC 1 SIN(0 {p['amp']:g} {p['freq']:g})",
-        f"Q1 2 3 4 {'QIDEAL' if ideal else 'QNPN'}",
+        f"Q1 2 3 4 {'QAC' if ideal else 'QNPN'}",
         f"RLOAD 6 0 {p['rload']:g}",
-        (MODEL_IDEAL if ideal else MODEL).format(bf=f"{p['bf']:g}"),
+        (MODEL_AC if ideal else MODEL).format(bf=f"{p['bf']:g}"),
     ]
     if analysis == "op":
         lines.append(".OP")
