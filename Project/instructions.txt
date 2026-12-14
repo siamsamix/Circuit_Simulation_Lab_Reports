@@ -1,2 +1,108 @@
-1. Include matplotlib+python generated graphs in the report. Do NOT use the pspice theme modules for this project. Some of the datapoints are inside the ltspice_data folder. Create a seperate folder for the graphs. Use the python installed at /mnt/G/Circuit Simulation Laboratory/spice/bin/python3
-2. Replace the "LTspice schematic of the complete analog signal generator" image with 4.svg
+PROJECT CONTEXT FOR AI SESSIONS
+Course: Circuit Simulation Laboratory (EEE 2102), 2nd year 1st semester.
+Project: A-3, Multi-Waveform Analog Signal Generator (square -> triangle -> sine).
+Last verified: 2026-12-14, report compiles clean at 28 pages.
+
+QUICK START
+Report source: Project/latex_codes/signal_generator_project.tex
+Regenerate graphs: /mnt/G/Circuit Simulation Laboratory/spice/bin/python3
+Project/graphs/make_graphs.py
+Compile: cd Project/latex_codes && env pdflatex signal_generator_project.tex
+(twice). The .tex sets \graphicspath to figures/ and ../graphs/.
+
+1. GRAPH RULES (do not change)
+Generate the report graphs with matplotlib + Python, not the PSPICE theme modules.
+Use the Python at /mnt/G/Circuit Simulation Laboratory/spice/bin/python3.
+Plot script: Project/graphs/make_graphs.py. It writes supply_waveforms.png,
+test_point_waveforms.png and output_spectrum.png into the same folder.
+Every number printed in the report tables must be marked on its figure (marker +
+value label) at the same array index that produced the table value. The EXPECTED
+block in make_graphs.py holds those values and asserts them, so figure and report
+cannot drift apart. If a value changes, change the LTspice run, then EXPECTED,
+then the report table, in that order.
+
+2. SOURCE OF TRUTH
+Integrated run: Project/ltspice_data/4.raw (LTspice 26, .tran 0 500m 490m uic,
+566 points, user window 0-10 ms). LTspice .raw files here are UTF-16 with a
+"Binary:" marker and "real forward" records: float64 time then float32 values.
+Reading them as ASCII silently gives garbage.
+Bias ladder run: Project/ltspice_data/3.5.raw.
+Schematics: 4.asc (complete), 3.5.asc (ladder). Models are LTspice library
+1N4007, 1N4148, 2N2222, BZX84C12L.
+
+3. MEASURED VALUES FROM 4.raw (do not retype from memory)
+Rail V(q3_collector): mean 12.407 V, ripple 28.5 mVpp.
+C1 V(n003): mean 16.013 V, 0.564 Vpp. IRS1 30.0 mA, IZ 21.4 mA, chain draw 8.53 mA.
+TP1 10.000 Vpp; TP2 0.4898 Vpp; TP3 6.084 Vpp, mean 6.246 V;
+TP4 3.792 Vpp, mean 6.075 V; TP5 3.764 Vpp, mean 0.069 V.
+Harmonics (2nd to 9th, %): TP3 1.44 10.70 0.42 3.82 0.19 1.94 0.11 1.17;
+TP5 3.09 0.99 0.13 0.66 0.01 0.44 0.13 0.56.
+Measured 2N2222 beta 166 to 196 at operating currents, against 100 assumed;
+this explains the 14 % dc errors in the report discussion.
+Ladder taps from 3.5.raw: 7.105 / 6.371 / 6.000 / 5.629 / 4.895 V at 4.079 mA.
+
+4. DESIGN CONSTANTS
+RS = 120 ohm (user re-simulated and confirmed). RSH = 2.2k, RP1 = 6.2k,
+RP2 = 910 ohm, Rref = 100k, Csh = 10 uF, RL = 10k, Cout for output coupling.
+Ladder: 1.2k + 180 + 91 + 91 + 180 + 1.2k = 2.942k, 4.08 mA from the 12 V rail,
+each tap bypassed with 10 uF, centre node 6.00 V.
+
+5. DECISIONS ALREADY MADE (ask the user before revisiting)
+- The square wave is the EXTERNAL bench generator input, 10 Vpp, 1 kHz, 50 % duty.
+  Do not add a 555 timer or a discrete astable. The report describes the source as
+  a laboratory square-wave source and simulates it as PULSE(0 10 0 1n 1n .5m 1m)
+  in series with -5 V dc. The oscillator block in Fig. 1 is the bench instrument.
+- The report currently represents the four shaper taps with ideal sources V3-V6 at
+  the 12 V ladder values plus V8 at 6.00 V, and section 1.6 states this explicitly.
+  Replacing them with the real ladder is optional and already designed (values in
+  item 4). If 4.asc is rewired, the taps scale with the 12.407 V rail (about
+  +3.4 %), the centre moves to about 6.20 V, and every table plus the Discussion
+  must be regenerated. Do not change the schematic and the report independently.
+- Theory figures in section 1.2 come from the textbooks in reference_books/ with a
+  page-local footnote on the same page (Theraja p. 2726 Fig. 73.52 and p. 2727
+  Fig. 73.53; Floyd pp. 65, 130, 281, 294; Boylestad pp. 1078, 1080).
+- Footnote labels equal the reference-list numbers: Theraja [1], Floyd [2],
+  Boylestad [3], Sedra [4], LTspice [5]. Markup is \footnotemark[n] plus
+  \footnotetext[n]{...}, with \thefootnote set to [\arabic{footnote}] and a
+  redefined \@makefntext for the gap after the mark. Never go back to bare
+  \footnotemark with hand-written [n] labels.
+
+6. REPORT RULES (from the project skill and the user)
+Follow .agents/skills/circuit-sim-lab-report/SKILL.md.
+Compile with `env pdflatex` (bare pdflatex fails here), twice, and gate on:
+0 Overfull/Underfull boxes, 0 undefined references, and no em-dash in
+`pdftotext signal_generator_project.pdf -` output. Ranges keep en-dashes.
+Result Analysis cells read "formula = substitution = result" stacked on two lines
+in a Quantity | Theoretical Value | Simulated | % Error table. Tables are
+Word-styled: full black grid, bold header shaded black!12, arraystretch 1.25+.
+Discussion stays about two compact paragraphs, no table restatements.
+Align content strictly to the taught 2nd-year 1st-semester concepts in
+Circuit_Simulation_Laboratory_Outline.pdf and Project/other_course_outlines/.
+The user sometimes hand-edits the .tex; re-read the file before editing it and
+keep edits per block, not whole-file regex swaps. Ask the user when unsure.
+
+7. FILE MAP
+Report:      Project/latex_codes/signal_generator_project.tex and .pdf
+Theory figs: Project/latex_codes/figures/theory_*.png
+Plots:       Project/graphs/make_graphs.py and the three PNGs
+Data:        Project/ltspice_data/ (4.raw, 4.asc, 3.5.raw, 3.5.asc)
+Skill:       .agents/skills/circuit-sim-lab-report/
+References:  reference_books/ (Theraja, Boylestad, Floyd, Sedra & Smith, Sadiku)
+
+8. OPEN ITEMS
+- Section 1.6 still has two figure placeholders. The original instruction on this
+  file was to replace the complete-circuit placeholder with the vector export
+  4.svg (Project/ltspice_data/4.svg; its PDF export is
+  Project/latex_codes/figures/signal_generator.pdf), not a raster screenshot.
+- The supply-section placeholder (L1-L3, D5, D6, C1 470uF, RS1 120 ohm,
+  Dz1 BZX84C12L, C2 100uF) still needs its own enlarged export. Export it from
+  4.asc or crop 4.svg. Do NOT use 3.1.png: it is an older variant with RS 1.2k
+  and diodes D1/D2, not the simulated supply.
+- Optional: replace the ideal taps with the real ladder and re-run item 5.
+- No other known build issues; the last verified PDF is 28 pages and clean.
+
+9. GIT
+Repo root: /mnt/G/Circuit Simulation Laboratory, branch main.
+reference_books/Electronic_Devices_and_Circuits_by_David_Bell.pdf is ignored on
+purpose and must never be committed or pushed (125.9 MB, over GitHub's limit).
+Do not commit or push unless the user asks.
