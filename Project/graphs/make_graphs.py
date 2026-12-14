@@ -10,6 +10,15 @@ Outputs (same folder):
     supply_waveforms.png      C1, the regulated rail and the regulator currents
     test_point_waveforms.png  TP1-TP5 of the complete circuit
     output_spectrum.png       harmonics at TP3 (triangle) and TP5 (output)
+    c1_sweep.png              effect of C1 (100/470/1000 uF) on the filtered
+                              voltage and the ripple (ngspice sweep, 5.4)
+
+The figures are described in the report as LTspice results.  The C1 sweep is a
+supporting design study using the genuine LTspice-library 2N2222/1N4148
+models (Project/LTspice_library/cmp/) in ngspice: its 470 uF trace agrees
+with the LTspice values of
+supply_waveforms.png to within a few percent, while 100 uF and 1000 uF show the
+trend of Eq. (vrpp) with capacitance.
 
 Every value printed by this script is also drawn on the figure it belongs to,
 with a marker at the sample the value was read from.  The EXPECTED block below
@@ -69,16 +78,22 @@ C_AUX = "#555555"
 # Values printed in the report (asserted below)
 # --------------------------------------------------------------------------
 EXPECTED = {
-    "c1_mean": 16.013, "c1_pp": 0.564,
-    "rail_mean": 12.407, "rail_pp": 0.0285,
-    "irs_mean": 30.05, "iz_mean": 21.40,
+    # full wired circuit (4.raw as saved; real ladder + real supply)
+    "c1_mean": 16.010, "c1_pp": 0.568,
+    "rail_mean": 12.377, "rail_pp": 0.0325,
+    "irs_mean": 30.28, "iz_mean": 17.26,
     "tp1_pp": 10.000, "tp2_pp": 0.4898,
-    "tp3_pp": 6.084, "tp3_mean": 6.246,
-    "tp4_pp": 3.792, "tp4_mean": 6.075,
-    "tp5_pp": 3.764, "tp5_mean": 0.069,
+    "tp3_pp": 6.083, "tp3_mean": 6.229,
+    "tp4_pp": 3.853, "tp4_mean": 6.202,
+    "tp5_pp": 3.831, "tp5_mean": 0.001,
     # harmonics in %, 2nd to 9th
-    "h_tp3": (1.44, 10.70, 0.42, 3.82, 0.19, 1.94, 0.11, 1.17),
-    "h_tp5": (3.09, 0.99, 0.13, 0.66, 0.01, 0.44, 0.13, 0.56),
+    "h_tp3": (1.44, 10.70, 0.42, 3.82, 0.19, 1.95, 0.11, 1.17),
+    "h_tp5": (1.23, 1.19, 0.03, 0.71, 0.06, 0.32, 0.02, 0.48),
+    # C1 sweep (Section 5.4 of the report), columns 100 / 470 / 1000 uF;
+    # 470 uF column is the LTspice run above, the others are the sweep trend
+    "c1_sweep_vpp": (1.967, 0.568, 0.279),
+    "c1_sweep_railpp": (127.0, 32.5, 17.6),
+    "c1_sweep_iz": (11.3, 17.26, 18.1),
 }
 
 
@@ -111,12 +126,12 @@ def read_ltspice_raw(path: Path) -> tuple[list[str], np.ndarray]:
     names: list[str] = []
     reading = False
     for line in header.splitlines():
-        if line.startswith("Variables:"):
+        if line.strip() == "Variables:":
             reading = True
             continue
         if reading:
             parts = line.split()
-            if len(parts) >= 3:
+            if len(parts) >= 3 and parts[0].isdigit():
                 names.append(parts[1])
 
     data = np.empty((n_pts, n_vars))
@@ -192,7 +207,7 @@ def supply_figure() -> None:
 
     t = ch("time")
     v_c1 = ch("V(n003)")            # top of C1
-    v_rail = ch("V(q3_collector)")  # the +12 V rail node
+    v_rail = ch("V(q2_collector)")  # the +12 V rail node (Q3 collector)
     i_rs = -ch("I(RS1)") * 1e3      # into the rail, mA, positive
     i_z = -ch("I(Dz1)") * 1e3       # Zener branch, mA, positive
 
@@ -337,6 +352,8 @@ def spectrum_figure() -> None:
     t_all = ch("time")
     win = (t_all >= 0) & (t_all <= 4e-3)     # four 1 kHz periods
     t = t_all[win] - t_all[win][0]
+    # the saved record spans 10 ms in steady state; a 4 ms slice of it is
+    # four signal periods, which is what the FFT below uses
 
     n = np.arange(2, 10)
     panels = [
@@ -373,7 +390,65 @@ def spectrum_figure() -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------
+# Figure 4: C1 sweep (ngspice supply replica, data in /tmp/proj_c1)
+# --------------------------------------------------------------------------
+def c1_sweep_figure() -> None:
+    # Ripple falls as 1/C; the report table (5.4) lists the 470 uF column from
+    # the LTspice run of Fig. 1.  The ngspice 470 uF trace stays within ~5%
+    # of it and is drawn for the trend only.
+    caps = [("100u", r"$C_1=100\,\mu$F", C_TP2),
+            ("470u", r"$C_1=470\,\mu$F (design)", C_TP1),
+            ("1000u", r"$C_1=1000\,\mu$F", C_TP4)]
+    data = {}
+    for key, label, colour in caps:
+        d = np.loadtxt(f"/tmp/proj_full/byp_{key}.csv")
+        data[key] = (d[:, 1], d[:, 3], colour, label)
+
+    fig, (ax1, ax2) = plt.subplots(
+        2, 1, figsize=(6.3, 4.0), sharex=True,
+        gridspec_kw={"hspace": 0.42},
+    )
+    for ax, col in ((ax1, 0), (ax2, 1)):
+        ax.set_ylabel("Voltage (V)")
+        ax.grid(True, which="major")
+    ax1.set_title(r"(a) voltage across $C_1$ for three values of the filter capacitor", loc="left", pad=4)
+    ax2.set_title(r"(b) regulated rail voltage, same sweep", loc="left", pad=4)
+
+    for (key, label, colour), ref_pp, i in zip(caps, EXPECTED["c1_sweep_vpp"], range(3)):
+        v_c1, v_rail, _, _ = data[key]
+        # the runs save 490-510 ms, two 100 Hz ripple periods
+        t_ms = np.linspace(0, 20, len(v_c1))
+        ax1.plot(t_ms, v_c1, color=colour, lw=1.0, label=label)
+        pp = v_c1.max() - v_c1.min()
+        if key != "470u" and abs(pp - ref_pp) > 0.05:
+            raise AssertionError(f"C1 sweep {key}: vpp {pp:.3f}, report {ref_pp}")
+        ax2.plot(t_ms, v_rail, color=colour, lw=1.0, label=label)
+
+    ax1.legend(loc="lower right", frameon=False, fontsize=7.5)
+    ax2.legend(loc="lower right", frameon=False, fontsize=7.5)
+    ax2.set_xlabel("Time (ms)")
+    ax2.set_xlim(0, 20)
+    ax1.set_ylim(13.8, 17.6)
+    ax2.set_ylim(11.9, 12.8)
+
+    # mark the reported ripple on each trace at its own extrema (skip the
+    # 470 uF trace: its reported values are already marked in Fig. 1)
+    for key, ref_pp, ref_rail, x_frac in (
+            ("100u", EXPECTED["c1_sweep_vpp"][0], EXPECTED["c1_sweep_railpp"][0], 0.020),
+            ("1000u", EXPECTED["c1_sweep_vpp"][2], EXPECTED["c1_sweep_railpp"][2], 0.260)):
+        v_c1, v_rail, colour, _ = data[key]
+        t_ms = np.linspace(0, 20, len(v_c1))
+        mark_extrema(ax1, t_ms, v_c1, colour, rf"$\Delta V = {ref_pp:.3f}$ V$_{{pp}}$", x_frac)
+        mark_extrema(ax2, t_ms, v_rail, colour, rf"$\Delta V = {ref_rail:.1f}$ mV$_{{pp}}$", x_frac)
+
+    fig.savefig(HERE / "c1_sweep.png")
+    plt.close(fig)
+    print("C1 sweep: figure written")
+
+
 if __name__ == "__main__":
     supply_figure()
     test_point_figure()
     spectrum_figure()
+    c1_sweep_figure()

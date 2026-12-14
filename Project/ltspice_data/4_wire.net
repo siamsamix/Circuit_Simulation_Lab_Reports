@@ -1,0 +1,248 @@
+Wire List
+
+                                              Revised: Monday, December 14, 2026
+                                              Revision: A
+LINEAR TECHNOLOGY
+
+
+
+
+
+
+<<< Component List >>>
+PULSE(0 10 0 1n 1n .5m 1m)    V1        voltage
+510                           Rint      res
+10µ                           Cint      cap
+10µ                           C4        cap
+9.1k                          RB2       res
+47k                           RB1       res
+2N2222                        Q1        npn
+2.7k                          RC1       res
+150                           RE1       res
+430                           RE2       res
+100µ                          CE        cap
+16k                           RB3       res
+22k                           RB4       res
+10µ                           C5        cap
+2N2222                        Q2        npn
+2k                            RE3       res
+6.2k                          R10       res
+6.2k                          R11       res
+1N4148                        D1        diode
+1N4148                        D2        diode
+910                           R12       res
+1N4148                        D3        diode
+1N4148                        D4        diode
+910                           R13       res
+100k                          RB5       res
+100k                          RB6       res
+10µ                           C10       cap
+2N2222                        Q3        npn
+1.8k                          RE4       res
+10µ                           Cout      cap
+10k                           RLoad     res
+-5                            V7        voltage
+2.2k                          R18       res
+10µ                           Csh       cap
+100k                          Rref      res
+SINE(0 311.13 50)             V9        voltage
+100m                          L1        ind2
+.3m                           L2        ind2
+.3m                           L3        ind2
+1N4007                        D5        diode
+1N4007                        D6        diode
+470µ                          C1        cap
+120                           RS1       res
+BZX84C12L                     Dz1       zener
+100µ                          C2        cap
+1.2k                          RT1       res
+180                           RT2       res
+91                            RT3       res
+91                            RT4       res
+180                           RT5       res
+1.2k                          RT6       res
+10µ                           C3        cap
+10µ                           C6        cap
+10µ                           C7        cap
+10µ                           C8        cap
+10µ                           C9        cap
+
+<<< Wire List >>>
+
+  NODE  REFERENCE    PIN #   PIN NAME           PIN TYPE       PART VALUE
+
+[00001] TP1
+        V1              1       +               Passive        PULSE(0 10 0 1n 1n .5m 1m)
+        Rint            2       B               Passive        510
+
+[00002] N007
+        V1              2       -               Passive        PULSE(0 10 0 1n 1n .5m 1m)
+        V7              1       +               Passive        -5
+
+[00003] TP2
+        Rint            1       A               Passive        510
+        Cint            1       A               Passive        10µ
+        C4              2       B               Passive        10µ
+
+[00004] 0
+        Cint            2       B               Passive        10µ
+        RB2             2       B               Passive        9.1k
+        RE2             2       B               Passive        430
+        CE              2       B               Passive        100µ
+        RB4             2       B               Passive        22k
+        RE3             2       B               Passive        2k
+        RB6             2       B               Passive        100k
+        RE4             2       B               Passive        1.8k
+        RLoad           2       B               Passive        10k
+        V7              2       -               Passive        -5
+        L2              2       B               Passive        .3m
+        L3              1       A               Passive        .3m
+        C1              2       B               Passive        470µ
+        Dz1             1       +               Passive        BZX84C12L
+        C2              2       B               Passive        100µ
+        RT6             2       B               Passive        1.2k
+        C3              2       B               Passive        10µ
+        C6              2       B               Passive        10µ
+        C7              2       B               Passive        10µ
+        C8              2       B               Passive        10µ
+        C9              2       B               Passive        10µ
+
+[00005] Q1_base
+        C4              1       A               Passive        10µ
+        RB2             1       A               Passive        9.1k
+        RB1             2       B               Passive        47k
+        Q1              2       B               Passive        2N2222
+
+[00006] Q2_collector
+        RB1             1       A               Passive        47k
+        RC1             1       A               Passive        2.7k
+        RB3             1       A               Passive        16k
+        Q2              1       C               Passive        2N2222
+        RB5             1       A               Passive        100k
+        Q3              1       C               Passive        2N2222
+        RS1             1       A               Passive        120
+        Dz1             2       -               Passive        BZX84C12L
+        C2              1       A               Passive        100µ
+        RT1             1       A               Passive        1.2k
+
+[00007] Q1_collector
+        Q1              1       C               Passive        2N2222
+        RC1             2       B               Passive        2.7k
+        C5              2       B               Passive        10µ
+
+[00008] Q1_emitter
+        Q1              3       E               Passive        2N2222
+        RE1             1       A               Passive        150
+
+[00009] N006
+        RE1             2       B               Passive        150
+        RE2             1       A               Passive        430
+        CE              1       A               Passive        100µ
+
+[00010] Q2_base
+        RB3             2       B               Passive        16k
+        RB4             1       A               Passive        22k
+        C5              1       A               Passive        10µ
+        Q2              2       B               Passive        2N2222
+
+[00011] Q2_emitter
+        Q2              3       E               Passive        2N2222
+        RE3             1       A               Passive        2k
+        Csh             2       B               Passive        10µ
+
+[00012] N010
+        R10             1       A               Passive        6.2k
+        D2              1       +               Passive        1N4148
+
+[00013] TP4
+        R10             2       B               Passive        6.2k
+        R11             1       A               Passive        6.2k
+        R12             2       B               Passive        910
+        R13             1       A               Passive        910
+        C10             2       B               Passive        10µ
+        R18             1       A               Passive        2.2k
+        Rref            1       A               Passive        100k
+
+[00014] N011
+        R11             2       B               Passive        6.2k
+        D1              2       -               Passive        1N4148
+
+[00015] N016
+        D1              1       +               Passive        1N4148
+        RT4             2       B               Passive        91
+        RT5             1       A               Passive        180
+        C7              1       A               Passive        10µ
+
+[00016] N014
+        D2              2       -               Passive        1N4148
+        RT2             2       B               Passive        180
+        RT3             1       A               Passive        91
+        C6              1       A               Passive        10µ
+
+[00017] N009
+        R12             1       A               Passive        910
+        D3              1       +               Passive        1N4148
+
+[00018] N013
+        D3              2       -               Passive        1N4148
+        RT1             2       B               Passive        1.2k
+        RT2             1       A               Passive        180
+        C3              1       A               Passive        10µ
+
+[00019] N017
+        D4              1       +               Passive        1N4148
+        RT5             2       B               Passive        180
+        RT6             1       A               Passive        1.2k
+        C8              1       A               Passive        10µ
+
+[00020] N012
+        D4              2       -               Passive        1N4148
+        R13             2       B               Passive        910
+
+[00021] Q3_base
+        RB5             2       B               Passive        100k
+        RB6             1       A               Passive        100k
+        C10             1       A               Passive        10µ
+        Q3              2       B               Passive        2N2222
+
+[00022] Q3_emitter
+        Q3              3       E               Passive        2N2222
+        RE4             1       A               Passive        1.8k
+        Cout            2       B               Passive        10µ
+
+[00023] TP5
+        Cout            1       A               Passive        10µ
+        RLoad           1       A               Passive        10k
+
+[00024] N008
+        R18             2       B               Passive        2.2k
+        Csh             1       A               Passive        10µ
+
+[00025] N015
+        Rref            2       B               Passive        100k
+        RT3             2       B               Passive        91
+        RT4             1       A               Passive        91
+        C9              1       A               Passive        10µ
+
+[00026] N001
+        V9              1       +               Passive        SINE(0 311.13 50)
+        L1              1       A               Passive        100m
+
+[00027] N004
+        V9              2       -               Passive        SINE(0 311.13 50)
+        L1              2       B               Passive        100m
+
+[00028] N002
+        L2              1       A               Passive        .3m
+        D5              1       +               Passive        1N4007
+
+[00029] N005
+        L3              2       B               Passive        .3m
+        D6              1       +               Passive        1N4007
+
+[00030] N003
+        D5              2       -               Passive        1N4007
+        D6              2       -               Passive        1N4007
+        C1              1       A               Passive        470µ
+        RS1             2       B               Passive        120
+

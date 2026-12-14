@@ -1,0 +1,34 @@
+Version 4
+SymbolType CELL
+RECTANGLE Normal -128 -96 128 96
+TEXT 115 -17 Right 2 OUTS
+TEXT 117 -64 Right 2 OUTF
+TEXT -1 76 Center 2 GND
+TEXT -104 -66 Center 2 IN
+TEXT -87 -16 Right 2 EN
+TEXT -67 47 Right 2 FILT
+WINDOW 0 32 -112 Left 2
+WINDOW 3 -4 14 Center 2
+SYMATTR Value MAX6070-1.25
+SYMATTR Prefix X
+SYMATTR SpiceModel MAX6070-1.25.sub
+SYMATTR Value2 MAX6070-1.25
+SYMATTR Description Low-Noise, High-Precision Series Voltage References
+PIN -128 -64 NONE 8
+PINATTR PinName 1
+PINATTR SpiceOrder 1
+PIN 0 96 NONE 8
+PINATTR PinName 2
+PINATTR SpiceOrder 2
+PIN 128 -64 NONE 8
+PINATTR PinName 3
+PINATTR SpiceOrder 3
+PIN 128 -16 NONE 8
+PINATTR PinName 4
+PINATTR SpiceOrder 4
+PIN -128 -16 NONE 8
+PINATTR PinName 5
+PINATTR SpiceOrder 5
+PIN -128 48 NONE 8
+PINATTR PinName 6
+PINATTR SpiceOrder 6
