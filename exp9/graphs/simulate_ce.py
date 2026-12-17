@@ -35,11 +35,14 @@ NETLIST = HERE.parent / "netlist"
 #   QNPN   Gummel-Poon card with the 2N3904 datasheet parasitics.  Carries the
 #          dc operating point and the transient run, where the junction
 #          capacitances and the base resistance do not matter.
-#   QAC    frequency-response card specified for the sweep: Early voltage
-#          100 V, CJE 500 pF, CJC 300 pF and TF 200 ps, with no parasitic
-#          base or collector resistance.  The swept response therefore has
-#          both coupling corners and a high-frequency corner set by the
-#          junction and diffusion capacitances.
+#   QAC    frequency-response card: Early voltage 100 V, CJE 500 pF,
+#          TF 200 ps and CJC 0 (no base-collector feedback capacitance, so
+#          the sweep has no right-half-plane feedthrough zero and follows
+#          the generalized ideal frequency response of a capacitively
+#          coupled amplifier), with no parasitic base or collector
+#          resistance.  The swept response therefore has both coupling
+#          corners and a single high-frequency corner set by the junction
+#          and diffusion capacitances.
 # --------------------------------------------------------------------------- #
 MODEL = """\
 .MODEL QNPN NPN(IS=1E-14 BF={bf} VAF=74.03 RB=10 RC=1
@@ -47,7 +50,7 @@ MODEL = """\
 + TR=239.5N TF=301.2P)"""
 
 MODEL_AC = """\
-.MODEL QAC NPN(IS=1E-14 BF={bf} VAF=100 CJE=500P CJC=300P TF=200P)"""
+.MODEL QAC NPN(IS=1E-14 BF={bf} VAF=100 CJE=500P CJC=0 TF=200P)"""
 
 # Nominal design (task sheet, emitter bypass capacitor not used) plus the
 # parameter variations of task 7.
@@ -158,8 +161,8 @@ def op_point(raw, p):
 def tran_gain(raw, freq):
     d = parse_raw(raw)
     t, vin, vout = d["time"], d["v(5)"], d["v(6)"]
-    # steady state: last 10 ms of the 40 ms run
-    sel = t >= t[-1] - 10e-3
+    # steady state: last 3 ms of the 40 ms run (the six displayed cycles)
+    sel = t >= t[-1] - 3e-3
     t, vin, vout = t[sel], vin[sel], vout[sel]
     pp = lambda x: x.max() - x.min()
     gain = pp(vout) / pp(vin)

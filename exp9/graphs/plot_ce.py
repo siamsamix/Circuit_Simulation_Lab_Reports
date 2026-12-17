@@ -185,11 +185,13 @@ def add_family_footer(fig, entries, axis_label, ax):
     fig.text(0.491, 0.016, axis_label, ha="center", va="center", color="black")
 
 
-def value_tag(ax, x, y, text, prop, ha="center", va="center", fsize=8.5):
+def value_tag(ax, x, y, text, prop, ha="center", va="center", fsize=8.5,
+              color="black"):
     """Small framed Probe-like read-out tag in data coordinates."""
     ax.text(x, y, text, fontproperties=prop, fontsize=fsize, ha=ha, va=va,
-            zorder=12, bbox=dict(boxstyle="round,pad=0.28", facecolor="white",
-                                 edgecolor=NOTE_EDGE, linewidth=0.8))
+            color=color, zorder=12,
+            bbox=dict(boxstyle="round,pad=0.28", facecolor="white",
+                      edgecolor=NOTE_EDGE, linewidth=0.8))
 
 
 # --------------------------------------------------------------------------- #
@@ -259,12 +261,38 @@ def transient_combined_page(out, lim=4.0, step=1.0, tmin=37.0, tmax=40.0):
 
     prop = note_prop()
     fsize = note_fontsize(prop)
+
+    # Reported data points: the positive and negative peaks of both traces.
+    # They are the same array extrema from which the peak-to-peak values
+    # (and hence the transient gain) are computed.
+    i_in_max, i_in_min = int(np.argmax(vin)), int(np.argmin(vin))
+    i_out_max, i_out_min = int(np.argmax(vout)), int(np.argmin(vout))
+    for x, y, color in ((t[i_in_max], vin[i_in_max], "#ff0000"),
+                        (t[i_in_min], vin[i_in_min], "#ff0000"),
+                        (t[i_out_max], vout[i_out_max], "#0000ff"),
+                        (t[i_out_min], vout[i_out_min], "#0000ff")):
+        ax.plot([x], [y], linestyle="none", marker="o", markersize=6.5,
+                markerfacecolor=color, markeredgecolor="black",
+                markeredgewidth=1.1, zorder=15)
+    value_tag(ax, t[i_in_max] + 0.12, vin[i_in_max] + 0.62,
+              f"{vin[i_in_max]:.4f} mV", prop, ha="left", fsize=fsize,
+              color="#ff0000")
+    value_tag(ax, t[i_in_min] + 0.12, vin[i_in_min] - 0.62,
+              f"{vin[i_in_min]:.4f} mV", prop, ha="left", fsize=fsize,
+              color="#ff0000")
+    value_tag(ax, t[i_out_max] - 0.12, vout[i_out_max] + 0.62,
+              f"{vout[i_out_max]:.4f} mV", prop, ha="right", fsize=fsize,
+              color="#0000ff")
+    value_tag(ax, t[i_out_min] + 0.12, vout[i_out_min] - 0.62,
+              f"{vout[i_out_min]:.4f} mV", prop, ha="left", fsize=fsize,
+              color="#0000ff")
+
     p_in, p_out = dense_curve(t, vin, frame), dense_curve(t, vout, frame)
     pts = (np.concatenate([p_in[0], p_out[0]]), np.concatenate([p_in[1], p_out[1]]))
-    add_note_at(ax, "Input waveform", frame, pts, [], (0.24, 0.60), fsize, prop,
-                color="#ff0000")
-    add_note_at(ax, "Output waveform", frame, pts, [], (0.62, 0.34), fsize, prop,
-                color="#0000ff")
+    add_note_at(ax, f"Input waveform ({np.ptp(vin):.4f} mVpp)", frame, pts, [],
+                (0.24, 0.60), fsize, prop, color="#ff0000")
+    add_note_at(ax, f"Output waveform ({np.ptp(vout):.4f} mVpp)", frame, pts, [],
+                (0.62, 0.34), fsize, prop, color="#0000ff")
 
     add_legend_footer(fig, [("D", "#ff0000", "V(5)"), ("o", "#0000ff", "V(6)")],
                       "Time (ms)", ax)
@@ -304,20 +332,26 @@ def ac_gain_page(out):
     ax.axhline(mid_db - 3, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
     ax.axvline(fl, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
     ax.axvline(fh, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
+    i_mid = int(np.argmax(db_out))
+    ax.plot([f[i_mid]], [db_out[i_mid]], linestyle="none", marker="o",
+            markersize=6.5, markerfacecolor="black", markeredgecolor="black",
+            zorder=8)
     for fx in (fl, fh):
         ax.plot([fx], [mid_db - 3], linestyle="none", marker="o",
-                markersize=5.0, markerfacecolor="white", markeredgecolor="black",
-                markeredgewidth=1.2, zorder=6)
+                markersize=5.5, markerfacecolor="black", markeredgecolor="black",
+                markeredgewidth=1.0, zorder=8)
 
     prop = note_prop()
     tag_size = note_fontsize(prop)
+    value_tag(ax, f[i_mid] * 1.35, mid_db + 2.9,
+              f"Midband |Av| = {a['midband']:.3f} ({mid_db:.2f} dB)", prop,
+              ha="left", fsize=tag_size)
     value_tag(ax, fl * 1.16, mid_db - 12, f"fL = {fl:.1f} Hz", prop, ha="left",
               fsize=tag_size)
     value_tag(ax, fh * 0.55, mid_db - 12, f"fH = {fh / 1e6:.2f} MHz", prop,
               ha="right", fsize=tag_size)
 
-    add_note_at(ax, f"Midband gain {a['midband']:.3f} ({mid_db:.2f} dB), "
-                    f"BW {a['bw'] / 1e6:.2f} MHz",
+    add_note_at(ax, f"BW = {a['bw'] / 1e6:.2f} MHz (fH - fL)",
                 frame, dense_curve(f, db_out, frame), [], (0.58, 0.58),
                 note_fontsize(prop), prop)
 
@@ -333,9 +367,10 @@ def ac_phase_page(out):
     d = parse_raw(NET / "ce_nominal_ac.raw")
     f = d["frequency"].real
     phase = np.unwrap(np.angle(d["v(6)"] / d["v(5)"])) * 180 / np.pi
+    a = R["nominal"]["ac"]
 
-    xlim, ylim = (1.0, 1e8), (-380.0, 20.0)
-    y_majors = [-360.0, -270.0, -180.0, -90.0, 0.0]
+    xlim, ylim = (1.0, 1e8), (-280.0, 20.0)
+    y_majors = [-270.0, -180.0, -90.0, 0.0]
     y_labels = [f"{y:g}" for y in y_majors]
     y_minors = minor_between(y_majors, 3)
     xticks = sorted(FREQ_LABELS)
@@ -348,7 +383,23 @@ def ac_phase_page(out):
     frame = LogXFrame(xlim[0], xlim[1], ylim[0], ylim[1], fr0.w, fr0.h)
 
     ax.axhline(-180, color="black", lw=0.8, ls=(0, (1.6, 2.4)), zorder=3)
+    ax.axhline(-270, color="black", lw=0.8, ls=(0, (1.6, 2.4)), zorder=3)
     draw_trace(ax, f, phase, frame, GREEN, "s", 4, MARKER_FIRST_PT)
+
+    prop = note_prop()
+    tag_size = note_fontsize(prop)
+    i_2k = int(np.argmin(np.abs(f - 2e3)))
+    i_fh = int(np.argmin(np.abs(f - a["fh"])))
+    for i in (i_2k, i_fh, len(f) - 1):
+        ax.plot([f[i]], [phase[i]], linestyle="none", marker="o",
+                markersize=6.0, markerfacecolor="black", markeredgecolor="black",
+                zorder=15)
+    value_tag(ax, 1.3e3, -150, f"2 kHz: {phase[i_2k]:.1f} deg", prop,
+              ha="left", fsize=tag_size)
+    value_tag(ax, a["fh"] * 0.55, -236, f"fH: {phase[i_fh]:.1f} deg", prop,
+              ha="right", fsize=tag_size)
+    value_tag(ax, 9.5e7, -270, f"100 MHz: {phase[-1]:.1f} deg", prop,
+              ha="right", fsize=tag_size)
 
     add_legend_footer(fig, [("s", GREEN, "VP(V(6)/V(5))")],
                       "Frequency (Hz)", ax)

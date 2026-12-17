@@ -24,11 +24,12 @@
 \newlabel{eq:f2}{{10}{4}{Frequency response}{equation.10}{}}
 \newlabel{eq:fl}{{11}{4}{Frequency response}{equation.11}{}}
 \newlabel{eq:caps}{{12}{4}{Frequency response}{equation.12}{}}
-\newlabel{eq:fh}{{13}{4}{Frequency response}{equation.13}{}}
+\newlabel{eq:req}{{13}{5}{Frequency response}{equation.13}{}}
+\newlabel{eq:fh}{{14}{5}{Frequency response}{equation.14}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Generalized ideal frequency response of a capacitively coupled BJT amplifier, showing the individual corners, the dominant critical frequencies and the midband gain\footnotemark }}{5}{figure.caption.3}\protected@file@percent }
 \newlabel{fig:theory-bode}{{3}{5}{Generalized ideal frequency response of a capacitively coupled BJT amplifier, showing the individual corners, the dominant critical frequencies and the midband gain\protect \footnotemark }{figure.caption.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9.3}Design}{5}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.3.1}Collector resistor and collector current}{5}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.3}Design}{6}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3.1}Collector resistor and collector current}{6}{subsection.3.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.3.2}Emitter resistor and base voltage}{6}{subsection.3.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.3.3}Voltage-divider resistors}{6}{subsection.3.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.3.4}Coupling capacitors}{7}{subsection.3.4}\protected@file@percent }
@@ -36,41 +37,33 @@
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Components, instruments and software used}}{8}{table.caption.4}\protected@file@percent }
 \newlabel{tab:components}{{1}{8}{Components, instruments and software used}{table.caption.4}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {9.5}Working Procedure}{8}{section.5}\protected@file@percent }
-\newlabel{lst:ideal}{{1}{9}{Netlist of the frequency-response run. The \texttt {QAC} card carries the Early voltage and the junction and diffusion capacitances of step 7; the operating point and the transient use the \texttt {QNPN} card with the datasheet parasitics}{lstlisting.1}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}{\ignorespaces Netlist of the frequency-response run. The \texttt  {QAC} card carries the Early voltage and the junction and diffusion capacitances of step 7; the operating point and the transient use the \texttt  {QNPN} card with the datasheet parasitics.}}{9}{lstlisting.1}\protected@file@percent }
+\newlabel{lst:ideal}{{1}{9}{Netlist of the frequency-response run. The \texttt {QAC} card carries the Early voltage and the junction and diffusion capacitances of step 7, with $C_{JC}=0$ removing the collector-base feedback capacitance; the operating point and the transient use the \texttt {QNPN} card with the datasheet parasitics}{lstlisting.1}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}{\ignorespaces Netlist of the frequency-response run. The \texttt  {QAC} card carries the Early voltage and the junction and diffusion capacitances of step 7, with $C_{JC}=0$ removing the collector-base feedback capacitance; the operating point and the transient use the \texttt  {QNPN} card with the datasheet parasitics.}}{9}{lstlisting.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {9.6}Working Diagram}{9}{section.6}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Common-emitter amplifier with voltage-divider bias, rendered from the simulated netlist. The chain runs from the source through $C_1$ to the base node, where $R_2$ returns to ground and $R_1$ goes on to the \SI {12}{\volt } supply; the same supply node feeds $R_C$, whose far end is the collector, and $C_2$ couples that collector to the \SI {10}{\kilo \ohm } load. $R_E$ is bypassed by $C_E$, and $Q_1$ is the \texttt  {QNPN} model with $\beta = 120$.}}{9}{figure.caption.5}\protected@file@percent }
-\newlabel{fig:schematic}{{4}{9}{Common-emitter amplifier with voltage-divider bias, rendered from the simulated netlist. The chain runs from the source through $C_1$ to the base node, where $R_2$ returns to ground and $R_1$ goes on to the \SI {12}{\volt } supply; the same supply node feeds $R_C$, whose far end is the collector, and $C_2$ couples that collector to the \SI {10}{\kilo \ohm } load. $R_E$ is bypassed by $C_E$, and $Q_1$ is the \texttt {QNPN} model with $\beta = 120$}{figure.caption.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Common-emitter amplifier with voltage-divider bias, rendered from the simulated netlist. The chain runs from the source through $C_1$ to the base node, where $R_2$ returns to ground and $R_1$ goes on to the \SI {12}{\volt } supply; the same supply node feeds $R_C$, whose far end is the collector, and $C_2$ couples that collector to the \SI {10}{\kilo \ohm } load. $R_E$ is unbypassed, and $Q_1$ is the \texttt  {QNPN} model with $\beta = 120$.}}{9}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:schematic}{{4}{9}{Common-emitter amplifier with voltage-divider bias, rendered from the simulated netlist. The chain runs from the source through $C_1$ to the base node, where $R_2$ returns to ground and $R_1$ goes on to the \SI {12}{\volt } supply; the same supply node feeds $R_C$, whose far end is the collector, and $C_2$ couples that collector to the \SI {10}{\kilo \ohm } load. $R_E$ is unbypassed, and $Q_1$ is the \texttt {QNPN} model with $\beta = 120$}{figure.caption.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {9.7}Calculation}{10}{section.7}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.7.1}DC operating point}{10}{subsection.7.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.7.2}Small-signal parameters and voltage gain}{11}{subsection.7.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.7.3}Cutoff frequencies and bandwidth}{11}{subsection.7.3}\protected@file@percent }
-\newlabel{eq:hpf}{{47}{12}{Cutoff frequencies and bandwidth}{equation.47}{}}
+\newlabel{eq:hpf}{{48}{12}{Cutoff frequencies and bandwidth}{equation.48}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {9.8}Result Analysis}{12}{section.8}\protected@file@percent }
-\newlabel{eq:perror}{{49}{12}{Result Analysis}{equation.49}{}}
+\newlabel{eq:perror}{{51}{12}{Result Analysis}{equation.51}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.8.1}DC operating point}{12}{subsection.8.1}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Theoretical and simulated quiescent point, with the derivation of each theoretical value}}{13}{table.caption.6}\protected@file@percent }
 \newlabel{tab:qpoint}{{2}{13}{Theoretical and simulated quiescent point, with the derivation of each theoretical value}{table.caption.6}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.8.2}Transient response and voltage gain}{13}{subsection.8.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Simulated transient response at \SI {2}{\kilo \hertz } with the input $v_{in}=V(5)$ (red diamonds) and the output $v_{out}=V(6)$ (blue circles) on a common millivolt axis; the output is inverted and $1.59$ times larger than the input.}}{14}{figure.caption.7}\protected@file@percent }
-\newlabel{fig:transient}{{5}{14}{Simulated transient response at \SI {2}{\kilo \hertz } with the input $v_{in}=V(5)$ (red diamonds) and the output $v_{out}=V(6)$ (blue circles) on a common millivolt axis; the output is inverted and $1.59$ times larger than the input}{figure.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Simulated transient response at \SI {2}{\kilo \hertz } with the input $v_{in}=V(5)$ (red diamonds) and the output $v_{out}=V(6)$ (blue circles) on a common millivolt axis; the output is inverted and $1.59$ times larger than the input. The positive and negative peaks used for the peak-to-peak readings are marked on both traces.}}{13}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:transient}{{5}{13}{Simulated transient response at \SI {2}{\kilo \hertz } with the input $v_{in}=V(5)$ (red diamonds) and the output $v_{out}=V(6)$ (blue circles) on a common millivolt axis; the output is inverted and $1.59$ times larger than the input. The positive and negative peaks used for the peak-to-peak readings are marked on both traces}{figure.caption.7}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.8.3}Frequency response and bandwidth}{14}{subsection.8.3}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Simulated frequency response with the transistor card of Listing~\ref {lst:ideal}: input $\mathrm  {DB}(V(5))$ and output $\mathrm  {DB}(V(6))$ on the same decibel axis, with the midband level and the two $-3$\,dB corners marked.}}{14}{figure.caption.8}\protected@file@percent }
 \newlabel{fig:ac-gain}{{6}{14}{Simulated frequency response with the transistor card of Listing~\ref {lst:ideal}: input $\mathrm {DB}(V(5))$ and output $\mathrm {DB}(V(6))$ on the same decibel axis, with the midband level and the two $-3$\,dB corners marked}{figure.caption.8}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Simulated frequency response, phase of $V(6)/V(5)$; it passes $-180^\circ $ in the midband and $-270^\circ $ above $f_H$.}}{15}{figure.caption.9}\protected@file@percent }
-\newlabel{fig:ac-phase}{{7}{15}{Simulated frequency response, phase of $V(6)/V(5)$; it passes $-180^\circ $ in the midband and $-270^\circ $ above $f_H$}{figure.caption.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Simulated frequency response, phase of $V(6)/V(5)$; it passes $-180^\circ $ in the midband and approaches $-270^\circ $ above $f_H$. The points read at \SI {2}{\kilo \hertz }, at $f_H$ and at \SI {100}{\mega \hertz } are marked.}}{14}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:ac-phase}{{7}{14}{Simulated frequency response, phase of $V(6)/V(5)$; it passes $-180^\circ $ in the midband and approaches $-270^\circ $ above $f_H$. The points read at \SI {2}{\kilo \hertz }, at $f_H$ and at \SI {100}{\mega \hertz } are marked}{figure.caption.9}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Theoretical and simulated voltage gains, with the derivation of each theoretical value}}{15}{table.caption.10}\protected@file@percent }
 \newlabel{tab:gain}{{3}{15}{Theoretical and simulated voltage gains, with the derivation of each theoretical value}{table.caption.10}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Theoretical and simulated cutoff frequencies, with the derivation of each theoretical value}}{15}{table.caption.11}\protected@file@percent }
 \newlabel{tab:cutoffs}{{4}{15}{Theoretical and simulated cutoff frequencies, with the derivation of each theoretical value}{table.caption.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.8.4}Effect of the coupling capacitors}{16}{subsection.8.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Effect of the coupling capacitors on the lower cutoff frequency and the gain at \SI {2}{\kilo \hertz }}}{16}{table.caption.12}\protected@file@percent }
-\newlabel{tab:caps}{{5}{16}{Effect of the coupling capacitors on the lower cutoff frequency and the gain at \SI {2}{\kilo \hertz }}{table.caption.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.8.5}Effect of the bias and collector resistors}{16}{subsection.8.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Effect of the collector and bias resistors on the quiescent point and the gain}}{17}{table.caption.13}\protected@file@percent }
-\newlabel{tab:params}{{6}{17}{Effect of the collector and bias resistors on the quiescent point and the gain}{table.caption.13}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Voltage gain for the nominal circuit and for the four variations ($R_C=\SI {1.2}{\kilo \ohm }$, $R_2=\SI {5.6}{\kilo \ohm }$, $C_1=\SI {0.22}{\micro \farad }$, $C_2=\SI {0.1}{\micro \farad }$). The capacitor changes move only the lower corner; the resistor changes also shift the plateau.}}{17}{figure.caption.14}\protected@file@percent }
-\newlabel{fig:variants}{{8}{17}{Voltage gain for the nominal circuit and for the four variations ($R_C=\SI {1.2}{\kilo \ohm }$, $R_2=\SI {5.6}{\kilo \ohm }$, $C_1=\SI {0.22}{\micro \farad }$, $C_2=\SI {0.1}{\micro \farad }$). The capacitor changes move only the lower corner; the resistor changes also shift the plateau}{figure.caption.14}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9.9}Discussion}{18}{section.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.10}Reference}{18}{section.10}\protected@file@percent }
-\gdef \@abspage@last{19}
+\@writefile{toc}{\contentsline {section}{\numberline {9.9}Discussion}{15}{section.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.10}Reference}{16}{section.10}\protected@file@percent }
+\gdef \@abspage@last{17}
