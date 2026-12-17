@@ -1,10 +1,6 @@
 #!/bin/bash
-# Draw the nominal CE amplifier netlist as a capture-style schematic (png).
-# Usage: ./create.sh            (needs: pip install schemdraw matplotlib)
+# Draw the exp9 CE-amplifier schematic in capture style (ce_nominal.png and
+# ce_nominal_print.png) from ../netlist/ce_nominal_schematic.cir.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-netlist="$here/../netlist/ce_nominal_schematic.cir"
-script="$here/../../netlist2schematic.py"
-py="$here/../../spice/bin/python3"
-
-"$py" "$script" "$netlist" --theme capture -o "$here/ce_nominal.png" --dpi 300
+"$here/../../spice/bin/python3" "$here/create.py"
