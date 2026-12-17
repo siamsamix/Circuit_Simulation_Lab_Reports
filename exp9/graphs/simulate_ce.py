@@ -100,7 +100,7 @@ def netlist_text(name, params, analysis):
     elif analysis == "tran":
         lines.append(".TRAN 1u 40m 0 1u")
     elif analysis == "ac":
-        lines.append(".AC DEC 50 1 100Meg")
+        lines.append(".AC DEC 50 10 100Meg")
     lines.append(".END")
     return "\n".join(lines) + "\n"
 
@@ -189,7 +189,7 @@ def ac_metrics(raw):
                              (np.log10(f[b]) - np.log10(f[a]))))
         return None
 
-    fl = crossing(1.0, f[g.argmax()])
+    fl = crossing(10.0, f[g.argmax()])
     fh = crossing(f[g.argmax()], f[-1])
     at2k = float(np.interp(np.log10(2e3), np.log10(f), g))
     return dict(midband=mid, fl=fl, fh=fh, bw=(fh - fl) if fh and fl else None,

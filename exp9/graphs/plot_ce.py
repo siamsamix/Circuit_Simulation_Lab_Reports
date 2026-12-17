@@ -58,7 +58,7 @@ TRACE_STYLES = ((GREEN, "s"), (PURPLE, "v"), ("#ff0000", "D"),
                 ("#0000ff", "o"), ("#00aaaa", "^"))
 
 # Probe-style x tick labels for the AC sweeps (no unit; the axis title has it).
-FREQ_LABELS = {1: "1", 10: "10", 100: "100", 1e3: "1K", 1e4: "10K",
+FREQ_LABELS = {10: "10", 100: "100", 1e3: "1K", 1e4: "10K",
                1e5: "100K", 1e6: "1M", 1e7: "10M", 1e8: "100M"}
 
 
@@ -194,6 +194,97 @@ def value_tag(ax, x, y, text, prop, ha="center", va="center", fsize=8.5,
                       edgecolor=NOTE_EDGE, linewidth=0.8))
 
 
+def freq_text(hz):
+    """Frequency with the engineering prefix used on the AC plots."""
+    for scale, unit in ((1e9, "GHz"), (1e6, "MHz"), (1e3, "kHz"), (1.0, "Hz")):
+        if abs(hz) >= scale * 0.9995:
+            return f"{hz / scale:.4g} {unit}"
+    return f"{hz:.4g} Hz"
+
+
+def time_text(ms):
+    """Time in milliseconds for the transient read-outs."""
+    return f"{ms:.4g} ms"
+
+
+def _curve_sat(frame, curve_pts, pad=3):
+    """Summed-area table of the curve mask grown by `pad` pt (no-touch zones)."""
+    W = int(np.ceil(frame.w)) + 1
+    H = int(np.ceil(frame.h)) + 1
+    occ = np.zeros((H, W), dtype=bool)
+    cx, cy = curve_pts
+    inb = (cx >= 0) & (cx < W) & (cy >= 0) & (cy < H)
+    occ[np.round(cy[inb]).astype(int), np.round(cx[inb]).astype(int)] = True
+    grown = np.zeros_like(occ)
+    for dy in range(-pad, pad + 1):
+        for dx in range(-pad, pad + 1):
+            ys0, ys1 = max(0, -dy), min(H, H - dy)
+            xs0, xs1 = max(0, -dx), min(W, W - dx)
+            grown[ys0 + dy:ys1 + dy, xs0 + dx:xs1 + dx] |= occ[ys0:ys1, xs0:xs1]
+    sat = np.zeros((H + 1, W + 1), dtype=np.int32)
+    sat[1:, 1:] = grown.astype(np.int32).cumsum(0).cumsum(1)
+    return sat
+
+
+def _sat_sums(sat, x0, y0, x1, y1):
+    """Occupied cells inside each rectangle given in page points."""
+    h, w = sat.shape
+    ix0 = np.clip(np.floor(x0).astype(int), 0, w - 1)
+    iy0 = np.clip(np.floor(y0).astype(int), 0, h - 1)
+    ix1 = np.clip(np.ceil(x1).astype(int), 0, w - 1)
+    iy1 = np.clip(np.ceil(y1).astype(int), 0, h - 1)
+    return sat[iy1, ix1] - sat[iy0, ix1] - sat[iy1, ix0] + sat[iy0, ix0]
+
+
+def coord_tag(ax, frame, x, y, text, sat, prop, fsize, color="black",
+              marker_r=3.25, avoid_rects=None):
+    """Grey-framed (x, y) read-out placed as close to the point as the curves allow."""
+    if avoid_rects is None:
+        avoid_rects = []
+    fsize = 0.8 * fsize
+    pad = 0.28 * fsize
+    box_w = text_width(text, fsize, prop) + 2 * pad
+    box_h = 1.32 * fsize + 2 * pad
+    px, py = (float(v) for v in frame.to_pt(x, y))
+    avoid = list(avoid_rects) + [(px - marker_r, py - marker_r,
+                                  px + marker_r, py + marker_r)]
+    m = 2.0
+
+    xs = np.arange(box_w / 2 + m, frame.w - box_w / 2 - m + 1e-9, 2.5)
+    ys = np.arange(box_h / 2 + m, frame.h - box_h / 2 - m + 1e-9, 2.5)
+    gx, gy = np.meshgrid(xs, ys)
+    x0, x1 = gx - box_w / 2, gx + box_w / 2
+    y0, y1 = gy - box_h / 2, gy + box_h / 2
+    ok = _sat_sums(sat, x0, y0, x1, y1) == 0
+    for ax0, ay0, ax1, ay1 in avoid:
+        ok &= ((x1 + m <= ax0) | (x0 - m >= ax1) |
+               (y1 + m <= ay0) | (y0 - m >= ay1))
+    dx = np.maximum(np.maximum(x0 - px, px - x1), 0.0)
+    dy = np.maximum(np.maximum(y0 - py, py - y1), 0.0)
+    dist = np.hypot(dx, dy)
+    dist[~ok] = np.inf
+    i = int(np.argmin(dist))
+    if np.isfinite(dist.flat[i]):
+        cx, cy = float(gx.flat[i]), float(gy.flat[i])
+    else:
+        cx, cy = px, py
+
+    fx, fy, fw, fh = cx / frame.w, cy / frame.h, box_w / frame.w, box_h / frame.h
+    ax.add_patch(FancyBboxPatch((fx - fw / 2, fy - fh / 2), fw, fh,
+                                boxstyle=f"round,pad=0,rounding_size={2.0 / frame.w}",
+                                mutation_aspect=frame.w / frame.h,
+                                transform=ax.transAxes, facecolor="white",
+                                edgecolor=NOTE_EDGE, linewidth=1.0, zorder=10,
+                                clip_on=False))
+    ax.text(fx, fy, text, transform=ax.transAxes, ha="center",
+            va="center_baseline", fontproperties=prop, fontsize=fsize,
+            color=color, zorder=11)
+    rect = (cx - box_w / 2, cy - box_h / 2, cx + box_w / 2, cy + box_h / 2)
+    avoid_rects.append(rect)
+    print(f"  read-out {text}: {dist.flat[i]:.1f} pt from point")
+    return rect
+
+
 # --------------------------------------------------------------------------- #
 # Page assembly
 # --------------------------------------------------------------------------- #
@@ -267,31 +358,26 @@ def transient_combined_page(out, lim=4.0, step=1.0, tmin=37.0, tmax=40.0):
     # (and hence the transient gain) are computed.
     i_in_max, i_in_min = int(np.argmax(vin)), int(np.argmin(vin))
     i_out_max, i_out_min = int(np.argmax(vout)), int(np.argmin(vout))
-    for x, y, color in ((t[i_in_max], vin[i_in_max], "#ff0000"),
-                        (t[i_in_min], vin[i_in_min], "#ff0000"),
-                        (t[i_out_max], vout[i_out_max], "#0000ff"),
-                        (t[i_out_min], vout[i_out_min], "#0000ff")):
+    p_in, p_out = dense_curve(t, vin, frame), dense_curve(t, vout, frame)
+    pts = (np.concatenate([p_in[0], p_out[0]]), np.concatenate([p_in[1], p_out[1]]))
+    sat = _curve_sat(frame, pts)
+    avoid = []
+    peaks = ((t[i_out_min], vout[i_out_min], "#0000ff"),
+             (t[i_in_min], vin[i_in_min], "#ff0000"),
+             (t[i_in_max], vin[i_in_max], "#ff0000"),
+             (t[i_out_max], vout[i_out_max], "#0000ff"))
+    for x, y, color in peaks:
         ax.plot([x], [y], linestyle="none", marker="o", markersize=6.5,
                 markerfacecolor=color, markeredgecolor="black",
                 markeredgewidth=1.1, zorder=15)
-    value_tag(ax, t[i_in_max] + 0.12, vin[i_in_max] + 0.62,
-              f"{vin[i_in_max]:.4f} mV", prop, ha="left", fsize=fsize,
-              color="#ff0000")
-    value_tag(ax, t[i_in_min] + 0.12, vin[i_in_min] - 0.62,
-              f"{vin[i_in_min]:.4f} mV", prop, ha="left", fsize=fsize,
-              color="#ff0000")
-    value_tag(ax, t[i_out_max] - 0.12, vout[i_out_max] + 0.62,
-              f"{vout[i_out_max]:.4f} mV", prop, ha="right", fsize=fsize,
-              color="#0000ff")
-    value_tag(ax, t[i_out_min] + 0.12, vout[i_out_min] - 0.62,
-              f"{vout[i_out_min]:.4f} mV", prop, ha="left", fsize=fsize,
-              color="#0000ff")
+    for x, y, color in peaks:
+        coord_tag(ax, frame, x, y,
+                  f"({time_text(x)}, {y:.4f} mV)", sat, prop, fsize,
+                  color=color, marker_r=3.25, avoid_rects=avoid)
 
-    p_in, p_out = dense_curve(t, vin, frame), dense_curve(t, vout, frame)
-    pts = (np.concatenate([p_in[0], p_out[0]]), np.concatenate([p_in[1], p_out[1]]))
-    add_note_at(ax, f"Input waveform ({np.ptp(vin):.4f} mVpp)", frame, pts, [],
+    add_note_at(ax, f"Input waveform ({np.ptp(vin):.4f} mVpp)", frame, pts, avoid,
                 (0.24, 0.60), fsize, prop, color="#ff0000")
-    add_note_at(ax, f"Output waveform ({np.ptp(vout):.4f} mVpp)", frame, pts, [],
+    add_note_at(ax, f"Output waveform ({np.ptp(vout):.4f} mVpp)", frame, pts, avoid,
                 (0.62, 0.34), fsize, prop, color="#0000ff")
 
     add_legend_footer(fig, [("D", "#ff0000", "V(5)"), ("o", "#0000ff", "V(6)")],
@@ -311,8 +397,8 @@ def ac_gain_page(out):
     fl, fh = a["fl"], a["fh"]
     mid_db = 20 * np.log10(a["midband"])
 
-    xlim, ylim = (1.0, 1e8), (-60.0, 10.0)
-    y_majors = major_ticks(-60, 0, 10)
+    xlim, ylim = (10.0, 1e8), (-20.0, 10.0)
+    y_majors = major_ticks(-20, 0, 10)
     y_labels = [f"{y:g}" for y in y_majors]
     y_minors = minor_between(y_majors, 4)
     xticks = sorted(FREQ_LABELS)
@@ -343,17 +429,22 @@ def ac_gain_page(out):
 
     prop = note_prop()
     tag_size = note_fontsize(prop)
-    value_tag(ax, f[i_mid] * 1.35, mid_db + 2.9,
-              f"Midband |Av| = {a['midband']:.3f} ({mid_db:.2f} dB)", prop,
-              ha="left", fsize=tag_size)
-    value_tag(ax, fl * 1.16, mid_db - 12, f"fL = {fl:.1f} Hz", prop, ha="left",
-              fsize=tag_size)
-    value_tag(ax, fh * 0.55, mid_db - 12, f"fH = {fh / 1e6:.2f} MHz", prop,
-              ha="right", fsize=tag_size)
+    p_in, p_out = dense_curve(f, db_in, frame), dense_curve(f, db_out, frame)
+    pts = (np.concatenate([p_in[0], p_out[0]]),
+           np.concatenate([p_in[1], p_out[1]]))
+    # The gain labels may cover the 0 dB input reference line, but not the gain trace.
+    sat = _curve_sat(frame, p_out)
+    avoid = []
+    coord_tag(ax, frame, f[i_mid], db_out[i_mid],
+              f"({freq_text(f[i_mid])}, {mid_db:.2f} dB)", sat, prop,
+              tag_size, marker_r=3.25, avoid_rects=avoid)
+    for fx in (fl, fh):
+        coord_tag(ax, frame, fx, mid_db - 3,
+                  f"({freq_text(fx)}, {mid_db - 3:.2f} dB)", sat, prop,
+                  tag_size, marker_r=2.75, avoid_rects=avoid)
 
     add_note_at(ax, f"BW = {a['bw'] / 1e6:.2f} MHz (fH - fL)",
-                frame, dense_curve(f, db_out, frame), [], (0.58, 0.58),
-                note_fontsize(prop), prop)
+                frame, pts, avoid, (0.58, 0.58), note_fontsize(prop), prop)
 
     add_legend_footer(fig, [("D", "#ff0000", "DB(V(5))"),
                             ("o", "#0000ff", "DB(V(6))")],
@@ -369,7 +460,7 @@ def ac_phase_page(out):
     phase = np.unwrap(np.angle(d["v(6)"] / d["v(5)"])) * 180 / np.pi
     a = R["nominal"]["ac"]
 
-    xlim, ylim = (1.0, 1e8), (-280.0, 20.0)
+    xlim, ylim = (10.0, 1e8), (-280.0, 20.0)
     y_majors = [-270.0, -180.0, -90.0, 0.0]
     y_labels = [f"{y:g}" for y in y_majors]
     y_minors = minor_between(y_majors, 3)
@@ -388,18 +479,20 @@ def ac_phase_page(out):
 
     prop = note_prop()
     tag_size = note_fontsize(prop)
-    i_2k = int(np.argmin(np.abs(f - 2e3)))
-    i_fh = int(np.argmin(np.abs(f - a["fh"])))
-    for i in (i_2k, i_fh, len(f) - 1):
-        ax.plot([f[i]], [phase[i]], linestyle="none", marker="o",
+    logf = np.log10(f)
+    points = [(2e3, float(np.interp(np.log10(2e3), logf, phase))),
+              (a["fh"], float(np.interp(np.log10(a["fh"]), logf, phase))),
+              (float(f[-1]), float(phase[-1]))]
+    for px, py in points:
+        ax.plot([px], [py], linestyle="none", marker="o",
                 markersize=6.0, markerfacecolor="black", markeredgecolor="black",
                 zorder=15)
-    value_tag(ax, 1.3e3, -150, f"2 kHz: {phase[i_2k]:.1f} deg", prop,
-              ha="left", fsize=tag_size)
-    value_tag(ax, a["fh"] * 0.55, -236, f"fH: {phase[i_fh]:.1f} deg", prop,
-              ha="right", fsize=tag_size)
-    value_tag(ax, 9.5e7, -270, f"100 MHz: {phase[-1]:.1f} deg", prop,
-              ha="right", fsize=tag_size)
+    sat = _curve_sat(frame, dense_curve(f, phase, frame))
+    avoid = []
+    for px, py in points:
+        coord_tag(ax, frame, px, py,
+                  f"({freq_text(px)}, {py:.1f} deg)", sat, prop, tag_size,
+                  marker_r=3.0, avoid_rects=avoid)
 
     add_legend_footer(fig, [("s", GREEN, "VP(V(6)/V(5))")],
                       "Frequency (Hz)", ax)

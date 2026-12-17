@@ -148,6 +148,8 @@ costs gain but makes the stage linear, thermally stable and easy to bias.
 Figure~\ref{fig:theory-ce}, taken from the course textbook, shows the
 arrangement together with the inversion of the output waveform; the bypass
 capacitor drawn across $R_E$ there is the one this experiment leaves out.
+The figure labels that bypass capacitor $C_2$ and the output coupling
+capacitor $C_3$; this report omits the former and calls the latter $C_2$.
 
 \begin{figure}[H]
   \centering
@@ -169,6 +171,23 @@ divider by its Th\'evenin equivalent gives
   R_{BB} = R_1 \parallel R_2 .
   \label{eq:thevenin}
 \end{equation}
+Figure~\ref{fig:theory-thevenin} shows this reduction; the textbook's
+$V_{TH}$ and $R_{TH}$ are the $V_{BB}$ and $R_{BB}$ of
+Eq.~\eqref{eq:thevenin}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{theory_thevenin_bias.png}
+  \caption{Th\'evenin reduction of the voltage-divider bias circuit:
+    (a) the complete bias arrangement, (b) the circuit seen looking out
+    of the base, and (c) the Th\'evenin equivalent driving the
+    base-emitter loop\protect\footnotemark}
+  \label{fig:theory-thevenin}
+\end{figure}
+\footnotetext{[1] Fig. 5-13 from T. L. Floyd and D. M. Buchla,
+  \emph{Electronic Devices (Conventional Current Version)}, 10th ed.,
+  Global Edition. Harlow, U.K.: Pearson, 2018, p. 244.}
+
 The base loop then contains $V_{BB}$, $R_{BB}$, the base-emitter junction
 and $R_E$, so that
 \begin{equation}
@@ -201,7 +220,7 @@ swing before the transistor enters saturation or cutoff.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{theory_load_line.png}
+  \includegraphics[width=0.85\textwidth]{theory_load_line.png}
   \caption{DC load line with its saturation and cutoff limits, and the
     Q-points obtained for three base currents\protect\footnotemark}
   \label{fig:theory-load-line}
@@ -213,7 +232,8 @@ swing before the transistor enters saturation or cutoff.
 \subsection{Small-signal voltage gain}
 
 For a signal small compared with the thermal voltage the transistor is
-replaced by its hybrid-$\pi$ model [2]. Its parameters at the
+replaced by its hybrid-$\pi$ model [2], shown in
+Fig.~\ref{fig:theory-hybrid-pi}. Its parameters at the
 Q-point are
 \begin{equation}
   r_e = \frac{V_T}{I_E},
@@ -224,7 +244,22 @@ Q-point are
   \label{eq:hybrid}
 \end{equation}
 where $V_T \approx \SI{25.85}{\milli\volt}$ at \SI{27}{\celsius} and $V_A$
-is the Early voltage. At midband the collector resistor, the external load
+is the Early voltage.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{theory_hybrid_pi.png}
+  \caption{Hybrid-$\pi$ small-signal model of the BJT: (a) the
+    voltage-controlled form with the $g_m v_\pi$ source and (b) the
+    current-controlled form with the $\beta i_b$ source, with $r_o$
+    included\protect\footnotemark}
+  \label{fig:theory-hybrid-pi}
+\end{figure}
+\footnotetext{[2] Fig. 7.25 from A. S. Sedra and K. C. Smith,
+  \emph{Microelectronic Circuits}, 7th ed. New York, NY, USA: Oxford
+  University Press, 2015, p. 408.}
+
+At midband the collector resistor, the external load
 and the transistor output resistance are in parallel, so the effective AC
 collector resistance is
 \begin{equation}
@@ -306,7 +341,22 @@ capacitance is \SI{808}{\pico\farad}, so the small-signal capacitance is
   C_\mu = 0 ,
   \label{eq:caps}
 \end{equation}
-that is, the device has a single high-frequency capacitance.
+that is, the device has a single high-frequency capacitance;
+Fig.~\ref{fig:theory-hf-model} shows where $C_\pi$ and $C_\mu$ sit in the
+high-frequency hybrid-$\pi$ model.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{theory_high_frequency_model.png}
+  \caption{High-frequency hybrid-$\pi$ model of the BJT showing the
+    base-emitter capacitance $C_\pi$ and the collector-base feedback
+    capacitance $C_\mu$; the parasitic base resistance $r_x$ and $C_\mu$
+    are zero in the sweep model\protect\footnotemark}
+  \label{fig:theory-hf-model}
+\end{figure}
+\footnotetext{[2] Fig. 10.14(a) from A. S. Sedra and K. C. Smith,
+  \emph{Microelectronic Circuits}, 7th ed. New York, NY, USA: Oxford
+  University Press, 2015, p. 718.}
 
 Because the source is ideal, $C_1$ is driven from zero source resistance
 and the input pole that dominates a generator-fed stage is absent. With
@@ -332,6 +382,10 @@ critical frequency is therefore
 Figure~\ref{fig:theory-bode} shows the textbook shape: a flat midband
 between the dominant lower and upper critical frequencies, with
 $-20$\,dB/decade slopes and the gain $3$\,dB below midband at each cutoff.
+In the general curve the third lower corner belongs to a bypass capacitor
+and the second upper corner to a second high-frequency RC section; with
+$R_E$ unbypassed and $C_{JC}=0$ this experiment has two lower corners,
+$f_{cl1}$ and $f_{cl2}$, and one upper corner, $f_H$.
 For a sinusoidal input the output is inverted in the midband, that is,
 shifted by $180^\circ$ with respect to the base signal. With the coupling
 capacitors in the way the phase starts at $0^\circ$ at very low frequency,
@@ -359,6 +413,7 @@ constant at its specified value, that the capacitors are ideal, and that
 the transistor remains in the forward-active region throughout the signal
 swing.
 
+\newpage
 % =====================================================================
 \section{Design}
 % =====================================================================
@@ -547,7 +602,7 @@ Table~\ref{tab:components}.
         $T_F = \SI{200}{\pico\second}$, so that the sweep has the two
         coupling corners and one high-frequency corner set by $C_\pi$, as
         in the generalized ideal frequency response.
-  \item Change the analysis to an AC sweep from \SI{1}{\hertz} to
+  \item Change the analysis to an AC sweep from \SI{10}{\hertz} to
         \SI{100}{\mega\hertz} with 50 points per decade, with the input
         source AC magnitude set to unity, and run the sweep.
   \item Use the cursor or the measurement markers of the waveform viewer
@@ -573,7 +628,7 @@ VIN  5 0 DC 0 AC 1 SIN(0 0.002 2000)
 Q1   2 3 4 QAC
 RLOAD 6 0 10000
 .MODEL QAC NPN(IS=1E-14 BF=120 VAF=100 CJE=500P CJC=0 TF=200P)
-.AC DEC 50 1 100Meg
+.AC DEC 50 10 100Meg
 .END
 \end{lstlisting}
 
@@ -734,6 +789,7 @@ so the stage has a finite bandwidth of about \SI{39.8}{\mega\hertz}. The
 corner lies well above \SI{2}{\kilo\hertz}, so the midband gain measured
 there is unaffected.
 
+\newpage
 % =====================================================================
 \section{Result Analysis}
 % =====================================================================
@@ -742,7 +798,8 @@ with its derivation, the value read from the simulation and the percentage
 error. The error is computed throughout as
 \begin{equation}
   \%\,\mathrm{error}
-    = \frac{\text{theoretical}-\text{simulated}}{\text{theoretical}}
+    = \frac{\left|\text{theoretical}-\text{simulated}\right|}
+           {\text{theoretical}}
       \times 100 .
   \label{eq:perror}
 \end{equation}
@@ -775,7 +832,7 @@ difference of two much larger voltages.
         V_B &= V_{BB}-I_BR_{BB} = 4.1212-0.2177\\
             &= \SI{3.904}{\volt}
       \end{aligned}$ &
-      \SI{3.916}{\volt} ($V(3)$) & $-0.31$ \\
+      \SI{3.916}{\volt} ($V(3)$) & $0.31$ \\
     \hline
     $V_E$ &
       $\begin{aligned}
@@ -789,14 +846,14 @@ difference of two much larger voltages.
         V_C &= V_{CC}-I_CR_C = 12-5.8504\times1\\
             &= \SI{6.150}{\volt}
       \end{aligned}$ &
-      \SI{6.303}{\volt} ($V(2)$) & $-2.49$ \\
+      \SI{6.303}{\volt} ($V(2)$) & $2.49$ \\
     \hline
     $V_{CE}$ &
       $\begin{aligned}
         V_{CE} &= V_C-V_E = 6.1496-3.3036\\
                &= \SI{2.846}{\volt}
       \end{aligned}$ &
-      \SI{3.087}{\volt} ($V(2)-V(4)$) & $-8.47$ \\
+      \SI{3.087}{\volt} ($V(2)-V(4)$) & $8.47$ \\
     \hline
     $I_C$ &
       $\begin{aligned}
@@ -879,8 +936,8 @@ $-20$\,dB/decade and reaches $0.593$ ($-4.5$\,dB) at
 \SI{100}{\mega\hertz}, as in the generalized ideal response, because the
 $C_{JC}=0$ card removes the collector-base feedthrough path. At
 \SI{2}{\kilo\hertz} the sweep reads $1.595$, in agreement with the
-transient value. The phase in Figure~\ref{fig:ac-phase} starts at
-$0^\circ$ at the lowest frequencies, swings through $-90^\circ$ as the
+transient value. The phase in Figure~\ref{fig:ac-phase} is $-44^\circ$ at
+the \SI{10}{\hertz} start of the sweep, swings through $-90^\circ$ as the
 two coupling corners are passed, sits at $-180^\circ$ in the midband, and
 above $f_H$ the single high-frequency pole adds $90^\circ$ of lag in
 total: it reads $-227^\circ$ at $f_H$ and $-252^\circ$ at
@@ -953,7 +1010,7 @@ with the calculation.
         f_L &= \left[\frac{1754+\sqrt{1754^2+4(1444)(310)}}{2}\right]^{1/2}\\
             &= \SI{44.5}{\hertz}
       \end{aligned}$ &
-      \SI{44.63}{\hertz} (lower $-3$\,dB) & $-0.29$ \\
+      \SI{44.63}{\hertz} (lower $-3$\,dB) & $0.29$ \\
     \hline
     $f_H$ &
       $\begin{aligned}
@@ -961,7 +1018,7 @@ with the calculation.
              = \frac{1}{2\pi(852\,\mathrm{p})(4.692)}\\
             &= \SI{39.81}{\mega\hertz}
       \end{aligned}$ &
-      \SI{39.94}{\mega\hertz} (upper $-3$\,dB) & $-0.33$ \\
+      \SI{39.94}{\mega\hertz} (upper $-3$\,dB) & $0.33$ \\
     \hline
   \end{tabular}
 \end{table}
@@ -1014,7 +1071,7 @@ feedthrough zero and flattens the response.
         (Conventional Current Version)}, 10th ed., Global Edition.
         Harlow, U.K.: Pearson, 2018.
   \item A. S. Sedra and K. C. Smith, \emph{Microelectronic Circuits},
-        8th ed. New York, NY, USA: Oxford University Press, 2020.
+        7th ed. New York, NY, USA: Oxford University Press, 2015.
   \item Cadence Design Systems, \emph{OrCAD PSpice Reference Guide}.
         San Jose, CA, USA: Cadence Design Systems, 2016.
   \item B. Razavi, \emph{Design of Analog CMOS Integrated Circuits},
