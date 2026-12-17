@@ -1,0 +1,344 @@
+% =====================================================================
+%  CHAPTER 2: READING ANY WAVEFORM
+% =====================================================================
+\section{Reading any waveform: measurement recipes}
+\label{sec:measure}
+
+\begin{snapshot}[What this chapter is for]
+Most marks in this laboratory are lost not because the circuit is wrong but because the
+number read from it is wrong: the wrong feature was measured, the axis was misread, or
+the definition (peak, peak-to-peak, RMS, average) did not match the formula. Every
+quantity the exam can ask for has exactly one correct feature to read. This chapter is
+the table of those features.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection{The protocol}
+% ---------------------------------------------------------------------
+
+Every reading follows the same five steps. Say them in the viva; examiners award method
+marks for them.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item \textbf{Identify the quantity's definition.} Average, RMS, peak, peak-to-peak or
+      instantaneous? They are different features of the same trace.
+\item \textbf{Identify the feature on the plot.} The peak is a maximum; the average is
+      the area over a period divided by the period; the RMS is the square root of the mean
+      square; the time constant is the $63.2\,\%$ or $36.8\,\%$ point.
+\item \textbf{Choose the window.} One full period in steady state, never the first cycle
+      where the transient still lives.
+\item \textbf{Read with the cursor or a goal function}, and write the coordinates down,
+      not just the result.
+\item \textbf{Sanity-check} against a bound you can compute in your head
+      (Section~\ref{sec:sanity}).
+\end{enumerate}
+
+\begin{trap}[The first-cycle trap]
+A transient simulation starts from the operating point, which for a capacitor is
+$0$\,V and for an inductor is $0$\,A. The first cycle therefore contains a startup
+transient. Reading the peak of the first hump of a filtered rectifier, or the first
+half-cycle of a clamped waveform, gives a number that is not the steady-state answer.
+Always skip at least $5\tau$ (or five periods for a switching circuit) before reading.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{First-order readings: \texorpdfstring{$\tau$}{tau}, settling, initial and final values}
+\label{sec:tau}
+% ---------------------------------------------------------------------
+
+For any first-order quantity $x(t)$ that moves exponentially from $x(0)$ to $x(\infty)$,
+
+\begin{equation}
+x(t)=x(\infty)+\bigl[x(0)-x(\infty)\bigr]e^{-t/\tau}.
+\label{eq:universal}
+\end{equation}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{To find} & \textbf{Read} & \textbf{Then}\\
+\midrule
+$\tau$ on a rise & time to reach $63.2\,\%$ of the total change & $\tau=t_{63.2\%}$\\
+$\tau$ on a decay & time to fall to $36.8\,\%$ of the initial excess & $\tau=t_{36.8\%}$\\
+$\tau$ from two points & $(t_1,x_1)$ and $(t_2,x_2)$ on the curve &
+$\displaystyle \tau=\frac{t_2-t_1}{\ln\frac{x_1-x(\infty)}{x_2-x(\infty)}}$\\
+Settling time & time to enter and stay within a band & $t_s\approx5\tau$ for $0.7\,\%$\\
+Initial value & $t=0^+$ intercept & $x(0^+)$, not $x(0^-)$ if a switch moved\\
+Final value & asymptote & $x(\infty)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[Two points beat one]
+The two-point formula removes any error in the final value and any offset in the cursor.
+It is the fastest way to get $\tau$ from a real trace, and it is the method to quote when
+the curve never quite reaches the asymptote in the simulated window.
+\end{tip}
+
+\begin{verify}[Your Experiment 1 numbers]
+$R_2C=1\,\mathrm{k}\Omega\times1\,\mu\mathrm{F}=1.0$\,ms charging, and
+$(R_1+R_2)C=2.8\,\mathrm{k}\Omega\times1\,\mu\mathrm{F}=2.8$\,ms discharging. The simulated
+values agreed to better than $0.3\,\%$. The sine case had
+$A=V_m/\sqrt{1+(\omega\tau)^2}=8.4673$\,V and the transient-free initial condition
+$v_C(0)=A\sin(-102.14^\circ)=-8.278$\,V.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Sinusoidal readings}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Formula} & \textbf{How to read it}\\
+\midrule
+Peak & $V_m$ & maximum of the trace, one period, steady state\\
+Peak-to-peak & $V_{pp}=2V_m$ & max minus min\\
+RMS & $V_{rms}=V_m/\sqrt{2}$ & or \texttt{RMS()} over an integer number of periods\\
+Average & $V_{avg}=0$ & a pure sinusoid has zero mean over a period\\
+Phase shift & $\phi=-360^\circ\,\Delta t/T$ & $\Delta t$ is the output's delay relative to the input\\
+Gain & $A_v=V_{out}/V_{in}$ & ratio of peaks (or of RMS values)\\
+Gain in dB & $20\log_{10}A_v$ & $-3$\,dB means $0.707$; $-20$\,dB means $0.1$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Phase sign.} If the output peak occurs later than the input peak, the output
+lags and the phase is negative. A capacitor current leads its voltage by $90^\circ$; a
+capacitor voltage lags its current by $90^\circ$. In an RC low-pass filter the output
+lags, approaching $-90^\circ$ at high frequency.
+
+\textbf{Reading a phase from two cursors.} Put cursor A on the input zero crossing
+(positive-going) and cursor B on the corresponding output zero crossing. Then
+$\phi=-360^\circ (t_B-t_A)/T$. Use zero crossings, not peaks, when the waveform is
+distorted: the zero crossing is not affected by amplitude scaling.
+
+\begin{tip}[The $0.707$ and $-3$\,dB equivalence]
+$1/\sqrt{2}=0.7071$ and $20\log_{10}0.7071=-3.01$\,dB. The cutoff frequency is the
+frequency at which the gain has fallen to $70.7\,\%$ of its passband value, which is the
+same statement as ``$3$\,dB below the passband''. If the passband gain is not unity,
+multiply by $0.707$ first; do not read $-3$\,dB on the absolute scale.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Rectifier readings}
+\label{sec:rect-read}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Formula} & \textbf{How to read it}\\
+\midrule
+Peak output & $V_{p}=V_m-2V_D$ (bridge) & maximum of the output, after diodes warm up\\
+Average (DC) & $V_{dc}=\frac{1}{T}\int_0^T v\,dt$ & \texttt{AVG()} over one period, or $2V_m/\pi$ ideal\\
+RMS & $V_{rms}=\sqrt{\frac{1}{T}\int v^2dt}$ & \texttt{RMS()}; ideal full-wave $V_m/\sqrt2$\\
+Ripple (rms) & $V_{r(rms)}$ & RMS of $v-V_{dc}$; read peak-to-peak and divide by $2\sqrt3$\\
+Ripple factor & $r=V_{r(rms)}/V_{dc}$ & or $r=\sqrt{(V_{rms}/V_{dc})^2-1}$\\
+Form factor & $FF=V_{rms}/V_{dc}$ & ideal full-wave $1.111$\\
+Efficiency & $\eta=P_{dc}/P_{ac}$ & $P_{dc}=V_{dc}^2/R$, $P_{ac}=V_{rms}^2/R$\\
+PIV & see Table~\ref{tab:piv} & maximum reverse voltage across one diode\\
+Output frequency & $f_{out}=2f$ (full-wave) & count humps per input period\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+\headtab \textbf{Topology} & \textbf{Diodes} & \textbf{$V_{dc}$ ideal} & \textbf{PIV}\\
+\midrule
+Half-wave & 1 & $V_m/\pi=0.318V_m$ & $V_m$\\
+Full-wave centre-tap & 2 & $2V_m/\pi=0.636V_m$ & $2V_m$\\
+Full-wave bridge & 4 & $2V_m/\pi=0.636V_m$ & $V_m$\\
+\bottomrule
+\end{tabular}
+\label{tab:piv}
+\end{center}
+
+\textbf{With a filter capacitor.} The capacitor charges to the peak and discharges
+through the load between peaks. For a load current $I_L$ and a full-wave output
+(ripple frequency $2f$),
+
+\begin{equation}
+V_{r(pp)}\approx\frac{I_L}{2fC},\qquad
+V_{dc}\approx V_{p}-\frac{V_{r(pp)}}{2},\qquad
+V_{r(rms)}=\frac{V_{r(pp)}}{2\sqrt3}.
+\label{eq:ripple}
+\end{equation}
+
+For a half-wave rectifier the ripple frequency is $f$, so the denominator becomes $fC$.
+The approximation assumes $R_LC\gg T/2$ (small ripple) and a constant load current; it is
+excellent for the laboratory values ($R_LC=1$\,s against $T/2=10$\,ms).
+
+\begin{verify}[Your Experiment 4 numbers]
+$V_m=100$\,V, $f=50$\,Hz, $R_L=10$\,k$\Omega$. Without the capacitor the simulated output
+peaked at $98.62$\,V (two diode drops of $1.38$\,V), $V_{dc}=62.36$\,V, $FF=1.111$,
+$\eta=81.06\,\%$, PIV $\approx100$\,V. With $C=100\,\mu$F the ripple was
+$0.909$\,V peak-to-peak and the percentage ripple $0.29\,\%$; halving the capacitor to
+$50\,\mu$F doubled the ripple to $1.79$\,V and $0.58\,\%$.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Bode readings}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Feature} & \textbf{Read} & \textbf{Check}\\
+\midrule
+Passband gain & flat part of the magnitude & $-0$\,dB for a unity filter\\
+Cutoff & $-3$\,dB below passband & $0.707$ of the passband value\\
+Slope & straight-line part & $-20$\,dB/decade per pole; $-40$ for two poles\\
+Band-pass centre & maximum of the gain & $f_0=\sqrt{f_Lf_H}$ for a symmetric resonance\\
+Bandwidth & $f_H-f_L$ at $-3$\,dB & $BW=f_0/Q$\\
+$Q$ & $f_0/BW$ & high $Q$ means a narrow, tall peak\\
+Phase & at $f_c$ & $-45^\circ$ for one pole, $-90^\circ$ far above\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[The $45^\circ$ check]
+For a first-order low-pass filter the phase at the cutoff frequency is exactly
+$-45^\circ$. If your measured $-3$\,dB frequency and your $-45^\circ$ frequency disagree,
+one of the two cursors is on the wrong trace or the wrong axis (degrees versus radians).
+This one check catches most phase errors.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Pulse readings}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Definition}\\
+\midrule
+Rise time $t_r$ & $10\,\%$ to $90\,\%$ of the step\\
+Fall time $t_f$ & $90\,\%$ to $10\,\%$ of the step\\
+Pulse width & $50\,\%$ crossing to $50\,\%$ crossing\\
+Duty cycle & width / period\\
+Overshoot & $(V_{peak}-V_{final})/V_{final}$\\
+Sag / droop & fall of the top of the pulse during the flat interval\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For a first-order RC response the $10$--$90\,\%$ rise time is
+$t_r=2.2\tau$; the $50\,\%$ delay is $0.693\tau$. These two numbers let you get $\tau$
+from a pulse even when the waveform never reaches its final value.
+
+% ---------------------------------------------------------------------
+\subsection{Reading a characteristic curve}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Device} & \textbf{Quantity} & \textbf{Construction on the curve}\\
+\midrule
+Diode & static resistance & $R_{dc}=V_D/I_D$ at the operating point (chord from origin)\\
+Diode & dynamic resistance & $r_d=\Delta V_D/\Delta I_D$ of the tangent at the point; theory $26\,\mathrm{mV}/I_D$\\
+Zener & breakdown voltage & the near-vertical part in reverse bias\\
+Zener & dynamic resistance & $r_z=\Delta V_Z/\Delta I_Z$ on the breakdown slope\\
+BJT & $\beta$ & $\Delta I_C/\Delta I_B$ between two output curves at fixed $V_{CE}$\\
+BJT & $\alpha$ & $\Delta I_C/\Delta I_E$ between two input curves at fixed $V_{CB}$\\
+BJT & $r_{in}$ & $\Delta V_{BE}/\Delta I_B$ on the input family\\
+BJT & $r_{out}$ & $\Delta V_{CE}/\Delta I_C$ on the output family at fixed $I_B$\\
+BJT & Early voltage & extrapolate the output curves backwards to the $V_{CE}$ axis\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[Static versus dynamic, in one sentence]
+The static resistance is the slope of the \emph{chord from the origin}; the dynamic
+resistance is the slope of the \emph{tangent at the point}. They are equal only for a
+linear resistor.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Percentage error, and how to report it}
+% ---------------------------------------------------------------------
+
+\begin{equation}
+\%\,\text{error}=\frac{\bigl|\text{theoretical}-\text{simulated}\bigr|}{\text{theoretical}}\times100\,\%.
+\label{eq:perror}
+\end{equation}
+
+Three rules for the report and the viva:
+
+\begin{itemize}
+\item Quote the \emph{measured} value first, then the theoretical value, then the error.
+      ``The simulated $f_c$ was $148.7$\,Hz against a theoretical $148.7$\,Hz, an error of
+      $0.02\,\%$'' is a complete answer.
+\item Never write a negative error unless you define the sign convention. Use the absolute
+      value and state which way the simulation fell in the discussion.
+\item An error below about $2\,\%$ for a first-order quantity, and below about $5\,\%$ for
+      a device characteristic, is agreement. Do not apologise for it; explain its origin.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{When theory and simulation disagree: the eight suspects}
+\label{sec:suspects}
+% ---------------------------------------------------------------------
+
+This table is the answer to every ``why is the simulated value different?'' question.
+Work down it in order and name the suspect you actually checked.
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}c l X@{}}
+\toprule
+\headtab \textbf{\#} & \textbf{Suspect} & \textbf{Typical size and example}\\
+\midrule
+1 & Model default & Diode knee near $0.65$\,V instead of $0.7$\,V; default BJT $\beta$ different from the datasheet\\
+2 & Parasitic resistance & Diode \texttt{RS}, base resistance \texttt{RB}, inductor winding resistance\\
+3 & Loading & The voltmeter/load draws current; the base current loads the divider ($V_B$ falls below $R_2V_{CC}/(R_1+R_2)$)\\
+4 & Approximation & Constant $0.7$\,V drop instead of exponential; ideal transformer; zero ripple assumed\\
+5 & Not in steady state & First cycle read; $t_{stop}<5\tau$; coupling capacitor still charging\\
+6 & Numerical & Too-large time step, loose \texttt{RELTOL}, convergence aid altering the operating point\\
+7 & Definition & RMS versus average; amplitude versus peak-to-peak; dB reference not 1\,V\\
+8 & Component rounding & E12/E24 values: $10.7$\,k$\Omega$ instead of the calculated $10.6$\,k$\Omega$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}[Do not say ``simulation error'']
+A discrepancy is not an error in the simulator. Name the physical or modelling cause from
+the table above. ``The $1.4$\,V difference is the two conducting diode drops, which the
+ideal $V_{dc}=2V_m/\pi$ formula omits'' is a mark-scoring sentence; ``the software is
+inaccurate'' is not.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{Ten sanity checks}
+\label{sec:sanity}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item \textbf{At $t=0^+$}: a capacitor holds its voltage, an inductor holds its current.
+\item \textbf{At $t\to\infty$}: a capacitor is an open circuit, an inductor a short.
+\item \textbf{Average of a pure sinusoid} over a period is zero; average of a rectified
+      sine is positive.
+\item \textbf{RMS} of a sine is $0.707V_m$; of a square wave it is $V_m$; of a half-wave
+      rectified sine it is $V_m/2$.
+\item \textbf{A passive divider cannot have a gain above 1} (unless it is resonant, and
+      then only at the resonance).
+\item \textbf{Diode current} is exponential: a $60$\,mV change multiplies it by about 10.
+\item \textbf{Kirchhoff}: the sum of currents at every node is zero; the sum of drops
+      around every loop is zero. Check one node in the simulated operating point.
+\item \textbf{Limits}: as $C\to0$ a capacitor filter disappears; as $C\to\infty$ the
+      output becomes the peak; as $R_L\to\infty$ the ripple vanishes.
+\item \textbf{Signs}: a CE amplifier inverts; an emitter follower does not; a diode
+      clipper clips the half it conducts on.
+\item \textbf{Units}: $\tau=RC$ has units of seconds; $f_0=1/(2\pi\sqrt{LC})$ has units of
+      hertz; a gain in dB is dimensionless.
+\end{enumerate}

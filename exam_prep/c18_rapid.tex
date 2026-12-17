@@ -1,0 +1,65 @@
+% =====================================================================
+%  APPENDIX: RAPID-FIRE TRUE/FALSE
+% =====================================================================
+\section{Rapid-fire: forty-five true or false}
+\label{sec:rapid}
+
+\begin{snapshot}[How to use this]
+Cover the right-hand columns, answer each statement in three seconds, then check. Any
+correction you did not predict is a chapter to reread.
+\end{snapshot}
+
+{\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}c X c X@{}}
+\toprule
+\headtab \textbf{\#} & \textbf{Statement} & \textbf{T/F} & \textbf{Correction if false}\\
+\midrule
+1 & A capacitor holds its voltage at $t=0^+$. & T & \\
+2 & An inductor holds its current at $t=0^+$. & T & \\
+3 & $\tau=RC$ for any RC circuit. & F & Use the Thevenin resistance seen by $C$.\\
+4 & After $5\tau$ the error is about $0.7\,\%$. & T & \\
+5 & A diode is a $0.7$\,V battery in series with a switch. & F & It is exponential; $0.7$\,V is an approximation at one current.\\
+6 & $r_d\approx26\,\mathrm{mV}/I_D$ at room temperature. & T & For $n=1$.\\
+7 & Static and dynamic resistance are equal at every point. & F & Only for a linear resistor.\\
+8 & A Zener operates in forward bias. & F & Reverse breakdown.\\
+9 & A bridge rectifier has PIV $=2V_m$. & F & $V_m$.\\
+10 & A centre-tap rectifier has PIV $=2V_m$. & T & \\
+11 & A full-wave rectifier output has frequency $f$. & F & $2f$.\\
+12 & The half-wave ripple factor is $1.21$. & T & \\
+13 & The maximum full-wave efficiency is $81.2\,\%$. & T & \\
+14 & Capacitor ripple is proportional to $C$. & F & Inversely proportional.\\
+15 & The half-wave filter ripple frequency is $2f$. & F & $f$.\\
+16 & A clamper changes the peak-to-peak value. & F & It shifts the DC level.\\
+17 & A clipper changes the peak-to-peak value. & T & \\
+18 & A series clipper leaves the removed half at the bias level. & T & With the battery in the load leg.\\
+19 & A shunt positive clipper with $+V_B$ clips at $V_B+0.7$\,V. & T & \\
+20 & The Zener cathode goes to the positive rail. & T & \\
+21 & No load is the worst case for Zener power. & T & All current flows in the Zener.\\
+22 & $\alpha$ can be greater than one. & F & $\alpha<1$ always.\\
+23 & $\beta=\alpha/(1-\alpha)$. & T & \\
+24 & $\gamma=\beta-1$. & F & $\gamma=\beta+1$.\\
+25 & A CE amplifier output is in phase with the input. & F & It inverts.\\
+26 & A CC amplifier has a low output resistance. & T & \\
+27 & A CB amplifier has the highest output resistance. & T & \\
+28 & $r_e=26\,\mathrm{mV}/I_C$. & F & $26\,\mathrm{mV}/I_E$.\\
+29 & $g_m\approx38.9I_C$. & T & \\
+30 & With $R_E$ unbypassed, $|A_v|\approx R_C/(R_E+r_e)$. & T & \\
+31 & Bypassing $R_E$ lowers the gain. & F & It raises it.\\
+32 & The Miller effect lowers $f_H$. & T & \\
+33 & $Q=f_0/BW$. & T & \\
+34 & A parallel tank has minimum impedance at resonance. & F & Maximum.\\
+35 & A series tank has minimum current at resonance. & F & Maximum.\\
+36 & $Q=\pi/\ln(A_1/A_2)$ from two ringing peaks. & T & \\
+37 & \texttt{.OP} shorts capacitors. & F & Opens them.\\
+38 & The first netlist line is executed. & F & It is the title.\\
+39 & \texttt{1M} means $10^6$. & F & It means milli; use \texttt{1MEG}.\\
+40 & \texttt{.AC} uses the \texttt{SIN} amplitude. & F & It uses the \texttt{AC} magnitude.\\
+41 & Peak secondary voltage is $\sqrt2$ times the RMS. & T & \\
+42 & A 78xx regulator needs its input below its output. & F & Above, by the dropout.\\
+43 & An unregulated adapter reads lower at no load. & F & Higher: the capacitor holds the peak.\\
+44 & A transformer provides isolation from the mains. & T & \\
+45 & Superposition applies directly to diode circuits. & F & Only to their linearised small-signal models.\\
+\bottomrule
+\end{tabularx}
+}

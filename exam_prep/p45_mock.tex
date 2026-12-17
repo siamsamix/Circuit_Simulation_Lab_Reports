@@ -1,0 +1,186 @@
+% =====================================================================
+%  PART III.4b: MOCK EXAMINATION
+% =====================================================================
+\section{Mock examination with model answers}
+\label{sec:mock}
+
+\begin{snapshot}[How to use the paper]
+Sit it closed-book in 90 minutes, then mark it with the solutions. The paper is deliberately
+harder than the real one: every question is either a standard calculation with one twist or
+a ``what if'' of the kind your teacher described. Total: 90 marks.
+\end{snapshot}
+
+\noindent\textbf{Instructions.} Answer all questions. Non-programmable calculator allowed.
+Show the formula, the substitution and the unit for every numerical answer. Sketches must
+have labelled axes.
+
+% ---------------------------------------------------------------------
+\subsection{Paper}
+% ---------------------------------------------------------------------
+
+\subsubsection*{Section A: short answers (10 $\times$ 2 = 20 marks)}
+
+\begin{enumerate}[label=\textbf{A\arabic*.},leftmargin=2.4em,itemsep=3pt]
+\item Define peak inverse voltage and give its value for a bridge rectifier in terms of
+      $V_m$.
+\item Explain in one sentence why the bridge needs only $V_m$ of PIV while the centre-tap
+      needs $2V_m$.
+\item What does \texttt{.OP} assume about capacitors and inductors, and why?
+\item Why is the $63.2\,\%$ point used to measure a time constant?
+\item Define the quality factor of a resonant circuit in terms of $f_0$ and $BW$.
+\item Distinguish static and dynamic resistance of a diode, with one formula each.
+\item Write the relations among $\alpha$, $\beta$ and $\gamma$, and state which is closest
+      to unity.
+\item Why does a clamper leave the peak-to-peak value unchanged?
+\item How is a Zener diode oriented in a shunt regulator, and why?
+\item Give two reasons for using a transformer in a DC adapter.
+\end{enumerate}
+
+\subsubsection*{Section B: numerical (3 $\times$ 10 = 30 marks)}
+
+\begin{enumerate}[label=\textbf{B\arabic*.},leftmargin=2.4em,itemsep=4pt]
+\item A $5$\,V pulse of width $2$\,ms and period $10$\,ms drives $R=10$\,k$\Omega$ and
+      $C=100$\,nF. (a) Find $\tau$. (b) Find $v_C$ at the end of the first pulse.
+      (c) Find $v_C$ $1$\,ms after the pulse ends. (d) State whether the circuit reaches a
+      periodic steady state and why.
+\item An $18$\,V RMS, $50$\,Hz source feeds a bridge of 1N4002 diodes, a $2200\,\mu$F
+      capacitor and a $200\,\Omega$ load. Find $V_m$, $V_p$, $I_L$, the ripple
+      peak-to-peak, $V_{dc}$, the percentage ripple and the PIV.
+\item A CE stage has $V_{CC}=12$\,V, $R_1=22$\,k$\Omega$, $R_2=4.7$\,k$\Omega$,
+      $R_C=3.3$\,k$\Omega$, $R_E=680\,\Omega$, $\beta=150$. Find $V_B$, $V_E$, $I_E$,
+      $r_e$, $V_{CE}$, the gain with $R_E$ unbypassed, and the gain with $R_E$ bypassed.
+\end{enumerate}
+
+\subsubsection*{Section C: design (2 $\times$ 10 = 20 marks)}
+
+\begin{enumerate}[label=\textbf{C\arabic*.},leftmargin=2.4em,itemsep=4pt]
+\item Design a $5.6$\,V Zener regulator for $V_{in}=15\pm1.5$\,V and $I_L=0$--$40$\,mA.
+      The Zener has $I_{ZK}=1$\,mA, $I_{ZM}=70$\,mA and $P_Z=0.5$\,W. Find the bounds on
+      $R_S$, choose a standard value, and verify the two worst cases and the powers.
+\item Design a $15$\,V, $0.8$\,A full-wave bridge supply with $1.2$\,V peak-to-peak
+      ripple from a $230$\,V/50\,Hz mains. Specify the transformer secondary, the
+      capacitor, the diode PIV and the transformer VA rating.
+\end{enumerate}
+
+\subsubsection*{Section D: creative (2 $\times$ 10 = 20 marks)}
+
+\begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=2.4em,itemsep=4pt]
+\item A $\pm10$\,V sine appears at the output as a sine from $-0.7$\,V to $+19.3$\,V.
+      (a) Identify the circuit and its component values. (b) The diode is reversed; sketch
+      and label the new output. (c) The load is reduced to $1$\,k$\Omega$; state what
+      happens and why.
+\item A bridge rectifier feeding a $10$\,k$\Omega$ load loses one diode (open circuit).
+      Describe the new output: waveform, $V_{dc}$, output frequency and the effect on the
+      remaining diodes. Compare it with a half-wave rectifier using one diode.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{Model answers}
+% ---------------------------------------------------------------------
+
+\subsubsection*{Section A}
+
+\begin{enumerate}[label=\textbf{A\arabic*.},leftmargin=2.4em,itemsep=3pt]
+\item The maximum reverse voltage across a non-conducting diode. Bridge: $V_m$.
+\item In the bridge the two non-conducting diodes share the reverse voltage, each seeing
+      at most the source peak; in the centre tap each diode sees the whole secondary.
+\item Capacitors open, inductors short: the steady state of a DC bias.
+\item $1-e^{-1}=0.632$, so the point is one time constant by definition and needs no
+      asymptote.
+\item $Q=f_0/BW$, the ratio of resonant frequency to the $-3$\,dB bandwidth.
+\item Static $R_{dc}=V_D/I_D$ (chord); dynamic $r_d=\Delta V_D/\Delta I_D\approx26\,\mathrm{mV}/I_D$
+      (tangent).
+\item $\alpha=I_C/I_E$, $\beta=I_C/I_B$, $\gamma=I_E/I_B=1+\beta$; $\alpha$ is closest to
+      unity.
+\item The capacitor only adds or subtracts a constant DC level; the peak-to-peak swing is
+      unchanged.
+\item Cathode to the positive rail, so it operates in reverse breakdown where the voltage
+      is nearly constant.
+\item It steps the mains down to a safe voltage and isolates the output from the mains.
+\end{enumerate}
+
+\subsubsection*{Section B}
+
+\begin{enumerate}[label=\textbf{B\arabic*.},leftmargin=2.4em,itemsep=6pt]
+\item (a) $\tau=RC=10^4\times10^{-7}=1$\,ms.
+      (b) $v_C=5(1-e^{-2})=4.323$\,V.
+      (c) $v_C=4.323e^{-1}=1.590$\,V.
+      (d) Yes: the pulse is $2\tau$ wide and the off-interval is $8\tau$, so each interval
+      settles to the same state; the waveform is periodic after the first cycle.
+\item $V_m=25.46$\,V; $V_p=V_m-1.4=24.06$\,V; $I_L\approx V_{dc}/200\approx0.119$\,A.
+      $V_r=I_L/(2fC)=0.119/(100\times2200\,\mu)=0.541$\,V.
+      $V_{dc}=24.06-0.27=23.79$\,V.
+      $V_{r(rms)}=0.541/(2\sqrt3)=0.156$\,V; $\%r=0.156/23.79=0.66\,\%$.
+      PIV $=V_m=25.46$\,V.
+\item $V_B=12\times4.7/26.7=2.112$\,V; $V_E=1.412$\,V; $I_E=1.412/680=2.076$\,mA;
+      $r_e=26/2.076=12.5\,\Omega$;
+      $V_{CE}=12-2.076(3.3+0.68)=3.74$\,V.
+      Unbypassed: $A_v=-3300/(680+12.5)=-4.76$.
+      Bypassed: $A_v=-3300/12.5=-264$.
+\end{enumerate}
+
+\subsubsection*{Section C}
+
+\begin{enumerate}[label=\textbf{C\arabic*.},leftmargin=2.4em,itemsep=6pt]
+\item Low line, full load:
+      $R_S\le(13.5-5.6)/(0.001+0.040)=7.9/0.041=193\,\Omega$.
+      High line, no load: $R_S\ge(16.5-5.6)/0.070=10.9/0.070=156\,\Omega$.
+      Choose $R_S=180\,\Omega$.
+      At $13.5$\,V, $40$\,mA: $I_Z=7.9/180-0.040=3.9$\,mA $>1$\,mA.
+      At $16.5$\,V, no load: $I_Z=10.9/180=60.6$\,mA $<70$\,mA;
+      $P_Z=5.6\times0.0606=0.339$\,W $<0.5$\,W.
+      $P_{R_S}=10.9^2/180=0.66$\,W; use a $1$\,W resistor.
+\item $V_p=15+0.6+1.4=17.0$\,V, so $V_m=17.0$\,V and
+      $V_{sec,rms}=17.0/\sqrt2=12.0$\,V; use a 12\,V RMS secondary.
+      $C=I_L/(2fV_r)=0.8/(100\times1.2)=6667\,\mu$F; use $6800\,\mu$F, 25\,V.
+      PIV $=V_m=17.0$\,V; use 1N4004 for margin.
+      $I_{sec}\approx1.8\times0.8=1.44$\,A; VA $=12\times1.44=17.3$\,VA; use a 25\,VA
+      transformer.
+\end{enumerate}
+
+\subsubsection*{Section D}
+
+\begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=2.4em,itemsep=6pt]
+\item (a) A positive clamper with $C$ large enough that $R_LC\gg T$; the diode pins the
+      minimum at $-0.7$\,V and the capacitor charges to $V_m-0.7=9.3$\,V. A typical choice
+      is $C=10\,\mu$F and $R_L=100$\,k$\Omega$ at $50$\,Hz.
+      (b) Reversing the diode makes it a negative clamper: the maximum is pinned at
+      $+0.7$\,V and the output runs from $-19.3$\,V to $+0.7$\,V.
+      (c) With $R_L=1$\,k$\Omega$, $R_LC=10$\,ms, comparable with $T=20$\,ms; the capacitor
+      discharges appreciably between cycles, the top of the waveform droops, the clamp
+      level drifts and the output is no longer a clean shifted sine.
+\item One diode open removes one half-cycle path; the other path (two diodes) still
+      conducts. The output becomes a half-wave rectifier: one hump per period, output
+      frequency $f$ instead of $2f$, $V_{dc}\approx V_m/\pi$ instead of $2V_m/\pi$, and the
+      ripple factor rises from $0.482$ to $1.21$. The remaining diodes carry the full load
+      current on alternate half-cycles and see the same $V_m$ of PIV, but the transformer
+      is now loaded only half the time. Compared with a single-diode half-wave rectifier,
+      the output has two diode drops instead of one, so $V_p$ is lower by about $0.7$\,V.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{Marking guidance}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Section} & \textbf{Where the marks are}\\
+\midrule
+A (2 each) & 1 for the definition or formula, 1 for the value or the reason.\\
+B (10 each) & 2 for each correct formula, 2 for the substitution, 2 for the result with
+unit, 2 for the interpretation or check.\\
+C (10 each) & 2 for each inequality, 2 for the standard value, 4 for the worst-case
+verification, 2 for the powers/ratings.\\
+D (10 each) & 3 for the identification, 3 for the new sketch or expression, 4 for the
+mechanism and the consequence.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[Self-marking rule]
+If your answer has the right formula and the right unit but a wrong number, give yourself
+half. If it has the right number but no unit, give yourself three quarters. That is how the
+real paper is marked.
+\end{tip}

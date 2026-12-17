@@ -1,0 +1,261 @@
+% =====================================================================
+%  CHAPTER 10: CLIPPERS  (your Exp 5)
+% =====================================================================
+\section{Clipping circuits: sixteen configurations, one method}
+\label{sec:clip}
+
+\begin{snapshot}[What this experiment is really about]
+A clipper is a diode switch that connects the output to a reference whenever the input
+tries to go beyond a level. There are sixteen drawings, but there is only \emph{one}
+method: assume the diode off, find the output; find the input at which the diode turns
+on; solve the on-state; keep whichever branch is valid. The bias battery moves the
+reference; the diode orientation chooses which half is clipped; series versus shunt
+chooses whether the passed half is shifted by $V_D$.
+\end{snapshot}
+
+\noindent\emph{Your report: Experiment 5. Syllabus: week 7, Experiment 06.}
+
+% ---------------------------------------------------------------------
+\subsection{The universal three-step method}
+% ---------------------------------------------------------------------
+
+For any clipper, in this order:
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item \textbf{Assume the diode off.} No current flows through it. Compute $v_o$ from the
+      rest of the circuit. (For a series clipper this usually gives $v_o=0$ or $v_o=V_B$;
+      for a shunt clipper it gives $v_o=v_i$.)
+\item \textbf{Find the turn-on condition.} The diode turns on when its anode-to-cathode
+      voltage reaches $+V_\gamma$ (about $0.7$\,V). Express that condition in terms of
+      $v_i$.
+\item \textbf{Solve the on-state} with the diode replaced by a $V_\gamma$ battery, and keep
+      the on-state expression only over the interval where the condition holds. The output
+      is the piecewise combination of the two.
+\end{enumerate}
+
+This method never fails, including for biased, Zener and double clippers. The tables below
+are its results for the standard drawings; derivations are in the worked example.
+
+% ---------------------------------------------------------------------
+\subsection{Shunt (parallel) clippers}
+% ---------------------------------------------------------------------
+
+Topology: $v_i$, series $R$, output node; the diode branch connects the output node
+to ground (directly or through a battery). The output is across the diode branch.
+
+\begin{center}
+\begin{circuitikz}[scale=0.95,transform shape,american voltages]
+  \draw (0,0) to[V,l_=$v_i$,invert] (0,2.6)
+        to[R,l=$R$] (3.0,2.6) coordinate (A);
+  \draw (A) to[D,l=$D$] (3.0,0) -- (0,0);
+  \draw (A) to[short,*-o] (4.2,2.6) node[right]{$v_o$};
+  \draw (3.0,0) to[short,*-o] (4.2,0);
+\end{circuitikz}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\headtab \textbf{Clipped half} & \textbf{Diode} & \textbf{Bias} & \textbf{Clip level}\\
+\midrule
+positive & anode at output, cathode to ground & none & $+V_\gamma$\\
+positive & anode at output & $+V_B$ & $V_B+V_\gamma$\\
+positive & anode at output & $-V_B$ & $V_\gamma-V_B$\\
+negative & cathode at output, anode to ground & none & $-V_\gamma$\\
+negative & cathode at output & $+V_B$ & $V_B-V_\gamma$\\
+negative & cathode at output & $-V_B$ & $-(V_B+V_\gamma)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The passed half is unchanged (the series resistor carries no current when the diode is
+off, so there is no drop). The clipped half becomes a flat line at the level.
+
+\begin{verify}[Your Experiment 5 values]
+The shunt circuits used $v_i=50\sin(2\pi50t)$, $R=1$\,k$\Omega$ and bias batteries of
+$\pm10$\,V. A positive shunt clipper with $+10$\,V bias clipped at
+$10+0.7=10.7$\,V; with $-10$\,V bias it clipped at $0.7-10=-9.3$\,V. A negative clipper
+with $+10$\,V bias clipped at $10-0.7=9.3$\,V. The diode was a 1N4002, whose knee is near
+$0.7$\,V at these currents.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Series clippers}
+% ---------------------------------------------------------------------
+
+Topology: $v_i$, diode, output node; the load $R_L$ returns to ground (or to a bias
+battery). The diode is in series with the signal path.
+
+\begin{center}
+\begin{circuitikz}[scale=0.95,transform shape,american voltages]
+  \draw (0,0) to[V,l_=$v_i$,invert] (0,2.6)
+        to[D,l=$D$] (2.8,2.6) coordinate (A)
+        to[R,l=$R_L$] (2.8,0) -- (0,0);
+  \draw (A) to[short,*-o] (4.0,2.6) node[right]{$v_o$};
+  \draw (2.8,0) to[short,*-o] (4.0,0);
+\end{circuitikz}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\headtab \textbf{Removed half} & \textbf{Diode points} & \textbf{Bias in load leg} & \textbf{Output}\\
+\midrule
+negative & input $\to$ output & $0$ & $\max(v_i-V_\gamma,\,0)$\\
+negative & input $\to$ output & $+V_B$ & $\max(v_i-V_\gamma,\,V_B)$\\
+negative & input $\to$ output & $-V_B$ & $\max(v_i-V_\gamma,\,-V_B)$\\
+positive & output $\to$ input & $0$ & $\min(v_i+V_\gamma,\,0)$\\
+positive & output $\to$ input & $+V_B$ & $\min(v_i+V_\gamma,\,V_B)$\\
+positive & output $\to$ input & $-V_B$ & $\min(v_i+V_\gamma,\,-V_B)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Note the difference from the shunt table: for a series clipper with the battery in the
+\emph{load leg}, the clip level is $V_B$ and the diode drop appears in the \emph{passed}
+half. If the battery is drawn in series with the diode instead, add $V_B$ to the turn-on
+threshold, and the level becomes $V_B\pm V_\gamma$. State which drawing you are using.
+
+\begin{trap}[Which half is ``positive''?]
+The name of a clipper usually says which half is \emph{removed}, but textbooks are not
+consistent. Never rely on the name: derive the two branches with the three-step method and
+label the result. In the viva, say ``the diode conducts on the positive half, so the output
+is clipped at $+V_\gamma$'' rather than ``it is a positive clipper''.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{Biased clippers: the battery is a reference, not a source}
+% ---------------------------------------------------------------------
+
+The bias battery does not drive the load; it shifts the voltage at which the diode turns
+on. Two consequences:
+
+\begin{itemize}
+\item The bias current is zero when the diode is off, so the battery does not appear in the
+      off-state output unless the load returns to it.
+\item The bias source must be able to sink the diode current when the diode is on. In the
+      laboratory it is a bench supply, which can sink only a little; in simulation it is
+      ideal.
+\end{itemize}
+
+A biased clipper with $V_B>V_m$ never clips: the diode never turns on. This is a favourite
+conceptual question.
+
+% ---------------------------------------------------------------------
+\subsection{Double clippers}
+% ---------------------------------------------------------------------
+
+Two branches, one for each half, give a window. In the series form, two diodes and two
+batteries are in series with the signal; in the shunt form, two diode branches are in
+parallel with the output.
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Type} & \textbf{Output}\\
+\midrule
+Series double, no bias & $\operatorname{clip}(v_i,\,-V_\gamma,\,+V_\gamma)$: both halves clipped at $\pm0.7$\,V\\
+Series double, biased & clipped at $-V_{B1}$ and $+V_{B2}$ (batteries in the load legs)\\
+Shunt double, no bias & one diode up, one down: clipped at $\pm V_\gamma$\\
+Shunt double, biased & clipped at $V_{B1}+V_\gamma$ and $-(V_{B2}+V_\gamma)$\\
+Zener double & clipped at $+V_Z+V_\gamma$ and $-V_\gamma$ (one Zener does both)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Your dual-clipper netlist used $v_i=80\sin(2\pi50t)$ with batteries of $30$\,V and
+$50$\,V, so the window was approximately $-30$\,V to $+50$\,V (plus the diode drops in the
+conducting branches).
+
+% ---------------------------------------------------------------------
+\subsection{Worked example}
+% ---------------------------------------------------------------------
+
+\textbf{Problem.} A shunt clipper has $v_i=20\sin\omega t$, $R=1$\,k$\Omega$, a diode
+with anode at the output and cathode at a $+6$\,V battery, and $V_\gamma=0.7$\,V. Find and
+sketch $v_o$.
+
+\begin{soln}
+\textbf{Off:} no diode current, so $v_o=v_i$.
+\textbf{Turn-on:} the cathode is at $6$\,V; the diode turns on when $v_o-6=0.7$, i.e.\
+$v_o=6.7$\,V.
+\textbf{On:} the diode clamps $v_o$ at $6.7$\,V.
+Therefore $v_o=\min(v_i,6.7)$: the positive peak is flattened at $6.7$\,V, the negative
+half passes unchanged to $-20$\,V. The output is never below $-20$\,V and never above
+$6.7$\,V.
+\end{soln}
+
+% ---------------------------------------------------------------------
+\subsection{Simulation}
+% ---------------------------------------------------------------------
+
+\begin{codebox}{Shunt positive clipper with +10 V bias}
+Shunt clipper, positive bias
+V1 1 0 SIN(0 50 50)
+R1 1 2 1k
+D1 3 2 D1N4002
+V2 3 0 10
+.MODEL D1N4002 D(Is=14.11n Rs=33.89m N=1.984)
+.TRAN 10u 80m
+.PROBE V(1) V(2)
+.END
+\end{codebox}
+
+\begin{codebox}{Series positive clipper with +10 V bias}
+Series clipper, positive bias
+V1 1 0 SIN(0 50 50)
+D1 2 1 D1N4002
+RL 2 3 1k
+V2 3 0 10
+.MODEL D1N4002 D(Is=14.11n Rs=33.89m N=1.984)
+.TRAN 10u 80m
+.PROBE V(1) V(2)
+.END
+\end{codebox}
+
+To sweep all sixteen, change only the diode direction (\texttt{D1 2 1} versus
+\texttt{D1 1 2}) and the battery polarity (\texttt{V2 3 0 10} versus \texttt{V2 0 3 10}),
+and move the diode from series to shunt. That is the entire experiment.
+
+% ---------------------------------------------------------------------
+\subsection{Traps}
+% ---------------------------------------------------------------------
+
+\begin{trap}[Five clipper traps]
+\textbf{1. The battery polarity in the netlist.} \texttt{V2 3 0 10} makes node 3 $+10$\,V;
+\texttt{V2 0 3 10} makes it $-10$\,V. The second form is the one students get wrong.
+
+\textbf{2. The diode drop is in the passed half for a series clipper.} A series clipper
+does not pass the input unchanged; it passes $v_i\mp0.7$\,V while conducting.
+
+\textbf{3. The source resistance.} With a real source resistance, the series resistor and
+the source form a divider when the diode conducts; the clip level sags. In simulation, add
+the source resistance deliberately if the question mentions it.
+
+\textbf{4. The load.} A shunt clipper with a heavy load has a divider $R$--$R_L$ even when
+the diode is off, so the passed half is attenuated.
+
+\textbf{5. Reading the clip level at the wrong point.} The level is the flat part of the
+\emph{output}, not the input. Measure after the diode.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{One element moved: creative extensions}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.2em]
+\item \textbf{Reverse the diode.} The clipped half switches; the level changes sign. The
+      passed half is unchanged in shape.
+\item \textbf{Reverse the battery.} The level moves by $2V_B$ (from $V_B+V_\gamma$ to
+      $V_\gamma-V_B$ in the shunt positive case), not by $V_B$.
+\item \textbf{Replace the diode with a Zener.} The clip levels become $+V_Z+V_\gamma$ and
+      $-V_\gamma$ (or the mirror image), giving an asymmetric limiter with one device.
+\item \textbf{Make $V_B>V_m$.} No clipping; the output equals the (shifted) input. The
+      diode never turns on.
+\item \textbf{Add a capacitor across the output.} The clipped corners round off; the
+      circuit becomes a clipper with a smoothing filter, and the flat top sags between
+      peaks.
+\end{enumerate}

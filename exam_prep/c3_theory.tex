@@ -1,0 +1,452 @@
+% =====================================================================
+%  CHAPTER 3: THE THEORY TOOLKIT
+% =====================================================================
+\section{The theory toolkit}
+\label{sec:theory}
+
+\begin{snapshot}[What this chapter is for]
+The experiments look like a dozen subjects. They are five ideas wearing different
+hats: the voltage divider, the exponential, the phasor, the resonance, and the
+small-signal model. This chapter states the five ideas once, derives the results the
+exam asks you to derive, and collects every standard formula in one place. The
+experiment chapters then only have to say which idea is in play.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection{Quantities and conventions}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Symbol} & \textbf{Definition}\\
+\midrule
+Instantaneous value & $v(t)$ & the waveform itself\\
+Average (DC) value & $V_{dc}$ & $\frac{1}{T}\int_0^T v(t)\,dt$\\
+RMS (effective) value & $V_{rms}$ & $\sqrt{\frac{1}{T}\int_0^T v^2(t)\,dt}$\\
+Peak & $V_m$ & maximum of $|v(t)|$\\
+Peak-to-peak & $V_{pp}$ & maximum minus minimum\\
+Form factor & $FF$ & $V_{rms}/V_{dc}$\\
+Ripple factor & $r$ & $V_{r(rms)}/V_{dc}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Passive sign convention: current enters the positive terminal of an element. A resistor
+always absorbs power, $p=vi=i^2R=v^2/R$. A source delivers power when current leaves its
+positive terminal.
+
+% ---------------------------------------------------------------------
+\subsection{Dividers, Thevenin and superposition}
+% ---------------------------------------------------------------------
+
+For two impedances in series, the voltage across $Z_2$ is
+\begin{equation}
+V_2=V_s\frac{Z_2}{Z_1+Z_2}.
+\end{equation}
+For two in parallel, the current through $Z_2$ is $I_2=I_s Z_1/(Z_1+Z_2)$.
+
+Thevenin's theorem: any linear one-port is a source $V_{Th}$ (open-circuit voltage) in
+series with $R_{Th}$ (resistance seen with all independent sources set to zero; voltage
+sources shorted, current sources opened). The load receives maximum power when
+$R_L=R_{Th}$.
+
+\begin{tip}[Thevenin in one move]
+To find the resistance a capacitor or inductor sees, kill the sources and look out from
+its terminals. This is the only reliable way to get the time constant of a switching
+circuit: $\tau=R_{Th}C$ or $\tau=L/R_{Th}$.
+\end{tip}
+
+Superposition applies to linear circuits only. Diodes and transistors are not linear, so
+superposition is used only on their \emph{small-signal} models, never on the full
+nonlinear circuit.
+
+% ---------------------------------------------------------------------
+\subsection{Phasors, impedance and transfer functions}
+% ---------------------------------------------------------------------
+
+With $v(t)=V_m\cos(\omega t+\phi)$ represented by the phasor $V_m\angle\phi$,
+\begin{equation}
+Z_R=R,\qquad Z_L=j\omega L,\qquad Z_C=\frac{1}{j\omega C},\qquad \omega=2\pi f.
+\end{equation}
+The transfer function is $H(j\omega)=V_{out}/V_{in}$; its magnitude is the gain and its
+angle is the phase shift. A first-order network has one pole at $\omega_c=1/\tau$; its
+magnitude falls at $20$\,dB/decade above $\omega_c$ and its phase moves from $0$ to
+$-90^\circ$ (or $+90^\circ$), passing through $\pm45^\circ$ at $\omega_c$.
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l l@{}}
+\toprule
+\headtab \textbf{Network} & \textbf{$H(j\omega)$} & \textbf{Characteristic}\\
+\midrule
+RC low-pass & $\dfrac{1}{1+j\omega RC}$ & $f_c=\dfrac{1}{2\pi RC}$\\
+RC high-pass & $\dfrac{j\omega RC}{1+j\omega RC}$ & $f_c=\dfrac{1}{2\pi RC}$\\
+RL low-pass & $\dfrac{R}{R+j\omega L}$ & $f_c=\dfrac{R}{2\pi L}$\\
+Series RLC (output across $R$) & $\dfrac{R}{R+j(\omega L-1/\omega C)}$ & $f_0=\dfrac{1}{2\pi\sqrt{LC}}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{First-order transients: the one formula}
+\label{sec:firstorder}
+% ---------------------------------------------------------------------
+
+Every first-order circuit obeys
+\begin{equation}
+\boxed{\;x(t)=x(\infty)+\bigl[x(0^+)-x(\infty)\bigr]e^{-t/\tau},\qquad \tau=R_{Th}C\ \text{or}\ \frac{L}{R_{Th}}.\;}
+\label{eq:universal2}
+\end{equation}
+The three numbers you need are the initial value $x(0^+)$ (from continuity of capacitor
+voltage and inductor current), the final value $x(\infty)$ (from the DC steady state), and
+the time constant $\tau$.
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}l c c@{}}
+\toprule
+\headtab $t/\tau$ & \textbf{Charging, fraction of final} & \textbf{Discharging, fraction left}\\
+\midrule
+1 & 0.632 & 0.368\\
+2 & 0.865 & 0.135\\
+3 & 0.950 & 0.0498\\
+4 & 0.982 & 0.0183\\
+5 & 0.993 & 0.0067\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Derivation of the RC step.} KCL at the capacitor node with a constant source:
+$C\,dv_C/dt+(v_C-V_s)/R=0$. Separating and integrating from $(0,V_0)$,
+\begin{equation}
+v_C(t)=V_s+(V_0-V_s)e^{-t/RC}.
+\end{equation}
+The same equation with $V_s=0$ gives the natural response $V_0e^{-t/RC}$.
+
+\textbf{Switching with two time constants.} When a switch changes the network at $t=t_1$,
+solve each interval separately: the final value of the previous interval is the initial
+value of the next. Never restart from zero unless the capacitor is actually at zero.
+
+% ---------------------------------------------------------------------
+\subsection{Second-order RLC circuits}
+\label{sec:secondorder}
+% ---------------------------------------------------------------------
+
+For a series RLC circuit driven by $V_s$,
+\begin{equation}
+\frac{d^2v_C}{dt^2}+\frac{R}{L}\frac{dv_C}{dt}+\frac{1}{LC}v_C=\frac{V_s}{LC},
+\qquad
+\omega_0=\frac{1}{\sqrt{LC}},\qquad
+\zeta=\frac{R}{2}\sqrt{\frac{C}{L}}.
+\end{equation}
+For a parallel RLC circuit, $\omega_0=1/\sqrt{LC}$ and $\zeta=(1/2R)\sqrt{L/C}$.
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Case} & \textbf{Condition} & \textbf{Response}\\
+\midrule
+Overdamped & $\zeta>1$ & two real poles, no overshoot\\
+Critically damped & $\zeta=1$ & fastest return without overshoot\\
+Underdamped & $\zeta<1$ & ringing at $\omega_d=\omega_0\sqrt{1-\zeta^2}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For an underdamped step the first overshoot is
+\begin{equation}
+M_p=\exp\!\left(-\frac{\pi\zeta}{\sqrt{1-\zeta^2}}\right).
+\end{equation}
+This formula runs backwards too: measure the overshoot, get $\zeta$, get $R$ or $Q$. It is
+the standard ``creative'' question on a ringing waveform.
+
+% ---------------------------------------------------------------------
+\subsection{Resonance and the quality factor}
+\label{sec:resonance}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l l@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Series RLC} & \textbf{Parallel RLC (coil resistance $R$ in series with $L$)}\\
+\midrule
+Resonant frequency & $f_0=\dfrac{1}{2\pi\sqrt{LC}}$ & $f_0\approx\dfrac{1}{2\pi\sqrt{LC}}$\\
+Quality factor & $Q=\dfrac{1}{R}\sqrt{\dfrac{L}{C}}=\dfrac{\omega_0L}{R}$ & $Q=\dfrac{\omega_0L}{R}$\\
+Bandwidth & $BW=\dfrac{f_0}{Q}=\dfrac{R}{2\pi L}$ & $BW=\dfrac{f_0}{Q}$\\
+Impedance at $f_0$ & $Z=R$ (minimum) & $Z=\dfrac{L}{CR}$ (maximum, $=Q\omega_0L$)\\
+Current at $f_0$ & maximum, $V_s/R$ & minimum; coil current is $Q$ times the supply current\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+At resonance the reactances cancel: $X_L=X_C$, so $\omega_0L=1/(\omega_0C)$. The voltage
+across $L$ or $C$ in a series circuit is $Q$ times the source voltage; this is the
+\emph{voltage magnification} that makes a high-$Q$ series circuit dangerous to insulate.
+In the parallel circuit the circulating current is $Q$ times the supply current.
+
+\begin{tip}[$Q$ from the curve, not from the components]
+$Q=f_0/BW$ works on any measured resonance, whatever the loss mechanism. Read the two
+$-3$\,dB frequencies, subtract, divide. Use the component formula only when you trust
+$R$, $L$ and $C$.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{The diode}
+\label{sec:diode-theory}
+% ---------------------------------------------------------------------
+
+\subsubsection{Physics in one paragraph}
+A p--n junction forms a depletion region with a built-in potential. Forward bias lowers
+the barrier, and carriers diffuse across it; reverse bias widens the barrier and only
+leakage flows until the field reaches the breakdown strength. The current is described by
+\begin{equation}
+I_D=I_S\left(e^{V_D/(nV_T)}-1\right),\qquad V_T=\frac{kT}{q}\approx25.85\,\mathrm{mV}\ \text{at }300\,\mathrm{K}.
+\label{eq:shockley}
+\end{equation}
+$I_S$ is the reverse saturation current (order $10^{-14}$--$10^{-9}$\,A), $n$ the ideality
+factor ($1$--$2$). At room temperature a decade of current needs about $60n$\,mV; this is
+the origin of the ``$0.7$\,V knee'' and of the $26$\,mV small-signal resistance.
+
+\subsubsection{The three models, and when each is allowed}
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Model} & \textbf{Assumption} & \textbf{Use it for}\\
+\midrule
+Ideal switch & $0$\,V drop, $0$ resistance & block-diagram reasoning, ideal rectifier formulas\\
+Constant drop & $V_D=0.7$\,V (Si), $0.3$\,V (Ge) & quick numbers, bias analysis, clipper levels\\
+Piecewise linear & $0.7$\,V plus $r_d$ & currents and voltages that matter at the $1\,\%$ level\\
+Exponential & equation~\eqref{eq:shockley} & I--V curves, temperature, why the knee is soft\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Static and dynamic resistance}
+\begin{equation}
+R_{dc}=\frac{V_D}{I_D},\qquad
+r_d=\frac{dV_D}{dI_D}=\frac{nV_T}{I_D}\approx\frac{26\,\mathrm{mV}}{I_D}.
+\end{equation}
+$R_{dc}$ is a chord from the origin; $r_d$ is the tangent. At $1$\,mA, $r_d\approx26\,\Omega$;
+at $10$\,mA, $2.6\,\Omega$. This is the number that appears in every small-signal model.
+
+\subsubsection{Temperature and breakdown}
+The forward drop falls by about $2.2$\,mV per $^\circ$C at constant current (the current
+roughly doubles every $10^\circ$C at constant voltage). Reverse breakdown is not
+destructive if the current is limited: the Zener uses it deliberately. Below about $5$\,V
+the mechanism is Zener tunnelling (negative temperature coefficient); above about $6$\,V it
+is avalanche (positive coefficient).
+
+\begin{trap}[Reverse breakdown is not ``infinite resistance'']
+In reverse bias below breakdown the diode is a large resistance (leakage); at breakdown it
+becomes a small dynamic resistance $r_z$ and the voltage is nearly constant. A model with
+no \texttt{BV} parameter cannot show breakdown at all; if the exam asks for a Zener curve,
+the model card must contain \texttt{BV}.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{Rectifiers}
+\label{sec:rect-theory}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l c c c@{}}
+\toprule
+\headtab & \textbf{Half-wave} & \textbf{Centre-tap} & \textbf{Bridge}\\
+\midrule
+Diodes & 1 & 2 & 4\\
+$V_{dc}$ (ideal) & $V_m/\pi$ & $2V_m/\pi$ & $2V_m/\pi$\\
+$V_{rms}$ (ideal) & $V_m/2$ & $V_m/\sqrt2$ & $V_m/\sqrt2$\\
+Ripple factor & $1.21$ & $0.482$ & $0.482$\\
+Form factor & $1.571$ & $1.111$ & $1.111$\\
+Maximum efficiency & $40.6\,\%$ & $81.2\,\%$ & $81.2\,\%$\\
+PIV per diode & $V_m$ & $2V_m$ & $V_m$\\
+Output frequency & $f$ & $2f$ & $2f$\\
+Transformer utilisation & $0.287$ & $0.693$ & $0.812$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Why the bridge needs only $V_m$ of PIV.} In the bridge, two diodes conduct in
+series and the other two share the reverse voltage; each non-conducting diode sees at most
+the peak of the source. In the centre-tap circuit each diode is connected to one half of
+the secondary, so when the other half is at its peak the reverse voltage across the
+non-conducting diode is the whole secondary, $2V_m$.
+
+\textbf{Ripple with a capacitor.} The capacitor is charged at the peak and discharges
+through $R_L$ for almost the whole period. Charge lost is $I_L T$, so
+\begin{equation}
+V_{r(pp)}=\frac{I_L T}{C}=\frac{I_L}{f_rC},
+\end{equation}
+with $f_r=f$ for half-wave and $2f$ for full-wave. This is the single most useful design
+formula in the course.
+
+\textbf{Regulation.} The output falls as the load current rises because of the diode drops
+and the ripple. Percentage regulation is
+\begin{equation}
+\%\,\text{regulation}=\frac{V_{NL}-V_{FL}}{V_{FL}}\times100\,\%.
+\end{equation}
+
+% ---------------------------------------------------------------------
+\subsection{The bipolar transistor}
+\label{sec:bjt-theory}
+% ---------------------------------------------------------------------
+
+\subsubsection{Structure and currents}
+An NPN transistor is two back-to-back junctions with a thin base. In the forward-active
+region the base--emitter junction is forward biased and the base--collector junction
+reverse biased. Electrons injected from the emitter diffuse across the base and are swept
+into the collector; a small fraction recombines in the base, giving the base current. Hence
+\begin{equation}
+I_E=I_C+I_B,\qquad
+\alpha=\frac{I_C}{I_E},\qquad
+\beta=\frac{I_C}{I_B},\qquad
+\gamma=\frac{I_E}{I_B}=1+\beta,\qquad
+\alpha=\frac{\beta}{\beta+1}.
+\end{equation}
+For a typical small-signal transistor $\beta=100$--$300$, so $\alpha=0.99$--$0.997$ and
+$\gamma=\beta+1$.
+
+\subsubsection{Regions}
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l l@{}}
+\toprule
+\headtab \textbf{Region} & \textbf{Junctions} & \textbf{Behaviour}\\
+\midrule
+Cutoff & both reverse & $I_C\approx0$, switch open\\
+Active & BE forward, BC reverse & $I_C=\beta I_B$, amplifier\\
+Saturation & both forward & $V_{CE}\approx0.2$\,V, switch closed\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{The four characteristic families}
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Configuration} & \textbf{Input / output} & \textbf{Shape and meaning}\\
+\midrule
+CB & $I_E$ vs $V_{EB}$; $I_C$ vs $V_{CB}$ & input like a diode; output flat with a slight Early slope\\
+CE & $I_B$ vs $V_{BE}$; $I_C$ vs $V_{CE}$ & output family stepped by $I_B$; the workhorse\\
+CC & $I_B$ vs $V_{BC}$; $I_E$ vs $V_{CE}$ & input shifted by $V_{CE}$; output like CE\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The output curves are not perfectly flat: the extrapolated lines meet the $V_{CE}$ axis at
+$-V_A$, the Early voltage. The output resistance is
+\begin{equation}
+r_o=\frac{V_A+V_{CE}}{I_C}\approx\frac{V_A}{I_C}.
+\end{equation}
+
+\subsubsection{Small-signal model}
+At the operating point,
+\begin{equation}
+g_m=\frac{I_C}{V_T}\approx38.9\,I_C,\qquad
+r_\pi=\frac{\beta}{g_m}=\frac{\beta V_T}{I_C},\qquad
+r_e=\frac{V_T}{I_E}\approx\frac{26\,\mathrm{mV}}{I_E}.
+\end{equation}
+The three are related by $r_\pi=(\beta+1)r_e$ and $g_m r_\pi=\beta$. The T-model uses
+$r_e$; the hybrid-$\pi$ uses $r_\pi$ and $g_m$. Both give the same answers.
+
+% ---------------------------------------------------------------------
+\subsection{Amplifiers}
+\label{sec:amp-theory}
+% ---------------------------------------------------------------------
+
+\textbf{DC analysis first.} Replace capacitors by open circuits. For voltage-divider bias,
+Thevenise the divider:
+\begin{equation}
+V_B\approx\frac{R_2}{R_1+R_2}V_{CC},\qquad
+V_E=V_B-V_{BE},\qquad
+I_E=\frac{V_E}{R_E},\qquad
+I_C\approx I_E,
+\end{equation}
+\begin{equation}
+V_C=V_{CC}-I_CR_C,\qquad V_{CE}=V_C-V_E.
+\end{equation}
+The approximation is valid when the divider current is much larger than the base current,
+i.e.\ $\beta R_E\gg R_2$. Otherwise use the exact Thevenin form with
+$R_{Th}=R_1\parallel R_2$ and $E_{Th}=V_B$:
+$I_B=(E_{Th}-V_{BE})/[R_{Th}+(\beta+1)R_E]$.
+
+\textbf{AC analysis second.} Replace capacitors by shorts, DC sources by ground, and the
+transistor by its small-signal model. For a CE stage with an unbypassed emitter resistor,
+\begin{equation}
+A_v=\frac{v_o}{v_i}=-\frac{R_C\parallel R_L}{R_E+r_e},
+\qquad
+R_{in}=R_1\parallel R_2\parallel\beta(R_E+r_e),
+\qquad
+R_{out}\approx R_C\parallel r_o.
+\end{equation}
+If $R_E$ is bypassed, replace $R_E+r_e$ by $r_e$ and the gain rises by roughly $R_E/r_e$;
+the price is that the gain now depends on $\beta$ and on temperature.
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l c c c@{}}
+\toprule
+\headtab \textbf{Stage} & \textbf{Gain} & \textbf{$R_{in}$} & \textbf{$R_{out}$}\\
+\midrule
+CE, bypassed & $-R_C/r_e$ & $R_1\parallel R_2\parallel\beta r_e$ & $R_C$\\
+CE, unbypassed & $-R_C/(R_E+r_e)$ & $R_1\parallel R_2\parallel\beta(R_E+r_e)$ & $R_C$\\
+Emitter follower & $\approx1$ & $R_1\parallel R_2\parallel\beta(R_E+r_e)$ & $r_e+ (R_B\parallel R_s)/\beta$\\
+Common base & $+R_C/r_e$ & $r_e$ & $R_C$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Frequency response.} Coupling and bypass capacitors set the lower corner:
+\begin{equation}
+f_L\approx\frac{1}{2\pi(R_s+R_{in})C_{in}}+\frac{1}{2\pi(R_{out}+R_L)C_{out}}+\frac{1}{2\pi R_E C_E}.
+\end{equation}
+The transistor's own capacitances set the upper corner. The Miller approximation turns the
+base--collector capacitance into an input capacitance $(1+|A_v|)C_{bc}$, so
+\begin{equation}
+f_H\approx\frac{1}{2\pi R_{sig}\left[C_{be}+(1+|A_v|)C_{bc}\right]}.
+\end{equation}
+The gain--bandwidth product is roughly constant: doubling the gain halves the bandwidth.
+
+% ---------------------------------------------------------------------
+\subsection{Fourier intuition for rectifiers and filters}
+% ---------------------------------------------------------------------
+
+A half-wave rectified sine contains a DC term $V_m/\pi$, the fundamental at $f$, and
+harmonics at $2f,3f,\dots$. A full-wave rectified sine contains $2V_m/\pi$ and harmonics
+at $2f,4f,\dots$ only. This is why:
+\begin{itemize}
+\item the ripple frequency is $f$ for half-wave and $2f$ for full-wave;
+\item a capacitor filter works by presenting a low impedance at the ripple frequency;
+\item an LC or RC filter after the rectifier must attenuate the lowest ripple harmonic,
+      not the DC.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{The derivations you must be able to reproduce}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=2.2em]
+\item \textbf{RC step response}: separate variables in $RC\,\dot v+v=V_s$.
+\item \textbf{RC cutoff}: set $|H|=1/\sqrt2$ in $H=1/(1+j\omega RC)$, solve $\omega RC=1$.
+\item \textbf{RLC resonance}: set $X_L=X_C$ in $\omega L=1/(\omega C)$.
+\item \textbf{RLC $Q$}: $Q=\omega_0L/R$ from the definition $Q=2\pi\times$energy stored/energy lost per cycle.
+\item \textbf{Half-wave average}: $\frac{1}{2\pi}\int_0^\pi V_m\sin\theta\,d\theta=V_m/\pi$.
+\item \textbf{Full-wave average}: $\frac{1}{\pi}\int_0^\pi V_m\sin\theta\,d\theta=2V_m/\pi$.
+\item \textbf{Ripple with a capacitor}: $Q=CV$ and $Q=I_LT$ give $V_{r(pp)}=I_L/(f_rC)$.
+\item \textbf{CE gain}: $v_o=-g_m v_{be}R_C$ and $v_{be}=v_i r_\pi/[r_\pi+(\beta+1)R_E]$ give
+      $A_v=-R_C/(R_E+r_e)$.
+\end{enumerate}
+
+\begin{tip}[If you forget a standard formula]
+Derive it from the two facts everyone remembers: the diode is exponential with
+$26$\,mV per unit current ratio, and the transistor is a current-controlled current
+source with $I_C=\beta I_B$. Every rectifier and amplifier formula in the course follows
+from those two plus Ohm's law and Kirchhoff's laws in under a minute.
+\end{tip}

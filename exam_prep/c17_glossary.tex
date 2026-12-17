@@ -1,0 +1,220 @@
+% =====================================================================
+%  APPENDIX: VALUES, SYMBOLS AND GLOSSARY
+% =====================================================================
+\section{Appendix: values, symbols and glossary}
+\label{sec:glossary}
+
+% ---------------------------------------------------------------------
+\subsection{Unit prefixes and the values you will actually use}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}llll@{}}
+\toprule
+\headtab \textbf{Prefix} & \textbf{Symbol} & \textbf{Factor} & \textbf{Example}\\
+\midrule
+pico & p & $10^{-12}$ & 100\,pF\\
+nano & n & $10^{-9}$ & 100\,nF\\
+micro & $\mu$ & $10^{-6}$ & 10\,$\mu$F\\
+milli & m & $10^{-3}$ & 6.8\,mH\\
+kilo & k & $10^{3}$ & 10\,k$\Omega$\\
+mega & M & $10^{6}$ & 1\,M$\Omega$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\headtab \multicolumn{6}{c}{\textbf{E12 series (10\,\% tolerance)}}\\
+\midrule
+10 & 12 & 15 & 18 & 22 & 27\\
+33 & 39 & 47 & 56 & 68 & 82\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}llllllllllll@{}}
+\toprule
+\headtab \multicolumn{12}{c}{\textbf{E24 series (5\,\% tolerance), first decade}}\\
+\midrule
+10 & 11 & 12 & 13 & 15 & 16 & 18 & 20 & 22 & 24 & 27 & 30\\
+33 & 36 & 39 & 43 & 47 & 51 & 56 & 62 & 68 & 75 & 82 & 91\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Multiply by powers of ten. Standard capacitors follow a coarser set:
+$10, 15, 22, 33, 47, 68$ in each decade, plus $100, 220, 470, 1000, 2200, 4700$.
+
+% ---------------------------------------------------------------------
+\subsection{Symbols}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X l X@{}}
+\toprule
+\headtab \textbf{Symbol} & \textbf{Meaning} & \textbf{Symbol} & \textbf{Meaning}\\
+\midrule
+$V_m$ & peak voltage & $V_{dc}$ & average (DC) voltage\\
+$V_{rms}$ & RMS voltage & $V_{pp}$ & peak-to-peak voltage\\
+$V_r$ & ripple voltage & $r$ & ripple factor\\
+$FF$ & form factor & $\eta$ & efficiency\\
+$V_\gamma$ & diode knee & $r_d$ & dynamic diode resistance\\
+$V_Z$ & Zener voltage & $r_z$ & Zener dynamic resistance\\
+$V_T$ & thermal voltage & $I_S$ & saturation current\\
+$\alpha,\beta,\gamma$ & BJT current gains & $g_m$ & transconductance\\
+$r_e,r_\pi,r_o$ & BJT resistances & $V_A$ & Early voltage\\
+$f_0$ & resonant frequency & $Q$ & quality factor\\
+$BW$ & bandwidth & $\zeta$ & damping ratio\\
+$\tau$ & time constant & $f_c$ & cutoff frequency\\
+$A_v$ & voltage gain & $R_{in},R_{out}$ & input, output resistance\\
+PIV & peak inverse voltage & TUF & transformer utilisation\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Glossary}
+% ---------------------------------------------------------------------
+
+{\small
+\raggedcolumns
+\begin{multicols}{2}
+
+\textbf{AC sweep.} A simulation in which the frequency of a small sinusoidal source is
+varied; the circuit is linearised about its operating point.
+
+\textbf{Active region.} The BJT region in which the base--emitter junction is forward
+biased and the base--collector junction reverse biased; the transistor amplifies.
+
+\textbf{Avalanche breakdown.} Reverse breakdown above about $6$\,V, caused by impact
+ionisation; it has a positive temperature coefficient.
+
+\textbf{Average value.} The area under a waveform over one period divided by the period.
+
+\textbf{Biasing.} Setting the DC operating point of a device with resistors and sources.
+
+\textbf{Bridge rectifier.} Four diodes that steer both half-cycles through the load; PIV
+$=V_m$ per diode.
+
+\textbf{Clamper.} A capacitor--diode circuit that shifts a waveform's DC level without
+changing its peak-to-peak value.
+
+\textbf{Clipper.} A diode circuit that removes the part of a waveform beyond a chosen level.
+
+\textbf{Common base (CB).} Configuration with the base as the common terminal; current
+gain $\alpha<1$, input resistance low.
+
+\textbf{Common collector (CC).} Configuration with the collector common; voltage gain
+$\approx1$, input resistance high, output resistance low.
+
+\textbf{Common emitter (CE).} Configuration with the emitter common; voltage gain
+$-R_C/(R_E+r_e)$, the standard amplifier.
+
+\textbf{Cutoff (BJT).} Both junctions reverse biased; no collector current.
+
+\textbf{Cutoff frequency.} The frequency at which the gain falls to $1/\sqrt2$ of its
+passband value ($-3$\,dB).
+
+\textbf{DC sweep.} A simulation in which a source is varied slowly; capacitors open.
+
+\textbf{Decade.} A factor of ten in frequency; a first-order filter falls $20$\,dB per
+decade.
+
+\textbf{Dynamic resistance.} The local slope $\Delta V/\Delta I$ at an operating point.
+
+\textbf{Early effect.} The slight dependence of collector current on $V_{CE}$; it gives
+the output resistance $r_o=V_A/I_C$.
+
+\textbf{Emitter follower.} The common-collector amplifier; a voltage buffer.
+
+\textbf{Form factor.} $V_{rms}/V_{dc}$; $1.111$ for an ideal full-wave rectifier.
+
+\textbf{Forward bias.} The polarity that lowers the junction barrier and allows current.
+
+\textbf{Full-wave rectifier.} A rectifier that uses both half-cycles; output frequency
+$2f$.
+
+\textbf{Half-wave rectifier.} A single diode that passes one half-cycle; output frequency
+$f$.
+
+\textbf{Hybrid-$\pi$ model.} The small-signal BJT model with $r_\pi$, $g_m$, $r_o$ and the
+junction capacitances.
+
+\textbf{Impedance.} The complex ratio $V/I$ for a sinusoidal signal; $Z_R=R$, $Z_L=j\omega L$,
+$Z_C=1/(j\omega C)$.
+
+\textbf{Initial condition.} The capacitor voltage or inductor current at $t=0^+$.
+
+\textbf{Knee voltage.} The forward voltage at which the diode current becomes appreciable,
+about $0.7$\,V for silicon.
+
+\textbf{Line regulation.} The change in regulator output for a change in input voltage.
+
+\textbf{Load line.} The straight line $V_{CE}=V_{CC}-I_CR_C$ on the output characteristic;
+the Q-point is its intersection with the device curve.
+
+\textbf{Load regulation.} The change in output for a change in load current.
+
+\textbf{Miller effect.} The multiplication of a feedback capacitance by $1+|A_v|$ at the
+input of an inverting amplifier.
+
+\textbf{Model card.} The \texttt{.MODEL} line that supplies device parameters.
+
+\textbf{Netlist.} The text description of a circuit: elements, nodes, values, analyses.
+
+\textbf{Operating point (Q-point).} The DC values of the device voltages and currents with
+the signal removed.
+
+\textbf{Peak inverse voltage (PIV).} The maximum reverse voltage across a non-conducting
+diode.
+
+\textbf{Phasor.} A complex number representing the amplitude and phase of a sinusoid.
+
+\textbf{PSpice.} The Cadence SPICE implementation used in this laboratory; its schematic
+editor writes a netlist for the engine.
+
+\textbf{Probe.} The PSpice waveform viewer; it plots node voltages and element currents.
+
+\textbf{Quality factor.} $Q=f_0/BW$; the ratio of stored to dissipated energy per radian.
+
+\textbf{Resonance.} The frequency at which the reactances cancel; $f_0=1/(2\pi\sqrt{LC})$.
+
+\textbf{Ripple.} The AC component left on a rectified, filtered output.
+
+\textbf{Ripple factor.} $r=V_{r(rms)}/V_{dc}$; $0.482$ ideal full-wave, $1.21$ half-wave.
+
+\textbf{RMS.} The square root of the mean square; the effective value for power.
+
+\textbf{Saturation (BJT).} Both junctions forward biased; $V_{CE}\approx0.2$\,V.
+
+\textbf{Shunt regulator.} A regulator that shunts excess current (Zener); a series
+regulator passes it (78xx).
+
+\textbf{Small-signal model.} The linear model of a device about its operating point.
+
+\textbf{Static resistance.} $V/I$ at an operating point; the chord from the origin.
+
+\textbf{Time constant.} $\tau=RC$ or $L/R$; the time to cover $63.2\,\%$ of a change.
+
+\textbf{Transconductance.} $g_m=I_C/V_T$; the BJT's current response to base voltage.
+
+\textbf{Transient.} The part of the response that decays with the circuit's time constants.
+
+\textbf{Turn-on condition.} The input at which a diode's anode-to-cathode voltage reaches
+$V_\gamma$.
+
+\textbf{Voltage divider.} Two impedances in series; the output is the input times the
+ratio.
+
+\textbf{Zener breakdown.} Reverse breakdown below about $5$\,V, by tunnelling; negative
+temperature coefficient.
+
+\end{multicols}
+}

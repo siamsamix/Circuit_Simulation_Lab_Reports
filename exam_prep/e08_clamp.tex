@@ -1,0 +1,216 @@
+% =====================================================================
+%  CHAPTER 11: CLAMPERS  (your Exp 6)
+% =====================================================================
+\section{Clamping circuits: adding a DC level}
+\label{sec:clamp}
+
+\begin{snapshot}[What this experiment is really about]
+A clamper is a capacitor and a diode. The capacitor charges to the peak of the input
+(through the diode) and then has nowhere to discharge, so it becomes a constant DC source
+in series with the signal. The result is the \emph{same waveform shifted up or down}: the
+peak-to-peak value is unchanged, the average value is not zero, and the diode has set the
+one level that is pinned. Bias the diode and you choose the pinned level.
+\end{snapshot}
+
+\noindent\emph{Your report: Experiment 6. Syllabus: week 8, Experiment 07.}
+
+% ---------------------------------------------------------------------
+\subsection{The circuit and the mechanism}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\begin{circuitikz}[scale=0.95,transform shape,american voltages]
+  \draw (0,0) to[V,l_=$v_i$,invert] (0,2.6)
+        to[C,l=$C$] (3.0,2.6) coordinate (A);
+  \draw (3.0,0) to[D,l=$D$] (A);
+  \draw (3.0,0) -- (0,0);
+  \draw (A) to[short,*-] (4.6,2.6) to[R,l=$R_L$] (4.6,0) -- (3.0,0);
+  \draw (A) to[short,*-o] (5.8,2.6) node[right]{$v_o$};
+  \draw (4.6,0) to[short,*-o] (5.8,0);
+\end{circuitikz}
+\end{center}
+
+\textbf{First quarter-cycle.} The input rises to $+V_m$. The capacitor is uncharged, so the
+output tries to follow; the diode (cathode at the output in this drawing) is reverse
+biased and does nothing. When the input falls to its negative peak, the output tries to go
+to $-V_m$; the diode conducts and clamps the output at $-V_\gamma$, charging the capacitor
+to $v_C=-(V_m-V_\gamma)$, that is, a magnitude $V_m-V_\gamma$ with the plate on the
+input side negative.
+
+\textbf{After that.} The diode is off for almost the whole cycle because the output sits
+between $-V_\gamma$ and $2V_m-V_\gamma$. The capacitor holds its charge (the load
+discharges it slowly), so
+\begin{equation}
+v_o(t)=v_i(t)-v_C=v_i(t)+(V_m-V_\gamma).
+\end{equation}
+The waveform is shifted up by $V_m-V_\gamma$: its minimum is $-V_\gamma$ and its maximum is
+$2V_m-V_\gamma$. The peak-to-peak value is still $2V_m$.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+  \draw[->] (0,0) -- (7.6,0) node[right]{$t$};
+  \draw[->] (0,-2.2) -- (0,3.0) node[above]{$v$};
+  \draw[thick,accent] (0.2,0) sin (1.0,1.6) cos (1.8,0) sin (2.6,-1.6) cos (3.4,0)
+    sin (4.2,1.6) cos (5.0,0) sin (5.8,-1.6) cos (6.6,0);
+  \draw[thick,rust,dashed] (0.2,1.4) sin (1.0,3.0) cos (1.8,1.4) sin (2.6,-0.2) cos (3.4,1.4)
+    sin (4.2,3.0) cos (5.0,1.4) sin (5.8,-0.2) cos (6.6,1.4);
+  \node[accent] at (6.9,0.6) {\scriptsize $v_i$};
+  \node[rust] at (6.9,2.2) {\scriptsize $v_o$};
+\end{tikzpicture}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Theory}
+% ---------------------------------------------------------------------
+
+\subsubsection{The clamp level and the output range}
+Let $L$ be the level at which the diode pins the output. The capacitor charges to
+\begin{equation}
+|v_C|=V_m+L \quad\text{(positive clamper)},\qquad
+v_C=V_m-H \quad\text{(negative clamper)},
+\end{equation}
+and the output occupies
+\begin{equation}
+\boxed{\;v_{o,min}=L,\qquad v_{o,max}=L+2V_m\;}
+\end{equation}
+for a positive clamper (one that pins the minimum), and
+\begin{equation}
+\boxed{\;v_{o,max}=H,\qquad v_{o,min}=H-2V_m\;}
+\end{equation}
+for a negative clamper. The average value of the output is the midpoint:
+\begin{equation}
+V_{avg}=L+V_m \quad\text{(positive clamper)},\qquad
+V_{avg}=H-V_m \quad\text{(negative clamper)}.
+\end{equation}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\headtab \textbf{Configuration} & \textbf{Pinned level} & \textbf{Output range}\\
+\midrule
+Positive, no bias & $L=-V_\gamma$ & $-0.7$ to $2V_m-0.7$\\
+Positive, bias $+V_B$ & $L=V_B-V_\gamma$ & $V_B-0.7$ to $2V_m+V_B-0.7$\\
+Positive, bias $-V_B$ & $L=-V_B-V_\gamma$ & $-V_B-0.7$ to $2V_m-V_B-0.7$\\
+Negative, no bias & $H=+V_\gamma$ & $0.7-2V_m$ to $0.7$\\
+Negative, bias $+V_B$ & $H=V_B+V_\gamma$ & $V_B+0.7-2V_m$ to $V_B+0.7$\\
+Negative, bias $-V_B$ & $H=-V_B+V_\gamma$ & $-V_B+0.7-2V_m$ to $-V_B+0.7$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{The discharge and the choice of $C$}
+The capacitor discharges through $R_L$ with time constant $\tau=R_LC$. For the clamp to
+hold, $\tau\gg T$; otherwise the top of the waveform droops and the clamp level drifts. The
+droop over one period is approximately
+\begin{equation}
+\Delta V\approx\frac{V_m}{R_LC}T.
+\end{equation}
+A factor of $100$ ($R_LC\ge100T$) keeps the droop below $1\,\%$ of $V_m$. In your
+experiment $R_LC=100\,\mathrm{k}\Omega\times10\,\mu\mathrm{F}=1$\,s against
+$T=20$\,ms, a factor of $50$.
+
+\subsubsection{Component ratings}
+\begin{itemize}
+\item The capacitor sees $V_m$ (or $V_m+V_B$) in steady state and up to $2V_m$ at
+      switch-on; rate it above $2V_m$.
+\item The diode sees a reverse voltage of up to $2V_m$ when the input is at the opposite
+      peak; rate its PIV above $2V_m$.
+\item The load resistor sets the droop; a small $R_L$ ruins the clamp.
+\end{itemize}
+
+\begin{verify}[Your Experiment 6 numbers]
+Unbiased clampers used $V_m=20$\,V, $C=10\,\mu$F, $R_L=100$\,k$\Omega$. The positive
+clamper pinned the minimum at $-0.7$\,V and peaked at $39.3$\,V; the negative clamper
+pinned the maximum at $+0.7$\,V and bottomed at $-39.3$\,V. The biased clampers used
+$V_m=30$\,V and $V_B=10$\,V, shifting the pinned level to $9.3$\,V, $10.7$\,V or
+$-9.3$\,V depending on the diode orientation and battery polarity. In every case the
+peak-to-peak value stayed $2V_m=40$\,V or $60$\,V.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Simulation}
+% ---------------------------------------------------------------------
+
+\begin{codebox}{Positive clamper, unbiased}
+Positive clamper
+V1 1 0 SIN(0 20 50)
+C1 1 2 10u
+D1 0 2 D1N4002
+RL 2 0 100k
+.MODEL D1N4002 D(Is=14.11n Rs=33.89m N=1.984)
+.TRAN 10u 200m
+.PROBE V(1) V(2)
+.END
+\end{codebox}
+
+\begin{codebox}{Negative clamper with -10 V bias}
+Negative clamper, negative bias
+V1 1 0 SIN(0 30 50)
+C1 1 2 10u
+D1 2 3 D1N4002
+V2 0 3 10
+RL 2 0 100k
+.MODEL D1N4002 D(Is=14.11n Rs=33.89m N=1.984)
+.TRAN 10u 200m
+.PROBE V(1) V(2)
+.END
+\end{codebox}
+
+Run for at least $5R_LC$ if you want to see the steady state: with $R_LC=1$\,s, that is
+$5$\,s, which is long. For the clamp itself, $10$--$20$ periods are enough because the
+capacitor charges within the first cycle; the long time constant only matters for droop.
+
+\begin{tip}[The fast way to read a clamper]
+Read the maximum and minimum of the steady-state output. Their difference is $2V_m$ (it
+should not change); their midpoint is the DC level the clamp has added; the pinned end is
+the clamp level. Three numbers describe the whole waveform.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Traps}
+% ---------------------------------------------------------------------
+
+\begin{trap}[Five clamper traps]
+\textbf{1. Reading the first cycle.} The capacitor charges during the first quarter-cycle;
+before that the output is not clamped. Start reading after two or three periods.
+
+\textbf{2. Assuming the average is zero.} A clamper's whole purpose is to make the average
+non-zero. The average is the midpoint of the output range.
+
+\textbf{3. A small $R_L$.} If $R_L$ is comparable with $1/(fC)$, the capacitor discharges
+appreciably between cycles and the waveform droops. The clamp is only as good as
+$R_LC\gg T$.
+
+\textbf{4. Capacitor polarity.} An electrolytic capacitor must be oriented for the DC
+voltage it holds ($V_m-V_\gamma$, input side negative for a positive clamper). Reversed, it
+fails.
+
+\textbf{5. Diode PIV.} The diode blocks up to $2V_m$, not $V_m$. A 1N4002 rated $50$\,V is
+not enough for a $30$\,V peak clamper.
+\end{trap}
+
+\begin{trap}[Clamper versus clipper]
+A clipper removes part of the waveform and leaves the rest at the same DC level; a clamper
+shifts the whole waveform and removes nothing. If the peak-to-peak value changed, it is a
+clipper; if only the DC level changed, it is a clamper. This one sentence answers the
+standard comparison question.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{One element moved: creative extensions}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.2em]
+\item \textbf{Reverse the diode.} The clamp switches from positive to negative; the
+      waveform shifts the other way by the same amount.
+\item \textbf{Double $C$.} The droop halves; the clamp level is unchanged (the steady-state
+      capacitor voltage is set by the peak, not by $C$).
+\item \textbf{Halve $R_L$.} The droop doubles; if $R_LC$ approaches $T$, the top of the
+      waveform sags and the average falls.
+\item \textbf{Add a bias battery.} The pinned level moves to $V_B\pm V_\gamma$; the whole
+      output range moves with it, keeping $2V_m$ peak-to-peak.
+\item \textbf{Use a square wave.} The clamp still works, but the capacitor charges in a
+      step and the output is a square wave with a different DC level; the first edge shows
+      the charging transient clearly.
+\end{enumerate}

@@ -1,0 +1,215 @@
+% =====================================================================
+%  CHAPTER 16: THE PROJECT
+% =====================================================================
+\section{The project: from specification to demonstration}
+\label{sec:project}
+
+\begin{snapshot}[What this chapter is for]
+The course outcome CO4 is assessed by a project: design, simulate, build and demonstrate
+something that uses the components of the course. Most marks are lost before the demo, in
+a specification that cannot be measured and a report that does not show the design
+decisions. This chapter gives a project that works, the calculations behind it, and the
+report and demo structure that matches the rubric.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection{What is actually being marked}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Criterion} & \textbf{What the examiner looks for}\\
+\midrule
+Specification & Numbers with tolerances: input range, output range, load, ripple, efficiency.\\
+Design & Calculations that start from the specification and end in standard component values.\\
+Simulation & The same circuit as the built one, with the predicted waveforms and a comparison.\\
+Build & A working board, labelled, with test points and no exposed mains.\\
+Demonstration & It works on the day; you can explain every block and every number.\\
+Report & The structure below, with figures, tables and a discussion of error.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Choosing a project}
+% ---------------------------------------------------------------------
+
+A good project is small enough to finish, large enough to show three blocks, and
+measurable at the output. Avoid anything whose success is a light that ``looks bright''.
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\headtab \textbf{Project} & \textbf{Blocks} & \textbf{Measured output}\\
+\midrule
+Adjustable bench supply & transformer, bridge, filter, LM317 & $V_{out}$, ripple, load regulation\\
+Dual $\pm12$\,V supply & centre tap, bridge, two regulators & both rails, tracking\\
+Audio preamplifier & CE stage, emitter follower, filter & gain, bandwidth, THD\\
+Waveform shaper & clamp, clip, integrator & output levels, duty cycle\\
+Wien-bridge oscillator & amplifier, RC network, AGC & frequency, amplitude stability\\
+Battery charger & rectifier, current limit, comparator & charge current, cutoff voltage\\
+Fan controller & sensor, comparator, driver & trip temperature, hysteresis\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[The safest choice]
+A regulated DC supply with a fixed and an adjustable output. It uses every block of the
+course (transformer, rectifier, filter, Zener/regulator, load), it is measurable with a
+multimeter and a scope, and its theory is entirely in this book. The example below is
+complete.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Worked project: \texorpdfstring{1.25--10\,V, 0.5\,A}{1.25-10 V, 0.5 A} adjustable supply}
+% ---------------------------------------------------------------------
+
+\subsubsection{Specification}
+\begin{itemize}
+\item Input: 230\,V RMS, 50\,Hz mains.
+\item Output: 1.25--10\,V adjustable, 0.5\,A maximum.
+\item Ripple: below $50$\,mV RMS at full load.
+\item Load regulation: below $1\,\%$ from no load to full load.
+\item Protection: fuse on the mains side, current limit in the regulator.
+\end{itemize}
+
+\subsubsection{Block diagram and calculations}
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}c X@{}}
+\toprule
+\headtab \textbf{Block} & \textbf{Calculation}\\
+\midrule
+Transformer & 12-0-12\,V, 25\,VA. $V_m=\sqrt2\times12=16.97$\,V.\\
+Bridge & 1N4004 $\times4$. $V_p=V_m-2V_D=15.57$\,V; PIV $=V_m=16.97$\,V.\\
+Filter & $C=4700\,\mu$F. $V_r=I_L/(2fC)=0.5/(100\times4700\,\mu)=1.06$\,V.\\
+DC bus & $V_{dc}=V_p-V_r/2=15.04$\,V; minimum $14.5$\,V.\\
+Regulator & LM317. Dropout $2.5$\,V, so maximum output $=14.5-2.5=12$\,V; the 10\,V
+specification has $2$\,V of margin.\\
+Set resistor & $V_{out}=1.25(1+R_2/R_1)$. For $R_1=240\,\Omega$,
+$R_2=0$--$1.68$\,k$\Omega$ gives $1.25$--$10$\,V. Use a $2$\,k$\Omega$ pot in series with
+$180\,\Omega$.\\
+Dissipation & Worst case at $V_{out}=1.25$\,V, full load:
+$P=(15.04-1.25)\times0.5=6.9$\,W.\\
+Heatsink & $R_{\theta JA}\le(125-40)/6.9=12.3^\circ$C/W. Use a $10^\circ$C/W sink.\\
+Output capacitor & $10\,\mu$F tantalum plus $100$\,nF ceramic for stability.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Simulation plan}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item \textbf{Raw supply:} transient of the transformer model, bridge and capacitor for
+      $400$\,ms; measure $V_{dc}$, ripple and the diode current pulses.
+\item \textbf{Load step:} step the load from $10\,\%$ to $100\,\%$; measure the output dip
+      and the recovery time.
+\item \textbf{Line step:} step the mains by $\pm10\,\%$; measure the output change.
+\item \textbf{Regulator model:} replace the LM317 by a behavioural source
+      $V_{out}=1.25(1+R_2/R_1)$ with a $2.5$\,V dropout clamp, or use the manufacturer's
+      model if available.
+\end{enumerate}
+
+\subsubsection{Test plan}
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Test} & \textbf{Instrument} & \textbf{Pass criterion}\\
+\midrule
+Output range & multimeter & $1.25$--$10$\,V $\pm5\,\%$\\
+Ripple at full load & scope, AC coupling & $<50$\,mV RMS\\
+Load regulation & multimeter, two loads & $<1\,\%$\\
+Line regulation & variac or transformer tap & $<0.5\,\%$ for $\pm10\,\%$\\
+Current limit & electronic load or power resistor & limits at $0.55$\,A $\pm10\,\%$\\
+Temperature & thermocouple & heatsink $<80^\circ$C after 10\,min\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{The report}
+% ---------------------------------------------------------------------
+
+Use the same structure as the lab reports, with the design section expanded:
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item \textbf{Title page} and abstract (five lines: what, why, how, result).
+\item \textbf{Introduction}: the problem and the specification table.
+\item \textbf{Theory}: the blocks and the governing equations, with citations.
+\item \textbf{Design}: every calculation, every standard value, every worst case.
+\item \textbf{Simulation}: schematics, netlists, waveforms, and a table of predicted values.
+\item \textbf{Build}: schematic of the board, BOM, photographs, test points.
+\item \textbf{Results}: measured against predicted, with percentage errors.
+\item \textbf{Discussion}: the discrepancies, named by cause (Chapter 2, Section 2.9).
+\item \textbf{Conclusion}: whether the specification was met, and what you would change.
+\item \textbf{References and appendix}: datasheets, netlists, full calculations.
+\end{enumerate}
+
+\begin{trap}[The three report mistakes that cost the most]
+\textbf{1. No specification table.} Without numbers to meet, nothing can be shown to pass.
+
+\textbf{2. Simulation and build are different circuits.} If the built board uses a
+different transformer or capacitor, the comparison is meaningless.
+
+\textbf{3. No error discussion.} A measured $4.9$\,V against a predicted $5.0$\,V is a
+$2\,\%$ error; say whether it is the resistor tolerance, the regulator tolerance or the
+meter.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{The demonstration}
+% ---------------------------------------------------------------------
+
+An eight-slide deck and a five-minute demo:
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item Title and one-sentence purpose.
+\item Specification table.
+\item Block diagram.
+\item The three key calculations (transformer, filter, regulator).
+\item Simulated waveforms (startup, load step).
+\item Photograph of the built board with test points labelled.
+\item Measured results table against specification.
+\item What you would improve.
+\end{enumerate}
+
+\begin{tip}[The demo script]
+Power up with the load disconnected and show the no-load voltage; connect the full load
+and show the voltage holds; show the ripple on the scope with AC coupling; adjust the
+output to both ends of its range; touch the heatsink and state its temperature. Five
+minutes, five claims, all measured.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Likely project viva questions}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item Why is the transformer rated in VA and not in watts?
+\ans It must supply the RMS current, including the harmonic-rich charging pulses; the
+apparent power is larger than the DC power delivered.
+
+\item Why is the filter capacitor so large?
+\ans It must supply the load current for almost a whole half-cycle; $C=I_L/(2fV_r)$.
+
+\item Why does the regulator dissipate more at low output voltage?
+\ans The drop across it is $V_{in}-V_{out}$, which is largest when $V_{out}$ is smallest.
+
+\item Why is a heatsink needed?
+\ans $P=(V_{in}-V_{out})I_L$ can be several watts; without a sink the junction exceeds its
+limit.
+
+\item What happens if the output is shorted?
+\ans The LM317 limits the current and folds back; the fuse protects the transformer if the
+fault persists.
+
+\item Why is there a capacitor at the regulator output?
+\ans It stabilises the control loop and supplies transient load current.
+
+\item Why not use a Zener regulator for this project?
+\ans At $0.5$\,A the Zener would dissipate more than the load and the efficiency would be
+poor; a series regulator is the right choice above a few tens of milliamps.
+\end{viva}

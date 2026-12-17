@@ -1,0 +1,302 @@
+% =====================================================================
+%  PART III.4: CREATIVE AND DESIGN QUESTION BANK
+% =====================================================================
+\section{The creative question bank}
+\label{sec:creative}
+
+\begin{snapshot}[Why this chapter exists]
+Your teacher said the questions will be ``more creative''. In this course that means one
+of six moves: move one element and predict, design to a specification, diagnose a fault,
+reverse-engineer a waveform, compare two circuits, or estimate without simulating. This
+chapter gives thirty-two such questions with model answers. They are harder than the exam
+will be; that is the point.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection{The sixty-second attack}
+% ---------------------------------------------------------------------
+
+For any unfamiliar circuit question, run this sequence:
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item \textbf{Name the block.} Is it a divider, a rectifier, a clipper, a clamper, a
+      regulator, an amplifier or a resonator?
+\item \textbf{Name the variable that moved.} One resistor, one capacitor, one polarity, one
+      frequency, one load.
+\item \textbf{Write the one governing relation.} The divider ratio, the time constant, the
+      ripple formula, the gain formula, the resonance formula.
+\item \textbf{Take the limits.} What happens as the variable goes to $0$ and to $\infty$?
+      The direction of the change is usually the mark.
+\item \textbf{Check the sign and the units.} Then quote a number.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{Archetype A: move one element and predict}
+% ---------------------------------------------------------------------
+
+\begin{description}[style=nextline,leftmargin=0pt,labelindent=0pt,labelsep=0pt,itemsep=5pt]
+\item[\textbf{A1.} In the RC switching circuit, $S_2$ closes at $50$\,ms instead of
+$76$\,ms, while $S_1$ is still closed. What is $v_C$ at $60$\,ms?]
+\textbf{Answer.} At $50$\,ms the capacitor has charged for $50\tau$ and is at $10$\,V.
+Closing $S_2$ puts $R_1$ in parallel with the source branch, so the capacitor now
+discharges through $R_1$ (the source is ideal and holds node A at $10$\,V): $\tau=R_1C=1.8$\,ms.
+At $60$\,ms, $v_C=10e^{-10/1.8}=10e^{-5.56}=0.039$\,V. The lesson: the time constant is
+always the resistance seen by $C$, and closing a switch can \emph{reduce} it.
+
+\item[\textbf{A2.} One diode in the bridge is reversed. What is the output?]
+\textbf{Answer.} The half-cycle whose path uses the reversed diode is blocked; the other
+half-cycle uses the two opposite diodes and still conducts. The output becomes a
+half-wave rectifier: one hump per period, $V_{dc}$ halves to $V_m/\pi$, the ripple factor
+rises to $1.21$, and the output frequency returns to $f$. This is a favourite fault
+question.
+
+\item[\textbf{A3.} The load is removed from a Zener regulator. What happens?]
+\textbf{Answer.} $I_Z$ rises to $(V_{in}-V_Z)/R_S$, its maximum. $V_Z$ rises by
+$I_Zr_z$ (tens of millivolts). The Zener dissipation is maximum; if $I_Z>I_{ZM}$ the
+Zener fails. The output does \emph{not} fall; it rises slightly.
+
+\item[\textbf{A4.} The emitter bypass capacitor of a CE amplifier is removed. What happens
+to gain, input resistance and bandwidth?]
+\textbf{Answer.} Gain falls from $R_C/r_e$ to $R_C/(R_E+r_e)$, a factor of about
+$R_E/r_e$ (often $50$--$100$). Input resistance rises from $\beta r_e$ to
+$\beta(R_E+r_e)$. Bandwidth rises because the gain fell (gain--bandwidth product). The
+amplifier becomes more linear and less sensitive to $\beta$.
+
+\item[\textbf{A5.} The clamp capacitor is reduced by a factor of $100$. What happens?]
+\textbf{Answer.} $R_LC$ falls by $100$; the droop $V_mT/(R_LC)$ rises by $100$. The top of
+the waveform sags, the average falls, and the clamp level drifts. In the limit the
+capacitor charges and discharges within each cycle and the circuit no longer clamps.
+
+\item[\textbf{A6.} The half-wave rectifier's diode is reversed. Sketch the output.]
+\textbf{Answer.} The negative humps appear instead of the positive ones; the output is
+$0$ on the positive half and $-(v_i+0.7)$ on the negative half. Every magnitude
+($V_{dc}$, $V_{rms}$, ripple) is unchanged; only the sign of the DC output reverses.
+
+\item[\textbf{A7.} A $10$\,k$\Omega$ load is placed across the LC tank. What happens to
+$Q$ and $Z_0$?]
+\textbf{Answer.} The load is in parallel with $Z_0=39.5$\,k$\Omega$ (for the design
+example), so the effective parallel resistance falls to
+$39.5\parallel10=7.96$\,k$\Omega$, a factor of $5$ lower. $Q$ falls by the same factor and
+$BW$ rises by $5$. The peak height falls to about $8$\,k$\Omega$.
+
+\item[\textbf{A8.} The filter capacitor of the adapter is removed. What is the output?]
+\textbf{Answer.} The output becomes the full-wave rectified sine: $V_{dc}\approx2V_m/\pi$,
+ripple factor $0.482$, and the 7812 input dips to zero every half-cycle, so the regulator
+drops out and the output follows the humps minus the dropout. The adapter stops regulating.
+\end{description}
+
+% ---------------------------------------------------------------------
+\subsection{Archetype B: design to a specification}
+% ---------------------------------------------------------------------
+
+\begin{description}[style=nextline,leftmargin=0pt,labelindent=0pt,labelsep=0pt,itemsep=5pt]
+\item[\textbf{B1.} Design a shunt clipper that limits a $\pm10$\,V sine to $+3.3$\,V and
+$-1.2$\,V.]
+\textbf{Answer.} Two shunt branches. Positive branch: diode anode at the output, cathode at
+a battery $V_{B1}=3.3-0.7=2.6$\,V. Negative branch: diode cathode at the output, anode at a
+battery $V_{B2}=-(1.2-0.7)=-0.5$\,V. Each branch clips at the required level; the two
+diodes do not interact because only one conducts at a time. Use $1$\,k$\Omega$ series
+resistance and a 1N4148.
+
+\item[\textbf{B2.} Design a Zener regulator: $V_{out}=9$\,V, $V_{in}=15\pm2$\,V,
+$I_L=0$--$50$\,mA, $I_{ZK}=2$\,mA, $P_Z=1$\,W.]
+\textbf{Answer.} $V_Z=9$\,V, $I_{ZM}=1000/9=111$\,mA.
+$R_S\le(13-9)/(0.002+0.050)=4/0.052=77\,\Omega$.
+$R_S\ge(17-9)/(0.111+0)=72\,\Omega$.
+Choose $75\,\Omega$ (E24). Check: at $13$\,V, $50$\,mA, $I_Z=4/75-0.05=3.3$\,mA $>2$\,mA.
+At $17$\,V, no load, $I_Z=8/75=107$\,mA $<111$\,mA.
+$P_{R_S}=8^2/75=0.85$\,W; use $2$\,W. $P_Z=9\times0.107=0.96$\,W; use a $1$\,W Zener with
+a small heatsink.
+
+\item[\textbf{B3.} Design a $12$\,V, $1$\,A full-wave bridge supply with $1$\,V
+peak-to-peak ripple. Choose the transformer, diodes and capacitor.]
+\textbf{Answer.} Required peak: $V_p=12+0.5+1.4=13.9$\,V, so $V_m\approx13.9$\,V and
+$V_{sec,rms}=13.9/\sqrt2=9.8$\,V; choose a 10\,V RMS transformer.
+$C=I_L/(2fV_r)=1/(2\times50\times1)=10\,000\,\mu$F; choose $10\,000\,\mu$F, 25\,V.
+Diodes: PIV $=V_m=13.9$\,V, but use 1N4004 (400\,V) for margin and surge.
+Transformer RMS current: $1.8\times1=1.8$\,A; VA $=10\times1.8=18$\,VA; choose 25\,VA.
+
+\item[\textbf{B4.} Design a first-order RC low-pass filter with $f_c=1$\,kHz using E12
+values.]
+\textbf{Answer.} Choose $C=100$\,nF. $R=1/(2\pi\times1000\times100\times10^{-9})=1.59$\,k$\Omega$;
+the E12 value is $1.6$\,k$\Omega$. The actual $f_c=1/(2\pi\times1.6\,\mathrm{k}\times100\,\mathrm{n})=995$\,Hz,
+an error of $0.5\,\%$. Always quote the value from the standard components.
+
+\item[\textbf{B5.} Design a CE stage with $|A_v|\approx10$, $V_{CC}=12$\,V, $R_L=10$\,k$\Omega$.]
+\textbf{Answer.} With $R_E$ unbypassed, $|A_v|=(R_C\parallel R_L)/(R_E+r_e)$.
+Choose $R_C=2.2$\,k$\Omega$ (so $R_C\parallel R_L=1.8$\,k$\Omega$) and $R_E=180\,\Omega$;
+then $|A_v|\approx1.8\,\mathrm{k}/(0.18\,\mathrm{k}+r_e)\approx9.5$ for $r_e\approx10\,\Omega$.
+Set $V_E=1.2$\,V, so $I_E=6.7$\,mA and $r_e=3.9\,\Omega$; the gain becomes
+$1.8\,\mathrm{k}/184=9.8$. Choose $R_2\le\beta R_E/10\approx2$\,k$\Omega$ for $\beta=120$;
+use $R_2=1.8$\,k$\Omega$ and $R_1$ to set $V_B=1.9$\,V, i.e.\
+$R_1/R_2=(12-1.9)/1.9=5.3$, so $R_1=9.1$\,k$\Omega$ (use $9.1$\,k).
+
+\item[\textbf{B6.} Design a clamper that shifts a $\pm5$\,V square wave to $0$--$10$\,V.]
+\textbf{Answer.} A positive clamper pins the minimum at $-0.7$\,V, giving $-0.7$ to
+$9.3$\,V. To pin at $0$\,V, add a $+0.7$\,V bias in series with the diode, so the clamp
+level is $0$\,V and the output is $0$ to $10$\,V. Use $C$ large enough that
+$R_LC\ge100T$.
+\end{description}
+
+% ---------------------------------------------------------------------
+\subsection{Archetype C: diagnose the fault}
+% ---------------------------------------------------------------------
+
+\begin{description}[style=nextline,leftmargin=0pt,labelindent=0pt,labelsep=0pt,itemsep=5pt]
+\item[\textbf{C1.} A netlist gives $0$\,V at every node. The first line is
+\texttt{V1 1 0 5}. What happened?]
+\textbf{Answer.} Line 1 is the title and was discarded. The source is gone, so the circuit
+is unexcited. Put a title on line 1.
+
+\item[\textbf{C2.} A bridge rectifier gives zero output. The load is connected between the
+positive output and ground. What is wrong?]
+\textbf{Answer.} The bridge output floats; grounding one end short-circuits a diode pair
+on alternate half-cycles. Connect the load across the two output nodes, or ground the
+junction of the two lower diodes and take the output from the upper junction.
+
+\item[\textbf{C3.} A Zener regulator gives $0.7$\,V. What is wrong?]
+\textbf{Answer.} The Zener is forward biased: its cathode is at ground and its anode at the
+positive rail. Reverse it.
+
+\item[\textbf{C4.} A CE amplifier's output is in phase with its input. What are the two
+likely causes?]
+\textbf{Answer.} The probe is on the emitter instead of the collector, or the transistor is
+saturated (the collector is near ground and follows the base through the saturation
+resistance). Check $V_{CE}$ first.
+
+\item[\textbf{C5.} A low-pass filter cuts off at twice the designed frequency. What could
+cause it?]
+\textbf{Answer.} The effective resistance is half the design value (a load in parallel),
+or the capacitor is half the design value, or the source has a significant series
+resistance. Check the actual component values and the loading.
+
+\item[\textbf{C6.} A clamper's output drifts downward cycle by cycle. Why?]
+\textbf{Answer.} $R_LC$ is too small relative to $T$: the capacitor discharges through the
+load between cycles. Increase $C$ or $R_L$.
+
+\item[\textbf{C7.} A full-wave rectifier's ripple is four times the calculated value. What
+is the most likely cause?]
+\textbf{Answer.} The capacitor is one quarter of the intended value, or the ripple formula
+was evaluated at $f$ instead of $2f$ (a factor of two), or the load current is four times
+the assumed value. Check the exponent of the capacitor value first.
+
+\item[\textbf{C8.} A BJT characteristic shows $\beta\approx5$. What is wrong?]
+\textbf{Answer.} The collector and emitter are swapped; the transistor operates in reverse
+active mode with a very low reverse $\beta$. Check the C/B/E node order.
+\end{description}
+
+% ---------------------------------------------------------------------
+\subsection{Archetype D: reverse-engineer the waveform}
+% ---------------------------------------------------------------------
+
+\begin{description}[style=nextline,leftmargin=0pt,labelindent=0pt,labelsep=0pt,itemsep=5pt]
+\item[\textbf{D1.} A sine has its positive peaks flattened at $+6.7$\,V; the negative half
+is a clean sine to $-20$\,V. What circuit produced it?]
+\textbf{Answer.} A shunt positive clipper with a $+6$\,V bias: the diode conducts when the
+output reaches $6+0.7=6.7$\,V and clamps it there. The series resistor feeds the diode
+branch; the negative half passes unchanged.
+
+\item[\textbf{D2.} A $\pm10$\,V sine appears as a sine from $-0.7$\,V to $+19.3$\,V. What
+circuit?]
+\textbf{Answer.} A positive clamper with no bias: the minimum is pinned at $-0.7$\,V and the
+waveform is shifted up by $V_m-0.7=9.3$\,V. The peak-to-peak is still $20$\,V, which
+distinguishes it from a clipper.
+
+\item[\textbf{D3.} A Bode plot is flat at $0$\,dB, peaks at $+20$\,dB at $1$\,kHz, and
+falls at $-40$\,dB/decade on both sides. What is it?]
+\textbf{Answer.} A second-order band-pass (series RLC) with $f_0=1$\,kHz and
+$Q=10$: the peak is $20\log_{10}Q=20$\,dB, and the two poles give the $\pm40$\,dB/decade
+skirts.
+
+\item[\textbf{D4.} A $50$\,Hz input produces $100$\,Hz humps with no gap between them. What
+rectifier?]
+\textbf{Answer.} A full-wave rectifier: both half-cycles contribute a hump, so the output
+period is half the input period. There is a brief zero interval only if the diodes have a
+forward drop and the load is resistive.
+
+\item[\textbf{D5.} A $100$\,V peak sine produces a $62$\,V average with no capacitor. What
+rectifier, and what is the total diode drop?]
+\textbf{Answer.} Full-wave: $V_{dc}=2V_m/\pi=63.7$\,V ideal, and the measured $62.4$\,V
+implies about $1.4$\,V of total drop, i.e.\ a bridge with two diodes conducting.
+
+\item[\textbf{D6.} A Zener regulator's output sags when the load draws its rated current.
+What is the design fault?]
+\textbf{Answer.} $R_S$ is too large: at low line and full load, $I_Z$ falls below $I_{ZK}$
+and the Zener leaves regulation. Reduce $R_S$, subject to the maximum-current bound.
+\end{description}
+
+% ---------------------------------------------------------------------
+\subsection{Archetype E: compare two circuits}
+% ---------------------------------------------------------------------
+
+\begin{description}[style=nextline,leftmargin=0pt,labelindent=0pt,labelsep=0pt,itemsep=5pt]
+\item[\textbf{E1.} Half-wave versus bridge: give three differences that matter.]
+\textbf{Answer.} (i) $V_{dc}$ doubles for the bridge; (ii) the ripple frequency doubles
+($2f$), so the filter capacitor is half for the same ripple; (iii) the bridge needs four
+diodes but each sees only $V_m$ of PIV, while the single diode sees $V_m$ and blocks the
+whole negative half.
+
+\item[\textbf{E2.} Centre-tap versus bridge: which would you choose for a 12\,V, 2\,A
+supply and why?]
+\textbf{Answer.} The bridge: only one diode drop is replaced by two, but the PIV halves to
+$V_m$ and the transformer needs no centre tap. At 2\,A, the extra $0.7$\,V costs
+$1.4$\,W, but four cheap 1N5404 diodes and a standard transformer beat a custom
+centre-tapped one. The centre tap is preferred when the diode drop matters (low voltage)
+and a centre-tapped transformer is available.
+
+\item[\textbf{E3.} Series versus shunt clipper: which loads the source more, and which
+shifts the passed half?]
+\textbf{Answer.} The shunt clipper draws current from the source through the series
+resistor on every cycle, loading it; the series clipper draws almost nothing when the diode
+is off. The series clipper shifts the passed half by $\pm V_\gamma$; the shunt clipper
+leaves it unchanged.
+
+\item[\textbf{E4.} CE versus CC: which for a voltage amplifier and which for a buffer?]
+\textbf{Answer.} CE for voltage gain (inverting, moderate $R_{in}$, $R_{out}\approx R_C$);
+CC (emitter follower) for a buffer (gain $\approx1$, high $R_{in}$, low $R_{out}$).
+
+\item[\textbf{E5.} Zener shunt versus 78xx series regulator: give two advantages of each.]
+\textbf{Answer.} Zener: simple, cheap, works at very low currents, no minimum load. 78xx:
+much better regulation and efficiency, current limiting and thermal shutdown, but needs
+input headroom and a heatsink.
+
+\item[\textbf{E6.} RC versus LC filter after a rectifier: which for 1\,A and why?]
+\textbf{Answer.} LC: the inductor carries the DC current without the large voltage drop of
+a series resistor, and the LC pair gives a sharper cutoff. RC is used only at low currents,
+where the resistor's drop is acceptable and the cost of an inductor is not.
+\end{description}
+
+% ---------------------------------------------------------------------
+\subsection{Archetype F: estimate without simulating}
+% ---------------------------------------------------------------------
+
+\begin{description}[style=nextline,leftmargin=0pt,labelindent=0pt,labelsep=0pt,itemsep=5pt]
+\item[\textbf{F1.} A 9\,V RMS transformer feeds a bridge with a $1000\,\mu$F capacitor and
+a $100$\,mA load. Estimate $V_{dc}$ and the ripple.]
+\textbf{Answer.} $V_m=12.7$\,V, $V_p=12.7-1.4=11.3$\,V.
+$V_r=0.1/(2\times50\times1000\,\mu)=1.0$\,V. $V_{dc}\approx11.3-0.5=10.8$\,V.
+
+\item[\textbf{F2.} A CE stage has $I_C=2$\,mA, $R_C=4.7$\,k$\Omega$, $R_E$ bypassed.
+Estimate the gain.]
+\textbf{Answer.} $r_e=26\,\mathrm{mV}/2\,\mathrm{mA}=13\,\Omega$;
+$|A_v|=R_C/r_e=4700/13=362$. With a $10$\,k$\Omega$ load, $361\times(4.7\parallel10)/4.7=234$.
+
+\item[\textbf{F3.} A $1$\,mH coil has $5\,\Omega$ of resistance. Estimate $Q$ at
+$100$\,kHz.]
+\textbf{Answer.} $\omega_0L=2\pi\times10^5\times10^{-3}=628\,\Omega$; $Q=628/5=126$.
+The bandwidth is $100\,\mathrm{kHz}/126=794$\,Hz.
+
+\item[\textbf{F4.} A 12\,V/1\,A adapter uses $2200\,\mu$F. Estimate the ripple.]
+\textbf{Answer.} $V_r=I/(2fC)=1/(2\times50\times2200\,\mu)=4.5$\,V peak-to-peak. That is
+too much for a 7812 with only $2$\,V of headroom; use at least $4700\,\mu$F.
+
+\item[\textbf{F5.} How long does a $1000\,\mu$F capacitor take to charge to $5$\,V through
+$1$\,k$\Omega$?]
+\textbf{Answer.} $\tau=1$\,s; five time constants is $5$\,s to reach $99.3\,\%$ of $5$\,V.
+The $63.2\,\%$ point is at $1$\,s.
+
+\item[\textbf{F6.} Estimate the output of a half-wave rectifier fed by a 6\,V RMS
+transformer with a $470\,\mu$F capacitor and a $50$\,mA load.]
+\textbf{Answer.} $V_m=8.49$\,V, $V_p=7.79$\,V, $V_r=0.05/(50\times470\,\mu)=2.13$\,V,
+$V_{dc}\approx6.7$\,V. The ripple is $32\,\%$, so this is a poor supply; increase $C$.
+\end{description}

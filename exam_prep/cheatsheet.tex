@@ -1,0 +1,127 @@
+% =====================================================================
+%  THE ONE-PAGE CHEAT SHEET
+% =====================================================================
+\newpage
+\thispagestyle{empty}
+\begin{center}
+{\Large\bfseries\color{accent}EEE-2102 Circuit Simulation Laboratory, Night-Before Sheet}\\[2pt]
+{\footnotesize\color{slate}Print this page alone. Everything else is commentary.}
+\end{center}
+\vspace{2mm}
+
+{\footnotesize
+\begin{multicols}{2}
+
+\textbf{\color{accent}Constants}\\
+$V_T=26$\,mV; $V_\gamma=0.7$\,V Si; $\sqrt2=1.414$; $0.707=-3$\,dB;\\
+$1/\pi=0.318$; $2/\pi=0.636$; $4/\pi^2=40.6\%$; $8/\pi^2=81.2\%$.
+
+\smallskip
+\textbf{\color{accent}First order}\\
+$\tau=RC$ or $L/R$; $x=x_\infty+(x_0-x_\infty)e^{-t/\tau}$\\
+$63.2\%$ rise, $36.8\%$ decay at $t=\tau$; settled at $5\tau$\\
+$\tau=(t_2-t_1)/\ln[(x_1-x_\infty)/(x_2-x_\infty)]$\\
+$t_r(10$--$90\%)=2.2\tau$; $t_{1/2}=0.693\tau$.
+
+\smallskip
+\textbf{\color{accent}Second order / resonance}\\
+$f_0=1/(2\pi\sqrt{LC})$; $Q=\omega_0L/R$; $BW=f_0/Q$\\
+$f_Lf_H=f_0^2$; $f_H-f_L=BW$\\
+series: $Z_0=R$ (min), $V_L=QV_s$\\
+parallel: $Z_0=L/(CR)=Q\omega_0L$ (max), $I_L=QI_s$\\
+$M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}$; $\zeta=-\ln M_p/\sqrt{\pi^2+\ln^2M_p}$.
+
+\smallskip
+\textbf{\color{accent}Filters}\\
+LP: $1/(1+j\omega RC)$; HP: $j\omega RC/(1+j\omega RC)$\\
+$f_c=1/(2\pi RC)$; $-20$\,dB/dec; $\mp45^\circ$ at $f_c$\\
+BP: output across $R$; BS: output across $LC$\\
+two cascaded: $f_c\times0.643$, slope $-40$\,dB/dec.
+
+\smallskip
+\textbf{\color{accent}Diode}\\
+$I_D=I_S(e^{V_D/nV_T}-1)$; $60n$\,mV/decade\\
+$R_{dc}=V_D/I_D$; $r_d=26\,\mathrm{mV}/I_D$\\
+$r_z=\Delta V_Z/\Delta I_Z$; $P_Z=V_ZI_Z$.
+
+\smallskip
+\textbf{\color{accent}Rectifiers (ideal)}\\
+\begin{tabular}{@{}lccc@{}}
+ & HW & CT & Bridge\\
+$V_{dc}$ & $V_m/\pi$ & $2V_m/\pi$ & $2V_m/\pi$\\
+$V_{rms}$ & $V_m/2$ & $V_m/\sqrt2$ & $V_m/\sqrt2$\\
+$r$ & 1.21 & 0.482 & 0.482\\
+$FF$ & 1.571 & 1.111 & 1.111\\
+$\eta$ & 40.6\% & 81.2\% & 81.2\%\\
+PIV & $V_m$ & $2V_m$ & $V_m$\\
+$f_{out}$ & $f$ & $2f$ & $2f$\\
+\end{tabular}\\
+$V_p=V_m-V_D$ (HW, CT); $V_m-2V_D$ (bridge)\\
+$V_r=I_L/(fC)$ HW; $I_L/(2fC)$ FW\\
+$V_{dc}\approx V_p-V_r/2$; $V_{r,rms}=V_r/(2\sqrt3)$.
+
+\smallskip
+\textbf{\color{accent}Clippers}\\
+shunt +: $\min(v_i,V_B+V_\gamma)$; shunt $-$: $\max(v_i,-V_B-V_\gamma)$\\
+series: passed half shifted $\mp V_\gamma$; removed half at $V_B$\\
+3 steps: off $\to$ turn-on $\to$ on-state.
+
+\smallskip
+\textbf{\color{accent}Clampers}\\
+positive: min $L$, range $[L,L+2V_m]$, $v_C=V_m+L$\\
+negative: max $H$, range $[H-2V_m,H]$, $v_C=V_m-H$\\
+no bias: $L=-0.7$, $H=+0.7$; droop $V_mT/(R_LC)$.
+
+\smallskip
+\textbf{\color{accent}BJT}\\
+$I_E=I_C+I_B$; $\alpha=I_C/I_E$; $\beta=I_C/I_B$; $\gamma=1+\beta$\\
+$\alpha=\beta/(\beta+1)$; $r_e=26\,\mathrm{mV}/I_E$; $g_m=38.9I_C$\\
+$r_\pi=\beta/g_m$; $r_o=V_A/I_C$; $V_{CE,sat}\approx0.2$\,V.
+
+\smallskip
+\textbf{\color{accent}Amplifiers}\\
+CE bypassed: $A_v=-R_C/r_e$, $R_{in}=R_1\parallel R_2\parallel\beta r_e$\\
+CE unbypassed: $A_v=-R_C/(R_E+r_e)$, $R_{in}=R_1\parallel R_2\parallel\beta(R_E+r_e)$\\
+with load: $R_C\to R_C\parallel R_L$; $R_{out}\approx R_C$\\
+CC: $A_v\approx1$, $R_{out}=r_e+(R_B\parallel R_s)/\beta$\\
+$f_L$ from $1/[2\pi(R_s+R_{in})C]$; Miller: $C_{bc}(1+|A_v|)$\\
+$|A_v|f_H\approx$ constant.
+
+\smallskip
+\textbf{\color{accent}Tank}\\
+$Z_0=L/(CR)=Q\omega_0L$; $Q=\omega_0L/R$; $BW=R/(2\pi L)$\\
+from ringing: $Q=\pi/\ln(A_1/A_2)$.
+
+\smallskip
+\textbf{\color{accent}Adapter}\\
+$V_m=\sqrt2V_{rms}$; $N_p/N_s=V_p/V_s$\\
+centre tap: $V_p=V_m-V_D$, PIV $2V_m$\\
+bridge: $V_p=V_m-2V_D$, PIV $V_m$\\
+$V_{in,min}=V_{out}+V_{dropout}$ ($\approx2$\,V)\\
+$P_{reg}=(V_{in}-V_{out})I_L$; $I_{sec}\approx1.8I_{dc}$.
+
+\smallskip
+\textbf{\color{accent}Zener design}\\
+$I_Z=(V_{in}-V_Z)/R_S-I_L$; $I_{ZM}=P_Z/V_Z$\\
+$R_S\le\dfrac{V_{in,min}-V_Z}{I_{ZK}+I_{L,max}}$;\quad
+$R_S\ge\dfrac{V_{in,max}-V_Z}{I_{ZM}+I_{L,min}}$\\
+check both worst cases and both powers.
+
+\smallskip
+\textbf{\color{accent}PSpice cards}\\
+\texttt{.OP} bias; \texttt{.DC V1 0 10 .1} sweep\\
+\texttt{.AC DEC 100 1 1MEG}; \texttt{.TRAN 10u 30m}\\
+\texttt{.PROBE V(2) I(R1)}; \texttt{.STEP PARAM R 1k 9k 1k}\\
+model: \texttt{.MODEL D1N4002 D(Is=.. N=.. Bv=..)}\\
+node 0 = ground; \texttt{M}=milli, \texttt{MEG}=$10^6$; line 1 = title.
+
+\smallskip
+\textbf{\color{accent}Ten checks}\\
+capacitor: $V$ continuous; inductor: $I$ continuous\\
+$t=0^+$ vs $t=\infty$; $V_p>V_{rms}>V_{dc}$\\
+one drop per diode in path; PIV rules\\
+CE inverts; Zener reverse; clamper keeps $V_{pp}$\\
+units, signs, limits ($C\to0,\infty$), Kirchhoff.
+
+\end{multicols}
+}

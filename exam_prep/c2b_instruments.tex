@@ -1,0 +1,131 @@
+% =====================================================================
+%  CHAPTER 2B: INSTRUMENTS AND DATASHEETS
+% =====================================================================
+\section{Instruments, measurements and datasheets}
+\label{sec:instruments}
+
+\begin{snapshot}[What this chapter is for]
+The exam may ask how you would verify a result on the bench, or why a measured value
+differs from a simulated one. The answer usually involves the instrument's own loading,
+the probe's capacitance, or a datasheet limit. This chapter is the bridge between the
+simulation and the physical circuit.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection{The multimeter}
+% ---------------------------------------------------------------------
+
+\begin{itemize}
+\item \textbf{Voltage mode} presents about $10$\,M$\Omega$; it loads a high-resistance node
+      and reads low. Across a $1$\,M$\Omega$ divider the error can be several percent.
+\item \textbf{Current mode} inserts a shunt (a ``burden'' of a few ohms to a few tenths);
+      it drops voltage and can change the operating point at low supply voltages.
+\item \textbf{True-RMS} meters compute the RMS of any waveform; averaging meters assume a
+      sine and read the wrong value for a rectified or clipped wave. For a half-wave
+      rectified sine an averaging meter reads about half the true RMS.
+\item \textbf{Diode test} applies a small current and displays the forward drop; it cannot
+      show breakdown or reverse leakage.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{The oscilloscope}
+% ---------------------------------------------------------------------
+
+\begin{itemize}
+\item \textbf{The $10\times$ probe} presents $10$\,M$\Omega$ in parallel with about
+      $10$--$15$\,pF. At $1$\,MHz that capacitance is $10$--$16$\,k$\Omega$ of reactance:
+      it loads a high-impedance node and rounds fast edges.
+\item \textbf{Compensation.} The probe's trimmer must be adjusted on the scope's calibration
+      square wave; a miscompensated probe shows overshoot or rounded corners that are not
+      in the circuit.
+\item \textbf{Ground.} The scope's ground clip is connected to protective earth. Clipping it
+      to a node that is not at earth potential creates a short through the mains earth. Use
+      a differential probe or an isolation transformer, never a floating scope.
+\item \textbf{Bandwidth.} A scope with a $20$\,MHz bandwidth cannot show a $1$\,$\mu$s edge
+      faithfully; the rise time it displays is limited by the scope, not the circuit.
+\item \textbf{AC coupling} removes the DC level so a millivolt ripple can be seen on a
+      $10$\,V rail; the trace then shows only the AC component.
+\item \textbf{Averaging} reduces random noise but hides a one-shot event; use it only for
+      periodic waveforms.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{The source and the load}
+% ---------------------------------------------------------------------
+
+\begin{itemize}
+\item A function generator has a $50\,\Omega$ output impedance. Its displayed amplitude is
+      the open-circuit value; into a $50\,\Omega$ load the amplitude halves. Into a
+      high-impedance load it is unchanged.
+\item A bench supply's current limit protects the circuit and the supply; when it engages,
+      the voltage falls. Set it just above the expected current before powering a new board.
+\item A load resistor heats and drifts; a $1$\,W resistor run at $1$\,W changes value by
+      several percent. Rate it at twice the expected dissipation.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Reading a datasheet}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Parameter} & \textbf{What it means, and the exam trap}\\
+\midrule
+$V_{CEO}$ & Collector--emitter voltage with the base open; the supply limit, not the
+instantaneous limit.\\
+$V_{CBO}$, $V_{EBO}$ & Collector--base and emitter--base breakdowns; $V_{EBO}$ is only a
+few volts, so never reverse-bias the base--emitter junction hard.\\
+$I_C$ max & Continuous collector current at a stated case temperature; it falls with
+temperature.\\
+$P_D$ & Maximum dissipation at a stated ambient or case temperature; derate linearly above
+it.\\
+$h_{FE}$ & Current gain, given as a range and often binned (e.g.\ 100--300). A design must
+work at the minimum.\\
+$V_{CE(sat)}$ & Saturation voltage at a stated $I_C$ and $I_B$; it is not a constant
+$0.2$\,V.\\
+$f_T$ & Transition frequency: the gain--bandwidth product; the upper limit of useful
+current gain.\\
+$C_{obo}$, $C_{ibo}$ & Output and input capacitances; they set the high-frequency limit.\\
+$t_r$, $t_f$, $t_{rr}$ & Switching times; they matter in rectifiers and switching.\\
+$V_F$, $I_F$ & Forward drop at a stated current; a diode's $0.7$\,V is a convention, not a
+specification.\\
+$R_{\theta JA}$ & Thermal resistance junction-to-ambient; the heatsink calculation.\\
+SOA & Safe operating area: the $I$--$V$ region the device survives for a given pulse width.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}[Absolute maximum is not a design point]
+The absolute maximum ratings are the values beyond which the device may be damaged; a
+design must stay well inside them. An exam answer that operates a transistor at
+$V_{CEO}$ or a resistor at its power rating loses the reliability mark.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{Why the bench differs from the simulation}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Bench effect} & \textbf{Simulation equivalent (or absence)}\\
+\midrule
+Component tolerance & None unless you set it; a $5\,\%$ resistor moves a cutoff by $5\,\%$.\\
+Source impedance & The generator's $50\,\Omega$ is often omitted; it changes $f_c$ and $Q$.\\
+Probe capacitance & Not present unless you add it; it lowers $f_H$.\\
+Lead inductance & Not present; it rings with fast edges.\\
+Temperature & Fixed at \texttt{.TEMP}; $\beta$, $V_{BE}$ and $R$ drift.\\
+Contact resistance & Zero; a breadboard adds tens of milliohms and more.\\
+Model defaults & The model's $\beta$, $V_\gamma$, $C_{je}$ are not the batch values.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[The answer to ``why is the measured value different?'']
+Name two causes from the table, in order of size. ``The $5\,\%$ resistor accounts for the
+cutoff shift, and the probe capacitance accounts for the lower $f_H$'' is a complete
+answer. ``The equipment is inaccurate'' is not.
+\end{tip}

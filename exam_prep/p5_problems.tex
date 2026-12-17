@@ -1,0 +1,314 @@
+% =====================================================================
+%  PART III.5: TEXTBOOK SIMULATION EXERCISES
+% =====================================================================
+\section{Textbook simulation exercises}
+\label{sec:problems}
+
+\begin{snapshot}[What this chapter is]
+Twelve fully worked simulation problems, one per experiment, plus twelve practice problems
+with an answer key. Each is adapted from a textbook's end-of-chapter simulation set and
+restated so that it is self-contained: the figure is in the book, but the circuit here has
+every value. Simulate each one before reading the solution.
+\end{snapshot}
+
+\noindent The main sources are Boylestad's \emph{Electronic Devices and Circuit Theory},
+11th ed. (the \S2.14 and \S5.27 ``Computer Analysis'' problem sets), Sadiku's
+\emph{Fundamentals of Electric Circuits}, 5th ed. (the PSpice sections and examples of
+Chapters 7, 8 and 14), and the PSpice-marked design problems of Sedra--Smith,
+\emph{Microelectronic Circuits}, 7th ed. Where a value is changed to make the problem
+self-contained, the citation says ``adapted''.
+
+% ---------------------------------------------------------------------
+\subsection{Worked problems}
+% ---------------------------------------------------------------------
+
+\begin{prob}{P1.1, RL step response \src{Sadiku, Example 7.17, adapted}}
+A $6$\,A source feeds $R_1=2\,\Omega$ in parallel. At $t=0$ a switch connects the series
+branch $R_2=4\,\Omega$ and $L=3$\,H across $R_1$. Find $i_L(t)$ for $t>0$, simulate it, and
+read $\tau$ from the trace.
+\end{prob}
+
+\begin{soln}
+With the switch closed, the current source feeds $R_1$ in parallel with the $R_2+L$
+branch. Looking out from $L$ with the current source opened, the loop contains $R_2$ and
+$R_1$ in series, so $R_{Th}=R_1+R_2=6\,\Omega$ and $\tau=L/(R_1+R_2)=3/6=0.5$\,s. The final current is the divider value
+$i_L(\infty)=6\times2/(2+4)=2$\,A. Hence
+\[
+i_L(t)=2\left(1-e^{-t/0.5}\right)\ \mathrm{A},\qquad t>0.
+\]
+At $t=\tau=0.5$\,s the current is $1.264$\,A ($63.2\,\%$ of 2\,A). Simulate with
+\texttt{.TRAN 10m 3} and \texttt{.PROBE I(L1)}; the two-point reading
+$\tau=(t_2-t_1)/\ln[(2-i_1)/(2-i_2)]$ returns $0.50$\,s.
+\end{soln}
+
+\begin{prob}{P2.1, Series RLC resonance \src{Sadiku, Example 14.16, adapted}}
+A $10$\,V AC source drives $R=2\,\Omega$, $L=10$\,mH and $C=4\,\mu$F in series; the output
+is across $C$. Simulate the frequency response from $300$\,Hz to $3$\,kHz and find $f_0$,
+the peak output, $Q$ and the bandwidth.
+\end{prob}
+
+\begin{soln}
+\[
+f_0=\frac{1}{2\pi\sqrt{LC}}
+=\frac{1}{2\pi\sqrt{10^{-2}\times4\times10^{-6}}}=795.8\ \mathrm{Hz}.
+\]
+At resonance the reactances cancel, the current is $10/2=5$\,A, and the capacitor voltage
+is $I X_C=5/(\omega_0C)=5/(5000\times4\times10^{-6})=250$\,V. Equivalently,
+$|V_C|=QV_s$ with
+\[
+Q=\frac{\omega_0L}{R}=\frac{5000\times0.01}{2}=25,
+\]
+so the peak is $25\times10=250$\,V. The bandwidth is $f_0/Q=31.8$\,Hz, and
+$f_Lf_H=f_0^2$. The simulated peak should sit at $795.8$\,Hz and $250$\,V; the $-3$\,dB
+points are $780$\,Hz and $812$\,Hz.
+\end{soln}
+
+\begin{prob}{P3.1, Diode operating point \src{Boylestad, Chapter 1, end-of-chapter style}}
+A $10$\,V source drives a $1$\,k$\Omega$ resistor and a 1N4002 in series. Find $I_D$ and
+$V_D$ with the constant-drop model, then simulate the same circuit and compare.
+\end{prob}
+
+\begin{soln}
+With $V_D=0.7$\,V:
+\[
+I_D=\frac{10-0.7}{1000}=9.30\ \mathrm{mA}.
+\]
+The dynamic resistance at this current is $r_d\approx nV_T/I_D$; with $n\approx2$ for the
+1N4002, $r_d\approx5.6\,\Omega$, so the drop is $0.7+0.052=0.752$\,V and
+$I_D=9.25$\,mA. The simulated value with the full model is about $9.25$\,mA; the
+constant-drop answer is within $1\,\%$. The lesson: at $10$\,mA the $0.7$\,V model is
+excellent; at $1$\,A the series resistance matters.
+\end{soln}
+
+\begin{prob}{P4.1, Half-wave rectifier \src{Boylestad, \S2.14, Problem 49 style, adapted}}
+A $12$\,V RMS, $50$\,Hz transformer feeds a 1N4002 half-wave rectifier with a
+$1$\,k$\Omega$ load and no capacitor. Find $V_m$, $V_p$, $V_{dc}$, $V_{rms}$, the ripple
+factor and the PIV, then simulate.
+\end{prob}
+
+\begin{soln}
+$V_m=\sqrt2\times12=16.97$\,V. With one diode drop, $V_p=16.27$\,V.
+\[
+V_{dc}\approx\frac{V_p}{\pi}=5.18\ \mathrm{V},\qquad
+V_{rms}\approx\frac{V_p}{2}=8.14\ \mathrm{V}.
+\]
+$FF=8.14/5.18=1.571$ and $r=1.21$. PIV $=V_m=16.97$\,V; use a diode rated at least
+$50$\,V. The simulated average is slightly below $5.18$\,V because the conduction angle is
+less than $\pi$.
+\end{soln}
+
+\begin{prob}{P5.1, Bridge rectifier \src{Boylestad, \S2.14, Problem 50 style, adapted}}
+A $24$\,V RMS, $50$\,Hz source feeds a bridge of 1N4002 diodes and a $100\,\Omega$ load.
+Find $V_{dc}$, $I_{dc}$, the ripple factor, the efficiency and the PIV, then simulate.
+\end{prob}
+
+\begin{soln}
+$V_m=33.94$\,V; two diode drops give $V_p=32.54$\,V.
+\[
+V_{dc}=\frac{2V_p}{\pi}=20.71\ \mathrm{V},\qquad
+I_{dc}=207\ \mathrm{mA}.
+\]
+Ideal: $V_{dc}=2V_m/\pi=21.60$\,V, $FF=1.111$, $r=0.482$, $\eta=81.2\,\%$. PIV per diode
+$=V_m=33.94$\,V. The measured efficiency is a little below $81\,\%$ because of the diode
+drops.
+\end{soln}
+
+\begin{prob}{P6.1, Zener regulator design \src{Boylestad, \S2.14, Problem 52 style, adapted}}
+Design a $6.2$\,V shunt regulator for $V_{in}=12\pm1$\,V and $I_L=0$--$30$\,mA. The Zener
+has $I_{ZK}=1$\,mA, $I_{ZM}=60$\,mA and $P_Z=0.5$\,W. Find $R_S$ and the worst-case powers.
+\end{prob}
+
+\begin{soln}
+\[
+R_S\le\frac{11-6.2}{0.001+0.030}=155\,\Omega,\qquad
+R_S\ge\frac{13-6.2}{0.060}=113\,\Omega.
+\]
+Choose $R_S=130\,\Omega$ (E24).
+At $11$\,V and $30$\,mA: $I_Z=4.8/130-0.030=6.9$\,mA $>1$\,mA.
+At $13$\,V and no load: $I_Z=6.8/130=52.3$\,mA $<60$\,mA; $P_Z=6.2\times0.0523=0.324$\,W.
+$P_{R_S}=6.8^2/130=0.356$\,W; use a $1$\,W resistor.
+\end{soln}
+
+\begin{prob}{P7.1, Shunt clipper \src{Boylestad, Chapter 2, clipper problem set, adapted}}
+A $20$\,V peak sine drives a $1$\,k$\Omega$ resistor into a shunt branch: a 1N4002 with
+its anode at the output and its cathode at a $+5$\,V battery. Find and sketch $v_o$, then
+simulate and verify the clip level.
+\end{prob}
+
+\begin{soln}
+Diode off: no current, $v_o=v_i$. Turn-on when the anode is $0.7$\,V above the cathode:
+$v_o=5+0.7=5.7$\,V. On: the diode clamps the output at $5.7$\,V.
+\[
+v_o=\min(v_i,5.7\ \mathrm{V}).
+\]
+The positive peak is flat at $5.7$\,V; the negative half passes to $-20$\,V. The simulated
+level is $5.65$--$5.75$\,V depending on the current through the diode.
+\end{soln}
+
+\begin{prob}{P8.1, Positive clamper \src{Boylestad, Chapter 2, clamper problem set, adapted}}
+A $10$\,V peak, $1$\,kHz sine drives $C=1\,\mu$F in series with a 1N4002 to ground; a
+$100$\,k$\Omega$ load is across the output. Find the output range and the droop per cycle.
+\end{prob}
+
+\begin{soln}
+The diode pins the minimum at $-0.7$\,V and charges $C$ to $V_m-0.7=9.3$\,V. The output is
+the input shifted up by $9.3$\,V:
+\[
+v_o\in[-0.7,\ 19.3]\ \mathrm{V},\qquad V_{pp}=20\ \mathrm{V}.
+\]
+The droop per period is
+\[
+\Delta V\approx\frac{V_mT}{R_LC}
+=\frac{10\times10^{-3}}{10^5\times10^{-6}}=0.1\ \mathrm{V}.
+\]
+That is $0.5\,\%$ of the peak-to-peak, so the clamp holds well.
+\end{soln}
+
+\begin{prob}{P9.1, Fixed-bias BJT \src{Boylestad, Chapter 4, Problem 71 style, adapted}}
+For $V_{CC}=12$\,V, $R_B=240$\,k$\Omega$, $R_C=2.2$\,k$\Omega$ and $\beta=100$, find
+$I_B$, $I_C$ and $V_{CE}$, and determine the region. Simulate the operating point.
+\end{prob}
+
+\begin{soln}
+\[
+I_B=\frac{12-0.7}{240\,\mathrm{k}}=47.1\,\mu\mathrm{A},\qquad
+I_C=\beta I_B=4.71\ \mathrm{mA},
+\]
+\[
+V_{CE}=12-4.71\times2.2=1.64\ \mathrm{V}.
+\]
+The transistor is in the active region, but only just: the saturation limit is
+$I_{C,sat}=12/2.2=5.45$\,mA, so the Q-point is close to saturation and the negative swing
+is small. The simulated $V_{CE}$ is slightly lower because the model's $\beta$ is larger.
+\end{soln}
+
+\begin{prob}{P10.1, CE amplifier gain \src{Boylestad, \S5.27, Problem 82 style, adapted}}
+A CE stage has $V_{CC}=15$\,V, $R_1=47$\,k$\Omega$, $R_2=10$\,k$\Omega$, $R_C=4.7$\,k$\Omega$,
+$R_E=1$\,k$\Omega$, $\beta=150$, with $R_E$ unbypassed. Find the Q-point, $r_e$ and the
+gain, then repeat with $R_E$ bypassed.
+\end{prob}
+
+\begin{soln}
+\[
+V_B\approx15\frac{10}{57}=2.63\ \mathrm{V},\quad
+V_E=1.93\ \mathrm{V},\quad
+I_E=\frac{1.93}{1\,\mathrm{k}}=1.93\ \mathrm{mA},
+\]
+\[
+V_{CE}=15-1.93(4.7+1)=3.99\ \mathrm{V},\qquad
+r_e=\frac{26\,\mathrm{mV}}{1.93\,\mathrm{mA}}=13.5\,\Omega.
+\]
+Unbypassed:
+\[
+A_v=-\frac{4700}{1000+13.5}=-4.64.
+\]
+Bypassed:
+\[
+A_v=-\frac{4700}{13.5}=-348.
+\]
+The bypassed gain is $75$ times larger; the price is distortion, a lower input resistance
+and a much lower $f_H$. Simulate both and compare the waveforms at $1$\,kHz.
+\end{soln}
+
+\begin{prob}{P11.1, Parallel tank \src{Sedra--Smith, Chapter 1 resonance problems, adapted}}
+A coil of $100\,\mu$H and $5\,\Omega$ is in parallel with $C=253$\,pF. Find $f_0$, $Q$,
+$BW$ and the impedance at resonance. Simulate $|Z|$ with a $1$\,mA AC current source.
+\end{prob}
+
+\begin{soln}
+\[
+f_0=\frac{1}{2\pi\sqrt{100\times10^{-6}\times253\times10^{-12}}}=1.000\ \mathrm{MHz},
+\]
+\[
+Q=\frac{\omega_0L}{R}=\frac{6.283\times10^6\times10^{-4}}{5}=125.7,
+\]
+\[
+BW=\frac{f_0}{Q}=7.96\ \mathrm{kHz},\qquad
+Z_0=\frac{L}{RC}=\frac{10^{-4}}{5\times253\times10^{-12}}=79.1\ \mathrm{k}\Omega.
+\]
+With a $1$\,mA AC source the peak node voltage is $79.1$\,V. The $-3$\,dB points are
+$996$\,kHz and $1.004$\,MHz.
+\end{soln}
+
+\begin{prob}{P12.1, Centre-tap adapter \src{Sadiku, Chapter 13 transformer problems, adapted}}
+A 9-0-9\,V RMS transformer feeds a centre-tap rectifier with a $4700\,\mu$F capacitor and a
+$0.3$\,A load. Find $V_p$, the ripple, $V_{dc}$, the PIV and the dissipation in a 7809
+regulator.
+\end{prob}
+
+\begin{soln}
+$V_m=\sqrt2\times9=12.73$\,V; one diode drop gives $V_p=12.03$\,V.
+\[
+V_r=\frac{0.3}{2\times50\times4700\,\mu}=0.638\ \mathrm{V},\qquad
+V_{dc}=12.03-0.32=11.71\ \mathrm{V}.
+\]
+PIV $=2V_m=25.5$\,V; a 1N4002 ($50$\,V) is adequate. The 7809 needs about $11$\,V at its
+input; the minimum capacitor voltage is $11.71-0.32=11.39$\,V, so the margin is only
+$0.4$\,V. Use a $6800\,\mu$F capacitor or a 10-0-10 transformer.
+$P_{reg}=(11.71-9)\times0.3=0.81$\,W.
+\end{soln}
+
+% ---------------------------------------------------------------------
+\subsection{Practice problems with answer key}
+% ---------------------------------------------------------------------
+
+Answer briefly, then simulate to check. The answers are at the end of the set.
+
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.4em,itemsep=4pt]
+\item \textbf{(RC)} $R=4.7$\,k$\Omega$, $C=220$\,nF. Find $\tau$ and the time to reach
+      $63.2\,\%$ of a step.
+\item \textbf{(Filters)} A first-order high-pass needs $f_c=5$\,kHz with $C=10$\,nF. Find
+      $R$ and the nearest E12 value and its actual $f_c$.
+\item \textbf{(Diode)} A $5$\,V source drives $470\,\Omega$ and a 1N4002. Estimate $I_D$.
+\item \textbf{(Half-wave)} A $9$\,V RMS transformer, 1N4002, $1$\,k$\Omega$ and
+      $470\,\mu$F. Find $V_p$, the ripple and $V_{dc}$.
+\item \textbf{(Bridge)} A $12$\,V RMS source, bridge, $220\,\Omega$, $1000\,\mu$F. Find
+      $V_p$, $I_L$, the ripple and $V_{dc}$.
+\item \textbf{(Zener)} Design a $5.1$\,V regulator from $12\pm1$\,V for $0$--$20$\,mA,
+      with $I_{ZK}=1$\,mA and $I_{ZM}=40$\,mA. Find the $R_S$ bounds.
+\item \textbf{(Clipper)} A shunt negative clipper has a $+4$\,V bias. Find the output
+      expression.
+\item \textbf{(Clamper)} A negative clamper has $V_m=15$\,V and a $+5$\,V bias. Find the
+      output range.
+\item \textbf{(BJT)} $V_{CC}=15$\,V, $R_B=470$\,k$\Omega$, $R_C=3.3$\,k$\Omega$,
+      $\beta=120$. Find $I_B$, $I_C$, $V_{CE}$ and the region.
+\item \textbf{(CE amp)} $V_{CC}=12$\,V, $R_1=33$\,k$\Omega$, $R_2=6.8$\,k$\Omega$,
+      $R_C=2.2$\,k$\Omega$, $R_E=470\,\Omega$, $\beta=150$. Find $I_E$, $r_e$ and the gain
+      unbypassed.
+\item \textbf{(Tank)} $L=2$\,mH, $C=100$\,nF, $R_c=20\,\Omega$. Find $f_0$, $Q$ and $BW$.
+\item \textbf{(Adapter)} A 12-0-12\,V transformer, $2200\,\mu$F, $0.2$\,A load, 7812.
+      Find the ripple, $V_{dc}$ and the regulator dissipation.
+\end{enumerate}
+
+\begin{soln}[Answer key]
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em,itemsep=2pt]
+\item $\tau=4.7\,\mathrm{k}\times220\,\mathrm{n}=1.034$\,ms; $63.2\,\%$ at $1.034$\,ms.
+\item $R=1/(2\pi\times5000\times10^{-8})=3.18$\,k$\Omega$; E12 $3.3$\,k$\Omega$ gives
+      $f_c=4.82$\,kHz.
+\item $I\approx(5-0.7)/470=9.15$\,mA.
+\item $V_m=12.73$\,V, $V_p=12.03$\,V, $V_r=12\,\mathrm{mA}/(50\times470\,\mu)=0.51$\,V,
+      $V_{dc}=11.8$\,V.
+\item $V_m=16.97$\,V, $V_p=15.57$\,V, $I_L=70.8$\,mA,
+      $V_r=70.8\,\mathrm{mA}/(100\times1000\,\mu)=0.71$\,V, $V_{dc}=15.2$\,V.
+\item $R_S\le(11-5.1)/(0.021)=281\,\Omega$;
+      $R_S\ge(13-5.1)/0.040=198\,\Omega$; choose $240\,\Omega$.
+\item $\max(v_i,\,4-0.7)=\max(v_i,3.3\,\mathrm{V})$: the negative excursion is clipped at
+      $+3.3$\,V.
+\item $H=5+0.7=5.7$\,V; range $[5.7-30,\,5.7]=[-24.3,\,5.7]$\,V.
+\item $I_B=14.3/470\,\mathrm{k}=30.4\,\mu$A, $I_C=3.65$\,mA,
+      $V_{CE}=15-12.05=2.95$\,V, active.
+\item $V_B=12\times6.8/39.8=2.05$\,V, $V_E=1.35$\,V, $I_E=2.87$\,mA,
+      $r_e=9.1\,\Omega$, $A_v=-2200/479=-4.59$.
+\item $f_0=1/(2\pi\sqrt{2\times10^{-3}\times10^{-7}})=11.25$\,kHz;
+      $Q=70710\times0.002/20=7.07$; $BW=1.59$\,kHz.
+\item $V_m=16.97$\,V, $V_p=16.27$\,V, $V_r=0.2/(100\times2200\,\mu)=0.91$\,V,
+      $V_{dc}=15.8$\,V, $P=(15.8-12)\times0.2=0.76$\,W.
+\end{enumerate}
+\end{soln}
+
+\begin{tip}[How to turn any textbook problem into a simulation exercise]
+The books' simulation sets say ``perform a PSpice analysis of the network of Fig. $x$''.
+Read the figure, write the netlist, choose the analysis, and predetermine what the answer
+must be (a bias, a cutoff, a ripple). The simulation is then a check, not a discovery. That
+is exactly what the exam will ask you to do verbally.
+\end{tip}

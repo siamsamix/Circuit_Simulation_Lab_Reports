@@ -1,0 +1,548 @@
+% =====================================================================
+%  PART III.3: VIVA BANK
+% =====================================================================
+\section{The viva bank: 135 questions with answers}
+\label{sec:viva}
+
+\begin{snapshot}[How to use this bank]
+Cover the answer, answer aloud in one or two sentences, then check. A viva answer is not
+an essay: name the mechanism, give the formula if there is one, and stop. The questions are
+grouped by experiment, but examiners mix them; the last group is the cross-topic questions
+they use to separate memorisers from understanders.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection{Simulation and PSpice}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item Why is the first line of a netlist always a title?
+\ans Because SPICE ignores line 1 unconditionally; if you put an element there, it is
+discarded and the circuit is missing a component.
+
+\item What are the four analyses, and when do you use each?
+\ans Operating point (bias), DC sweep (a source varied), AC sweep (frequency response),
+transient (time). Choose by what is being varied and what is being measured.
+
+\item What does \texttt{.OP} do with capacitors and inductors?
+\ans Capacitors are open, inductors are short; it solves the DC bias.
+
+\item Why must every node have a DC path to ground?
+\ans The matrix is built from conductances; an isolated node has no equation, so the
+matrix is singular.
+
+\item What does \texttt{.AC DEC 100 1 10MEG} mean?
+\ans 100 points per decade, from 1\,Hz to 10\,MHz.
+
+\item Why does an AC source need an \texttt{AC} magnitude?
+\ans The AC analysis is a small-signal linearisation; \texttt{SIN} and \texttt{PULSE}
+amplitudes are ignored, and without \texttt{AC} the drive is zero.
+
+\item What is the difference between \texttt{.TRAN 10u 30m} and \texttt{.TRAN 0 30m 0 10u}?
+\ans The first prints every $10\,\mu$s and stops at $30$\,ms; the second saves from 0,
+stops at $30$\,ms and limits the internal step to $10\,\mu$s (LTspice form).
+
+\item What does \texttt{UIC} do?
+\ans Use initial conditions and skip the DC operating point; every node then needs an
+initial value or a path.
+
+\item How do you set a capacitor's initial voltage?
+\ans \texttt{C1 2 0 1u IC=-8.278}, or a \texttt{.IC} card with \texttt{UIC}.
+
+\item Give three causes of ``no DC path to ground''.
+\ans A capacitor-isolated node, an open switch, or a current source into a node with no
+return.
+
+\item Give three causes of ``time step too small''.
+\ans An ideal switch, a zero-rise-time pulse, or a stiff nonlinear loop; add rise time,
+\texttt{UIC}, or relax \texttt{RELTOL}.
+
+\item Why is \texttt{1M} not one megohm?
+\ans SPICE suffixes are case-insensitive: \texttt{M} is milli. Use \texttt{1MEG}.
+
+\item What is the difference between a model and an element card?
+\ans The element card places the device and names its model; the model card supplies the
+physics parameters.
+
+\item Why does a default diode have a knee near $0.65$\,V rather than $0.7$\,V?
+\ans The default $I_S$ and $N$ set the exponential; $0.7$\,V is a textbook approximation,
+not a model parameter.
+
+\item How do you measure a $-3$\,dB frequency in Probe?
+\ans Find the passband value, multiply by $0.707$, and read the frequency where the curve
+crosses it; or use a goal function.
+
+\item What is the fastest way to plot an impedance?
+\ans Drive with a 1\,mA AC current source and plot the node voltage in volts: $1$\,V is
+$1$\,k$\Omega$.
+\end{viva}
+
+% ---------------------------------------------------------------------
+\subsection{RC circuits}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item Define the time constant and give its units.
+\ans $\tau=RC$ for a capacitor, $L/R$ for an inductor; seconds.
+
+\item Why does the charging time constant differ from the discharging one in your circuit?
+\ans The switch changes the resistance seen by the capacitor: charging sees $R_2$,
+discharging sees $R_1+R_2$.
+
+\item Why $63.2\,\%$?
+\ans $1-e^{-1}=0.632$; at one time constant the exponential has covered $63.2\,\%$ of the
+change.
+
+\item After how many time constants is a capacitor considered fully charged?
+\ans Five, for $0.7\,\%$ error; three for $5\,\%$.
+
+\item What is the initial condition that removes the transient in a sine-driven RC circuit?
+\ans $V_0=A\sin(\phi+\theta)$, the steady-state value at $t=0$.
+
+\item Why does the capacitor voltage lag the source in a low-pass RC circuit?
+\ans The current leads the voltage by $90^\circ$; the capacitor integrates it, giving a
+lag that approaches $90^\circ$ at high frequency.
+
+\item What happens to the transient if the frequency is much larger than $1/\tau$?
+\ans The steady-state amplitude is small and the phase is near $-90^\circ$; the transient
+still decays with $\tau$ but is a larger fraction of the small steady state.
+
+\item Why is the pulse response periodic after a few cycles when $T_{on}\gg\tau$?
+\ans Each interval fully settles, so the state at the start of each cycle is the same.
+
+\item What is the capacitor's role at $t=0^+$ and $t\to\infty$?
+\ans At $0^+$ it is a voltage source holding its initial value; at $\infty$ it is an open
+circuit.
+
+\item How would you measure $\tau$ from a trace that never reaches its final value?
+\ans Two points and $\tau=(t_2-t_1)/\ln[(x_1-x_\infty)/(x_2-x_\infty)]$.
+\end{viva}
+
+% ---------------------------------------------------------------------
+\subsection{Filters}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item What defines the cutoff frequency?
+\ans The frequency at which the gain is $1/\sqrt2=0.707$ of the passband, i.e.\ $-3$\,dB.
+
+\item Why is the cutoff also called the half-power frequency?
+\ans Power is proportional to $V^2$; at $0.707$ of the voltage the power is half.
+
+\item What is the slope of a first-order low-pass filter above cutoff?
+\ans $-20$\,dB/decade ($-6$\,dB/octave).
+
+\item What is the phase at the cutoff of a first-order filter?
+\ans $\pm45^\circ$: $-45^\circ$ for low-pass, $+45^\circ$ for high-pass.
+
+\item How do you make a high-pass filter from a low-pass?
+\ans Interchange $R$ and $C$ (take the output across $R$ instead of $C$).
+
+\item What is the resonant frequency of a series RLC circuit?
+\ans $f_0=1/(2\pi\sqrt{LC})$, where $X_L=X_C$.
+
+\item Define $Q$ and give two formulas.
+\ans $Q=f_0/BW=\omega_0L/R$ for a series circuit; it measures selectivity.
+
+\item Why are the $-3$\,dB frequencies not symmetric about $f_0$ in hertz?
+\ans The response is symmetric in log frequency; $f_Lf_H=f_0^2$, not
+$f_L+f_H=2f_0$.
+
+\item What is the output across in a band-pass RLC filter, and why?
+\ans Across the resistor: the current peaks at resonance, so $V_R=IR$ peaks.
+
+\item What is the output across in a band-stop RLC filter?
+\ans Across the $L$--$C$ pair: at resonance their voltages cancel, so the output is a
+notch.
+
+\item What happens to the cutoff if you cascade two identical RC sections?
+\ans It moves down by $0.643$ and the slope doubles, but the sections load each other
+unless buffered.
+
+\item Why is a low-$Q$ band-pass broad?
+\ans $BW=f_0/Q$; small $Q$ means large bandwidth.
+\end{viva}
+
+% ---------------------------------------------------------------------
+\subsection{Diodes}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item Write the Shockley equation and define each term.
+\ans $I_D=I_S(e^{V_D/nV_T}-1)$; $I_S$ saturation current, $n$ ideality, $V_T=kT/q$.
+
+\item What is $V_T$ at room temperature?
+\ans About $26$\,mV ($25.85$\,mV at $300$\,K).
+
+\item Why is the silicon knee near $0.7$\,V?
+\ans The exponential reaches practical currents at about $0.6$--$0.7$\,V for a typical
+$I_S$; it is not a fixed threshold.
+
+\item Distinguish static and dynamic resistance.
+\ans Static is $V/I$ (chord from origin); dynamic is $\Delta V/\Delta I$ (tangent),
+about $26\,\mathrm{mV}/I$.
+
+\item Why does the forward drop fall as temperature rises?
+\ans $I_S$ rises strongly with temperature, so a given current needs less voltage;
+about $-2.2$\,mV/$^\circ$C.
+
+\item What is reverse saturation current?
+\ans The small leakage current from minority carriers; it doubles about every $10^\circ$C.
+
+\item What is breakdown, and is it destructive?
+\ans A sharp increase of reverse current at $V_{BR}$ by tunnelling or avalanche; it is
+non-destructive if the current is limited.
+
+\item Why does a Zener regulate in reverse bias?
+\ans In breakdown the voltage is nearly constant over a wide current range; the series
+resistor absorbs the excess.
+
+\item What does the \texttt{BV} model parameter do?
+\ans It sets the reverse breakdown voltage; without it the diode never breaks down.
+
+\item How do you get the ideality factor from a log plot?
+\ans The slope is $1/(2.303nV_T)$; a decade per $60n$\,mV.
+
+\item Why is a diode's static resistance higher than its dynamic resistance at the same
+point?
+\ans The chord from the origin is steeper in average than the tangent near the knee; they
+coincide only for a linear resistor.
+
+\item What happens if two identical diodes are paralleled without resistors?
+\ans The one with the lower knee takes nearly all the current; thermal runaway is
+possible.
+\end{viva}
+
+% ---------------------------------------------------------------------
+\subsection{Rectifiers}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item Why is a rectifier needed?
+\ans To convert AC to unidirectional current for a DC supply.
+
+\item Give $V_{dc}$ for half-wave and full-wave ideal rectifiers.
+\ans $V_m/\pi$ and $2V_m/\pi$.
+
+\item Why is the full-wave average twice the half-wave?
+\ans Both half-cycles contribute a hump instead of one.
+
+\item Why is the ripple frequency doubled in a full-wave rectifier?
+\ans Each input period produces two humps.
+
+\item Define ripple factor and give the ideal values.
+\ans $r=V_{r(rms)}/V_{dc}$; $1.21$ half-wave, $0.482$ full-wave.
+
+\item Define form factor and give the ideal values.
+\ans $FF=V_{rms}/V_{dc}$; $1.571$ half-wave, $1.111$ full-wave.
+
+\item What is the maximum efficiency of a half-wave rectifier?
+\ans $40.6\,\%$ ($4/\pi^2$).
+
+\item What is the maximum efficiency of a full-wave rectifier?
+\ans $81.2\,\%$ ($8/\pi^2$).
+
+\item Define PIV and give it for the three topologies.
+\ans Peak inverse voltage; $V_m$ half-wave, $2V_m$ centre-tap, $V_m$ bridge.
+
+\item Why does the bridge need only $V_m$ of PIV?
+\ans Two diodes conduct in series and the other two share the reverse voltage; each sees
+at most the source peak.
+
+\item Why does the centre-tap need $2V_m$?
+\ans Each diode is connected to one half-secondary; when the other half is at its peak,
+the reverse voltage is the whole secondary.
+
+\item What does the filter capacitor do?
+\ans It charges at the peak and supplies the load between peaks, reducing the ripple.
+
+\item Derive the ripple formula.
+\ans The load takes charge $I_LT$; $\Delta V=Q/C=I_LT/C=I_L/(f_rC)$.
+
+\item Why is the ripple frequency $2f$ for the capacitor formula?
+\ans The capacitor recharges twice per input period in a full-wave rectifier, so the
+discharge interval is $T/2$.
+
+\item What is the effect of increasing the load current?
+\ans The ripple rises proportionally and $V_{dc}$ falls slightly; the conduction angle
+widens.
+
+\item Why is the measured $V_{dc}$ below $2V_m/\pi$?
+\ans Two diode drops and a finite conduction angle reduce the area under each hump.
+\end{viva}
+
+% ---------------------------------------------------------------------
+\subsection{Zener regulator}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item In which region does a Zener operate?
+\ans Reverse breakdown.
+
+\item How is the Zener oriented in a regulator?
+\ans Cathode to the positive rail, anode to ground; reverse biased.
+
+\item Write the Zener current equation.
+\ans $I_Z=(V_{in}-V_Z)/R_S-I_L$.
+
+\item What sets the maximum Zener current?
+\ans The power rating: $I_{ZM}=P_Z/V_Z$.
+
+\item What happens if $R_S$ is too large?
+\ans At low line and full load, $I_Z$ falls below $I_{ZK}$ and the output drops out of
+regulation.
+
+\item What happens if $R_S$ is too small?
+\ans At high line and no load, $I_Z$ exceeds $I_{ZM}$ and the Zener overheats.
+
+\item What is line regulation?
+\ans The change in output for a change in input; ideally zero, in practice
+$r_z/(R_S+r_z)$.
+
+\item What is load regulation?
+\ans The change in output for a change in load current; about $\Delta I_Lr_z$.
+
+\item Why is a Zener regulator inefficient?
+\ans The series resistor and the Zener burn the excess current; efficiency is
+$V_ZI_L/(V_{in}I_{in})$.
+
+\item What is the no-load worst case?
+\ans All the current flows in the Zener, so $P_Z$ is maximum.
+\end{viva}
+
+% ---------------------------------------------------------------------
+\subsection{Clippers and clampers}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item What is the difference between a clipper and a clamper?
+\ans A clipper removes part of the waveform; a clamper shifts the whole waveform's DC
+level. Clipping changes the peak-to-peak; clamping does not.
+
+\item State the three-step method for any clipper.
+\ans Assume the diode off, find the output; find the turn-on condition; solve the on-state
+and keep the valid branch.
+
+\item What is the clip level of a shunt positive clipper with no bias?
+\ans $+0.7$\,V (the diode drop).
+
+\item What is the clip level with a $+V_B$ bias?
+\ans $V_B+0.7$\,V.
+
+\item Why does a series clipper shift the passed half by $0.7$\,V?
+\ans The diode is in series, so the conducting drop subtracts from (or adds to) the
+signal.
+
+\item Why is the bias battery not a signal source?
+\ans It only shifts the diode's turn-on threshold; it does not drive the load when the
+diode is off.
+
+\item How does a clamper charge its capacitor?
+\ans The diode conducts at the extreme of the first cycle and clamps the output, charging
+$C$ to the peak minus the drop.
+
+\item What sets the clamp level?
+\ans The diode's reference: ground, or the bias battery plus the diode drop.
+
+\item Why must $R_LC\gg T$?
+\ans Otherwise the capacitor discharges appreciably between cycles and the output droops.
+
+\item What is the peak-to-peak output of a clamper?
+\ans $2V_m$, unchanged from the input (minus the small drop in the clamp path).
+
+\item What is the average output of a positive clamper?
+\ans $L+V_m$, the midpoint of the output range.
+
+\item How do you turn a clipper into a clamper?
+\ans Add a capacitor in series with the signal; the diode then charges the capacitor
+instead of shunting the signal.
+\end{viva}
+
+% ---------------------------------------------------------------------
+\subsection{BJT characteristics}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item Write the BJT current relations.
+\ans $I_E=I_C+I_B$; $\alpha=I_C/I_E$; $\beta=I_C/I_B$; $\gamma=I_E/I_B=1+\beta$.
+
+\item Why is $\alpha$ slightly less than one?
+\ans A small fraction of the emitter current recombines in the base and becomes base
+current.
+
+\item Why is $\beta$ larger than $1$?
+\ans The base current is a small fraction of the collector current; $\beta=\alpha/(1-\alpha)$.
+
+\item Name the three regions and their junction biases.
+\ans Cutoff (both reverse), active (BE forward, BC reverse), saturation (both forward).
+
+\item What is the input characteristic of a BJT?
+\ans A forward-biased diode curve, shifted by the output voltage through the Early effect.
+
+\item What is the output characteristic?
+\ans A family of nearly flat current-source curves, one per input current, with a slight
+upward slope.
+
+\item What is the Early voltage?
+\ans The extrapolated intersection of the output curves with the voltage axis; it sets
+$r_o=V_A/I_C$.
+
+\item Why is the CB output resistance the highest?
+\ans The collector junction is reverse biased and the emitter current is fixed; the
+collector current barely changes with $V_{CB}$.
+
+\item Why is the CC input resistance higher than CB?
+\ans The input is the base, and the emitter resistance is multiplied by $\beta$.
+
+\item How do you measure $\beta$ from the curves?
+\ans $\Delta I_C/\Delta I_B$ between two output curves at fixed $V_{CE}$.
+
+\item Why does the CC input curve shift with $V_{CE}$?
+\ans It is plotted against $V_{BC}=V_{BE}-V_{CE}$; changing $V_{CE}$ shifts the curve
+sideways.
+
+\item What is the saturation knee voltage?
+\ans About $0.2$\,V for a small-signal BJT; below it the transistor is a switch.
+
+\item Why are PNP curves mirrored?
+\ans All currents and voltages reverse; the physics is the same with opposite carriers.
+
+\item What is the difference between $h_{FE}$ and $\beta_{ac}$?
+\ans $h_{FE}$ is the DC ratio at one point; $\beta_{ac}$ is the differential ratio
+$\Delta I_C/\Delta I_B$.
+
+\item Why is the measured $\gamma$ not exactly $1+\beta$?
+\ans If read at different base currents, the differential gain varies; check the relation
+at the same operating point.
+\end{viva}
+
+% ---------------------------------------------------------------------
+\subsection{CE amplifier}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item Why use voltage-divider bias?
+\ans It fixes the base potential almost independently of $I_B$, so the Q-point is stable
+against $\beta$ and temperature.
+
+\item State the design condition for the divider.
+\ans The divider current should be much larger than $I_B$: $R_2\lesssim\beta R_E/10$.
+
+\item Why is there an emitter resistor?
+\ans It provides negative feedback: if $I_C$ rises, $V_E$ rises, $V_{BE}$ falls, and
+$I_C$ is pulled back.
+
+\item What does the bypass capacitor do?
+\ans It shorts $R_E$ at signal frequencies, raising the gain from $R_C/(R_E+r_e)$ to
+$R_C/r_e$.
+
+\item Why does a CE amplifier invert?
+\ans An increase in base voltage increases collector current, which increases the drop
+across $R_C$, lowering the collector voltage.
+
+\item Write the midband gain with an unbypassed emitter resistor.
+\ans $A_v=-(R_C\parallel R_L)/(R_E+r_e)$.
+
+\item Why is $r_e=26\,\mathrm{mV}/I_E$?
+\ans It is the derivative of the exponential base-emitter characteristic at the operating
+point.
+
+\item What sets the lower cutoff?
+\ans The coupling and bypass capacitors together with the resistances they see.
+
+\item What sets the upper cutoff?
+\ans The transistor's junction capacitances, Miller-multiplied at the input.
+
+\item Why does the gain fall at high frequency?
+\ans The junction capacitances shunt the signal; the Miller capacitance dominates the
+input pole.
+
+\item What is the gain-bandwidth trade-off?
+\ans For one stage $|A_v|f_H$ is roughly constant; more gain means less bandwidth.
+
+\item What happens if the Q-point is too low?
+\ans The negative output swing clips first; the gain falls and the waveform is
+asymmetric.
+\end{viva}
+
+% ---------------------------------------------------------------------
+\subsection{LC tank and adapter}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item What is the impedance of a parallel tank at resonance?
+\ans Maximum, $Z_0=L/(R_cC)=Q\omega_0L$.
+
+\item Why does the impedance peak?
+\ans The inductive and capacitive susceptances cancel; only the loss conductance remains.
+
+\item Define $Q$ for the tank.
+\ans $Q=\omega_0L/R_c$; it is the ratio of stored to lost energy per radian.
+
+\item What is current magnification?
+\ans The circulating current between $L$ and $C$ is $Q$ times the supply current.
+
+\item How do you measure $Q$ from a transient?
+\ans From two successive peaks: $Q=\pi/\ln(A_1/A_2)$.
+
+\item What lowers the measured $Q$?
+\ans The coil resistance, the source resistance and the load; all add loss.
+
+\item Why does a transformer isolate?
+\ans Energy crosses by magnetic coupling, with no electrical connection between primary
+and secondary.
+
+\item Why is the peak higher than the RMS secondary voltage?
+\ans The secondary is quoted in RMS; the peak is $\sqrt2$ times larger.
+
+\item Why does a 7812 need input headroom?
+\ans It is a series pass regulator with a dropout of about $2$\,V; below that it cannot
+regulate.
+
+\item Why does the no-load adapter voltage read high?
+\ans The capacitor charges to the peak and there is no load current to drop it; the
+regulator then holds the output, but an unregulated adapter shows the peak.
+\end{viva}
+
+% ---------------------------------------------------------------------
+\subsection{Cross-topic questions}
+% ---------------------------------------------------------------------
+
+\begin{viva}
+\item A simulation and a calculation disagree by $5\,\%$. What do you check first?
+\ans The model parameters: diode knee, BJT $\beta$ and $VAF$, junction capacitances; then
+loading and approximations.
+
+\item Why can a passive filter have a gain above unity at resonance?
+\ans The reactive elements exchange energy; the output across one element can exceed the
+source at high $Q$.
+
+\item Why does adding a load change a filter's cutoff?
+\ans The load appears in parallel with the network and changes the equivalent resistance
+and $Q$.
+
+\item Why is the first cycle of a transient simulation often wrong?
+\ans The initial condition is the DC operating point, which may not be the steady state
+of the driven circuit.
+
+\item What single number tells you how rectangular a rectifier output is?
+\ans The form factor (or the ripple factor, which follows from it).
+
+\item Why is the diode drop more important at low voltages?
+\ans It is a fixed $0.7$\,V, so its percentage of the signal grows as the signal shrinks.
+
+\item Why does a clipper's clip level move with current?
+\ans The diode drop is logarithmic in current; heavier current means a larger drop.
+
+\item What is the common thread between a Zener regulator and a clipper?
+\ans Both exploit a diode's nonlinear characteristic to hold a voltage near a reference;
+the Zener holds it in breakdown, the clipper in forward conduction.
+
+\item If a waveform's average is zero but its RMS is not, what does that tell you?
+\ans It is AC-coupled (no DC component) but not zero energy; a pure sine is the standard
+example.
+
+\item What is the first thing you label on any sketch?
+\ans The axes and the input/output nodes, then the clip levels or asymptotes; the shape
+follows.
+\end{viva}

@@ -1,0 +1,158 @@
+% =====================================================================
+%  CHAPTER 7: HALF-WAVE RECTIFIER  (your Exp 3, tasks 4-6)
+% =====================================================================
+\section{The half-wave rectifier}
+\label{sec:halfwave}
+
+\begin{snapshot}[What this experiment is really about]
+One diode removes one half-cycle. The output is a train of humps whose \textbf{average}
+is $V_m/\pi$, whose \textbf{RMS} is $V_m/2$, and whose \textbf{ripple factor} is $1.21$.
+The diode must survive a reverse voltage equal to the peak input, $V_m$. Add a capacitor
+and the humps become a nearly flat DC with a small sawtooth ripple; the ripple is set by
+the charge the load takes out between peaks, $V_{r(pp)}=I_L/(fC)$.
+\end{snapshot}
+
+\noindent\emph{Your report: Experiment 3, tasks 4--6. Syllabus: week 4, Experiment 03.}
+
+% ---------------------------------------------------------------------
+\subsection{The circuit and the waveform}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\begin{circuitikz}[scale=0.95,transform shape,american voltages]
+  \draw (0,0) to[V,l={$v_i=V_m\sin\omega t$},invert] (0,2.6)
+        to[D,l=$D$] (2.6,2.6) coordinate (A)
+        to[R,l_=$R_L$] (2.6,0) -- (0,0);
+  \draw (A) to[short,*-o] (3.6,2.6) node[right]{$v_o$};
+  \draw (2.6,0) to[short,*-o] (3.6,0);
+\end{circuitikz}
+\end{center}
+
+During the positive half-cycle the diode conducts and $v_o=v_i-V_D$; during the negative
+half-cycle it is reverse biased and $v_o=0$. The output period is the input period $T$,
+so the output frequency equals the input frequency.
+
+% ---------------------------------------------------------------------
+\subsection{Theory}
+% ---------------------------------------------------------------------
+
+\subsubsection{Ideal metrics (diode drop neglected)}
+For $v_o=V_m\sin\theta$ over $0\le\theta\le\pi$ and zero over the rest,
+\begin{align}
+V_{dc}&=\frac{1}{2\pi}\int_0^\pi V_m\sin\theta\,d\theta=\frac{V_m}{\pi}=0.318V_m,\\
+V_{rms}&=\sqrt{\frac{1}{2\pi}\int_0^\pi V_m^2\sin^2\theta\,d\theta}=\frac{V_m}{2},\\
+FF&=\frac{V_{rms}}{V_{dc}}=\frac{\pi}{2}=1.571,\\
+r&=\sqrt{FF^2-1}=\sqrt{1.571^2-1}=1.21.
+\end{align}
+The efficiency with an ideal diode is
+\begin{equation}
+\eta=\frac{P_{dc}}{P_{ac}}=\frac{V_{dc}^2/R}{V_{rms}^2/R}
+=\frac{(V_m/\pi)^2}{(V_m/2)^2}=\frac{4}{\pi^2}=40.6\,\%.
+\end{equation}
+The peak inverse voltage is the largest reverse voltage across the diode, which occurs at
+the negative peak of the input: $\mathrm{PIV}=V_m$.
+
+\subsubsection{With a real diode}
+The diode drops $V_D\approx0.7$\,V while conducting, so the peak output is $V_m-V_D$ and
+the average is approximately $(V_m-V_D)/\pi$. The conduction angle is slightly less than
+$\pi$ because the diode turns on only when $v_i>V_D$ and off when $v_i<V_D$; the exact
+average is a little below the shifted formula. In the laboratory, with $V_m=10$\,V and a
+1N4002, the simulated peak was $9.313$\,V and the average $2.864$\,V.
+
+\subsubsection{With a filter capacitor}
+The capacitor charges to the peak and discharges through $R_L$ for almost a whole period
+$T$. The charge lost is $I_LT$, so
+\begin{equation}
+V_{r(pp)}=\frac{I_LT}{C}=\frac{I_L}{fC},\qquad
+V_{dc}\approx V_{p}-\frac{V_{r(pp)}}{2},\qquad
+V_{r(rms)}=\frac{V_{r(pp)}}{2\sqrt3}.
+\end{equation}
+The ripple frequency is $f$ for a half-wave rectifier; for a full-wave circuit it is
+$2f$, which is the main reason full-wave is preferred.
+
+\begin{verify}[Your Experiment 3 numbers]
+$V_m=10$\,V, $f=50$\,Hz, $R_L=1$\,k$\Omega$. The simulated output peaked at
+$9.313$\,V, giving $I_m=9.313$\,mA; the average output was $2.864$\,V and the average
+current $2.864$\,mA. The ideal $V_m/\pi=3.183$\,V and the diode-corrected
+$(10-0.7)/\pi=2.96$\,V bracket the simulated value; the difference is the soft,
+current-dependent diode drop.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Simulation}
+% ---------------------------------------------------------------------
+
+\begin{codebox}{Half-wave rectifier, no capacitor}
+Half-wave
+V1 1 0 SIN(0 10 50)
+D1 1 2 D1N4002
+RL 2 0 1k
+.MODEL D1N4002 D(Is=14.11n Rs=33.89m N=1.984
++ Cjo=51.17p Vj=.3905 Bv=100.1 Ibv=10)
+.TRAN 20u 100m
+.PROBE V(1) V(2) I(RL)
+.END
+\end{codebox}
+
+\begin{codebox}{Half-wave with a filter capacitor}
+Half-wave with C
+V1 1 0 SIN(0 10 50)
+D1 1 2 D1N4002
+RL 2 0 1k
+C1 2 0 100u
+.MODEL D1N4002 D(Is=14.11n Rs=33.89m N=1.984
++ Cjo=51.17p Vj=.3905 Bv=100.1 Ibv=10)
+.TRAN 20u 300m
+.PROBE V(2) V(1)
+.END
+\end{codebox}
+
+\begin{tip}[Measuring the average without a cursor]
+In Probe, \texttt{AVG(V(2))} over an integer number of periods gives $V_{dc}$ directly;
+\texttt{RMS(V(2))} gives $V_{rms}$; \texttt{PP(V(2))} on the filtered output gives the
+ripple. Set the analysis to start saving after the capacitor has charged, or average over
+cycles 5--10 rather than from $t=0$.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Traps}
+% ---------------------------------------------------------------------
+
+\begin{trap}[Four half-wave traps]
+\textbf{1. PIV is $V_m$, not $V_m/2$.} At the negative peak the diode sees the source's
+full $V_m$ across it. Use a diode rated above $V_m$ with margin.
+
+\textbf{2. The output frequency is $f$, not $2f$.} Only full-wave rectifiers double the
+ripple frequency. A capacitor-filter design that uses $2f$ for a half-wave circuit gives
+half the required capacitance.
+
+\textbf{3. Averaging from $t=0$.} The first cycle includes the capacitor charge-up.
+Average over steady-state cycles.
+
+\textbf{4. Calling the diode drop negligible.} At $10$\,V peak, $0.7$\,V is a $7\,\%$
+effect; at $5$\,V it is $14\,\%$. The exam expects you to mention it.
+\end{trap}
+
+\begin{trap}[The capacitor is not a short at the peak]
+The diode conducts only briefly near the peak, when $v_i$ exceeds the capacitor voltage by
+$V_D$. The current during that interval is large (limited only by the source and diode
+resistances), which is why real rectifiers need a surge-rated diode and a transformer with
+enough winding resistance.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{One element moved: creative extensions}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.2em]
+\item \textbf{Reverse the diode.} The output becomes the negative humps; $V_{dc}$ changes
+      sign; the magnitude of every metric is unchanged.
+\item \textbf{Add the capacitor.} $V_{dc}$ rises towards $V_m-V_D$, the ripple falls as
+      $1/C$, and the diode current becomes a narrow spike.
+\item \textbf{Double $R_L$.} The load current halves, so the ripple halves and $V_{dc}$
+      rises slightly; the conduction angle shrinks.
+\item \textbf{Raise the frequency.} The ripple falls as $1/f$ (the capacitor has less time
+      to discharge), while $V_{dc}$ stays nearly fixed.
+\item \textbf{Use a germanium diode.} The peak output rises by about $0.4$\,V; the shape is
+      unchanged. The metric that moves most is $V_{dc}$ at low peak voltages.
+\end{enumerate}

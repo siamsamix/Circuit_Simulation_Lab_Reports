@@ -1,0 +1,490 @@
+% =====================================================================
+%  CHAPTER 1: THE SIMULATION CRAFT
+% =====================================================================
+\section{The simulation craft: SPICE from the inside}
+\label{sec:sim}
+
+\begin{snapshot}[What this chapter is for]
+Every question that begins ``using PSpice, determine\dots'' is asking for two things:
+the right \emph{analysis} and the right \emph{reading}. The analysis is one of four
+,  operating point, DC sweep, AC sweep, transient, and each has a fixed recipe.
+This chapter is the recipe book. If you can write the six-line skeleton from memory
+and choose the analysis card, you can simulate any circuit in this course and in the
+exam.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection{One engine, three faces}
+% ---------------------------------------------------------------------
+
+SPICE is a text engine. The schematic editor is a drawing program that writes a text
+file for you; the waveform viewer is a plotting program that reads the engine's output.
+The simulation itself is always the netlist. This is why an examiner can ask you to
+``write the netlist'' and why marks are lost by students who know only the menus: they
+cannot read the six lines the menu produced, so they cannot debug the circuit when the
+menu does something unexpected.
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Face} & \textbf{Typical name} & \textbf{What it does}\\
+\midrule
+Schematic capture & OrCAD Capture / LTspice GUI & Draw, assign values, generate the netlist\\
+Engine & PSpice A/D, ngspice, LTspice & Parse the netlist, build matrices, solve\\
+Waveform viewer & Probe, LTspice plot pane, nutmeg & Plot expressions, cursors, measurements\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The exam may name any of the three programs. The netlist syntax is 95\,\% identical.
+Section~\ref{sec:spice-dialects} lists the differences that actually bite.
+
+% ---------------------------------------------------------------------
+\subsection{Anatomy of a netlist}
+\label{sec:netlist}
+% ---------------------------------------------------------------------
+
+A circuit file has four kinds of line, always in this order:
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item \textbf{Title line.} The first line is \emph{always} a title and is never executed.
+      Writing \texttt{V1 1 0 5} on line 1 is the classic beginner error: SPICE treats it
+      as the title and quietly simulates an empty circuit.
+\item \textbf{Element cards.} One component per line: name, nodes, value or model name.
+\item \textbf{Control cards.} Dot commands: what to analyse, what to save, which models.
+\item \texttt{.END} on the last line. Without it the file is incomplete and the run is
+      refused (or silently truncated).
+\end{enumerate}
+
+Five rules apply to every card:
+
+\begin{itemize}
+\item The first letter of an element name fixes its type: \texttt{R} resistor,
+      \texttt{C} capacitor, \texttt{L} inductor, \texttt{V} voltage source,
+      \texttt{I} current source, \texttt{D} diode, \texttt{Q} BJT, \texttt{M} MOSFET,
+      \texttt{E} VCVS, \texttt{F} CCCS, \texttt{G} VCCS, \texttt{H} CCVS,
+      \texttt{S} voltage-controlled switch. The rest of the name is free.
+\item Node \texttt{0} is ground, always. Every node needs a DC path to node 0, or the
+      engine reports \emph{no DC path to ground} and refuses.
+\item Node numbers are arbitrary positive integers. Schematics invent \texttt{N001},
+      \texttt{N002}, \dots{} in drawing order; a hand-written netlist can use 1, 2, 3.
+\item A line beginning with \texttt{*} is a comment; a line beginning with \texttt{+}
+      continues the previous line; text after \texttt{;} is an inline comment.
+\item Names are case-insensitive: \texttt{V(2)} equals \texttt{v(2)}.
+\end{itemize}
+
+\begin{tip}[The universal skeleton]
+Every netlist in this course is the same six lines with the middle changed:
+title, source, elements, one analysis card, \texttt{.PROBE}, \texttt{.END}.
+\end{tip}
+
+\begin{codebox}{Skeleton: series RC, transient}
+Series RC transient
+V1 1 0 PULSE(0 5 0 1n 1n 5m 10m)
+R1 1 2 1k
+C1 2 0 1u
+.TRAN 10u 30m
+.PROBE V(1) V(2)
+.END
+\end{codebox}
+
+\begin{trap}[The units trap that costs the most marks]
+\texttt{m} is milli ($10^{-3}$); \texttt{MEG} is mega ($10^{6}$). In SPICE
+\texttt{1M} means \emph{one milliohm}, not one megohm. Write \texttt{1MEG} for
+$10^6\,\Omega$. The suffixes \texttt{T}, \texttt{G}, \texttt{K}, \texttt{M},
+\texttt{U}, \texttt{N}, \texttt{P}, \texttt{F} are also accepted; a trailing letter
+after the number that is not a suffix is ignored (\texttt{10V} reads as 10).
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{Element cards you must be able to write}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Card} & \textbf{Form} & \textbf{Meaning and notes}\\
+\midrule
+Resistor & \texttt{R1 n1 n2 1k} & Ohms. \texttt{10k}, \texttt{2.2k}, \texttt{1MEG}.\\
+Capacitor & \texttt{C1 n1 n2 10u} & Farads. \texttt{IC=5} sets the initial voltage.\\
+Inductor & \texttt{L1 n1 n2 6.8m} & Henrys. \texttt{IC=} sets the initial current.\\
+DC source & \texttt{V1 n+ n- 5} & 5\,V with $n+$ positive. \texttt{V1 1 0 DC 5} is identical.\\
+Sinusoid & \texttt{V1 n+ n- SIN(0 10 50)} & Offset, amplitude, frequency.\\
+Pulse & \texttt{V1 n+ n- PULSE(0 5 0 1n 1n 5m 10m)} & See the source table below.\\
+Diode & \texttt{D1 anode cathode D1N4002} & Anode first. \texttt{I(D1)} flows anode to cathode.\\
+BJT & \texttt{Q1 c b e Q2N3904} & Collector, base, emitter, same order for PNP.\\
+Switch & \texttt{S1 n+ n- nc+ nc- SMOD} & Closed when the control voltage exceeds the threshold.\\
+VCVS & \texttt{E1 n+ n- nc+ nc- 10} & Gain 10 from the control pair.\\
+CCCS & \texttt{F1 n+ n- Vname 10} & Gain 10 times the current through \texttt{Vname}.\\
+VCCS & \texttt{G1 n+ n- nc+ nc- 1m} & Transconductance in siemens.\\
+CCVS & \texttt{H1 n+ n- Vname 1k} & Transresistance in ohms.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}[BJT pin order]
+The card is always \texttt{Q<name> collector base emitter model}, for \emph{both} NPN
+and PNP. The model type (\texttt{NPN} or \texttt{PNP}) decides the polarity; the node
+order does not change. A PNP drawn with the emitter at the top still has its emitter
+node in the third position.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{Source functions}
+\label{sec:sources}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Source} & \textbf{Parameters, in order}\\
+\midrule
+\texttt{DC 5} & Value. Also the default when only a number is given.\\
+\texttt{AC 5 0} & Magnitude, phase in degrees. Used only by \texttt{.AC}; ignored by \texttt{.TRAN}.\\
+\texttt{SIN(VO VA FREQ TD THETA PHASE)} & Offset, amplitude, frequency (Hz), delay, damping (1/s), phase (degrees).\\
+\texttt{PULSE(V1 V2 TD TR TF PW PER)} & Initial, pulsed, delay, rise time, fall time, pulse width, period.\\
+\texttt{PWL(t1 v1 t2 v2 \dots)} & Piecewise linear: arbitrary shape, including square waves.\\
+\texttt{EXP(V1 V2 TD1 TAU1 TD2 TAU2)} & Double exponential: rise with \texttt{TAU1}, fall with \texttt{TAU2}.\\
+\texttt{SFFM(VO VA FC MDI FS)} & FM/AM signal: offset, amplitude, carrier, modulation index, signal frequency.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Three practical rules:
+
+\begin{itemize}
+\item The sinusoid's third parameter is \emph{frequency in hertz}, not angular frequency.
+      A $100\,\mathrm{Hz}$ source is \texttt{SIN(0 10 100)}.
+\item For a pulse that starts at $t=0$ with no delay, use \texttt{TD=0}. The first value
+      \texttt{V1} is held until the delay ends.
+\item An AC analysis ignores \texttt{SIN}, \texttt{PULSE} and \texttt{PWL} amplitudes;
+      it uses only the \texttt{AC} magnitude. A source written
+      \texttt{V1 1 0 AC 1 SIN(0 10 1k)} is legal: 1\,V for the sweep, 10\,V for the transient.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Model cards: the physics switches}
+% ---------------------------------------------------------------------
+
+The model card is where the device physics lives. A diode with no parameters uses the
+default model, which is why the simulated knee sits near \num{0.7}\,V rather than at a
+datasheet value.
+
+\begin{codebox}{The three models you need}
+.MODEL D1N4002 D(Is=14.11n Rs=33.89m N=1.984 Cjo=51.17p
++ Vj=.3905 M=.2762 Bv=100.1 Ibv=10 Tt=4.761u)
+.MODEL D1N750 D(Bv=4.7 Ibv=20m Rs=1.5)
+.MODEL Q2N3904 NPN(Is=6.734f Bf=416.4 Vaf=74.03 Cje=4.493p
++ Cjc=3.638p Tf=301.2p)
+.MODEL Q2N3906 PNP(Is=1.41f Bf=180.7 Vaf=18.7 Cje=9.728p
++ Cjc=8.577p Tf=179.3p)
+\end{codebox}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Parameter} & \textbf{Device} & \textbf{What it controls}\\
+\midrule
+\texttt{IS} & D, Q & Saturation current: sets the knee and the leakage.\\
+\texttt{N} & D & Ideality factor: slope of the forward characteristic ($60$--$120$\,mV/decade).\\
+\texttt{RS} & D & Series resistance: bends the curve at high current.\\
+\texttt{BV}, \texttt{IBV} & D & Breakdown voltage and the current at which it is quoted.\\
+\texttt{CJO}, \texttt{VJ}, \texttt{M} & D & Junction capacitance and grading: the reverse-recovery and switching story.\\
+\texttt{TT} & D & Transit time: reverse recovery.\\
+\texttt{BF}, \texttt{BR} & Q & Forward and reverse current gain $\beta$.\\
+\texttt{VAF} & Q & Early voltage: output resistance $r_o=(V_A+V_{CE})/I_C$.\\
+\texttt{CJE}, \texttt{CJC} & Q & Base--emitter and base--collector capacitances: set $f_H$.\\
+\texttt{TF}, \texttt{TR} & Q & Forward and reverse transit times.\\
+\texttt{RB}, \texttt{RC}, \texttt{RE} & Q & Ohmic parasitics.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[How to make a model behave like the textbook]
+The textbook assumes a $0.7$\,V knee. The default SPICE diode has a lower knee. Two
+moves reconcile them:
+(i) quote the simulated knee and compare with $0.7$\,V as a model difference, not an
+error; or (ii) set \texttt{IS} so that the forward drop at the operating current is
+$0.7$\,V. For ``explain the discrepancy'' questions, move (i) is the expected answer.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{The four analyses}
+\label{sec:analyses}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Analysis} & \textbf{Card} & \textbf{What it answers, and its trap}\\
+\midrule
+Operating point & \texttt{.OP} & All node voltages and source currents with capacitors open and
+inductors short. Use it to get the Q-point before any sweep.\\
+DC sweep & \texttt{.DC src start stop step} & A source is varied slowly; capacitors are open.
+Use for diode I--V, Zener breakdown, BJT output families, load lines.\\
+AC sweep & \texttt{.AC DEC 100 1 10MEG} & Small-signal response about the operating point;
+the source must have an \texttt{AC} magnitude. Use for filters and amplifier gain.\\
+Transient & \texttt{.TRAN tstep tstop [tstart tmax]} & Time-domain solution from initial
+conditions. Use for rectifiers, clippers, clampers, charging, ringing.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{DC sweep}
+The sweeping source is named on the card. A second source can be swept nested:
+
+\begin{codebox}{Diode I--V and BJT output family}
+* Diode forward and reverse
+V1 1 0 0
+D1 1 0 D1N4002
+.DC V1 -100 1 0.01
+.PROBE I(D1)
+.END
+
+* CE output family: VCE swept, IB stepped
+VCE 1 0 0
+IB 0 2 10u
+Q1 1 2 0 Q2N3904
+.DC VCE 0 10 0.1 IB 0 100u 10u
+.PROBE I(VCE)
+.END
+\end{codebox}
+
+The nested form \texttt{.DC VCE 0 10 0.1 IB 0 100u 10u} runs the outer sweep once for
+each value of the inner source. Each run is one curve of the family. If the second
+variable is a parameter rather than a source, use \texttt{.STEP PARAM}.
+
+\subsubsection{AC sweep}
+\texttt{.AC DEC 100 1 10MEG} means 100 points per decade from 1\,Hz to 10\,MHz. The
+alternatives are \texttt{OCT} (points per octave) and \texttt{LIN} (total points).
+The result is complex; Probe plots magnitude, phase, or $\mathrm{dB}$.
+
+\begin{codebox}{Low-pass filter, Bode}
+RC low-pass
+V1 1 0 AC 1
+R1 1 2 10.7k
+C1 2 0 100n
+.AC DEC 200 1 100k
+.PROBE V(2)
+.END
+\end{codebox}
+
+To plot gain in decibels, use \texttt{DB(V(2))} in Probe (PSpice) or the \texttt{dB}
+axis button (LTspice). To read the $-3$\,dB frequency, place the cursor where the trace
+is $3$\,dB below its passband value, or use a goal function.
+
+\subsubsection{Transient}
+\texttt{.TRAN 10u 30m} means: print every $10\,\mu$s, stop at $30$\,ms. The optional
+third argument is the time at which output begins (use it to skip the startup), and the
+fourth is the maximum internal step (use it to force resolution around fast edges).
+
+\begin{codebox}{Three drives in one file}
+Three-source RC demonstration
+V1 1 0 PULSE(0 5 0 1n 1n 5m 10m)
+V2 2 0 SIN(0 10 100 0 0 -70)
+R1 1 3 1k
+C1 3 0 1u
+R2 2 3 1k
+.TRAN 10u 30m
+.PROBE V(1) V(2) V(3)
+.END
+\end{codebox}
+
+\subsubsection{Initial conditions}
+Capacitor voltage at $t=0$ is set with \texttt{IC=}: \texttt{C1 2 0 1u IC=-8.278}. If
+the whole circuit needs a specified starting state, add \texttt{.IC V(2)=-8.278} and
+\texttt{UIC} on the \texttt{.TRAN} card. \texttt{UIC} means ``use initial conditions
+and skip the DC operating point''; the operating-point solution is then \emph{not}
+computed, so every node needs an initial value or a path.
+
+% ---------------------------------------------------------------------
+\subsection{Output control}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Card} & \textbf{Effect}\\
+\midrule
+\texttt{.PROBE} & Opens the waveform viewer and saves all node voltages and source currents.\\
+\texttt{.PROBE V(2) I(R1)} & Saves only the listed quantities (smaller files).\\
+\texttt{.PRINT TRAN V(2) I(R1)} & Writes a table to the output file.\\
+\texttt{.PLOT TRAN V(2)} & ASCII plot in the output file.\\
+\texttt{.MEASURE TRAN t1 WHEN V(2)=3.16} & Finds a crossing time (PSpice syntax).\\
+\texttt{.OPTIONS RELTOL=0.001 ITL4=100} & Tightens convergence.\\
+\texttt{.OPTIONS NOPAGE} & Suppresses page breaks in the listing.\\
+\texttt{.TEMP 27} & Sets the simulation temperature.\\
+\texttt{.NODESET V(2)=5} & Hints the initial guess without forcing it.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[Goal functions are faster than cursors]
+In Probe, \texttt{Max(V(2))}, \texttt{Min(V(2))}, \texttt{PP(V(2))} (peak-to-peak),
+\texttt{AVG(V(2))}, \texttt{RMS(V(2))}, \texttt{RiseTime(V(2))}, \texttt{FallTime},
+\texttt{Width} and \texttt{Period} return numbers directly. For a rectifier, a single
+\texttt{AVG} trace gives $V_{dc}$ without cursor error. For a filter, \texttt{Max} of
+the gain curve gives the passband, and the $-3$\,dB point follows.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Error messages, decoded}
+\label{sec:errors}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Message} & \textbf{Cause and cure}\\
+\midrule
+\emph{No DC path to ground} & A node is isolated by capacitors or an open switch. Add a
+large resistor (\texttt{1G}) to ground, or close the path.\\
+\emph{Singular matrix} & Floating node, a loop of ideal voltage sources, or two elements
+with the same name. Check node numbers and source loops.\\
+\emph{Voltage source loop} & Two ideal voltage sources in parallel, or a source shorted by
+an inductor. Insert a small series resistance.\\
+\emph{Unknown model} & The \texttt{.MODEL} name does not match the card, or the card is
+missing. Model names are case-insensitive but must match exactly otherwise.\\
+\emph{Time step too small} & A discontinuity (ideal switch, pulse with zero rise time)
+or a stiff loop. Give the pulse a finite rise time, add \texttt{UIC}, or relax
+\texttt{RELTOL}.\\
+\emph{Missing .END} & Add it. The engine may otherwise read the next file as a continuation.\\
+\emph{Empty/zero output} & The first line was an element card and became the title.
+Put a title on line 1.\\
+\emph{Convergence failure} & Add \texttt{.OPTIONS ITL4=100}, a \texttt{.NODESET}, or a
+small series resistance; for a switching circuit, start from \texttt{.OP} with the
+switch in one state.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{PSpice, LTspice and ngspice: the differences that bite}
+\label{sec:spice-dialects}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l l l@{}}
+\toprule
+\headtab \textbf{Item} & \textbf{PSpice} & \textbf{LTspice} & \textbf{ngspice}\\
+\midrule
+Transient & \texttt{.TRAN 10u 30m} & \texttt{.tran 0 30m 0 10u} & \texttt{.tran 10u 30m}\\
+AC sweep & \texttt{.AC DEC 100 1 1MEG} & \texttt{.ac dec 100 1 1meg} & same as PSpice\\
+Parametric & \texttt{.STEP PARAM R 1k 9k 1k} & \texttt{.step param R 1k 9k 1k} & \texttt{.step param}\\
+Measurement & \texttt{.MEASURE TRAN ...} & \texttt{.meas tran ...} & \texttt{.meas tran ...}\\
+Plot command & \texttt{.PROBE} & automatic & \texttt{.plot tran v(2)}\\
+Waveform file & \texttt{.DAT} & \texttt{.raw} & \texttt{write} in a control block\\
+Diode model & \texttt{.MODEL D1 D(...)} & same & same\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trap}[The LTspice transient card]
+In LTspice the first number of \texttt{.tran} is the \emph{start-saving} time, not the
+print step: \texttt{.tran 0 30m 0 10u} means save from 0, stop at 30\,ms, maximum step
+10\,$\mu$s. Writing \texttt{.tran 10u 30m} gives a different (usually still acceptable)
+result because LTspice interprets 10\,$\mu$s as the start time. Use the four-number
+form when you care about resolution.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{Universal recipes}
+% ---------------------------------------------------------------------
+
+\begin{codebox}{Recipe 1: operating point of any biased circuit}
+Bias point
+VCC 1 0 12
+R1 1 2 13k
+R2 2 0 6.8k
+RC 1 3 1k
+RE 4 0 560
+Q1 3 2 4 Q2N3904
+.OP
+.END
+\end{codebox}
+
+\begin{codebox}{Recipe 2: frequency response with a gain reference}
+AC sweep with 1 V reference
+V1 1 0 AC 1
+R1 1 2 10.7k
+C1 2 0 100n
+.AC DEC 200 1 100k
+.PROBE DB(V(2)) V(2)
+.END
+\end{codebox}
+
+\begin{codebox}{Recipe 3: transient with a measured initial condition}
+Transient with IC
+V1 1 0 SIN(0 10 100 0 0 -70)
+R1 1 2 1k
+C1 2 0 1u IC=-8.278
+.TRAN 10u 20m
+.PROBE V(2)
+.END
+\end{codebox}
+
+\begin{codebox}{Recipe 4: DC family with a stepped parameter}
+Output family by stepped base current
+VCE 1 0 0
+IB 0 2 10u
+Q1 1 2 0 Q2N3904
+.DC VCE 0 10 0.1 IB 0 100u 10u
+.PROBE I(VCE)
+.END
+\end{codebox}
+
+\begin{codebox}{Recipe 5: bridge rectifier with a filter capacitor}
+Bridge with filter
+V1 1 0 SIN(0 100 50)
+D1 1 2 D1N4002
+D2 0 2 D1N4002
+D3 3 1 D1N4002
+D4 3 0 D1N4002
+R1 2 3 10k
+C1 2 3 100u
+.TRAN 100u 100m
+.PROBE V(1) V(2,3)
+.END
+\end{codebox}
+
+\begin{trap}[The bridge node order]
+In the recipe above the load is between nodes 2 and 3, not from 2 to ground. If you
+ground one end of the load, one diode pair is shorted and the output collapses. In an
+exam netlist, either float the load across the bridge or ground the junction of the two
+lower diodes and take the output from the upper junction, but never both.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{The ten-line debugging routine}
+% ---------------------------------------------------------------------
+
+When a simulation does not look right, run these checks in order. They find almost
+every fault in under a minute.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item Is line 1 a title? (If not, your first element vanished.)
+\item Is there a \texttt{.END}?
+\item Does every node reach ground through a DC path?
+\item Are the source's \texttt{+} and \texttt{-} nodes the right way round?
+\item Is the analysis card the right type for the question (sweep vs transient)?
+\item Does an \texttt{.AC} source actually have an \texttt{AC} magnitude?
+\item Is the model name spelled exactly as in the \texttt{.MODEL} card?
+\item Is the diode anode/cathode or BJT C/B/E order correct?
+\item Is the run long enough (at least $5\tau$) and the step small enough?
+\item Does \texttt{.OP} alone give sensible node voltages? Fix the bias before the sweep.
+\end{enumerate}
+
+\begin{tip}[Two questions that unlock any simulation question]
+\emph{What is being varied, and what is being measured?} If the answer is ``time'',
+use transient. If ``a source'', DC sweep. If ``frequency'', AC. If ``nothing'', operating
+point. Then ask what the expected shape is (exponential, rectified sine, flat, resonant)
+and check the simulation has that shape before reading any number off it.
+\end{tip}

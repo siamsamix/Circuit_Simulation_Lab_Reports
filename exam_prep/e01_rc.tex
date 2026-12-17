@@ -1,0 +1,248 @@
+% =====================================================================
+%  CHAPTER 4: RC TRANSIENTS  (your Exp 1)
+% =====================================================================
+\section{RC circuits I: switching, pulses and sinusoids}
+\label{sec:rc}
+
+\begin{snapshot}[What this experiment is really about]
+One capacitor, one or two resistors, three kinds of drive. Every waveform is the same
+object: \textbf{a steady state plus a decaying exponential}. Charging is
+$V_s(1-e^{-t/\tau})$, discharging is $V_0e^{-t/\tau}$, a sinusoid gives an attenuated,
+phase-shifted sine plus a transient, and the transient disappears exactly when the
+capacitor already sits at the steady-state value at the switching instant. Master
+$\tau=RC$ and the $63.2\,\%$/$36.8\,\%$ rule and the whole experiment collapses into one
+idea.
+\end{snapshot}
+
+\noindent\emph{Your report: Experiment 1. Syllabus: week 2, RC filter (transient part).}
+
+% ---------------------------------------------------------------------
+\subsection{The circuit and its two time constants}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\begin{circuitikz}[scale=0.95,transform shape,american voltages]
+  \draw (0,0) to[V,l_=$10\ \mathrm{V}$,invert] (0,3.0)
+        to[nos,l=$S_1$] (2.4,3.0) coordinate (A)
+        to[R,l={$R_2=1\,\mathrm{k}\Omega$}] (5.2,3.0) coordinate (B)
+        to[C,l_={$C=1\,\mu\mathrm{F}$}] (5.2,0) -- (0,0);
+  \draw (A) to[R,l_={$R_1=1.8\,\mathrm{k}\Omega$}] (2.4,1.5)
+        to[nos,l=$S_2$] (2.4,0);
+  \draw (B) to[short,*-o] (6.4,3.0) node[right]{$v_C$};
+  \draw (5.2,0) to[short,*-o] (6.4,0);
+\end{circuitikz}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lll@{}}
+\toprule
+\headtab \textbf{Interval} & \textbf{Switch state} & \textbf{Time constant}\\
+\midrule
+$0\le t<75$\,ms, charging & $S_1$ closed, $S_2$ open & $\tau_c=R_2C=1\,\mathrm{k}\Omega\cdot1\,\mu\mathrm{F}=1$\,ms\\
+$75\le t<76$\,ms, hold & both open & leakage only; $v_C$ almost frozen\\
+$t\ge76$\,ms, discharging & $S_1$ open, $S_2$ closed & $\tau_d=(R_1+R_2)C=2.8\,\mathrm{k}\Omega\cdot1\,\mu\mathrm{F}=2.8$\,ms\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tip}[Why two time constants, in one line]
+The time constant is $R_{Th}C$, where $R_{Th}$ is the resistance seen by the capacitor
+\emph{with the source set to zero}. Charging: $S_1$ closed, source ideal, so the capacitor
+sees $R_2$ to an ideal source node; $R_{Th}=R_2$. Discharging: $S_1$ open, $S_2$ closed, so
+it sees $R_2$ in series with $R_1$ to ground; $R_{Th}=R_1+R_2$. Never add the source
+resistance unless it is actually in the loop.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Theory and derivations}
+% ---------------------------------------------------------------------
+
+\subsubsection{The governing equation}
+KCL at the capacitor node, with $i_C=C\,dv_C/dt$ and the resistor carrying the same
+current:
+\begin{equation}
+C\frac{dv_C}{dt}+\frac{v_C}{R}=0
+\quad\Longrightarrow\quad
+\frac{dv_C}{v_C}=-\frac{dt}{RC}.
+\end{equation}
+Integrating from $(0,V_0)$ to $(t,v_C)$ gives the natural response
+\begin{equation}
+\boxed{\;v_C(t)=V_0\,e^{-t/\tau},\qquad \tau=RC.\;}
+\end{equation}
+With a constant source $V_s$, the same procedure on $RC\,\dot v_C+v_C=V_s$ gives the
+complete step response
+\begin{equation}
+\boxed{\;v_C(t)=V_s+\left(V_0-V_s\right)e^{-t/\tau}.\;}
+\label{eq:rc-step}
+\end{equation}
+Equation~\eqref{eq:rc-step} is the only formula needed for the first four tasks. It has
+two parts: the \textbf{forced} value $V_s$ (where the capacitor is heading) and the
+\textbf{natural} part $(V_0-V_s)e^{-t/\tau}$ (the memory of where it started). For an
+initially uncharged capacitor, $v_C=V_s(1-e^{-t/\tau})$.
+
+\subsubsection{Why 63.2\,\% and 36.8\,\%}
+At $t=\tau$ in the natural response, $v_C=V_0e^{-1}=0.3679V_0$: the capacitor keeps
+$36.8\,\%$ of its starting voltage. In the step response from zero, it has covered
+$1-e^{-1}=0.6321$ of the journey: $63.2\,\%$. These two numbers are the measurement rule
+for the whole course.
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\headtab $t/\tau$ & 1 & 2 & 3 & 4 & 5 & 7\\
+\midrule
+charging, fraction of final & 0.632 & 0.865 & 0.950 & 0.982 & 0.993 & 0.999\\
+discharging, fraction left & 0.368 & 0.135 & 0.0498 & 0.0183 & 0.0067 & 0.0009\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+After $5\tau$ the error is $0.67\,\%$, the conventional definition of ``settled''. This is
+why every simulation runs for at least $5\tau$, and why a pulse of width $T_{on}\gg\tau$
+lets the capacitor complete each charge and discharge within one cycle.
+
+\subsubsection{Pulse drive}
+A pulse of amplitude $V_m$, width $T_{on}$ and period $T$ is two step responses glued
+together. In the $n$-th cycle, with $V_n$ the voltage at the start of the on-interval,
+\begin{equation}
+v_C(t)=
+\begin{cases}
+V_m+\left(V_n-V_m\right)e^{-(t-t_n)/\tau}, & t_n\le t<t_n+T_{on},\\[3pt]
+V_n'\,e^{-(t-t_n-T_{on})/\tau}, & t_n+T_{on}\le t<t_n+T,
+\end{cases}
+\label{eq:rc-pulse}
+\end{equation}
+where $V_n'=v_C(t_n+T_{on})$ from the first line. For $T_{on}\ge5\tau$ the capacitor fully
+charges and fully discharges each cycle and the waveform is periodic from the first cycle.
+For $T_{on}\lesssim\tau$ it never reaches $V_m$, and the mean level creeps upward cycle by
+cycle until the charge gained equals the charge lost.
+
+\begin{tip}[The fast-pulse ripple trick]
+If the pulse is fast compared with $\tau$ ($T\ll\tau$), the ripple is almost triangular,
+and its peak-to-peak value is $\Delta V\approx V_mT_{on}/(RC)$: the charge delivered in
+one pulse divided by $C$. This is the same charge argument that produces the rectifier
+ripple formula later.
+\end{tip}
+
+\subsubsection{Sinusoidal drive: phasors plus a transient}
+For $v_s=V_m\sin(\omega t+\phi)$ with $\omega=2\pi f$, the capacitor impedance is
+$Z_C=1/(j\omega C)$ and voltage division gives
+\begin{equation}
+H(j\omega)=\frac{\mathbf V_C}{\mathbf V_s}
+=\frac{Z_C}{R+Z_C}=\frac{1}{1+j\omega\tau},
+\qquad \tau=RC.
+\label{eq:rc-H}
+\end{equation}
+The steady-state amplitude and phase are
+\begin{equation}
+A=\frac{V_m}{\sqrt{1+(\omega\tau)^2}},\qquad
+\theta=-\arctan(\omega\tau),
+\end{equation}
+so the complete response, including the transient, is
+\begin{equation}
+v_C(t)=\underbrace{A\sin(\omega t+\phi+\theta)}_{\text{steady state}}
++\underbrace{\left[V_0-A\sin(\phi+\theta)\right]e^{-t/\tau}}_{\text{transient}}.
+\label{eq:rc-sine}
+\end{equation}
+The transient vanishes for all $t$ if and only if
+\begin{equation}
+\boxed{\;V_0=A\sin(\phi+\theta).\;}
+\label{eq:rc-ic}
+\end{equation}
+That is the ``initial charge'' of task 5: start the capacitor at the value the steady
+state already has at $t=0$, and there is nothing left to decay.
+
+\begin{verify}[Your Experiment 1 numbers]
+With $V_m=10$\,V, $f=100$\,Hz, $\phi=-70^\circ$, $R=1$\,k$\Omega$, $C=1\,\mu$F:
+$\omega\tau=0.6283$, $A=10/1.1810=8.4673$\,V, $\theta=-32.14^\circ$. The required
+initial condition is $V_0=8.4673\sin(-102.14^\circ)=-8.278$\,V, and the stored charge is
+$Q_0=CV_0=-8.278\,\mu$C. With \texttt{IC=-8.278} the simulated trace is a pure sinusoid
+from $t=0$; without it, the first cycles show the decaying offset.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Design and simulation}
+% ---------------------------------------------------------------------
+
+\begin{codebox}{Tasks 1--2: switching, two time constants}
+RC switching
+V1 1 0 10
+S1 1 2 10 0 SMOD
+R2 2 3 1k
+C1 3 0 1u
+R1 2 4 1.8k
+S2 4 0 11 0 SMOD
+VCTL1 10 0 PULSE(0 1 0 1n 1n 75m 200m)
+VCTL2 11 0 PULSE(0 1 76m 1n 1n 100m 200m)
+.MODEL SMOD SW(Ron=1m Roff=1G Vt=0.5)
+.TRAN 10u 120m
+.PROBE V(3) V(1)
+.END
+\end{codebox}
+
+\begin{codebox}{Tasks 3--6: pulse and sine}
+Pulse and sine drives
+V1 1 0 PULSE(0 5 0 1n 1n 5m 10m)
+R1 1 2 1k
+C1 2 0 1u
+V2 3 0 SIN(0 10 100 0 0 -70)
+R2 3 4 1k
+C2 4 0 1u IC=-8.278
+.TRAN 10u 30m
+.PROBE V(1) V(2) V(3) V(4)
+.END
+\end{codebox}
+
+\begin{tip}[Reading $\tau$ without waiting for the asymptote]
+Use two cursor points and
+$\tau=(t_2-t_1)/\ln[(v_1-v_\infty)/(v_2-v_\infty)]$. For a discharge to zero this reduces to
+$\tau=(t_2-t_1)/\ln(v_1/v_2)$, which needs no final value at all. It is the most robust
+reading in the whole course.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Traps}
+% ---------------------------------------------------------------------
+
+\begin{trap}[The three ways this experiment is failed]
+\textbf{1. Adding the source resistance in the discharge interval.} During discharge the
+source is disconnected; $R_{Th}=R_1+R_2$, not $R_1+R_2+R_s$.
+
+\textbf{2. Sign of the initial condition.} The required $V_0$ is the steady-state value
+\emph{at the switching instant}, including the phase. With $\phi=-70^\circ$ and
+$\theta=-32^\circ$ it is negative ($-8.278$\,V). A positive IC doubles the transient
+instead of removing it.
+
+\textbf{3. Reading the first cycle.} In the pulse and sine cases the first cycle contains
+the startup transient. Read the steady state, or set the IC deliberately.
+\end{trap}
+
+\begin{trap}[Sine versus cosine phase]
+$\sin(\omega t+\phi)$ with $\phi=-70^\circ$ is not the same as a cosine with a $70^\circ$
+phase. Convert deliberately: $\sin x=\cos(x-90^\circ)$. The simulator uses the
+\texttt{SIN(VO VA FREQ TD THETA PHASE)} convention, where \texttt{PHASE} is the phase of
+the sine at $t=0$, in degrees.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{One element moved: creative extensions}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.2em]
+\item \textbf{Double $C$.} Both time constants double; the charging curve reaches $63.2\,\%$
+      at $2$\,ms instead of $1$\,ms; the sine amplitude falls (the cutoff moves down); the
+      transient decays more slowly.
+\item \textbf{Swap $R_1$ and $R_2$.} Charging becomes $R_1C=1.8$\,ms if the roles swap;
+      discharging stays $2.8$\,ms. This is the standard ``which resistor sets which
+      $\tau$?'' question: the one in the loop during that interval.
+\item \textbf{Raise the sine frequency above cutoff.} $A$ falls as $1/(\omega\tau)$ and the
+      phase approaches $-90^\circ$. At $f=1/(2\pi\tau)=159$\,Hz the amplitude is
+      $0.707V_m$ and the phase is $-45^\circ$.
+\item \textbf{Remove the initial condition.} The transient amplitude is
+      $V_0-A\sin(\phi+\theta)$; its decay is visible for about $5\tau=5$\,ms.
+\item \textbf{Make the pulse width much smaller than $\tau$.} The capacitor integrates the
+      pulse: the output is a triangular ripple of amplitude $V_mT_{on}/(RC)$, and the mean
+      level is the duty cycle times $V_m$.
+\end{enumerate}

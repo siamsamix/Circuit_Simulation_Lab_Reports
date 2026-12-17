@@ -1,0 +1,221 @@
+% =====================================================================
+%  APPENDIX: DERIVATIONS FROM FIRST PRINCIPLES
+% =====================================================================
+\section{Appendix: twelve derivations from first principles}
+\label{sec:derivations}
+
+\begin{snapshot}[Why this appendix]
+``Derive'' questions are worth more than ``state'' questions because they cannot be
+memorised. These twelve derivations cover every result the course uses. Each is short
+enough to reproduce in an exam and starts from a law you already know.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection*{D1. RC step response}
+% ---------------------------------------------------------------------
+
+KCL at the capacitor node with a constant source $V_s$:
+\begin{equation}
+C\frac{dv_C}{dt}+\frac{v_C-V_s}{R}=0
+\quad\Longrightarrow\quad
+\frac{dv_C}{v_C-V_s}=-\frac{dt}{RC}.
+\end{equation}
+Integrating from $(0,V_0)$ to $(t,v_C)$:
+\begin{equation}
+\ln\frac{v_C-V_s}{V_0-V_s}=-\frac{t}{RC}
+\quad\Longrightarrow\quad
+v_C(t)=V_s+(V_0-V_s)e^{-t/RC}.
+\end{equation}
+The result is the universal first-order form; $\tau=RC$ follows from the exponent.
+
+% ---------------------------------------------------------------------
+\subsection*{D2. Pulse steady state}
+% ---------------------------------------------------------------------
+
+Let $a=e^{-T_{on}/\tau}$ and $b=e^{-(T-T_{on})/\tau}$. In steady state the voltage at the
+start of the on-interval, $V_l$, maps to the top $V_h$ and back:
+\begin{equation}
+V_h=V_m+(V_l-V_m)a,\qquad V_l=V_hb.
+\end{equation}
+Substituting the second into the first and solving:
+\begin{equation}
+V_h=\frac{V_m(1-a)}{1-ab},\qquad V_l=bV_h.
+\end{equation}
+For $T_{on}\gg\tau$, $a\to0$ and $V_h\to V_m$: the capacitor fully charges. For
+$T_{on}\ll\tau$, $a\approx1-T_{on}/\tau$ and $b\approx1-(T-T_{on})/\tau$, so
+$V_h\approx V_mT_{on}/T$: the capacitor integrates to the mean value.
+
+% ---------------------------------------------------------------------
+\subsection*{D3. RC cutoff frequency}
+% ---------------------------------------------------------------------
+
+For the low-pass, $H=1/(1+j\omega RC)$. The cutoff is defined by $|H|=1/\sqrt2$:
+\begin{equation}
+\frac{1}{\sqrt{1+(\omega RC)^2}}=\frac{1}{\sqrt2}
+\quad\Longrightarrow\quad
+\omega RC=1
+\quad\Longrightarrow\quad
+f_c=\frac{1}{2\pi RC}.
+\end{equation}
+The phase is $\angle H=-\arctan(\omega RC)$, which is $-45^\circ$ at $\omega=1/RC$.
+
+% ---------------------------------------------------------------------
+\subsection*{D4. Resonance and Q of a series RLC circuit}
+% ---------------------------------------------------------------------
+
+The reactances cancel when
+\begin{equation}
+\omega_0L=\frac{1}{\omega_0C}
+\quad\Longrightarrow\quad
+\omega_0=\frac{1}{\sqrt{LC}}.
+\end{equation}
+At resonance the impedance is $R$ and the current is $V_s/R$. The energy stored in the
+reactances is $\frac12LI_m^2$ (with $I_m$ the peak current); the energy lost per cycle is
+$I_{rms}^2R/f_0=\frac12I_m^2R/f_0$. Hence
+\begin{equation}
+Q=2\pi\frac{\text{energy stored}}{\text{energy lost per cycle}}
+=2\pi\frac{\frac12LI_m^2}{\frac12I_m^2R/f_0}
+=\frac{\omega_0L}{R}=\frac{1}{R}\sqrt{\frac LC}.
+\end{equation}
+With $BW=f_0/Q$, this gives $BW=R/(2\pi L)$.
+
+% ---------------------------------------------------------------------
+\subsection*{D5. Half-wave average and RMS}
+% ---------------------------------------------------------------------
+
+\begin{align}
+V_{dc}&=\frac{1}{2\pi}\int_0^\pi V_m\sin\theta\,d\theta
+=\frac{V_m}{2\pi}\bigl[-\cos\theta\bigr]_0^\pi=\frac{V_m}{\pi},\\
+V_{rms}^2&=\frac{1}{2\pi}\int_0^\pi V_m^2\sin^2\theta\,d\theta
+=\frac{V_m^2}{2\pi}\cdot\frac{\pi}{2}=\frac{V_m^2}{4}
+\quad\Longrightarrow\quad V_{rms}=\frac{V_m}{2}.
+\end{align}
+The ripple factor follows: $FF=V_{rms}/V_{dc}=\pi/2=1.571$,
+$r=\sqrt{FF^2-1}=1.21$.
+
+% ---------------------------------------------------------------------
+\subsection*{D6. Full-wave average and efficiency}
+% ---------------------------------------------------------------------
+
+Over one period the rectified sine has two identical humps, so the average is twice the
+half-wave value:
+\begin{equation}
+V_{dc}=\frac{2V_m}{\pi},\qquad
+V_{rms}^2=\frac{1}{\pi}\int_0^\pi V_m^2\sin^2\theta\,d\theta=\frac{V_m^2}{2}.
+\end{equation}
+Hence $FF=\pi/(2\sqrt2)=1.111$, $r=0.482$, and
+\begin{equation}
+\eta=\frac{P_{dc}}{P_{ac}}=\frac{V_{dc}^2/R}{V_{rms}^2/R}
+=\frac{(2V_m/\pi)^2}{V_m^2/2}=\frac{8}{\pi^2}=81.2\,\%.
+\end{equation}
+
+% ---------------------------------------------------------------------
+\subsection*{D7. Capacitor ripple}
+% ---------------------------------------------------------------------
+
+Between peaks the capacitor supplies the load current $I_L$ for a time $T/2$ (full-wave)
+or $T$ (half-wave). The charge lost is
+\begin{equation}
+\Delta Q=I_L\Delta t
+\quad\Longrightarrow\quad
+V_{r(pp)}=\frac{\Delta Q}{C}=\frac{I_L}{2fC}\ \text{(full-wave)},\qquad
+\frac{I_L}{fC}\ \text{(half-wave)}.
+\end{equation}
+The approximation assumes $I_L$ is constant and $R_LC\gg\Delta t$; the exponential sag is
+then nearly linear.
+
+% ---------------------------------------------------------------------
+\subsection*{D8. Zener design inequalities}
+% ---------------------------------------------------------------------
+
+The Zener current is
+\begin{equation}
+I_Z=\frac{V_{in}-V_Z}{R_S}-I_L.
+\end{equation}
+At low line and full load it is smallest; requiring $I_Z\ge I_{ZK}$:
+\begin{equation}
+\frac{V_{in,min}-V_Z}{R_S}-I_{L,max}\ge I_{ZK}
+\quad\Longrightarrow\quad
+R_S\le\frac{V_{in,min}-V_Z}{I_{ZK}+I_{L,max}}.
+\end{equation}
+At high line and no load it is largest; requiring $I_Z\le I_{ZM}$:
+\begin{equation}
+\frac{V_{in,max}-V_Z}{R_S}-I_{L,min}\le I_{ZM}
+\quad\Longrightarrow\quad
+R_S\ge\frac{V_{in,max}-V_Z}{I_{ZM}+I_{L,min}}.
+\end{equation}
+
+% ---------------------------------------------------------------------
+\subsection*{D9. Clamper capacitor voltage}
+% ---------------------------------------------------------------------
+
+At the instant the diode clamps, the output is at the clamp level $L$ and the input is at
+its extreme $-V_m$ (positive clamper). With $v_o=v_i-v_C$,
+\begin{equation}
+L=-V_m-v_C
+\quad\Longrightarrow\quad
+v_C=-(V_m+L).
+\end{equation}
+The magnitude is $V_m+L$; for $L=-V_\gamma$ it is $V_m-V_\gamma$, the familiar result.
+The output then ranges from $L$ to $L+2V_m$.
+
+% ---------------------------------------------------------------------
+\subsection*{D10. CE gain with an unbypassed emitter resistor}
+% ---------------------------------------------------------------------
+
+The small-signal base--emitter voltage is set by the divider between $r_\pi$ and
+$(\beta+1)R_E$:
+\begin{equation}
+v_{be}=v_i\frac{r_\pi}{r_\pi+(\beta+1)R_E}.
+\end{equation}
+The collector current is $g_mv_{be}$, so
+\begin{equation}
+v_o=-g_mv_{be}R_C
+=-v_i\frac{g_mr_\pi R_C}{r_\pi+(\beta+1)R_E}
+=-v_i\frac{\beta R_C}{r_\pi+(\beta+1)R_E}.
+\end{equation}
+Dividing numerator and denominator by $(\beta+1)$ and using
+$r_\pi/(\beta+1)=r_e$:
+\begin{equation}
+A_v=-\frac{R_C}{R_E+r_e}.
+\end{equation}
+
+% ---------------------------------------------------------------------
+\subsection*{D11. Lower cutoff from a coupling capacitor}
+% ---------------------------------------------------------------------
+
+The input capacitor sees the source resistance $R_s$ in series with the amplifier input
+resistance $R_{in}$. The voltage at the base is a high-pass divider:
+\begin{equation}
+\frac{v_{be}}{v_s}=\frac{R_{in}}{R_s+R_{in}+1/(j\omega C)}
+=\frac{j\omega(R_s+R_{in})C}{1+j\omega(R_s+R_{in})C}\cdot\frac{R_{in}}{R_s+R_{in}}.
+\end{equation}
+The pole is at $\omega=1/[(R_s+R_{in})C]$, so
+\begin{equation}
+f_{L1}=\frac{1}{2\pi(R_s+R_{in})C}.
+\end{equation}
+The output coupling and emitter bypass capacitors give the same form with their own
+resistances; the largest pole dominates.
+
+% ---------------------------------------------------------------------
+\subsection*{D12. Tank impedance at resonance}
+% ---------------------------------------------------------------------
+
+The admittance of the practical tank is
+\begin{equation}
+Y=\frac{1}{R+j\omega L}+j\omega C
+=\frac{R}{R^2+\omega^2L^2}+j\left(\omega C-\frac{\omega L}{R^2+\omega^2L^2}\right).
+\end{equation}
+Resonance is where the imaginary part vanishes:
+\begin{equation}
+\omega_0C=\frac{\omega_0L}{R^2+\omega_0^2L^2}
+\quad\Longrightarrow\quad
+\omega_0^2=\frac{1}{LC}-\frac{R^2}{L^2}.
+\end{equation}
+At $\omega_0$ the admittance is real and equals $R/(R^2+\omega_0^2L^2)$, so
+\begin{equation}
+Z_0=\frac{R^2+\omega_0^2L^2}{R}\approx\frac{\omega_0^2L^2}{R}
+=\frac{L}{CR},
+\end{equation}
+where the approximation holds for $Q\gg1$. Using $Q=\omega_0L/R$ gives
+$Z_0=Q\omega_0L=Q^2R$.

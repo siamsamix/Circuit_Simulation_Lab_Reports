@@ -1,0 +1,249 @@
+\contentsline {section}{How to use this book}{i}{Doc-Start}%
+\contentsline {section}{\numberline {1}The simulation craft: SPICE from the inside}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}One engine, three faces}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Anatomy of a netlist}{1}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Element cards you must be able to write}{2}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Source functions}{2}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}Model cards: the physics switches}{3}{subsection.1.5}%
+\contentsline {subsection}{\numberline {1.6}The four analyses}{3}{subsection.1.6}%
+\contentsline {subsubsection}{\numberline {1.6.1}DC sweep}{4}{subsubsection.1.6.1}%
+\contentsline {subsubsection}{\numberline {1.6.2}AC sweep}{4}{subsubsection.1.6.2}%
+\contentsline {subsubsection}{\numberline {1.6.3}Transient}{4}{subsubsection.1.6.3}%
+\contentsline {subsubsection}{\numberline {1.6.4}Initial conditions}{5}{subsubsection.1.6.4}%
+\contentsline {subsection}{\numberline {1.7}Output control}{5}{subsection.1.7}%
+\contentsline {subsection}{\numberline {1.8}Error messages, decoded}{5}{subsection.1.8}%
+\contentsline {subsection}{\numberline {1.9}PSpice, LTspice and ngspice: the differences that bite}{5}{subsection.1.9}%
+\contentsline {subsection}{\numberline {1.10}Universal recipes}{6}{subsection.1.10}%
+\contentsline {subsection}{\numberline {1.11}The ten-line debugging routine}{7}{subsection.1.11}%
+\contentsline {section}{\numberline {2}Reading any waveform: measurement recipes}{7}{section.2}%
+\contentsline {subsection}{\numberline {2.1}The protocol}{7}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}First-order readings: $\tau $, settling, initial and final values}{8}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Sinusoidal readings}{8}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Rectifier readings}{9}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Bode readings}{9}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Pulse readings}{10}{subsection.2.6}%
+\contentsline {subsection}{\numberline {2.7}Reading a characteristic curve}{10}{subsection.2.7}%
+\contentsline {subsection}{\numberline {2.8}Percentage error, and how to report it}{10}{subsection.2.8}%
+\contentsline {subsection}{\numberline {2.9}When theory and simulation disagree: the eight suspects}{11}{subsection.2.9}%
+\contentsline {subsection}{\numberline {2.10}Ten sanity checks}{11}{subsection.2.10}%
+\contentsline {section}{\numberline {3}The theory toolkit}{12}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Quantities and conventions}{12}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Dividers, Thevenin and superposition}{12}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Phasors, impedance and transfer functions}{12}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}First-order transients: the one formula}{13}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Second-order RLC circuits}{13}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Resonance and the quality factor}{14}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.7}The diode}{14}{subsection.3.7}%
+\contentsline {subsubsection}{\numberline {3.7.1}Physics in one paragraph}{14}{subsubsection.3.7.1}%
+\contentsline {subsubsection}{\numberline {3.7.2}The three models, and when each is allowed}{14}{subsubsection.3.7.2}%
+\contentsline {subsubsection}{\numberline {3.7.3}Static and dynamic resistance}{15}{subsubsection.3.7.3}%
+\contentsline {subsubsection}{\numberline {3.7.4}Temperature and breakdown}{15}{subsubsection.3.7.4}%
+\contentsline {subsection}{\numberline {3.8}Rectifiers}{15}{subsection.3.8}%
+\contentsline {subsection}{\numberline {3.9}The bipolar transistor}{15}{subsection.3.9}%
+\contentsline {subsubsection}{\numberline {3.9.1}Structure and currents}{15}{subsubsection.3.9.1}%
+\contentsline {subsubsection}{\numberline {3.9.2}Regions}{16}{subsubsection.3.9.2}%
+\contentsline {subsubsection}{\numberline {3.9.3}The four characteristic families}{16}{subsubsection.3.9.3}%
+\contentsline {subsubsection}{\numberline {3.9.4}Small-signal model}{16}{subsubsection.3.9.4}%
+\contentsline {subsection}{\numberline {3.10}Amplifiers}{16}{subsection.3.10}%
+\contentsline {subsection}{\numberline {3.11}Fourier intuition for rectifiers and filters}{17}{subsection.3.11}%
+\contentsline {subsection}{\numberline {3.12}The derivations you must be able to reproduce}{17}{subsection.3.12}%
+\contentsline {section}{How the twelve circuits fit together}{17}{Item.37}%
+\contentsline {section}{\numberline {4}RC circuits I: switching, pulses and sinusoids}{18}{section.4}%
+\contentsline {subsection}{\numberline {4.1}The circuit and its two time constants}{19}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Theory and derivations}{19}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}The governing equation}{19}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Why 63.2\,\% and 36.8\,\%}{19}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}Pulse drive}{20}{subsubsection.4.2.3}%
+\contentsline {subsubsection}{\numberline {4.2.4}Sinusoidal drive: phasors plus a transient}{20}{subsubsection.4.2.4}%
+\contentsline {subsection}{\numberline {4.3}Design and simulation}{21}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Traps}{21}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}One element moved: creative extensions}{21}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Passive filters: low-pass, high-pass, band-pass, band-stop}{22}{section.5}%
+\contentsline {subsection}{\numberline {5.1}The four circuits}{22}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Theory}{22}{subsection.5.2}%
+\contentsline {subsubsection}{\numberline {5.2.1}Low-pass and high-pass}{22}{subsubsection.5.2.1}%
+\contentsline {subsubsection}{\numberline {5.2.2}Band-pass and band-stop}{23}{subsubsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.3}Design procedure}{23}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Traps}{24}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}One element moved: creative extensions}{24}{subsection.5.5}%
+\contentsline {section}{\numberline {6}The diode: static and dynamic characteristics}{25}{section.6}%
+\contentsline {subsection}{\numberline {6.1}The circuit and the curve}{25}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Theory}{25}{subsection.6.2}%
+\contentsline {subsubsection}{\numberline {6.2.1}The exponential law}{25}{subsubsection.6.2.1}%
+\contentsline {subsubsection}{\numberline {6.2.2}The three resistances}{25}{subsubsection.6.2.2}%
+\contentsline {subsubsection}{\numberline {6.2.3}Breakdown}{25}{subsubsection.6.2.3}%
+\contentsline {subsection}{\numberline {6.3}Simulation}{26}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Traps}{26}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}One element moved: creative extensions}{27}{subsection.6.5}%
+\contentsline {section}{\numberline {7}The half-wave rectifier}{27}{section.7}%
+\contentsline {subsection}{\numberline {7.1}The circuit and the waveform}{27}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Theory}{27}{subsection.7.2}%
+\contentsline {subsubsection}{\numberline {7.2.1}Ideal metrics (diode drop neglected)}{28}{subsubsection.7.2.1}%
+\contentsline {subsubsection}{\numberline {7.2.2}With a real diode}{28}{subsubsection.7.2.2}%
+\contentsline {subsubsection}{\numberline {7.2.3}With a filter capacitor}{28}{subsubsection.7.2.3}%
+\contentsline {subsection}{\numberline {7.3}Simulation}{28}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Traps}{29}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}One element moved: creative extensions}{29}{subsection.7.5}%
+\contentsline {section}{\numberline {8}The full-wave bridge rectifier}{30}{section.8}%
+\contentsline {subsection}{\numberline {8.1}The circuit}{30}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Theory}{30}{subsection.8.2}%
+\contentsline {subsubsection}{\numberline {8.2.1}Ideal metrics}{30}{subsubsection.8.2.1}%
+\contentsline {subsubsection}{\numberline {8.2.2}With real diodes}{30}{subsubsection.8.2.2}%
+\contentsline {subsubsection}{\numberline {8.2.3}With a filter capacitor}{31}{subsubsection.8.2.3}%
+\contentsline {subsection}{\numberline {8.3}Design procedure}{31}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Traps}{31}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}One element moved: creative extensions}{32}{subsection.8.5}%
+\contentsline {section}{\numberline {9}The Zener diode and the shunt regulator}{32}{section.9}%
+\contentsline {subsection}{\numberline {9.1}The circuit}{32}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Theory}{32}{subsection.9.2}%
+\contentsline {subsubsection}{\numberline {9.2.1}The operating point}{32}{subsubsection.9.2.1}%
+\contentsline {subsubsection}{\numberline {9.2.2}Line and load regulation}{33}{subsubsection.9.2.2}%
+\contentsline {subsubsection}{\numberline {9.2.3}Design inequalities}{33}{subsubsection.9.2.3}%
+\contentsline {subsubsection}{\numberline {9.2.4}Power}{33}{subsubsection.9.2.4}%
+\contentsline {subsection}{\numberline {9.3}Design example}{33}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Traps}{34}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}One element moved: creative extensions}{34}{subsection.9.5}%
+\contentsline {section}{\numberline {10}Clipping circuits: sixteen configurations, one method}{35}{section.10}%
+\contentsline {subsection}{\numberline {10.1}The universal three-step method}{35}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Shunt (parallel) clippers}{35}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Series clippers}{36}{subsection.10.3}%
+\contentsline {subsection}{\numberline {10.4}Biased clippers: the battery is a reference, not a source}{36}{subsection.10.4}%
+\contentsline {subsection}{\numberline {10.5}Double clippers}{36}{subsection.10.5}%
+\contentsline {subsection}{\numberline {10.6}Worked example}{37}{subsection.10.6}%
+\contentsline {subsection}{\numberline {10.7}Simulation}{37}{subsection.10.7}%
+\contentsline {subsection}{\numberline {10.8}Traps}{37}{subsection.10.8}%
+\contentsline {subsection}{\numberline {10.9}One element moved: creative extensions}{38}{subsection.10.9}%
+\contentsline {section}{\numberline {11}Clamping circuits: adding a DC level}{38}{section.11}%
+\contentsline {subsection}{\numberline {11.1}The circuit and the mechanism}{38}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}Theory}{39}{subsection.11.2}%
+\contentsline {subsubsection}{\numberline {11.2.1}The clamp level and the output range}{39}{subsubsection.11.2.1}%
+\contentsline {subsubsection}{\numberline {11.2.2}The discharge and the choice of $C$}{39}{subsubsection.11.2.2}%
+\contentsline {subsubsection}{\numberline {11.2.3}Component ratings}{39}{subsubsection.11.2.3}%
+\contentsline {subsection}{\numberline {11.3}Simulation}{40}{subsection.11.3}%
+\contentsline {subsection}{\numberline {11.4}Traps}{40}{subsection.11.4}%
+\contentsline {subsection}{\numberline {11.5}One element moved: creative extensions}{41}{subsection.11.5}%
+\contentsline {section}{\numberline {12}BJT characteristics in CB, CE and CC}{41}{section.12}%
+\contentsline {subsection}{\numberline {12.1}The device, in one paragraph}{41}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}The three configurations}{41}{subsection.12.2}%
+\contentsline {subsection}{\numberline {12.3}Reading the characteristics}{42}{subsection.12.3}%
+\contentsline {subsubsection}{\numberline {12.3.1}Input curves}{42}{subsubsection.12.3.1}%
+\contentsline {subsubsection}{\numberline {12.3.2}Output curves}{42}{subsubsection.12.3.2}%
+\contentsline {subsubsection}{\numberline {12.3.3}Gains from differences}{42}{subsubsection.12.3.3}%
+\contentsline {subsection}{\numberline {12.4}Simulation}{43}{subsection.12.4}%
+\contentsline {subsection}{\numberline {12.5}Traps}{43}{subsection.12.5}%
+\contentsline {subsection}{\numberline {12.6}One element moved: creative extensions}{44}{subsection.12.6}%
+\contentsline {section}{\numberline {13}The common-emitter amplifier}{44}{section.13}%
+\contentsline {subsection}{\numberline {13.1}The circuit}{44}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}DC design}{44}{subsection.13.2}%
+\contentsline {subsubsection}{\numberline {13.2.1}The design rules}{45}{subsubsection.13.2.1}%
+\contentsline {subsubsection}{\numberline {13.2.2}Your design}{45}{subsubsection.13.2.2}%
+\contentsline {subsubsection}{\numberline {13.2.3}The load line}{45}{subsubsection.13.2.3}%
+\contentsline {subsection}{\numberline {13.3}AC analysis}{45}{subsection.13.3}%
+\contentsline {subsection}{\numberline {13.4}Frequency response}{46}{subsection.13.4}%
+\contentsline {subsubsection}{\numberline {13.4.1}Lower cutoff}{46}{subsubsection.13.4.1}%
+\contentsline {subsubsection}{\numberline {13.4.2}Upper cutoff}{46}{subsubsection.13.4.2}%
+\contentsline {subsection}{\numberline {13.5}Simulation}{46}{subsection.13.5}%
+\contentsline {subsection}{\numberline {13.6}Traps}{47}{subsection.13.6}%
+\contentsline {subsection}{\numberline {13.7}One element moved: creative extensions}{47}{subsection.13.7}%
+\contentsline {section}{\numberline {14}The LC parallel tuned circuit}{48}{section.14}%
+\contentsline {subsection}{\numberline {14.1}The circuit}{48}{subsection.14.1}%
+\contentsline {subsection}{\numberline {14.2}Theory}{48}{subsection.14.2}%
+\contentsline {subsubsection}{\numberline {14.2.1}Impedance and resonance}{48}{subsubsection.14.2.1}%
+\contentsline {subsubsection}{\numberline {14.2.2}Quality factor and bandwidth}{49}{subsubsection.14.2.2}%
+\contentsline {subsubsection}{\numberline {14.2.3}Current magnification}{49}{subsubsection.14.2.3}%
+\contentsline {subsubsection}{\numberline {14.2.4}Phase}{49}{subsubsection.14.2.4}%
+\contentsline {subsubsection}{\numberline {14.2.5}Series versus parallel}{49}{subsubsection.14.2.5}%
+\contentsline {subsection}{\numberline {14.3}Design procedure}{49}{subsection.14.3}%
+\contentsline {subsection}{\numberline {14.4}Simulation}{50}{subsection.14.4}%
+\contentsline {subsection}{\numberline {14.5}Traps}{50}{subsection.14.5}%
+\contentsline {subsection}{\numberline {14.6}One element moved: creative extensions}{50}{subsection.14.6}%
+\contentsline {section}{\numberline {15}The centre-tap DC adapter}{51}{section.15}%
+\contentsline {subsection}{\numberline {15.1}The blocks}{51}{subsection.15.1}%
+\contentsline {subsection}{\numberline {15.2}The transformer}{51}{subsection.15.2}%
+\contentsline {subsection}{\numberline {15.3}The centre-tap rectifier}{52}{subsection.15.3}%
+\contentsline {subsection}{\numberline {15.4}The filter capacitor}{52}{subsection.15.4}%
+\contentsline {subsection}{\numberline {15.5}The regulator}{52}{subsection.15.5}%
+\contentsline {subsection}{\numberline {15.6}Design example: a 12 V, 0.5 A adapter}{53}{subsection.15.6}%
+\contentsline {subsection}{\numberline {15.7}Traps}{53}{subsection.15.7}%
+\contentsline {subsection}{\numberline {15.8}One element moved: creative extensions}{54}{subsection.15.8}%
+\contentsline {section}{\numberline {16}The project: from specification to demonstration}{54}{section.16}%
+\contentsline {subsection}{\numberline {16.1}What is actually being marked}{54}{subsection.16.1}%
+\contentsline {subsection}{\numberline {16.2}Choosing a project}{54}{subsection.16.2}%
+\contentsline {subsection}{\numberline {16.3}Worked project: 1.25--10\,V, 0.5\,A adjustable supply}{55}{subsection.16.3}%
+\contentsline {subsubsection}{\numberline {16.3.1}Specification}{55}{subsubsection.16.3.1}%
+\contentsline {subsubsection}{\numberline {16.3.2}Block diagram and calculations}{55}{subsubsection.16.3.2}%
+\contentsline {subsubsection}{\numberline {16.3.3}Simulation plan}{55}{subsubsection.16.3.3}%
+\contentsline {subsubsection}{\numberline {16.3.4}Test plan}{55}{subsubsection.16.3.4}%
+\contentsline {subsection}{\numberline {16.4}The report}{56}{subsection.16.4}%
+\contentsline {subsection}{\numberline {16.5}The demonstration}{56}{subsection.16.5}%
+\contentsline {subsection}{\numberline {16.6}Likely project viva questions}{56}{subsection.16.6}%
+\contentsline {section}{\numberline {17}Appendix: twelve derivations from first principles}{57}{section.17}%
+\contentsline {section}{\numberline {18}The master formula sheet}{59}{section.18}%
+\contentsline {subsection}{\numberline {18.1}Constants and definitions}{60}{subsection.18.1}%
+\contentsline {subsection}{\numberline {18.2}General circuit laws}{60}{subsection.18.2}%
+\contentsline {subsection}{\numberline {18.3}First order (RC and RL)}{60}{subsection.18.3}%
+\contentsline {subsection}{\numberline {18.4}Second order and resonance}{61}{subsection.18.4}%
+\contentsline {subsection}{\numberline {18.5}Filters}{61}{subsection.18.5}%
+\contentsline {subsection}{\numberline {18.6}Diodes}{61}{subsection.18.6}%
+\contentsline {subsection}{\numberline {18.7}Rectifiers}{61}{subsection.18.7}%
+\contentsline {subsection}{\numberline {18.8}Clippers and clampers}{62}{subsection.18.8}%
+\contentsline {subsection}{\numberline {18.9}BJT}{62}{subsection.18.9}%
+\contentsline {subsection}{\numberline {18.10}Amplifier frequency response}{63}{subsection.18.10}%
+\contentsline {subsection}{\numberline {18.11}Transformer and adapter}{63}{subsection.18.11}%
+\contentsline {subsection}{\numberline {18.12}Measurement definitions}{64}{subsection.18.12}%
+\contentsline {section}{\numberline {19}Shortcuts, heuristics and sanity checks}{64}{section.19}%
+\contentsline {subsection}{\numberline {19.1}Reading graphs and waveforms}{64}{subsection.19.1}%
+\contentsline {subsection}{\numberline {19.2}Design shortcuts}{65}{subsection.19.2}%
+\contentsline {subsection}{\numberline {19.3}Diodes and rectifiers}{65}{subsection.19.3}%
+\contentsline {subsection}{\numberline {19.4}Clippers and clampers}{66}{subsection.19.4}%
+\contentsline {subsection}{\numberline {19.5}BJT and amplifiers}{66}{subsection.19.5}%
+\contentsline {subsection}{\numberline {19.6}Simulation shortcuts}{66}{subsection.19.6}%
+\contentsline {subsection}{\numberline {19.7}Mental arithmetic}{66}{subsection.19.7}%
+\contentsline {subsection}{\numberline {19.8}The ten sanity checks, again}{67}{subsection.19.8}%
+\contentsline {section}{\numberline {20}The viva bank: 135 questions with answers}{67}{section.20}%
+\contentsline {subsection}{\numberline {20.1}Simulation and PSpice}{67}{subsection.20.1}%
+\contentsline {subsection}{\numberline {20.2}RC circuits}{68}{subsection.20.2}%
+\contentsline {subsection}{\numberline {20.3}Filters}{68}{subsection.20.3}%
+\contentsline {subsection}{\numberline {20.4}Diodes}{69}{subsection.20.4}%
+\contentsline {subsection}{\numberline {20.5}Rectifiers}{69}{subsection.20.5}%
+\contentsline {subsection}{\numberline {20.6}Zener regulator}{70}{subsection.20.6}%
+\contentsline {subsection}{\numberline {20.7}Clippers and clampers}{70}{subsection.20.7}%
+\contentsline {subsection}{\numberline {20.8}BJT characteristics}{71}{subsection.20.8}%
+\contentsline {subsection}{\numberline {20.9}CE amplifier}{71}{subsection.20.9}%
+\contentsline {subsection}{\numberline {20.10}LC tank and adapter}{72}{subsection.20.10}%
+\contentsline {subsection}{\numberline {20.11}Cross-topic questions}{72}{subsection.20.11}%
+\contentsline {section}{\numberline {21}The creative question bank}{73}{section.21}%
+\contentsline {subsection}{\numberline {21.1}The sixty-second attack}{73}{subsection.21.1}%
+\contentsline {subsection}{\numberline {21.2}Archetype A: move one element and predict}{73}{subsection.21.2}%
+\contentsline {subsection}{\numberline {21.3}Archetype B: design to a specification}{74}{subsection.21.3}%
+\contentsline {subsection}{\numberline {21.4}Archetype C: diagnose the fault}{75}{subsection.21.4}%
+\contentsline {subsection}{\numberline {21.5}Archetype D: reverse-engineer the waveform}{75}{subsection.21.5}%
+\contentsline {subsection}{\numberline {21.6}Archetype E: compare two circuits}{76}{subsection.21.6}%
+\contentsline {subsection}{\numberline {21.7}Archetype F: estimate without simulating}{76}{subsection.21.7}%
+\contentsline {section}{\numberline {22}Mock examination with model answers}{77}{section.22}%
+\contentsline {subsection}{\numberline {22.1}Paper}{77}{subsection.22.1}%
+\contentsline {subsection}{\numberline {22.2}Model answers}{78}{subsection.22.2}%
+\contentsline {subsection}{\numberline {22.3}Marking guidance}{79}{subsection.22.3}%
+\contentsline {section}{\numberline {23}Textbook simulation exercises}{79}{section.23}%
+\contentsline {subsection}{\numberline {23.1}Worked problems}{79}{subsection.23.1}%
+\contentsline {subsection}{\numberline {23.2}Practice problems with answer key}{82}{subsection.23.2}%
+\contentsline {section}{\numberline {24}Exam tactics: how marks are actually won and lost}{83}{section.24}%
+\contentsline {subsection}{\numberline {24.1}The five question types and their mark sentences}{83}{subsection.24.1}%
+\contentsline {subsection}{\numberline {24.2}Time and order}{84}{subsection.24.2}%
+\contentsline {subsection}{\numberline {24.3}The diagram checklist}{84}{subsection.24.3}%
+\contentsline {subsection}{\numberline {24.4}Ten ways marks disappear}{84}{subsection.24.4}%
+\contentsline {subsection}{\numberline {24.5}Answering the ``creative'' question}{85}{subsection.24.5}%
+\contentsline {subsection}{\numberline {24.6}Numbers and significant figures}{85}{subsection.24.6}%
+\contentsline {subsection}{\numberline {24.7}The viva}{85}{subsection.24.7}%
+\contentsline {subsection}{\numberline {24.8}The night before, in one page}{85}{subsection.24.8}%
+\contentsline {section}{\numberline {25}Appendix: values, symbols and glossary}{85}{section.25}%
+\contentsline {subsection}{\numberline {25.1}Unit prefixes and the values you will actually use}{85}{subsection.25.1}%
+\contentsline {subsection}{\numberline {25.2}Symbols}{86}{subsection.25.2}%
+\contentsline {subsection}{\numberline {25.3}Glossary}{86}{subsection.25.3}%
+\contentsline {section}{\numberline {26}Rapid-fire: forty-five true or false}{88}{section.26}%
+\contentsline {section}{\numberline {27}Instruments, measurements and datasheets}{90}{section.27}%
+\contentsline {subsection}{\numberline {27.1}The multimeter}{90}{subsection.27.1}%
+\contentsline {subsection}{\numberline {27.2}The oscilloscope}{90}{subsection.27.2}%
+\contentsline {subsection}{\numberline {27.3}The source and the load}{90}{subsection.27.3}%
+\contentsline {subsection}{\numberline {27.4}Reading a datasheet}{90}{subsection.27.4}%
+\contentsline {subsection}{\numberline {27.5}Why the bench differs from the simulation}{91}{subsection.27.5}%

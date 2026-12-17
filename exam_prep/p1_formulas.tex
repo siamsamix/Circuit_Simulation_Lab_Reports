@@ -1,0 +1,339 @@
+% =====================================================================
+%  PART III.1: MASTER FORMULA SHEET
+% =====================================================================
+\section{The master formula sheet}
+\label{sec:formulas}
+
+\begin{snapshot}[How to use these pages]
+This is the four-to-six pages to reread in the corridor. Every formula has a one-line
+``use it when'' note. If you remember the note, you can rebuild the formula; if you
+remember neither, the derivation is in the chapter named in the margin.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection{Constants and definitions}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Value / formula} & \textbf{Note}\\
+\midrule
+Thermal voltage & $V_T=kT/q\approx25.85$\,mV at $300$\,K & use $26$\,mV at room temperature\\
+Silicon knee & $V_\gamma\approx0.7$\,V & $0.3$\,V Ge, $1.2$\,V GaAs, $1.8$--$3.3$\,V LED\\
+Diode temperature coefficient & $-2.2$\,mV/$^\circ$C at constant $I$ & current doubles every $10^\circ$C at constant $V$\\
+$\sqrt2$ & $1.414$ & peak from RMS\\
+$1/\sqrt2$ & $0.7071$ & $-3$\,dB\\
+$2\sqrt2/\pi$ & $0.9003$ & full-wave factor\\
+$2/\pi$ & $0.6366$ & full-wave average factor\\
+$1/\pi$ & $0.3183$ & half-wave average factor\\
+$4/\pi^2$ & $0.4053$ & half-wave maximum efficiency\\
+$8/\pi^2$ & $0.8106$ & full-wave maximum efficiency\\
+$\ln10$ & $2.3026$ & decade factor in exponentials\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Waveform} & \textbf{Average} & \textbf{RMS}\\
+\midrule
+Sine $V_m\sin\omega t$ & $0$ & $V_m/\sqrt2=0.707V_m$\\
+Half-wave rectified sine & $V_m/\pi=0.318V_m$ & $V_m/2$\\
+Full-wave rectified sine & $2V_m/\pi=0.636V_m$ & $V_m/\sqrt2$\\
+Square wave $\pm V_m$ & $0$ & $V_m$\\
+Pulse $V_m$, duty $D$ & $DV_m$ & $V_m\sqrt D$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{General circuit laws}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Law} & \textbf{Expression and use}\\
+\midrule
+Ohm & $V=IR$; $P=VI=I^2R=V^2/R$\\
+Series / parallel & $R_s=\sum R_i$; $1/R_p=\sum1/R_i$; two in parallel $R_1R_2/(R_1+R_2)$\\
+Voltage divider & $V_2=V_sZ_2/(Z_1+Z_2)$\\
+Current divider & $I_2=I_sZ_1/(Z_1+Z_2)$\\
+Thevenin & $V_{Th}=V_{oc}$, $R_{Th}=R$ seen with sources killed\\
+Maximum power & $R_L=R_{Th}$, $P_{max}=V_{Th}^2/(4R_{Th})$\\
+Capacitor & $i=C\,dv/dt$, $Q=CV$, $W=\frac12CV^2$, $Z_C=1/(j\omega C)$\\
+Inductor & $v=L\,di/dt$, $W=\frac12LI^2$, $Z_L=j\omega L$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{First order (RC and RL)}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Result} & \textbf{Expression / use}\\
+\midrule
+Universal response & $x(t)=x(\infty)+[x(0^+)-x(\infty)]e^{-t/\tau}$\\
+Time constant & $\tau=RC$ or $\tau=L/R$; $\tau=R_{Th}C$ with the source killed\\
+$63.2\,\%$ / $36.8\,\%$ & $v(\tau)=0.632$ of the change, or $0.368$ of the initial excess left\\
+Settling & $t_s\approx5\tau$ ($0.7\,\%$), $4\tau$ ($1.8\,\%$), $3\tau$ ($5\,\%$)\\
+Two-point $\tau$ & $\tau=(t_2-t_1)/\ln[(x_1-x_\infty)/(x_2-x_\infty)]$\\
+Rise time & $t_r=2.2\tau$ ($10$--$90\,\%$)\\
+Half-time & $t_{1/2}=0.693\tau$\\
+RC step & $v_C=V_s(1-e^{-t/\tau})$ from zero; $V_s+(V_0-V_s)e^{-t/\tau}$ general\\
+RC discharge & $v_C=V_0e^{-t/\tau}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Second order and resonance}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Expression}\\
+\midrule
+Resonant frequency & $f_0=1/(2\pi\sqrt{LC})$, $\omega_0=1/\sqrt{LC}$\\
+Series damping & $\zeta=(R/2)\sqrt{C/L}$\\
+Parallel damping & $\zeta=(1/2R)\sqrt{L/C}$\\
+Underdamped frequency & $\omega_d=\omega_0\sqrt{1-\zeta^2}$\\
+Overshoot & $M_p=\exp[-\pi\zeta/\sqrt{1-\zeta^2}]$\\
+Damping from overshoot & $\zeta=-\ln M_p/\sqrt{\pi^2+\ln^2M_p}$\\
+Series $Q$ & $Q=\omega_0L/R=(1/R)\sqrt{L/C}$\\
+Parallel $Q$ & $Q=\omega_0L/R=R\sqrt{C/L}$ (ideal parallel)\\
+Bandwidth & $BW=f_0/Q$; $f_Lf_H=f_0^2$; $BW=f_H-f_L$\\
+Series $Z$ at $f_0$ & $Z=R$ (minimum), current maximum\\
+Parallel $Z$ at $f_0$ & $Z_0=L/(CR_c)=Q\omega_0L=Q^2R_c$ (maximum)\\
+Magnification & series: $V_L=V_C=QV_s$; parallel: $I_L=I_C=QI_s$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Filters}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Filter} & \textbf{Transfer function} & \textbf{Cutoff / notes}\\
+\midrule
+RC low-pass & $1/(1+j\omega RC)$ & $f_c=1/(2\pi RC)$; $-20$\,dB/dec; $-45^\circ$ at $f_c$\\
+RC high-pass & $j\omega RC/(1+j\omega RC)$ & $f_c=1/(2\pi RC)$; $+20$\,dB/dec; $+45^\circ$ at $f_c$\\
+RL low-pass & $R/(R+j\omega L)$ & $f_c=R/(2\pi L)$\\
+RL high-pass & $j\omega L/(R+j\omega L)$ & $f_c=R/(2\pi L)$\\
+Series RLC band-pass & $R/[R+j(\omega L-1/\omega C)]$ & peak $=1$ at $f_0$; $BW=R/(2\pi L)$\\
+Series RLC band-stop & $j(\omega L-1/\omega C)/[\dots]$ & notch at $f_0$\\
+Cascaded first-order & $H_1H_2$ & cutoff $\times0.643$ for two identical stages\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Diodes}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Result} & \textbf{Expression / use}\\
+\midrule
+Shockley & $I_D=I_S(e^{V_D/nV_T}-1)$\\
+Forward drop & $V_D=nV_T\ln(I_D/I_S)$; $60n$\,mV per decade\\
+Static resistance & $R_{dc}=V_D/I_D$ (chord from origin)\\
+Dynamic resistance & $r_d=nV_T/I_D\approx26\,\mathrm{mV}/I_D$ (tangent)\\
+Zener dynamic resistance & $r_z=\Delta V_Z/\Delta I_Z$\\
+Zener power & $P_Z=V_ZI_Z$; $I_{ZM}=P_Z/V_Z$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Rectifiers}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l c c c@{}}
+\toprule
+\headtab & \textbf{Half-wave} & \textbf{Centre-tap} & \textbf{Bridge}\\
+\midrule
+Diodes & 1 & 2 & 4\\
+Drops in path & 1 & 1 & 2\\
+$V_{dc}$ ideal & $V_m/\pi$ & $2V_m/\pi$ & $2V_m/\pi$\\
+$V_{rms}$ ideal & $V_m/2$ & $V_m/\sqrt2$ & $V_m/\sqrt2$\\
+Ripple factor & $1.21$ & $0.482$ & $0.482$\\
+Form factor & $1.571$ & $1.111$ & $1.111$\\
+$\eta_{max}$ & $40.6\,\%$ & $81.2\,\%$ & $81.2\,\%$\\
+PIV & $V_m$ & $2V_m$ & $V_m$\\
+$f_{out}$ & $f$ & $2f$ & $2f$\\
+TUF & $0.287$ & $0.693$ & $0.812$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{With a capacitor} & \textbf{Expression}\\
+\midrule
+Ripple, full-wave & $V_{r(pp)}=I_L/(2fC)$\\
+Ripple, half-wave & $V_{r(pp)}=I_L/(fC)$\\
+DC output & $V_{dc}\approx V_p-V_{r(pp)}/2$\\
+Ripple RMS & $V_{r(rms)}=V_{r(pp)}/(2\sqrt3)$\\
+Percentage ripple & $\%r=(V_{r(rms)}/V_{dc})100$\\
+Peak output & $V_p=V_m-V_D$ (half, centre) or $V_m-2V_D$ (bridge)\\
+Regulation & $(V_{NL}-V_{FL})/V_{FL}\times100\,\%$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Clippers and clampers}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Circuit} & \textbf{Output} & \textbf{Comment}\\
+\midrule
+Shunt positive, no bias & $\min(v_i,+V_\gamma)$ & clips at $+0.7$\,V\\
+Shunt positive, $+V_B$ & $\min(v_i,V_B+V_\gamma)$ & level moves up\\
+Shunt positive, $-V_B$ & $\min(v_i,V_\gamma-V_B)$ & level moves down\\
+Shunt negative, no bias & $\max(v_i,-V_\gamma)$ & clips at $-0.7$\,V\\
+Shunt negative, $+V_B$ & $\max(v_i,V_B-V_\gamma)$ & level moves up\\
+Shunt negative, $-V_B$ & $\max(v_i,-V_B-V_\gamma)$ & level moves down\\
+Series negative half removed & $\max(v_i-V_\gamma,V_B)$ & passed half shifted by $-V_\gamma$\\
+Series positive half removed & $\min(v_i+V_\gamma,V_B)$ & passed half shifted by $+V_\gamma$\\
+Positive clamper & $v_o=v_i-(V_m+L)$ & range $[L,L+2V_m]$\\
+Negative clamper & $v_o=v_i-(V_m-H)$ & range $[H-2V_m,H]$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{BJT}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Result} & \textbf{Expression}\\
+\midrule
+Currents & $I_E=I_C+I_B$\\
+Gains & $\alpha=I_C/I_E$, $\beta=I_C/I_B$, $\gamma=I_E/I_B=1+\beta$, $\alpha=\beta/(\beta+1)$\\
+Active region & $I_C=\beta I_B$, $V_{BE}\approx0.7$\,V\\
+Saturation & $V_{CE}\approx0.2$\,V, $I_C<V_{CC}/(R_C+R_E)$\\
+Cutoff & $I_C\approx0$, $V_{CE}\approx V_{CC}$\\
+Load line & $I_{C,sat}=V_{CC}/(R_C+R_E)$, $V_{CE,cut}=V_{CC}$\\
+Early voltage & $r_o=(V_A+V_{CE})/I_C\approx V_A/I_C$\\
+Transconductance & $g_m=I_C/V_T\approx38.9I_C$\\
+Base resistance & $r_\pi=\beta/g_m=\beta V_T/I_C$\\
+Emitter resistance & $r_e=V_T/I_E\approx26\,\mathrm{mV}/I_E$\\
+Relations & $r_\pi=(\beta+1)r_e$, $g_mr_\pi=\beta$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l l l@{}}
+\toprule
+\headtab \textbf{Stage} & \textbf{$A_v$} & \textbf{$R_{in}$} & \textbf{$R_{out}$}\\
+\midrule
+CE bypassed & $-R_C/r_e$ & $R_1\parallel R_2\parallel\beta r_e$ & $R_C\parallel r_o$\\
+CE unbypassed & $-R_C/(R_E+r_e)$ & $R_1\parallel R_2\parallel\beta(R_E+r_e)$ & $R_C\parallel r_o$\\
+CE with load & $-(R_C\parallel R_L)/(R_E+r_e)$ & same & $R_C\parallel r_o$\\
+Emitter follower & $\approx1$ & $R_1\parallel R_2\parallel\beta(R_E+r_e)$ & $r_e+\dfrac{R_B\parallel R_s}{\beta}$\\
+Common base & $+R_C/r_e$ & $r_e$ & $R_C$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent\emph{Note:} the output resistance of a CE stage is $R_C\parallel r_o$; the load
+$R_L$ is not part of $R_{out}$ but appears in the gain. Writing $R_C\parallel R_L$ as
+$R_{out}$ is a common error.
+
+% ---------------------------------------------------------------------
+\subsection{Amplifier frequency response}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Result} & \textbf{Expression}\\
+\midrule
+Input coupling pole & $f_{L1}=1/[2\pi(R_s+R_{in})C_1]$\\
+Output coupling pole & $f_{L2}=1/[2\pi(R_{out}+R_L)C_2]$\\
+Emitter bypass pole & $f_{L3}=1/(2\pi R_E C_E)$\\
+Dominant lower cutoff & largest of the poles\\
+Miller capacitance & $C_{in}=C_{be}+(1+|A_v|)C_{bc}$\\
+Upper cutoff & $f_H=1/[2\pi R_{sig}(C_{be}+(1+|A_v|)C_{bc})]$\\
+Gain--bandwidth & $|A_v|f_H\approx$ constant for one stage\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Transformer and adapter}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Result} & \textbf{Expression / use}\\
+\midrule
+Peak from RMS & $V_m=\sqrt2\,V_{rms}$\\
+Turns ratio & $N_p/N_s=V_{p,rms}/V_{s,rms}$\\
+Centre-tap peak & $V_p=V_m-V_D$ (one diode)\\
+Bridge peak & $V_p=V_m-2V_D$ (two diodes)\\
+PIV, centre tap & $2V_m$\\
+PIV, bridge & $V_m$\\
+Regulator dropout & $V_{in,min}=V_{out}+V_{dropout}$, $V_{dropout}\approx2$--$2.5$\,V\\
+Regulator power & $P=(V_{in}-V_{out})I_L$\\
+Junction temperature & $T_J=T_A+P R_{\theta JA}$\\
+Transformer RMS current & $I_{sec}\approx1.8I_{dc}$ (capacitor input)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Measurement definitions}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Definition}\\
+\midrule
+Average & $V_{dc}=\frac1T\int_0^Tv\,dt$\\
+RMS & $V_{rms}=\sqrt{\frac1T\int_0^Tv^2dt}$\\
+Form factor & $FF=V_{rms}/V_{dc}$\\
+Ripple factor & $r=V_{r(rms)}/V_{dc}=\sqrt{FF^2-1}$\\
+Gain in dB & $20\log_{10}(V_o/V_i)$\\
+Percentage error & $|$theory$-$simulation$|/$theory$\times100$\\
+Time constant from two points & $\tau=(t_2-t_1)/\ln[(x_1-x_\infty)/(x_2-x_\infty)]$\\
+Phase from delay & $\phi=-360^\circ\,\Delta t/T$\\
+\bottomrule
+\end{tabularx}
+\end{center}

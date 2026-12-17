@@ -1,0 +1,239 @@
+% =====================================================================
+%  CHAPTER 12: BJT CHARACTERISTICS  (your Exp 7)
+% =====================================================================
+\section{BJT characteristics in CB, CE and CC}
+\label{sec:bjt}
+
+\begin{snapshot}[What this experiment is really about]
+One transistor, three ways to connect it. The input characteristic is always a forward
+diode; the output characteristic is always a current source with a slight slope. The
+configuration decides which current is the input and which is the output, and therefore
+which gain ($\alpha$, $\beta$ or $\gamma$) and which resistance you read. The three gains
+are not independent: $\alpha=\beta/(\beta+1)$ and $\gamma=\beta+1$. The three resistances
+differ by factors of $\beta$, which is the whole reason the CE is the amplifier and the CC
+is the buffer.
+\end{snapshot}
+
+\noindent\emph{Your report: Experiment 7. Syllabus: week 9, Experiment 08.}
+
+% ---------------------------------------------------------------------
+\subsection{The device, in one paragraph}
+% ---------------------------------------------------------------------
+
+An NPN transistor is two p--n junctions sharing a thin p-type base. In the forward-active
+region the base--emitter junction is forward biased and the base--collector junction is
+reverse biased. Electrons injected from the emitter cross the base and are collected; the
+small fraction that recombines in the base is the base current. Therefore
+\begin{equation}
+I_E=I_C+I_B,\qquad
+\alpha=\frac{I_C}{I_E},\qquad
+\beta=\frac{I_C}{I_B},\qquad
+\gamma=\frac{I_E}{I_B}=1+\beta,\qquad
+\alpha=\frac{\beta}{\beta+1}.
+\end{equation}
+Typical values: $\beta=100$--$300$, $\alpha=0.99$--$0.997$, $\gamma=\beta+1$. The PNP
+device has the same equations with all currents and voltages reversed in sign.
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l l X@{}}
+\toprule
+\headtab \textbf{Region} & \textbf{BE junction} & \textbf{BC junction} & \textbf{Behaviour}\\
+\midrule
+Cutoff & reverse & reverse & $I_C\approx0$, open switch\\
+Active & forward & reverse & $I_C=\beta I_B$, amplifier\\
+Saturation & forward & forward & $V_{CE}\approx0.2$\,V, closed switch\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{The three configurations}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l l X@{}}
+\toprule
+\headtab & \textbf{Input} & \textbf{Output} & \textbf{Characteristic pair}\\
+\midrule
+CB & emitter & collector & $I_E$ vs $V_{EB}$ at fixed $V_{CB}$; $I_C$ vs $V_{CB}$ at fixed $I_E$\\
+CE & base & collector & $I_B$ vs $V_{BE}$ at fixed $V_{CE}$; $I_C$ vs $V_{CE}$ at fixed $I_B$\\
+CC & base & emitter & $I_B$ vs $V_{BC}$ at fixed $V_{CE}$; $I_E$ vs $V_{CE}$ at fixed $I_B$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{circuitikz}[scale=0.8,transform shape]
+  % CB: base common, input at emitter
+  \draw (0,0) node[npn](Q){};
+  \draw (Q.B) -- ++(-0.5,0) node[left]{common};
+  \draw (Q.E) -- ++(0,-0.6) -- ++(-0.9,0) node[left]{$I_E$};
+  \draw (Q.C) -- ++(0,0.6) node[above]{$I_C$};
+  \node at (0,-2.8) {\small CB};
+  % CE: emitter common
+  \begin{scope}[xshift=4.4cm]
+  \draw (0,0) node[npn](Q){};
+  \draw (Q.B) -- ++(-0.6,0) node[left]{$I_B$};
+  \draw (Q.E) -- ++(0,-0.6) node[below]{common};
+  \draw (Q.C) -- ++(0,0.6) node[above]{$I_C$};
+  \node at (0,-2.8) {\small CE};
+  \end{scope}
+  % CC: collector common
+  \begin{scope}[xshift=8.8cm]
+  \draw (0,0) node[npn](Q){};
+  \draw (Q.B) -- ++(-0.6,0) node[left]{$I_B$};
+  \draw (Q.C) -- ++(0,0.6) node[above]{common};
+  \draw (Q.E) -- ++(0,-0.6) node[below]{$I_E$};
+  \node at (0,-2.8) {\small CC};
+  \end{scope}
+\end{circuitikz}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Reading the characteristics}
+% ---------------------------------------------------------------------
+
+\subsubsection{Input curves}
+Each input family looks like a diode curve shifted sideways by the output voltage. The
+shift is the Early effect acting through the reverse-biased junction: raising $V_{CB}$ (or
+$V_{CE}$) slightly increases the collector current for the same input voltage. The input
+resistance is the reciprocal slope:
+\begin{equation}
+r_{in}=\frac{\Delta V_{in}}{\Delta I_{in}}.
+\end{equation}
+For the CE and CC connections, $r_{in}\approx\beta r_e$ (hundreds of ohms); for CB,
+$r_{in}\approx r_e$ (a few ohms).
+
+\subsubsection{Output curves}
+The output family is a set of nearly horizontal lines, one per input-current step. The
+slope gives the output resistance:
+\begin{equation}
+r_{out}=\frac{\Delta V_{out}}{\Delta I_{out}}\quad\text{at constant input current}.
+\end{equation}
+The lines are not perfectly flat; extrapolated backwards they meet the voltage axis at
+$-V_A$, the Early voltage:
+\begin{equation}
+r_o=\frac{V_A+V_{CE}}{I_C}\approx\frac{V_A}{I_C}.
+\end{equation}
+In the CB connection the output resistance is the largest (the collector is a reverse-biased
+junction); in the CE connection it is smaller by roughly $\beta$; in CC it is smaller again.
+
+\subsubsection{Gains from differences}
+Always use differences between two curves, never one point:
+\begin{equation}
+\alpha=\frac{\Delta I_C}{\Delta I_E},\qquad
+\beta=\frac{\Delta I_C}{\Delta I_B},\qquad
+\gamma=\frac{\Delta I_E}{\Delta I_B}.
+\end{equation}
+A single-point ratio $I_C/I_B$ includes the leakage and the bias-dependent $\beta$; the
+differential value is what the small-signal model uses.
+
+\begin{verify}[Your Experiment 7 numbers]
+NPN 2N3904: $\alpha=0.9944$, $\beta=174.0$, $\gamma=173.8$;
+$R_{in}=7.242\,\Omega$ (CB), $708.5\,\Omega$ (CE), $645.4\,\Omega$ (CC);
+$R_{out}=1.62$\,M$\Omega$ (CB), $8.801$\,k$\Omega$ (CE), $3.418$\,k$\Omega$ (CC).
+PNP 2N3906: $\alpha=0.9953$, $\beta=188.0$, $\gamma=185.5$;
+$R_{in}=7.201\,\Omega$, $631.0\,\Omega$, $575.3\,\Omega$;
+$R_{out}=0.584$\,M$\Omega$, $2.190$\,k$\Omega$, $1.499$\,k$\Omega$.
+The saturation knees were $|V_{CE}|\approx0.2$\,V in CE and CC and
+$|V_{CB}|\approx0.6$--$0.7$\,V in CB.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Simulation}
+% ---------------------------------------------------------------------
+
+\begin{codebox}{CE input and output families, NPN}
+CE characteristics
+* input: IB vs VBE at VCE = 2, 3, 4 V
+VBE 1 0 0
+VCE 2 0 2
+Q1 2 1 0 Q2N3904
+.DC VBE 0 0.8 0.005 VCE 2 4 1
+.PROBE I(VBE)
+.END
+
+* output: IC vs VCE at IB = 10, 20, ..., 100 uA
+VCE 1 0 0
+IB 0 2 10u
+Q1 1 2 0 Q2N3904
+.DC VCE 0 10 0.05 IB 10u 100u 10u
+.PROBE I(VCE)
+.END
+\end{codebox}
+
+\begin{codebox}{CB output family, NPN}
+CB output
+VCB 1 0 0
+IE 0 2 1m
+Q1 1 0 2 Q2N3904
+.DC VCB 0 10 0.05 IE 1m 5m 1m
+.PROBE I(VCB)
+.END
+\end{codebox}
+
+In the CB card \texttt{Q1 1 0 2} the collector is node 1, the base node 0 (ground) and the
+emitter node 2. The emitter current source injects into the emitter; the collector supply
+sweeps $V_{CB}$. For a PNP, reverse every source polarity and every current direction; the
+curves are the mirror image.
+
+\begin{tip}[Sweep the output, step the input]
+The natural format is: sweep the output voltage on the \texttt{.DC} card, step the input
+current as the second variable. That produces one curve per step, which is exactly the
+textbook family. Reversing the roles produces a spaghetti of crossing curves.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Traps}
+% ---------------------------------------------------------------------
+
+\begin{trap}[Six BJT traps]
+\textbf{1. Pin order.} Collector, base, emitter, always, for NPN and PNP. A swapped
+collector and emitter gives a plausible but wrong family ($\beta$ collapses).
+
+\textbf{2. PNP signs.} The PNP needs negative supplies and reversed current directions.
+Plot magnitudes or label the axes with the sign convention; do not mix.
+
+\textbf{3. One-point $\beta$.} $I_C/I_B$ at a single point is not the small-signal $\beta$.
+Use differences between adjacent curves.
+
+\textbf{4. CC input axis.} The CC input characteristic is plotted against $V_{BC}$, not
+$V_{BE}$, because the input loop is base--collector when the collector is the common
+terminal. Plotting against $V_{BE}$ shifts the curves by $V_{CE}$ and looks wrong.
+
+\textbf{5. Reading $r_{out}$ in the saturation region.} The output resistance is defined in
+the active region, to the right of the knee. In saturation the slope is the ON-resistance,
+not $r_o$.
+
+\textbf{6. Forgetting the Early effect.} If the output curves are perfectly flat, the model
+has $VAF=\infty$ (or no Early parameter). Real curves slope; the slope is a mark.
+\end{trap}
+
+\begin{trap}[Why $\gamma\neq1+\beta$ in the measurement]
+If $\beta$ and $\gamma$ are read at different base currents, their differential values need
+not satisfy $\gamma=1+\beta$ exactly. Check the relation at the \emph{same} operating
+point, or compute $\beta$ from $\Delta I_C=\Delta I_E-\Delta I_B$ in the CC family. Your
+report did exactly this and recovered $\gamma=1+\beta$ to within $0.6\,\%$.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{One element moved: creative extensions}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.2em]
+\item \textbf{Swap NPN for PNP.} All currents and voltages reverse; the magnitudes of
+      $\alpha$, $\beta$ and the resistances stay the same order, but the curves are
+      mirrored through the origin.
+\item \textbf{Raise the temperature.} $V_{BE}$ falls about $2$\,mV/$^\circ$C at constant
+      $I_C$; $\beta$ rises; the output curves move up. The input family shifts left.
+\item \textbf{Change $VAF$.} A smaller Early voltage tilts the output curves more and lowers
+      $r_o$; the gain of a CE stage with an active load falls.
+\item \textbf{Read the Early voltage.} Extrapolate two output curves at the same $I_B$ back
+      to $V_{CE}=0$; they meet at $-V_A$. From the slope,
+      $r_o=\Delta V_{CE}/\Delta I_C$.
+\item \textbf{Go to saturation.} Below $V_{CE}\approx0.2$\,V the curves merge and the
+      current is set by the external circuit, not by $I_B$; the transistor is a closed
+      switch.
+\end{enumerate}

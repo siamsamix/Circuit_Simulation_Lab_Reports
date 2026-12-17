@@ -1,0 +1,186 @@
+% =====================================================================
+%  CHAPTER 6: DIODE I-V  (your Exp 3, tasks 1-3)
+% =====================================================================
+\section{The diode: static and dynamic characteristics}
+\label{sec:diode}
+
+\begin{snapshot}[What this experiment is really about]
+A diode is not a switch with a $0.7$\,V battery inside. It is an exponential
+conductance: the current is tiny until the voltage approaches the knee, then rises by a
+factor of ten for every $60$--$120$\,mV. Two numbers describe it at any operating point:
+the \textbf{static resistance} $V/I$ (the chord from the origin) and the
+\textbf{dynamic resistance} $\Delta V/\Delta I$ (the tangent, $26\,\mathrm{mV}/I$). In
+reverse the same exponential gives a leakage current, until breakdown at $V_{BR}$ (or
+$V_Z$ for a Zener), where the curve turns nearly vertical.
+\end{snapshot}
+
+\noindent\emph{Your report: Experiment 3, tasks 1--3. Syllabus: week 3, Experiment 02.}
+
+% ---------------------------------------------------------------------
+\subsection{The circuit and the curve}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\begin{circuitikz}[scale=0.95,transform shape,american voltages]
+  \draw (0,0) to[V,l_=$V_1$,invert] (0,2.4)
+        to[short] (1.2,2.4)
+        to[D,l=$D_1$] (3.2,2.4)
+        to[short] (3.2,0) -- (0,0);
+  \draw (1.2,2.4) to[short,*-o] (1.2,3.2) node[above]{$V_D$};
+  \draw (1.2,0) to[short,*-o] (1.2,-0.8);
+  \node at (1.6,1.2) {$I_D$};
+\end{circuitikz}
+\qquad
+\begin{tikzpicture}[scale=0.85]
+  \draw[->] (-2.8,0) -- (2.9,0) node[right]{$V_D$};
+  \draw[->] (0,-1.6) -- (0,2.4) node[above]{$I_D$};
+  \draw[thick,accent] (-2.6,-1.45) -- (-1.5,-0.30) .. controls (-1.1,-0.05) and (0.7,0.02) .. (1.0,0.10)
+    .. controls (1.3,0.35) and (1.5,1.6) .. (1.62,2.2);
+  \draw[dashed] (1.0,0) -- (1.0,0.1);
+  \node[below] at (1.0,0) {\scriptsize $V_K$};
+  \node[below] at (-1.55,0) {\scriptsize $V_{BR}$};
+  \node[align=left,right] at (1.7,1.2) {\scriptsize knee};
+\end{tikzpicture}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Theory}
+% ---------------------------------------------------------------------
+
+\subsubsection{The exponential law}
+\begin{equation}
+I_D=I_S\left(e^{V_D/(nV_T)}-1\right),\qquad
+V_T=\frac{kT}{q}\approx25.85\,\mathrm{mV}\ \text{at }300\,\mathrm{K}.
+\label{eq:diode-law}
+\end{equation}
+At room temperature $V_T\approx26$\,mV. For $V_D\gg nV_T$ the $-1$ is negligible and
+\begin{equation}
+I_D\approx I_Se^{V_D/(nV_T)}
+\quad\Longrightarrow\quad
+V_D=nV_T\ln\frac{I_D}{I_S}.
+\end{equation}
+A decade of current costs $nV_T\ln10=2.303nV_T\approx60n$\,mV. With $n=2$ (the 1N4002
+model) it is about $120$\,mV per decade, which is why the simulated knee is softer than
+the textbook's.
+
+\subsubsection{The three resistances}
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Definition} & \textbf{Typical value}\\
+\midrule
+Static forward & $R_{dc}=V_D/I_D$ & decreases as the point moves up the curve\\
+Dynamic forward & $r_d=\Delta V_D/\Delta I_D\approx nV_T/I_D$ & $26\,\Omega$ at $1$\,mA, $2.6\,\Omega$ at $10$\,mA\\
+Static reverse & $R_{dc}=V_R/I_R$ & very large (leakage), until breakdown\\
+Dynamic reverse & $r_r=\Delta V_R/\Delta I_R$ & very large below breakdown; small above\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The static resistance is a chord from the origin, so it depends on where you stand; the
+dynamic resistance is the tangent, and it is the one that appears in small-signal models.
+The two are equal only for a straight line through the origin.
+
+\subsubsection{Breakdown}
+At a reverse voltage $V_{BR}$ the field across the junction becomes large enough for
+tunnelling (Zener, below about $5$\,V) or impact ionisation (avalanche, above about
+$6$\,V). The current rises steeply while the voltage stays almost fixed. The reciprocal
+slope is the dynamic resistance $r_z=\Delta V_Z/\Delta I_Z$; an ideal Zener has $r_z=0$.
+A model without a \texttt{BV} parameter cannot show breakdown at all.
+
+\begin{verify}[Your Experiment 3 numbers]
+The 1N4002 model has $B_V=100.1$\,V; the reverse curve broke down at about $100$\,V, and
+the forward knee sat near $0.7$\,V. The 1N750 Zener broke down near $4.7$\,V with a
+visible slope (its $r_z$ is not zero), while its forward characteristic was the same as
+any silicon diode. Static and dynamic resistances were read from the same curve at the
+same operating point: the chord gave $R_{dc}$, the tangent gave $r_d$.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Simulation}
+% ---------------------------------------------------------------------
+
+\begin{codebox}{Forward and reverse sweep of a diode}
+Diode I-V
+V1 1 0 0
+D1 1 0 D1N4002
+.MODEL D1N4002 D(Is=14.11n Rs=33.89m N=1.984
++ Cjo=51.17p Vj=.3905 M=.2762 Bv=100.1 Ibv=10 Tt=4.761u)
+.DC V1 -100 1 0.05
+.PROBE I(D1)
+.END
+\end{codebox}
+
+\begin{codebox}{Zener sweep}
+Zener I-V
+V1 1 0 0
+D1 1 0 D1N750
+.MODEL D1N750 D(Bv=4.7 Ibv=20m Rs=1.5)
+.DC V1 -10 1 0.02
+.PROBE I(D1)
+.END
+\end{codebox}
+
+\textbf{Reading the curve.} In PSpice the current \texttt{I(D1)} is positive when it flows
+from anode to cathode. In reverse bias it is negative and tiny until breakdown. To plot
+$|I_D|$ on a log axis, use \texttt{ABS(I(D1))} and a logarithmic Y axis; the straight
+part gives the ideality factor from its slope, since
+\begin{equation}
+\frac{d(\log_{10}I)}{dV}=\frac{1}{2.303\,nV_T}.
+\end{equation}
+
+\begin{tip}[Getting a clean knee]
+Near the knee the current changes by decades over a few tens of millivolts. Sweep in
+$5$\,mV steps there (or tighten the step to $0.01$\,V over the whole range); a coarse
+$0.1$\,V step draws a staircase and hides the knee.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Traps}
+% ---------------------------------------------------------------------
+
+\begin{trap}[Five diode traps]
+\textbf{1. Sign of the current.} \texttt{I(D1)} is anode-to-cathode. A reverse-biased
+diode has a negative current in the plot, not a positive one.
+
+\textbf{2. A model without \texttt{BV}.} The default diode does not break down; if the
+question asks for a Zener curve and your model has no \texttt{BV}, the answer is a flat
+line and zero marks.
+
+\textbf{3. Calling the knee a threshold.} The knee is a region, not a voltage. Quote it as
+``about $0.7$\,V at $10$\,mA'' and say why it moves with current.
+
+\textbf{4. Static versus dynamic.} $R_{dc}=V/I$ at the point; $r_d=\Delta V/\Delta I$.
+Mixing them is the most common calculation error in the viva.
+
+\textbf{5. Temperature.} At constant current the forward drop falls about $2.2$\,mV/$^\circ$C.
+A simulation at \texttt{.TEMP 27} and a calculation at $25^\circ$C differ by about $4$\,mV;
+do not call that a model error.
+\end{trap}
+
+\begin{trap}[The 1N4002 is not an ideal 0.7 V diode]
+Its model has $n\approx2$ and $R_S\approx34$\,m$\Omega$. At $1$\,A the drop is closer to
+$0.9$\,V; at $1$\,mA it is below $0.6$\,V. If the question quotes a current, use the
+exponential or the model, not the constant-$0.7$\,V approximation.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{One element moved: creative extensions}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.2em]
+\item \textbf{Two diodes in series.} The knee doubles to about $1.4$\,V for the same
+      current; the dynamic resistance doubles; the reverse breakdown doubles if both share
+      the voltage (they do not, without balancing resistors).
+\item \textbf{Two diodes in parallel.} The one with the lower knee takes almost all the
+      current; paralleling diodes without ballast resistors is bad design, and the
+      simulation shows it immediately.
+\item \textbf{Germanium instead of silicon.} The knee falls to about $0.3$\,V; the reverse
+      leakage is orders of magnitude larger.
+\item \textbf{An LED.} The forward drop is $1.8$--$3.3$\,V depending on colour; the
+      exponential slope is steeper (larger $n$), and the model needs a series resistance.
+\item \textbf{Reverse the Zener.} In forward bias it is an ordinary diode with a $0.7$\,V
+      knee; the $4.7$\,V appears only in reverse. A Zener used as a clipper therefore
+      clips at $+0.7$\,V one way and $-4.7$\,V the other.
+\end{enumerate}

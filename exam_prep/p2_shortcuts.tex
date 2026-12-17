@@ -1,0 +1,231 @@
+% =====================================================================
+%  PART III.2: SHORTCUTS AND SANITY CHECKS
+% =====================================================================
+\section{Shortcuts, heuristics and sanity checks}
+\label{sec:shortcuts}
+
+\begin{snapshot}[What this chapter is for]
+These are the moves that turn a three-minute calculation into a ten-second one, and the
+checks that catch the answer before the examiner does. They are not replacements for the
+derivations; they are what you use when the clock is running.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection{Reading graphs and waveforms}
+% ---------------------------------------------------------------------
+
+\SC \textbf{The $63.2/36.8$ pair.} On a rising exponential, find the time to reach
+$63.2\,\%$ of the final value: that is $\tau$. On a falling one, find $36.8\,\%$ of the
+initial excess. No asymptote needed if you use the two-point formula.
+
+\SC \textbf{Two points beat one.} $\tau=(t_2-t_1)/\ln[(x_1-x_\infty)/(x_2-x_\infty)]$.
+For a decay to zero: $\tau=(t_2-t_1)/\ln(x_1/x_2)$.
+
+\SC \textbf{$5\tau$ is settled.} A simulation shorter than $5\tau$ is not in steady state;
+do not read a final value from it.
+
+\SC \textbf{Rise time to $\tau$.} $t_r(10$--$90\,\%)=2.2\tau$. Conversely
+$\tau=t_r/2.2$. This is the fastest way to get $\tau$ from a pulse edge.
+
+\SC \textbf{The $70.7\,\%$ rule.} A cutoff is $0.707$ of the \emph{passband}, not of 1\,V.
+If the passband is $-0.5$\,dB, the cutoff is at $-3.5$\,dB.
+
+\SC \textbf{One pole, one slope.} First order: $\pm20$\,dB/decade, phase $45^\circ$ at
+$f_c$, $90^\circ$ total. Second order: $\pm40$\,dB/decade, $180^\circ$ total.
+
+\SC \textbf{Phase from delay.} $\phi=-360^\circ\Delta t/T$. A delay of a quarter period is
+$-90^\circ$; half a period is $-180^\circ$.
+
+\SC \textbf{Period from humps.} Count the humps in one input period. One hump: half-wave,
+$f_{out}=f$. Two humps: full-wave, $f_{out}=2f$.
+
+\SC \textbf{Peak-to-peak is invariant in a clamper.} If the output's peak-to-peak changed,
+the circuit is clipping, not clamping.
+
+\SC \textbf{DC level of a clamped wave} is the midpoint of its max and min. Read both and
+average; do not try to integrate by eye.
+
+% ---------------------------------------------------------------------
+\subsection{Design shortcuts}
+% ---------------------------------------------------------------------
+
+\SC \textbf{Choose $C$ first.} Capacitor values are coarser than resistors; pick a standard
+$C$ and compute $R=1/(2\pi f_cC)$.
+
+\SC \textbf{Recompute after rounding.} The theoretical value in the report is the one from
+the standard values you actually used, not the one from the design formula.
+
+\SC \textbf{Divider rule of thumb.} Make the divider current at least ten times the base
+current: $R_2\le\beta R_E/10$. Then $V_B\approx V_{CC}R_2/(R_1+R_2)$ within a few percent.
+
+\SC \textbf{$V_E=V_{CC}/10$, $R_C=R_L/10$.} The two standard starting points for a CE
+stage. They leave half the supply for $V_{CE}$ and keep the load from stealing the gain.
+
+\SC \textbf{Ripple scales as $1/(fC)$.} Double either and the ripple halves. This answers
+most ``what happens if'' questions without a simulation.
+
+\SC \textbf{Zener resistor bounds.} $R_S\le(V_{in,min}-V_Z)/(I_{ZK}+I_{L,max})$ and
+$R_S\ge(V_{in,max}-V_Z)/(I_{ZM}+I_{L,min})$. Any standard value between them works.
+
+\SC \textbf{Adapter capacitor.} $C\ge I_L/[2f(V_p-V_{out}-V_{dropout})]$. The numerator is
+the charge per half-cycle; the denominator is the voltage you can afford to lose.
+
+\SC \textbf{Transformer current.} $I_{sec}\approx1.8I_{dc}$ for a capacitor-input
+rectifier. The 1.8 is the conduction-angle penalty; it is why a 1\,A adapter needs a
+2\,A transformer.
+
+\SC \textbf{Heatsink estimate.} $R_{\theta JA}\le(125-T_A)/P$. For $P=2$\,W and
+$T_A=40^\circ$C, $R_{\theta JA}\le42^\circ$C/W: a small clip-on sink.
+
+\SC \textbf{MAXIMUM power transfer} is irrelevant to regulators and rectifiers; it applies
+only when the source resistance is fixed and you may choose the load.
+
+% ---------------------------------------------------------------------
+\subsection{Diodes and rectifiers}
+% ---------------------------------------------------------------------
+
+\SC \textbf{One diode drop per diode in the path.} Half-wave and centre-tap: one
+($0.7$\,V). Bridge: two ($1.4$\,V). This single sentence fixes most rectifier numbers.
+
+\SC \textbf{PIV in one line.} Half-wave $V_m$; centre-tap $2V_m$; bridge $V_m$. The bridge
+wins because the two non-conducting diodes share the reverse voltage.
+
+\SC \textbf{Capacitor ripple frequency.} Half-wave $f$; full-wave $2f$. Using the wrong one
+gives a factor-of-two error in $C$.
+
+\SC \textbf{Peak, average, RMS in order.} $V_p>V_{rms}>V_{dc}$ for a rectified sine. If your
+numbers violate this order, one of them is wrong.
+
+\SC \textbf{Diode current decade.} $60n$\,mV per decade. A $60$\,mV rise multiplies the
+current by ten (for $n=1$); $120$\,mV for the 1N4002 ($n\approx2$).
+
+\SC \textbf{Small-signal diode resistance.} $r_d=26\,\mathrm{mV}/I_D$. At $1$\,mA it is
+$26\,\Omega$; at $10$\,mA, $2.6\,\Omega$. Memorise the pair.
+
+\SC \textbf{Zener orientation.} Cathode to the positive rail. If the output is $0.7$\,V,
+the Zener is backwards.
+
+\SC \textbf{A Zener clipper clips at $V_Z+0.7$ and $-0.7$} (or the mirror), not at $\pm V_Z$.
+The forward direction is still a diode.
+
+% ---------------------------------------------------------------------
+\subsection{Clippers and clampers}
+% ---------------------------------------------------------------------
+
+\SC \textbf{Series clipper: the passed half is shifted by $\pm V_\gamma$; the removed half
+sits at the bias level.} Shunt clipper: the passed half is unchanged; the clipped half sits
+at $V_B\pm V_\gamma$.
+
+\SC \textbf{Battery in the load leg versus in the diode branch.} Load leg: the level is
+$V_B$ and the drop appears in the passed half. Diode branch: the level is $V_B\pm V_\gamma$.
+Read the drawing before using a formula.
+
+\SC \textbf{Clamper shift.} The capacitor charges to $V_m+L$ (positive clamper) or
+$V_m-H$ (negative clamper); the output is the input minus that. The peak-to-peak value
+never changes.
+
+\SC \textbf{Clamper droop.} $\Delta V\approx V_mT/(R_LC)$. Keep $R_LC\ge100T$ for a $1\,\%$
+droop.
+
+\SC \textbf{Clamper capacitor and diode ratings.} Both see about $2V_m$. Rate them above it.
+
+% ---------------------------------------------------------------------
+\subsection{BJT and amplifiers}
+% ---------------------------------------------------------------------
+
+\SC \textbf{$\alpha$, $\beta$, $\gamma$ in one line.} $\alpha=\beta/(\beta+1)\approx1$;
+$\gamma=\beta+1$; $\beta=\alpha/(1-\alpha)$. If $\beta=100$, $\alpha=0.990$, $\gamma=101$.
+
+\SC \textbf{The $26$\,mV rule.} $r_e=26\,\mathrm{mV}/I_E$ and $g_m=38.9I_C$. At $1$\,mA,
+$r_e=26\,\Omega$ and $g_m=38.9$\,mS.
+
+\SC \textbf{Gain in one line.} $|A_v|\approx R_C/(R_E+r_e)$. If $R_E\gg r_e$, the gain is
+$R_C/R_E$; if $R_E$ is bypassed, it is $R_C/r_e$.
+
+\SC \textbf{The load steals gain.} $R_C\parallel R_L$, not $R_C$. If $R_L=R_C$, the gain
+halves.
+
+\SC \textbf{Input resistance by configuration.} CB $\approx r_e$; CE $\approx\beta r_e$;
+CC $\approx\beta(R_E+r_e)$. Each is about $\beta$ times the previous.
+
+\SC \textbf{Output resistance by configuration.} CB largest ($r_o$), CE $R_C\parallel r_o$,
+CC smallest. The buffer has the lowest output resistance.
+
+\SC \textbf{Phase.} CE inverts ($180^\circ$), CB does not, CC does not. An in-phase CE
+output means saturation or a probe on the emitter.
+
+\SC \textbf{Saturation check.} $V_{CE}<0.3$\,V means the transistor is a switch, not an
+amplifier; the gain formulas do not apply.
+
+\SC \textbf{Bandwidth trade.} $|A_v|f_H\approx$ constant. More gain means less bandwidth;
+the only cure is another stage.
+
+\SC \textbf{Miller in one line.} $C_{bc}$ appears at the input multiplied by $1+|A_v|$.
+A gain of $100$ turns $3$\,pF into $300$\,pF.
+
+% ---------------------------------------------------------------------
+\subsection{Simulation shortcuts}
+% ---------------------------------------------------------------------
+
+\SC \textbf{Four analyses, four questions.} Time $\to$ \texttt{.TRAN}; source $\to$
+\texttt{.DC}; frequency $\to$ \texttt{.AC}; nothing $\to$ \texttt{.OP}.
+
+\SC \textbf{One node must reach ground.} ``No DC path'' means a capacitor-isolated node;
+add \texttt{1G} to ground or close the path.
+
+\SC \textbf{A current source makes impedance visible.} Drive with \texttt{AC 1m} and read
+the node voltage in volts: $1$\,V $=1$\,k$\Omega$. This is the fastest way to plot $|Z|$.
+
+\SC \textbf{Skip the startup.} Use \texttt{.TRAN tstep tstop tstart} or average over later
+cycles; the first cycle is not the answer.
+
+\SC \textbf{Models are the usual discrepancy.} Before blaming the simulator, check the
+model's $V_\gamma$, $\beta$, $VAF$, $C_{je}$, $C_{jc}$.
+
+\SC \textbf{Goal functions beat cursors.} \texttt{AVG}, \texttt{RMS}, \texttt{PP},
+\texttt{Max}, \texttt{Min} return numbers directly.
+
+% ---------------------------------------------------------------------
+\subsection{Mental arithmetic}
+% ---------------------------------------------------------------------
+
+\SC \textbf{$\sqrt2\approx1.414$, $1/\sqrt2\approx0.707$, $\pi\approx3.14$,
+$2\pi\approx6.28$.} These four cover most estimates.
+
+\SC \textbf{Time constants in your head.} $1\,\mathrm{k}\Omega\times1\,\mu\mathrm{F}=1$\,ms;
+$10\,\mathrm{k}\Omega\times100$\,nF $=1$\,ms; $1\,\mathrm{k}\Omega\times1$\,nF $=1\,\mu$s.
+Scale by decades.
+
+\SC \textbf{Resonance in your head.} $LC=1/(2\pi f_0)^2$. At $1$\,kHz, $LC\approx2.53\times10^{-8}$;
+at $1$\,MHz, $LC\approx2.53\times10^{-14}$.
+
+\SC \textbf{Decibels.} $-3$\,dB $=0.707$; $-6$\,dB $=0.5$; $-10$\,dB $=0.316$;
+$-20$\,dB $=0.1$; $+20$\,dB $=10$.
+
+\SC \textbf{Percentage error.} Divide the difference by the theoretical value, not by the
+simulated one. The sign is usually dropped; say which way it went in words.
+
+% ---------------------------------------------------------------------
+\subsection{The ten sanity checks, again}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{C\arabic*.},leftmargin=2.2em]
+\item At $t=0^+$, a capacitor holds its voltage; an inductor holds its current.
+\item At $t\to\infty$, a capacitor is open; an inductor is short.
+\item The average of a pure sine is zero; a rectified sine is positive.
+\item $V_p>V_{rms}>V_{dc}$ for any rectified waveform.
+\item A passive divider cannot exceed unity gain (except at resonance).
+\item A $60$\,mV rise multiplies diode current by ten (for $n=1$).
+\item Kirchhoff holds at every node of the simulated operating point.
+\item Check the limits: $C\to0$, $C\to\infty$, $R_L\to0$, $R_L\to\infty$.
+\item Check the signs: CE inverts; a diode conducts anode-to-cathode; a Zener is reverse.
+\item Check the units: $\tau=RC$ in seconds, $f_0$ in hertz, gain dimensionless.
+\end{enumerate}
+
+\begin{tip}[The one heuristic that answers ``creative'' questions]
+Ask what the circuit does at the two extremes of the element that changed, then interpolate.
+A capacitor from $0$ to $\infty$ moves from ``wire'' to ``open''; a resistor from $0$ to
+$\infty$ moves from ``short'' to ``open''; a frequency from $0$ to $\infty$ moves through
+the reactances' roles. The answer is almost always monotonic between the extremes, and the
+direction is the mark.
+\end{tip}

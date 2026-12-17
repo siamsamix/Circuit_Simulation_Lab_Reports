@@ -1,0 +1,183 @@
+% =====================================================================
+%  CHAPTER 9: ZENER REGULATOR  (your Exp 8)
+% =====================================================================
+\section{The Zener diode and the shunt regulator}
+\label{sec:zener}
+
+\begin{snapshot}[What this experiment is really about]
+A Zener diode is used \emph{in reverse breakdown}, where its voltage is almost constant
+over a wide current range. The series resistor takes up the difference between the input
+and $V_Z$, so the Zener current is $I_Z=(V_{in}-V_Z)/R_S-I_L$. Design is the art of
+choosing $R_S$ so that $I_Z$ stays between the knee current $I_{ZK}$ and the maximum
+$I_{ZM}$ for \emph{every} combination of input and load. Everything else, regulation,
+power, efficiency, follows from that one current.
+\end{snapshot}
+
+\noindent\emph{Your report: Experiment 8. Syllabus: week 6, Experiment 05.}
+
+% ---------------------------------------------------------------------
+\subsection{The circuit}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\begin{circuitikz}[scale=0.95,transform shape,american voltages]
+  \draw (0,0) to[V,l_=$V_{in}$,invert] (0,3.0)
+        to[R,l=$R_S$] (3.0,3.0) coordinate (A)
+        to[short] (4.4,3.0);
+  \draw (4.4,0) to[zD,l=$D_Z$] (4.4,3.0);
+  \draw (4.4,0) -- (0,0);
+  \draw (4.4,3.0) to[short,*-] (6.0,3.0) to[R,l=$R_L$] (6.0,0) -- (4.4,0);
+  \draw (4.4,3.0) to[short,*-o] (7.2,3.0) node[right]{$V_o$};
+  \draw (4.4,0) to[short,*-o] (7.2,0);
+\end{circuitikz}
+\end{center}
+
+The Zener is drawn with its cathode at the top, connected to the positive rail: normal
+operation is reverse bias. In forward bias it is an ordinary $0.7$\,V diode.
+
+% ---------------------------------------------------------------------
+\subsection{Theory}
+% ---------------------------------------------------------------------
+
+\subsubsection{The operating point}
+KCL at the output node:
+\begin{equation}
+I_Z=I_{R_S}-I_L=\frac{V_{in}-V_Z}{R_S}-\frac{V_Z}{R_L}.
+\label{eq:zener-current}
+\end{equation}
+The Zener holds $V_o\approx V_Z$ provided $I_{ZK}\le I_Z\le I_{ZM}$. Below $I_{ZK}$ the
+diode is out of regulation and $V_o$ falls; above $I_{ZM}$ it overheats. The maximum
+current follows from the power rating:
+\begin{equation}
+I_{ZM}=\frac{P_Z}{V_Z}.
+\end{equation}
+
+\subsubsection{Line and load regulation}
+Model the breakdown branch as a voltage source $V_Z$ in series with $r_z$. The output
+change for an input change is
+\begin{equation}
+\Delta V_o=\Delta V_{in}\frac{r_z}{R_S+r_z},
+\end{equation}
+which is small because $r_z\ll R_S$. The load regulation is
+\begin{equation}
+\Delta V_o=\Delta I_L\,(R_S\parallel r_z)\approx\Delta I_L\,r_z.
+\end{equation}
+Line regulation is usually quoted in mV/V; load regulation in mV/mA or as a percentage.
+
+\subsubsection{Design inequalities}
+For the Zener to stay in regulation at the worst cases:
+\begin{align}
+R_S&\le\frac{V_{in,min}-V_Z}{I_{ZK}+I_{L,max}}
+&&\text{(low line, full load)}\\
+R_S&\ge\frac{V_{in,max}-V_Z}{I_{ZM}+I_{L,min}}
+&&\text{(high line, no load)}
+\end{align}
+Any standard value between these bounds works. Choose the nearest E12 value and verify
+both extremes.
+
+\subsubsection{Power}
+\begin{equation}
+P_{R_S}=\frac{(V_{in,max}-V_Z)^2}{R_S},\qquad
+P_{Z,max}=V_Z I_{ZM}.
+\end{equation}
+The series resistor usually dissipates more than the Zener; rate it at least twice the
+calculated value.
+
+\begin{verify}[Your Experiment 8 numbers]
+The 1N750 has $V_Z\approx4.7$\,V, $I_{ZT}=20$\,mA and $I_{ZM}$ around $50$--$70$\,mA
+(0.5\,W class). The simulated reverse characteristic broke down near $4.7$\,V and the
+slope over more than $45$\,mA of Zener current gave the dynamic resistance $r_z$. The
+forward characteristic was the usual $0.7$\,V knee. The regulator output stayed within a
+few tens of millivolts while the input was swept over several volts, which is the whole
+point of the circuit.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Design example}
+% ---------------------------------------------------------------------
+
+\textbf{Specification.} $V_{in}=12\pm2$\,V, $V_Z=4.7$\,V, $I_L=0$--$20$\,mA,
+$I_{ZK}=1$\,mA, $I_{ZM}=50$\,mA. Find $R_S$ and the powers.
+
+\begin{soln}
+Low line, full load:
+$R_S\le(10-4.7)/(0.001+0.020)=5.3/0.021=252\,\Omega$.
+High line, no load:
+$R_S\ge(14-4.7)/(0.050+0)=9.3/0.050=186\,\Omega$.
+Choose $R_S=220\,\Omega$ (E12).
+Check: at $10$\,V and $20$\,mA, $I_Z=5.3/220-0.020=4.1$\,mA $>1$\,mA.
+At $14$\,V and no load, $I_Z=9.3/220=42.3$\,mA $<50$\,mA.
+$P_{Z,max}=4.7\times42.3\,\mathrm{mA}=199$\,mW, so a $0.5$\,W Zener is safe.
+$P_{R_S}=(9.3)^2/220=393$\,mW, so use a $1$\,W resistor.
+\end{soln}
+
+\begin{codebox}{Zener characteristic and regulator}
+Zener sweep
+V1 1 0 0
+D1 1 0 D1N750
+.MODEL D1N750 D(Bv=4.7 Ibv=20m Rs=1.5)
+.DC V1 -10 1 0.02
+.PROBE I(D1)
+.END
+
+* regulator: sweep the input
+VIN 1 0 0
+RS 1 2 220
+DZ 0 2 D1N750
+RL 2 0 235
+.DC VIN 8 16 0.1
+.PROBE V(2) I(DZ) I(RL)
+.END
+\end{codebox}
+
+The second netlist is the regulator. \texttt{DZ 0 2} puts the anode at ground and the
+cathode at the output, which is reverse bias for a positive output. With $R_L=235\,\Omega$
+the load current at $4.7$\,V is $20$\,mA.
+
+% ---------------------------------------------------------------------
+\subsection{Traps}
+% ---------------------------------------------------------------------
+
+\begin{trap}[Five Zener traps]
+\textbf{1. Orientation.} Cathode to the positive rail. Reversed, the output is $0.7$\,V and
+the Zener cooks.
+
+\textbf{2. No load.} At $I_L=0$ all the current goes through the Zener; this is the worst
+case for $P_Z$, not the best.
+
+\textbf{3. $R_S$ too large.} At full load and low line the Zener drops out of regulation
+and the output sags below $V_Z$.
+
+\textbf{4. $R_S$ too small.} At no load and high line the Zener exceeds $I_{ZM}$ and its
+power rating.
+
+\textbf{5. Treating $V_Z$ as exact.} $V_Z$ has a tolerance ($\pm5\,\%$ typical) and a
+temperature coefficient. Quote the nominal and the tolerance.
+\end{trap}
+
+\begin{trap}[Efficiency is not the point]
+A shunt regulator burns the excess current in $R_S$ and the Zener. Its efficiency is
+$V_ZI_L/(V_{in}I_{in})$, often below $50\,\%$. It is used for low-power, low-cost
+regulation, not for efficiency. Saying this in the viva earns the ``why not a series
+regulator?'' mark.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{One element moved: creative extensions}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.2em]
+\item \textbf{Raise $V_{in}$ by 2\,V.} $I_Z$ rises by $2/R_S$; $V_o$ rises only by
+      $2r_z/(R_S+r_z)$ (millivolts). This is line regulation in one line.
+\item \textbf{Double the load current.} $I_Z$ falls by $I_L$; if it reaches $I_{ZK}$ the
+      output collapses. Find the maximum load current from
+      $I_{L,max}=(V_{in,min}-V_Z)/R_S-I_{ZK}$.
+\item \textbf{Remove $R_L$.} $I_Z$ is maximum and $P_Z$ is maximum. This is the no-load
+      worst case.
+\item \textbf{Use a 12\,V Zener instead of 4.7\,V.} The same load current needs a larger
+      $R_S$ (less headroom) and the Zener dissipates more per milliamp; the temperature
+      coefficient changes sign around $5$--$6$\,V.
+\item \textbf{Use the Zener as a clipper.} In reverse it clips at $V_Z+0.7$ one way and at
+      $-0.7$ the other; this is the standard Zener clipper and it is why a Zener makes a
+      cheap amplitude limiter.
+\end{enumerate}

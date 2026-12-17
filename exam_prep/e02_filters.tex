@@ -1,0 +1,213 @@
+% =====================================================================
+%  CHAPTER 5: PASSIVE FILTERS  (your Exp 2)
+% =====================================================================
+\section{Passive filters: low-pass, high-pass, band-pass, band-stop}
+\label{sec:filters}
+
+\begin{snapshot}[What this experiment is really about]
+Every passive filter is a \textbf{voltage divider whose impedances depend on frequency}.
+The low-pass and high-pass are one resistor and one capacitor; the cutoff is where the
+two impedances are equal, which is why the output is $1/\sqrt2$ of the input there. The
+band-pass and band-stop add an inductor so that the reactances cancel at one frequency:
+that frequency is the resonance, and how sharply the response peaks around it is the
+quality factor $Q$. Learn the divider, the $-3$\,dB definition and the resonance
+conditions, and all four filters follow.
+\end{snapshot}
+
+\noindent\emph{Your report: Experiment 2. Syllabus: week 2, Experiment 01.}
+
+% ---------------------------------------------------------------------
+\subsection{The four circuits}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\begin{circuitikz}[scale=0.82,transform shape,american voltages]
+  % LP
+  \draw (0,0) to[V,l_=$v_i$,invert] (0,2.2)
+        to[R,l=$R$] (2.6,2.2) coordinate (A)
+        to[C,l_=$C$] (2.6,0) -- (0,0);
+  \draw (A) to[short,*-o] (3.6,2.2) node[right]{$v_o$};
+  \draw (2.6,0) to[short,*-o] (3.6,0);
+  \node at (1.3,-0.7) {\small low-pass};
+  % HP
+  \begin{scope}[xshift=5.2cm]
+  \draw (0,0) to[V,l_=$v_i$,invert] (0,2.2)
+        to[C,l=$C$] (2.6,2.2) coordinate (A)
+        to[R,l_=$R$] (2.6,0) -- (0,0);
+  \draw (A) to[short,*-o] (3.6,2.2) node[right]{$v_o$};
+  \draw (2.6,0) to[short,*-o] (3.6,0);
+  \node at (1.3,-0.7) {\small high-pass};
+  \end{scope}
+  % BP
+  \begin{scope}[yshift=-4.6cm]
+  \draw (0,0) to[V,l_=$v_i$,invert] (0,2.2)
+        to[C,l=$C$] (1.8,2.2)
+        to[L,l=$L$] (3.4,2.2) coordinate (B)
+        to[R,l=$R$] (3.4,0) -- (0,0);
+  \draw (B) to[short,*-o] (5.0,2.2);
+  \draw (3.4,0) to[short,*-o] (5.0,0);
+  \node[right] at (5.0,1.1) {$v_o$};
+  \node at (1.7,-0.7) {\small band-pass (across $R$)};
+  \end{scope}
+  % BS
+  \begin{scope}[xshift=7.4cm,yshift=-4.6cm]
+  \draw (0,0) to[V,l_=$v_i$,invert] (0,2.2)
+        to[R,l=$R$] (2.0,2.2) coordinate (A);
+  \draw (A) to[L,l=$L$] (2.0,1.1) to[C,l=$C$] (2.0,0) -- (0,0);
+  \draw (A) to[short,*-o] (4.2,2.2);
+  \draw (2.0,0) to[short,*-o] (4.2,0);
+  \node[right] at (4.2,1.1) {$v_o$};
+  \node at (2.1,-0.7) {\small band-stop (across $LC$)};
+  \end{scope}
+\end{circuitikz}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{Theory}
+% ---------------------------------------------------------------------
+
+\subsubsection{Low-pass and high-pass}
+For the RC low-pass, the output is across the capacitor:
+\begin{equation}
+H_{LP}(j\omega)=\frac{1/j\omega C}{R+1/j\omega C}=\frac{1}{1+j\omega RC},
+\qquad f_c=\frac{1}{2\pi RC}.
+\end{equation}
+For the high-pass, the output is across the resistor:
+\begin{equation}
+H_{HP}(j\omega)=\frac{R}{R+1/j\omega C}=\frac{j\omega RC}{1+j\omega RC},
+\qquad f_c=\frac{1}{2\pi RC}.
+\end{equation}
+At $f=f_c$ both have $|H|=1/\sqrt2=0.707$ ($-3$\,dB) and a phase of $\mp45^\circ$. Far
+above cutoff the low-pass falls at $-20$\,dB/decade and the high-pass flattens at 0\,dB;
+far below, the roles reverse. With an inductor instead of a capacitor the same formulas
+hold with $RC$ replaced by $L/R$.
+
+\subsubsection{Band-pass and band-stop}
+For the series RLC circuit, the current is
+\begin{equation}
+I=\frac{V_i}{R+j(\omega L-1/\omega C)}.
+\end{equation}
+The voltage across $R$ peaks at resonance and gives the band-pass response
+\begin{equation}
+H_{BP}(j\omega)=\frac{R}{R+j(\omega L-1/\omega C)}
+=\frac{1}{1+jQ\left(\dfrac{\omega}{\omega_0}-\dfrac{\omega_0}{\omega}\right)},
+\end{equation}
+while the voltage across the reactive pair gives the band-stop (notch)
+\begin{equation}
+H_{BS}(j\omega)=\frac{j(\omega L-1/\omega C)}{R+j(\omega L-1/\omega C)}.
+\end{equation}
+The characteristic quantities are
+\begin{equation}
+f_0=\frac{1}{2\pi\sqrt{LC}},\qquad
+Q=\frac{\omega_0L}{R}=\frac{1}{R}\sqrt{\frac{L}{C}},\qquad
+BW=\frac{f_0}{Q}=\frac{R}{2\pi L}.
+\end{equation}
+The two $-3$\,dB frequencies are not symmetric about $f_0$ in hertz, but they satisfy
+$f_Lf_H=f_0^2$ and $f_H-f_L=BW$:
+\begin{equation}
+f_{L,H}=\frac{1}{2\pi}\left[\mp\frac{R}{2L}
++\sqrt{\left(\frac{R}{2L}\right)^2+\frac{1}{LC}}\right].
+\end{equation}
+
+\begin{tip}[The $Q$ you can see]
+On a band-pass curve, $Q$ is the sharpness: a tall narrow peak means high $Q$. On a
+band-stop curve, high $Q$ means a deep narrow notch. The same $Q=f_0/BW$ describes both,
+and it is read from the curve, so it is valid even when the inductor has loss.
+\end{tip}
+
+\begin{verify}[Your Experiment 2 numbers]
+Low-pass: $R=10.7$\,k$\Omega$, $C=100$\,nF $\Rightarrow f_c=148.7$\,Hz.
+High-pass: $R=6.34$\,k$\Omega$, $C=10$\,nF $\Rightarrow f_c=2510.3$\,Hz.
+Band-pass/stop: $R=100\,\Omega$, $L=6.8$\,mH, $C=10\,\mu$F $\Rightarrow f_0=610.3$\,Hz,
+$BW=2340.5$\,Hz, $Q=0.261$, $f_L=149.6$\,Hz, $f_H=2490.1$\,Hz. The low $Q$ is why the
+band-pass is broad and the notch shallow. Task 7: $R=2.2$\,k$\Omega$ with $C=1\,\mu$F
+$\Rightarrow f_c=72.3$\,Hz.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Design procedure}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item Choose a standard capacitor first (values are coarser than resistors).
+\item Compute $R=1/(2\pi f_cC)$ for a first-order filter, or
+      $L=1/[(2\pi f_0)^2C]$ for a resonant one.
+\item Round to the nearest E12/E24 value and \emph{recompute} the actual $f_c$ or $f_0$.
+      The theoretical value in the report must be the one from the rounded components.
+\item For a band-pass, choose $R$ to set the bandwidth: $R=2\pi L\,BW$. A small $R$ gives
+      a narrow band and a high $Q$.
+\item Check loading: the source resistance and the load resistance appear in parallel with
+      the filter and shift $f_c$ and $Q$.
+\end{enumerate}
+
+\begin{codebox}{All four filters in one file}
+Four passive filters
+V1 1 0 AC 1
+* low-pass: output across C
+R1 1 2 10.7k
+C1 2 0 100n
+* high-pass: output across R
+C2 1 3 10n
+R2 3 0 6.34k
+* band-pass / band-stop: series RLC
+V2 5 0 AC 1
+R3 5 6 100
+L1 6 7 6.8m
+C3 7 0 10u
+.AC DEC 200 10 100k
+.PROBE DB(V(2)) DB(V(3)) DB(V(5,6)) DB(V(6))
+.END
+\end{codebox}
+
+For the band-pass, plot \texttt{V(5,6)}, the voltage across \texttt{R3}: it peaks at
+$f_0$. For the band-stop, plot \texttt{V(6)}, the voltage across the $L$--$C$ pair: it
+collapses to zero at $f_0$. If the notch is not deep, the reason is the inductor's series
+resistance or the load.
+
+% ---------------------------------------------------------------------
+\subsection{Traps}
+% ---------------------------------------------------------------------
+
+\begin{trap}[Four ways filter numbers go wrong]
+\textbf{1. Reading $-3$\,dB on the absolute scale.} If the passband is $-0.5$\,dB, the
+cutoff is at $-3.5$\,dB, not $-3.0$. Always measure $3$\,dB below the passband.
+
+\textbf{2. Using the wrong axis.} A linear frequency axis hides the decade slopes; a log
+axis is required to see $-20$\,dB/decade. PSpice's \texttt{.AC DEC} gives a log sweep;
+plot against frequency, not point number.
+
+\textbf{3. Forgetting the source and load.} A $50\,\Omega$ generator in series with a
+$10.7$\,k$\Omega$ filter changes nothing; a $1$\,k$\Omega$ load across the output of a
+$10.7$\,k$\Omega$ filter changes everything. Check the ratio.
+
+\textbf{4. Calling $f_0$ the geometric mean of the measured corners when $Q$ is low.}
+$f_0=\sqrt{f_Lf_H}$ holds for the second-order response; with a low $Q$ the peak is broad
+and cursor error is large. Use the component formula as a cross-check.
+\end{trap}
+
+\begin{trap}[Band-pass or band-stop?]
+Both use the same series RLC. The band-pass takes the output across the resistor (maximum
+at $f_0$); the band-stop takes it across the LC pair (minimum at $f_0$). If you swap the
+output nodes, the curve inverts. This is the single most common wiring error in the
+experiment.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{One element moved: creative extensions}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.2em]
+\item \textbf{Double $R$ in the band-pass.} $BW$ doubles, $Q$ halves, the peak becomes
+      broader and lower (the peak height is unity only for an ideal series RLC; with a
+      load it falls).
+\item \textbf{Double $C$ in the low-pass.} $f_c$ halves; the curve shifts left by an
+      octave; the slope stays $-20$\,dB/decade.
+\item \textbf{Add a $1$\,k$\Omega$ load to the low-pass.} The divider becomes
+      $R\parallel R_L$; $f_c$ rises and the passband gain falls, because the load is part
+      of the network.
+\item \textbf{Make $Q\gg1$.} The band-pass approaches an ideal window of width
+      $f_0/Q$; the band-stop notch deepens; the phase changes abruptly through $f_0$.
+\item \textbf{Cascade two identical low-pass sections.} The cutoff moves down by a factor
+      $\sqrt{\sqrt2-1}=0.643$ and the slope becomes $-40$\,dB/decade, but the two sections
+      load each other unless buffered.
+\end{enumerate}

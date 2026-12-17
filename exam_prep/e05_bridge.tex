@@ -1,0 +1,174 @@
+% =====================================================================
+%  CHAPTER 8: FULL-WAVE BRIDGE RECTIFIER  (your Exp 4)
+% =====================================================================
+\section{The full-wave bridge rectifier}
+\label{sec:bridge}
+
+\begin{snapshot}[What this experiment is really about]
+Four diodes steer \emph{both} half-cycles through the load in the same direction, so the
+output is $|v_i|$ minus two diode drops. The average doubles to $2V_m/\pi$, the ripple
+factor falls to $0.482$, the efficiency rises to $81.2\,\%$, and the output frequency
+doubles to $2f$. Each diode still sees only $V_m$ of reverse voltage, which is why the
+bridge, not the centre-tap, is the standard rectifier. Add a capacitor and the output
+becomes a flat DC whose ripple is $I_L/(2fC)$.
+\end{snapshot}
+
+\noindent\emph{Your report: Experiment 4. Syllabus: week 5, Experiment 04.}
+
+% ---------------------------------------------------------------------
+\subsection{The circuit}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\begin{circuitikz}[scale=0.9,transform shape,american voltages]
+  \coordinate (L) at (1.6,2.6);
+  \coordinate (T) at (3.1,4.1);
+  \coordinate (R) at (4.6,2.6);
+  \coordinate (B) at (3.1,1.1);
+  \draw (L) to[D,l=$D_1$] (T);
+  \draw (R) to[D,l=$D_2$] (T);
+  \draw (B) to[D,l=$D_3$] (L);
+  \draw (B) to[D,l=$D_4$] (R);
+  % source loop on the left
+  \draw (L) -- (0.4,2.6) to[V,l_=$v_i$,invert] (0.4,0.2) -- (4.6,0.2) -- (R);
+  % load loop on the right
+  \draw (T) -- (6.6,4.1) to[R,l=$R_L$] (6.6,1.1) -- (B);
+  \draw (T) to[short,*-o] (3.1,4.7) node[above]{$+$};
+  \draw (B) to[short,*-o] (3.1,0.5) node[below]{$-$};
+\end{circuitikz}
+\end{center}
+
+\textbf{Conduction.} When the left AC terminal is positive, $D_1$ and $D_4$ conduct and the
+current path is source $\to D_1\to$ load $\to D_4\to$ source. When the right terminal is
+positive, $D_2$ and $D_3$ conduct, and the current crosses the load in the same direction.
+Two diodes are always in series with the load, so the peak output is $V_m-2V_D$.
+
+% ---------------------------------------------------------------------
+\subsection{Theory}
+% ---------------------------------------------------------------------
+
+\subsubsection{Ideal metrics}
+With $v_o=|V_m\sin\omega t|$,
+\begin{align}
+V_{dc}&=\frac{2V_m}{\pi}=0.636V_m,\\
+V_{rms}&=\frac{V_m}{\sqrt2},\\
+FF&=\frac{V_{rms}}{V_{dc}}=\frac{\pi}{2\sqrt2}=1.111,\\
+r&=\sqrt{FF^2-1}=0.482,\\
+\eta&=\frac{P_{dc}}{P_{ac}}=\frac{8}{\pi^2}=81.2\,\%.
+\end{align}
+The output frequency is $2f$ because both half-cycles produce a hump. The peak inverse
+voltage per diode is $V_m$: when one pair conducts, the other pair has the source peak
+across it, not twice the peak.
+
+\subsubsection{With real diodes}
+The peak output is $V_p=V_m-2V_D$, and the average is approximately
+\begin{equation}
+V_{dc}\approx\frac{2(V_m-2V_D)}{\pi}.
+\end{equation}
+The conduction angle is slightly less than $\pi$ per diode pair, so the measured average
+is a little below this. In your experiment, $V_m=100$\,V and the peak output was
+$98.62$\,V, a total drop of $1.38$\,V; the average was $62.36$\,V against the ideal
+$63.66$\,V.
+
+\subsubsection{With a filter capacitor}
+The capacitor charges to $V_p$ at each hump and discharges through $R_L$ for half a period
+$T/2$:
+\begin{equation}
+V_{r(pp)}=\frac{I_L}{2fC},\qquad
+V_{dc}\approx V_p-\frac{V_{r(pp)}}{2},\qquad
+V_{r(rms)}=\frac{V_{r(pp)}}{2\sqrt3},\qquad
+\%r=\frac{V_{r(rms)}}{V_{dc}}\times100\,\%.
+\end{equation}
+The percentage ripple is inversely proportional to $C$: doubling $C$ halves the ripple.
+
+\begin{verify}[Your Experiment 4 numbers]
+$V_m=100$\,V, $f=50$\,Hz, $R_L=10$\,k$\Omega$, 1N4002 diodes.
+Without the capacitor: $V_p=98.62$\,V, $V_{dc}=62.36$\,V, $I_{dc}=6.277$\,mA,
+$I_{rms}=6.972$\,mA, $FF=1.111$, $\eta=81.06\,\%$, PIV measured $99.31$\,V,
+$f_{out}=100$\,Hz. With $C=100\,\mu$F: ripple $0.909$\,V peak-to-peak, $0.29\,\%$.
+With $C=50\,\mu$F: ripple $1.79$\,V peak-to-peak, $0.58\,\%$. Exactly a factor of two,
+because $V_r\propto1/C$.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Design procedure}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item Start from the required DC output and load current.
+\item Add the diode drops: $V_p=V_{dc}+V_r/2+2V_D$.
+\item Choose $C$ from the ripple specification:
+      $C=I_L/(2f\,V_{r(pp)})$.
+\item Check the diode PIV: $V_m=V_p+2V_D$ must be below the rating with margin (usually
+      $2\times$).
+\item Check the surge current at switch-on: the capacitor looks like a short, and the
+      diode must survive the first charging spike.
+\item Check the transformer: its RMS current and VA rating are set by the conduction angle,
+      not by the DC current.
+\end{enumerate}
+
+\begin{codebox}{Bridge with and without the capacitor}
+Bridge rectifier
+V1 1 0 SIN(0 100 50)
+D1 1 2 D1N4002
+D2 0 2 D1N4002
+D3 3 1 D1N4002
+D4 3 0 D1N4002
+R1 2 3 10k
+* C1 2 3 100u
+.MODEL D1N4002 D(Is=14.11n Rs=33.89m N=1.984
++ Cjo=51.17p Vj=.3905 Bv=100.1 Ibv=10)
+.TRAN 100u 100m
+.PROBE V(1) V(2,3) V(2) V(3)
+.END
+\end{codebox}
+
+Comment the capacitor line in and out to compare the two cases. The load is between nodes
+2 and 3, not from 2 to ground: the bridge output floats.
+
+% ---------------------------------------------------------------------
+\subsection{Traps}
+% ---------------------------------------------------------------------
+
+\begin{trap}[The five bridge traps]
+\textbf{1. Grounding one output terminal.} In a real bridge the load floats; if you ground
+node 3, you short $D_4$ through the source. In simulation, either float the load across
+2--3 or ground the junction of the two lower diodes and take the output from the upper
+junction.
+
+\textbf{2. Forgetting the second diode drop.} Two diodes conduct in series, so the peak is
+$V_m-2V_D$, not $V_m-V_D$. At $5$\,V peak this is a $28\,\%$ error.
+
+\textbf{3. Quoting PIV as $2V_m$.} The bridge gives $V_m$; the centre-tap gives $2V_m$.
+Mixing them is the classic viva trap.
+
+\textbf{4. Reading the first charging spike.} The capacitor charges from zero in the first
+quarter-cycle; the current spike is not the steady-state current.
+
+\textbf{5. Using the DC current to rate the transformer.} The RMS current in each diode is
+larger than $I_{dc}/2$ because the current is concentrated near the peaks.
+\end{trap}
+
+\begin{trap}[Why the measured PIV is slightly below $V_m$]
+The measured $99.31$\,V against $100$\,V is not an error: the diode model has a forward
+drop and a finite reverse characteristic, and the source peak is reached while the
+capacitor holds the output below it. The ideal $V_m$ is an upper bound.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{One element moved: creative extensions}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.2em]
+\item \textbf{One diode open.} The bridge becomes a half-wave rectifier: one hump per
+      period disappears, $V_{dc}$ halves, and the output frequency returns to $f$.
+\item \textbf{One diode shorted.} During the half-cycle in which the shorted diode would
+      block, the source is shorted through the other diode: the current is limited only by
+      the source resistance. This is why a fuse is mandatory.
+\item \textbf{Double the capacitor.} The ripple halves; $V_{dc}$ rises slightly; the diode
+      surge current roughly doubles.
+\item \textbf{Remove the load.} The capacitor charges to $V_p$ and stays there: the output
+      is the peak, and the ripple is zero.
+\item \textbf{Change to a centre-tap transformer.} The same $V_{dc}$ needs only two
+      diodes, but each sees $2V_m$ of PIV and the transformer needs a centre tap.
+\end{enumerate}

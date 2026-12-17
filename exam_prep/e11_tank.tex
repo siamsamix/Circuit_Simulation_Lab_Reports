@@ -1,0 +1,203 @@
+% =====================================================================
+%  CHAPTER 14: LC TUNED CIRCUIT  (syllabus Exp 10)
+% =====================================================================
+\section{The LC parallel tuned circuit}
+\label{sec:tank}
+
+\begin{snapshot}[What this experiment is really about]
+An inductor and a capacitor exchange energy at one frequency. In parallel, their
+reactances cancel at $f_0=1/(2\pi\sqrt{LC})$, the impedance peaks, and the circuit acts as
+a frequency-selective load. The loss resistance of the coil sets how sharp the peak is:
+$Q=\omega_0L/R$. Everything else, bandwidth, impedance at resonance, current
+magnification, phase, is a rearrangement of $f_0$ and $Q$.
+\end{snapshot}
+
+\noindent\emph{Syllabus: week 11, Experiment 10. Not yet in your reports.}
+
+% ---------------------------------------------------------------------
+\subsection{The circuit}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\begin{circuitikz}[scale=0.95,transform shape,american voltages]
+  \draw (0,0) to[I,l_=$i_s$,invert] (0,3.0)
+        to[short] (1.6,3.0);
+  \draw (1.6,3.0) to[C,l=$C$] (1.6,0) -- (0,0);
+  \draw (1.6,3.0) to[L,l=$L$] (4.0,3.0) to[R,l=$R_c$] (4.0,0) -- (1.6,0);
+  \draw (1.6,3.0) to[short,*-o] (5.2,3.0) node[right]{$v_o$};
+  \draw (1.6,0) to[short,*-o] (5.2,0);
+\end{circuitikz}
+\end{center}
+
+The capacitor is ideal; the coil is an inductance $L$ in series with its loss resistance
+$R_c$. This is the practical parallel tank. An ideal tank ($R_c=0$) has infinite impedance
+at resonance and is a useful limiting case, not a circuit you can build.
+
+% ---------------------------------------------------------------------
+\subsection{Theory}
+% ---------------------------------------------------------------------
+
+\subsubsection{Impedance and resonance}
+The admittance of the practical tank is
+\begin{equation}
+Y(j\omega)=j\omega C+\frac{1}{R_c+j\omega L}.
+\end{equation}
+At the frequency where the susceptance vanishes,
+\begin{equation}
+\omega_0=\frac{1}{\sqrt{LC}}\left(1-\frac{R_c^2C}{L}\right)^{1/2}
+\approx\frac{1}{\sqrt{LC}},
+\qquad
+f_0\approx\frac{1}{2\pi\sqrt{LC}},
+\end{equation}
+the correction is negligible when $Q\gg1$. At resonance the impedance is purely resistive
+and reaches its maximum:
+\begin{equation}
+Z_0=\frac{L}{R_cC}=Q\omega_0L=Q^2R_c.
+\end{equation}
+Off resonance the impedance falls; far below $f_0$ it is inductive
+($Z\approx j\omega L$), far above it is capacitive ($Z\approx1/j\omega C$).
+
+\subsubsection{Quality factor and bandwidth}
+\begin{equation}
+Q=\frac{\omega_0L}{R_c}=\frac{1}{R_c}\sqrt{\frac{L}{C}},\qquad
+BW=\frac{f_0}{Q}=\frac{R_c}{2\pi L}.
+\end{equation}
+The two $-3$\,dB frequencies satisfy $f_Lf_H=f_0^2$ and $f_H-f_L=BW$. A high-$Q$ tank is
+selective (narrow $BW$, high $Z_0$); a low-$Q$ tank is broad and its peak impedance is
+low.
+
+\subsubsection{Current magnification}
+At resonance the voltage across the tank is $V=Z_0I_s$. The current in the capacitor is
+\begin{equation}
+I_C=\omega_0CV=Q I_s,
+\end{equation}
+and the current circulating between $L$ and $C$ is also about $Q$ times the supply
+current. This is the \emph{current magnification}: a small supply current drives a large
+circulating current. It is the dual of the series-resonance voltage magnification.
+
+\subsubsection{Phase}
+At $f_0$ the tank impedance is resistive and the voltage is in phase with the current. Below
+$f_0$ the tank is inductive and the voltage leads; above, it lags. The phase passes through
+zero with a slope proportional to $Q$, which is another way to measure $Q$.
+
+\subsubsection{Series versus parallel}
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\headtab & \textbf{Series RLC} & \textbf{Parallel tank (coil $R_c$ in series with $L$)}\\
+\midrule
+Impedance at $f_0$ & $R$ (minimum) & $L/(R_cC)$ (maximum)\\
+Current at $f_0$ & maximum, $V_s/R$ & minimum, $V_s/Z_0$\\
+$Q$ & $\omega_0L/R$ & $\omega_0L/R_c$\\
+Magnification & voltage across $L$ or $C$ is $QV_s$ & circulating current is $QI_s$\\
+Bandwidth & $R/(2\pi L)$ & $R_c/(2\pi L)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{verify}[A design example]
+Choose $f_0=100$\,kHz, $L=1$\,mH, $R_c=10\,\Omega$. Then
+$C=1/[(2\pi f_0)^2L]=2.533$\,nF,
+$Q=\omega_0L/R_c=628.3/10=62.8$,
+$BW=f_0/Q=1.59$\,kHz,
+$Z_0=L/(R_cC)=1\,\mathrm{mH}/(10\times2.533\,\mathrm{nF})=39.5$\,k$\Omega$.
+The circulating current at $1$\,mA of supply is $62.8$\,mA.
+\end{verify}
+
+% ---------------------------------------------------------------------
+\subsection{Design procedure}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item Choose $f_0$ and $Q$ from the selectivity requirement.
+\item Choose $L$ so that $R_c=\omega_0L/Q$ is a realistic coil resistance (a few ohms to a
+      few tens of ohms). Very high $Q$ at low frequency needs an impractically small $R_c$.
+\item Compute $C=1/[(2\pi f_0)^2L]$.
+\item Check $Z_0=L/(R_cC)$ against the source and load: a load comparable with $Z_0$ lowers
+      the effective $Q$ and shifts $f_0$.
+\item Rate the capacitor for the peak voltage $Z_0I_s$ (it can be large).
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{Simulation}
+% ---------------------------------------------------------------------
+
+\begin{codebox}{Impedance versus frequency}
+Parallel tank, AC sweep
+I1 0 1 AC 1m
+C1 1 0 2.533n
+L1 1 2 1m
+RC 2 0 10
+.AC DEC 200 10k 1MEG
+.PROBE V(1) DB(V(1))
+.END
+\end{codebox}
+
+A current source of $1$\,mA makes \texttt{V(1)} numerically equal to the impedance in
+k$\Omega$: $1$\,V per $1$\,k$\Omega$. The peak of the magnitude is $Z_0$; the two $-3$\,dB
+points give $f_L$ and $f_H$; $Q=f_0/(f_H-f_L)$.
+
+\begin{codebox}{Ringing and Q from the envelope}
+Tank ringing
+I1 0 1 PULSE(0 1m 0 1u 1u 1u 1)
+C1 1 0 2.533n
+L1 1 2 1m
+RC 2 0 10
+.TRAN 0.1u 5m
+.PROBE V(1)
+.END
+\end{codebox}
+
+The pulse excites the tank at $t=0$; the voltage rings at $f_0$ and decays with time constant
+$\tau=2Q/\omega_0$. Measure two successive peaks $A_1$ and $A_2$ one period apart:
+\begin{equation}
+Q=\frac{\pi}{\ln(A_1/A_2)}.
+\end{equation}
+This is the fastest way to get $Q$ from a transient and a favourite creative-exam question.
+
+% ---------------------------------------------------------------------
+\subsection{Traps}
+% ---------------------------------------------------------------------
+
+\begin{trap}[Five tank traps]
+\textbf{1. The ideal inductor.} An ideal $L$ with no $R_c$ gives an infinite impedance and
+a zero-width peak; the simulator may report a singular matrix. Always include the coil
+resistance.
+
+\textbf{2. Loading.} A source resistance or a load across the tank appears in parallel and
+lowers $Q$. The measured $Q$ is always below the unloaded coil $Q$.
+
+\textbf{3. $f_0$ from the peak.} With a low $Q$ the peak is broad and its location is hard
+to read; use $f_0=1/(2\pi\sqrt{LC})$ and check it against the curve.
+
+\textbf{4. Current magnification.} The supply current is not the coil current. At
+resonance the coil current is $Q$ times larger; the wires and capacitor must carry it.
+
+\textbf{5. Units.} $L$ in henries, $C$ in farads, $f$ in hertz. A $2.533$\,nF capacitor is
+$2.533\times10^{-9}$\,F, not $10^{-6}$.
+\end{trap}
+
+\begin{trap}[Parallel resonance is not exactly $1/(2\pi\sqrt{LC})$]
+The exact resonance of the practical tank is shifted by $R_c^2C/L$. The shift is negligible
+for $Q>10$ but matters for low-$Q$ coils. If the exam asks for the exact expression, quote
+the correction; if it asks for the usual one, state the assumption $Q\gg1$.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{One element moved: creative extensions}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.2em]
+\item \textbf{Double $C$.} $f_0$ falls by $\sqrt2$; $Q$ rises by $\sqrt2$ (for fixed $L$,
+      $R_c$); the peak impedance doubles.
+\item \textbf{Double $R_c$.} $Q$ halves, $BW$ doubles, $Z_0$ halves. The peak becomes
+      broader and lower.
+\item \textbf{Add a $10$\,k$\Omega$ load.} The effective parallel resistance falls; $Q$ and
+      $Z_0$ fall; the peak droops. This is why tuned amplifiers use high-impedance loads.
+\item \textbf{Go to series resonance.} The same $L$ and $C$ give the same $f_0$, but the
+      impedance is a minimum and the current a maximum; the magnification is a voltage
+      across $L$ or $C$.
+\item \textbf{Detune by $10\,\%$.} The impedance falls by roughly $1/\sqrt{1+(2Q\Delta f/f_0)^2}$;
+      for $Q=60$ a $10\,\%$ detune destroys the peak. This is selectivity in one number.
+\end{enumerate}

@@ -1,0 +1,166 @@
+% =====================================================================
+%  PART III.6: EXAM TACTICS
+% =====================================================================
+\section{Exam tactics: how marks are actually won and lost}
+\label{sec:tactics}
+
+\begin{snapshot}[The short version]
+Marks are lost in four places: an unlabelled diagram, a formula quoted without its
+assumptions, a number without units, and a ``what if'' answered with a direction but no
+reason. This chapter is a checklist for each.
+\end{snapshot}
+
+% ---------------------------------------------------------------------
+\subsection{The five question types and their mark sentences}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\headtab \textbf{The verb} & \textbf{What the examiner is counting}\\
+\midrule
+\textbf{Define / state} & The definition, the symbol, the unit. One sentence.\\
+\textbf{Derive} & Start from the governing law, show the separation or the algebra, end
+with the boxed result and its assumptions.\\
+\textbf{Calculate} & Formula, substitution with units, result with unit, one sanity check.\\
+\textbf{Explain} & The mechanism (not the formula), in cause-and-effect order.\\
+\textbf{Design} & The specification restated, the inequality or equation, the chosen
+standard value, the verification at the worst case.\\
+\textbf{Compare} & Two or three axes, each with a direction: ``A is larger because\dots''.\\
+\textbf{What if} & The direction of the change, its size (a factor or a percentage), and
+the mechanism.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tip}[The four-part answer that always scores]
+For any numerical question: \textbf{(1)} write the formula, \textbf{(2)} substitute with
+units, \textbf{(3)} give the result with its unit, \textbf{(4)} add one sentence of
+interpretation. That is four marks in four lines, and it works even if the arithmetic is
+wrong at step 3.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Time and order}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item Read the whole paper first and mark the questions you can do in under two minutes.
+      Do those first; they bank marks and settle the nerves.
+\item For each question, write the formula before the numbers. A correct formula with a
+      wrong substitution loses one mark; a bare wrong number loses all of them.
+\item Leave the long derivation for the middle of the paper, not the end.
+\item Keep the last ten minutes for units, signs and diagram labels. That is where the
+      cheap marks are.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{The diagram checklist}
+% ---------------------------------------------------------------------
+
+Every circuit diagram you draw should have:
+
+\begin{itemize}
+\item component values (not just symbols) and the model name if it matters;
+\item the input and output nodes marked, with $v_i$ and $v_o$ arrows;
+\item the assumed current directions, especially through diodes and into the base;
+\item the ground node;
+\item for a waveform sketch: both axes labelled with units, the peak values marked, the
+      clip or clamp levels marked, and the time axis scaled to the period.
+\end{itemize}
+
+A diagram without values cannot earn the calculation marks that depend on it.
+
+% ---------------------------------------------------------------------
+\subsection{Ten ways marks disappear}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item \textbf{Units.} A time constant in milliseconds written as seconds, or a current in
+      mA substituted as A.
+\item \textbf{Signs.} A CE gain without the minus, a diode current without the reverse
+      sign, a clamper shift in the wrong direction.
+\item \textbf{Single diode drop where two conduct.} The bridge has two; the centre tap has
+      one.
+\item \textbf{PIV confusion.} $V_m$ for half-wave and bridge, $2V_m$ for centre tap.
+\item \textbf{Ripple frequency.} $f$ for half-wave, $2f$ for full-wave.
+\item \textbf{Unstated assumptions.} Using $V_{dc}=2V_m/\pi$ without saying ``ideal diodes''
+      or ``neglecting drops''.
+\item \textbf{Static versus dynamic resistance.} $V/I$ where $\Delta V/\Delta I$ was asked.
+\item \textbf{Loading ignored.} $R_C$ instead of $R_C\parallel R_L$; the divider formula
+      without the base current.
+\item \textbf{No worst case.} A Zener design that works at nominal input but not at low
+      line.
+\item \textbf{No interpretation.} A number with no sentence saying what it means.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{Answering the ``creative'' question}
+% ---------------------------------------------------------------------
+
+The examiner moves one thing and watches whether you can follow it. Use this four-line
+template:
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item \textbf{State the governing relation.} ``The gain is $R_C/(R_E+r_e)$, so if $R_E$ is
+      bypassed the denominator falls to $r_e$.''
+\item \textbf{State the direction.} ``The gain therefore rises by about $R_E/r_e\approx70$.''
+\item \textbf{State the side effect.} ``The input resistance falls and the bandwidth falls
+      with the gain.''
+\item \textbf{State the limit or the catch.} ``At very high gain the output clips on the
+      supply rails, so the swing, not the gain, becomes the limit.''
+\end{enumerate}
+
+\begin{tip}[When you cannot remember the formula]
+Derive it from two facts: a diode is exponential with $26$\,mV per unit current ratio, and
+a transistor is a current source $I_C=\beta I_B$. Add Ohm and Kirchhoff. Every formula in
+this course follows in under a minute. Writing the derivation earns partial marks even if
+you never reach the final result.
+\end{tip}
+
+% ---------------------------------------------------------------------
+\subsection{Numbers and significant figures}
+% ---------------------------------------------------------------------
+
+\begin{itemize}
+\item Quote three significant figures for computed quantities, two for measured ones read
+      from a graph. More digits than the input justifies looks like a machine output, not
+      an answer.
+\item Keep the unit attached at every step. ``$1\,\mathrm{k}\Omega\times1\,\mu\mathrm{F}=1$\,ms''
+      is a complete line.
+\item For a percentage error, state the reference: ``against the theoretical value''.
+\item If two answers differ by less than $1\,\%$, call them equal and say why (rounding,
+      model defaults).
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{The viva}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item Answer in one or two sentences, then stop. The examiner will ask a follow-up if they
+      want more; a long answer gives them more places to find an error.
+\item When asked ``why'', give the mechanism, not the formula. ``Because the capacitor
+      integrates the current'' beats ``because $V=I/(\omega C)$''.
+\item When you do not know, say what you would check: ``I would measure $V_{CE}$ first; if
+      it is below $0.3$\,V the transistor is saturated.'' That earns more than a guess.
+\item Know your own report's numbers. The first question is usually ``what did you get and
+      why''.
+\item If the examiner challenges a number, defend it with the method, not with the
+      simulator: ``I read the $63.2\,\%$ point with the cursor and used the two-point
+      formula''.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{The night before, in one page}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item Reread the master formula sheet.
+\item Reread the ten sanity checks.
+\item Cover the answers in the viva bank and answer the ones you missed last time.
+\item Reproduce from memory: the Shockley equation, the four rectifier formulas, the CE
+      gain, the Zener design inequalities, the ripple formula.
+\item Sleep. A tired candidate loses more marks than a forgotten formula.
+\end{enumerate}

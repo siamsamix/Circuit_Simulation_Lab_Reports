@@ -1,0 +1,58 @@
+% =====================================================================
+%  PART II OPENING: THE MAP
+% =====================================================================
+\section*{How the twelve circuits fit together}
+\addcontentsline{toc}{section}{How the twelve circuits fit together}
+
+\begin{snapshot}[The map before the territory]
+The twelve experiments are not twelve unrelated rituals. They are the blocks of one signal
+chain: a source is shaped, rectified, filtered, regulated and amplified. Once you can place
+a circuit on this chain, you know which formulas apply and which do not.
+\end{snapshot}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}c l X@{}}
+\toprule
+\headtab \textbf{Block} & \textbf{Experiments} & \textbf{The question it answers}\\
+\midrule
+Source and shaping & RC transient (4), clippers (10), clampers (11) & What does the waveform
+look like in time, and how is its shape or DC level changed?\\
+Frequency selection & Filters (5), LC tank (14) & Which frequencies pass, and how sharply?\\
+Rectification & Diode I--V (6), half-wave (7), bridge (8) & How is AC turned into one
+direction, and at what cost in drops and ripple?\\
+Filtering and regulation & Bridge filter (8), Zener (9), adapter (15) & How flat can the DC
+be made, and how constant under load?\\
+Amplification & BJT characteristics (12), CE amplifier (13) & How is a small signal made
+larger, and over what band?\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{The four questions that organize every experiment}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item \textbf{What is the input?} A step, a pulse, a sine, a square, a swept source, a
+      load step.
+\item \textbf{What is nonlinear?} A diode (exponential), a Zener (breakdown), a BJT
+      (current-controlled source). If nothing is nonlinear, the answer is a divider or a
+      phasor.
+\item \textbf{What is measured?} A time constant, a clip level, an average, a ripple, a
+      gain, a cutoff, a Q.
+\item \textbf{What is the approximation?} Constant $0.7$\,V, ideal transformer, small
+      ripple, negligible base current, ideal inductor. State it before you use it.
+\end{enumerate}
+
+\begin{tip}[The single most useful classification]
+Ask whether the circuit is \emph{energy-storing} (RC, RL, RLC) or \emph{static nonlinear}
+(diode, clipper, regulator). Energy-storing circuits are solved with differential equations
+and time constants; static nonlinear circuits are solved by assuming a diode state and
+checking it. Almost every exam question falls into one of these two buckets.
+\end{tip}
+
+\subsection*{A reading order if you are short of time}
+
+If the exam is tomorrow, read in this order: Chapter 5 (filters), Chapter 8 (bridge),
+Chapter 9 (Zener), Chapter 10 (clippers), Chapter 11 (clampers), Chapter 13 (CE amplifier),
+then the formula sheet. These six carry most of the marks. The remaining chapters are for
+depth and for the ``creative'' question.

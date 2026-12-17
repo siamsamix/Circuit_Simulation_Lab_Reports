@@ -1,0 +1,241 @@
+% =====================================================================
+%  CHAPTER 15: CENTRE-TAP DC ADAPTER  (syllabus Exp 11)
+% =====================================================================
+\section{The centre-tap DC adapter}
+\label{sec:adapter}
+
+\begin{snapshot}[What this experiment is really about]
+An adapter is four blocks in a row: a transformer that drops and isolates the mains, a
+rectifier that turns AC into one-directional humps, a capacitor that smooths the humps
+into DC, and (usually) a regulator that holds the DC constant. The centre-tap rectifier
+uses only two diodes and one diode drop per half-cycle, at the price of a centre-tapped
+secondary and twice the peak inverse voltage. Design is a chain of four numbers: turns
+ratio, PIV, ripple, dissipation.
+\end{snapshot}
+
+\noindent\emph{Syllabus: week 12, Experiment 11. Not yet in your reports.}
+
+% ---------------------------------------------------------------------
+\subsection{The blocks}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}c l X@{}}
+\toprule
+\headtab \textbf{Block} & \textbf{Component} & \textbf{Job}\\
+\midrule
+1 & Fuse, switch & Safety: interrupts a fault before the transformer burns.\\
+2 & Transformer & Steps 230\,V down to 12--0--12\,V and isolates the load from the mains.\\
+3 & Rectifier & Two diodes (centre tap) or four (bridge) make the current unidirectional.\\
+4 & Filter capacitor & Holds the voltage between peaks; sets the ripple.\\
+5 & Regulator (78xx) & Holds the output constant against line and load changes.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+\subsection{The transformer}
+% ---------------------------------------------------------------------
+
+The secondary voltage is quoted in RMS. The peak is $\sqrt2$ times larger:
+\begin{equation}
+V_m=\sqrt2\,V_{sec,rms}.
+\end{equation}
+A ``12-0-12'' transformer has two 12\,V RMS windings in series with a centre tap; each half
+gives $V_m=16.97$\,V peak, and the two halves are $180^\circ$ apart.
+
+The turns ratio is
+\begin{equation}
+\frac{N_p}{N_s}=\frac{V_{p,rms}}{V_{s,rms}},
+\end{equation}
+so a 230\,V to 12\,V transformer has $N_p/N_s\approx19.2$. The transformer also isolates:
+there is no DC path from the mains to the output, which is the safety reason it is there.
+
+\textbf{Current and VA rating.} The secondary RMS current is larger than the DC load
+current because the current flows in short pulses near the peaks. For a capacitor-input
+rectifier a working rule is
+\begin{equation}
+I_{sec,rms}\approx1.8\,I_{dc},
+\end{equation}
+and the transformer is rated in volt-amperes, $S=V_{sec,rms}I_{sec,rms}$ (summed over the
+windings used).
+
+% ---------------------------------------------------------------------
+\subsection{The centre-tap rectifier}
+% ---------------------------------------------------------------------
+
+\begin{center}
+\begin{circuitikz}[scale=0.9,transform shape,american voltages]
+  \draw (0,3.4) to[V,l_=$v_1$] (0,1.8) to[V,l_=$v_2$,invert] (0,0.2);
+  \draw (0,1.8) to[short,*-] (-1.0,1.8) node[ground]{};
+  \draw (0,3.4) to[D,l=$D_1$] (2.6,3.4) -- (2.6,1.8) coordinate (O);
+  \draw (0,0.2) to[D,l_=$D_2$] (2.6,0.2) -- (O);
+  \draw (O) to[short,*-] (4.4,1.8) to[C,l_=$C$] (4.4,0) node[ground]{};
+  \draw (4.4,1.8) to[short,*-] (6.0,1.8) to[R,l=$R_L$] (6.0,0) node[ground]{};
+  \draw (6.0,1.8) to[short,*-o] (7.4,1.8) node[right]{$V_o$};
+\end{circuitikz}
+\end{center}
+
+The centre tap is ground. On the positive half of $v_1$, $D_1$ conducts and the path is
+$v_1\to D_1\to$ load $\to$ centre tap. On the positive half of $v_2$ (the negative half of
+$v_1$), $D_2$ conducts and the path is $v_2\to D_2\to$ load $\to$ centre tap. The load
+current is always in the same direction, and there is only \emph{one} diode drop in the
+path.
+
+\begin{center}
+\datatab
+\begin{tabular}{@{}l c c@{}}
+\toprule
+\headtab & \textbf{Centre tap} & \textbf{Bridge}\\
+\midrule
+Diodes & 2 & 4\\
+Drops in series & 1 & 2\\
+Peak output & $V_m-V_D$ & $V_m-2V_D$\\
+$V_{dc}$ (ideal) & $2V_m/\pi$ & $2V_m/\pi$\\
+PIV per diode & $2V_m$ & $V_m$\\
+Output frequency & $2f$ & $2f$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Why PIV is $2V_m$.} When $D_1$ conducts, the cathode of $D_2$ is at the output
+(near $+V_m$) and its anode is at the bottom of the secondary (near $-V_m$); the reverse
+voltage across $D_2$ is therefore about $2V_m$. This is the price of the centre tap.
+
+% ---------------------------------------------------------------------
+\subsection{The filter capacitor}
+% ---------------------------------------------------------------------
+
+The capacitor charges to $V_p=V_m-V_D$ at each peak (twice per period) and discharges
+through $R_L$ between peaks:
+\begin{equation}
+V_{r(pp)}=\frac{I_L}{2fC},\qquad
+V_{dc}\approx V_p-\frac{V_{r(pp)}}{2}.
+\end{equation}
+The minimum input to a 78xx regulator must stay above
+\begin{equation}
+V_{in,min}=V_{out}+V_{dropout},
+\end{equation}
+with $V_{dropout}\approx2$--$2.5$\,V for the 78xx family. This inequality sets the minimum
+capacitance:
+\begin{equation}
+C\ge\frac{I_L}{2f\left(V_p-V_{out}-V_{dropout}\right)}.
+\end{equation}
+
+% ---------------------------------------------------------------------
+\subsection{The regulator}
+% ---------------------------------------------------------------------
+
+A 78xx is a three-terminal series regulator: input, ground, output. It holds the output at
+its nominal voltage (7805, 7809, 7812, \dots) as long as the input is above
+$V_{out}+V_{dropout}$ and below its maximum input (about 35\,V for the 78xx family). It
+also limits the output current and shuts down on overtemperature.
+
+The power dissipated is
+\begin{equation}
+P_{reg}=(V_{in}-V_{out})I_L,
+\end{equation}
+and the junction temperature must stay below about $125^\circ$C:
+\begin{equation}
+T_J=T_A+P_{reg}\,R_{\theta JA}.
+\end{equation}
+For more than about a watt, a heatsink is mandatory.
+
+% ---------------------------------------------------------------------
+\subsection{Design example: a 12 V, 0.5 A adapter}
+% ---------------------------------------------------------------------
+
+\textbf{Specification.} $V_{out}=12$\,V, $I_L=0.5$\,A, mains $230$\,V/50\,Hz, ripple
+below $1.5$\,V peak-to-peak at the regulator input.
+
+\begin{soln}
+\textbf{Transformer.} A 12-0-12\,V, 25\,VA transformer. Each half: $V_m=\sqrt2\times12=16.97$\,V.
+
+\textbf{Rectifier.} $V_p=16.97-0.7=16.27$\,V. PIV $=2V_m=33.9$\,V; use 1N4004
+(400\,V, 1\,A) with margin.
+
+\textbf{Capacitor.} For $V_{r(pp)}=1.5$\,V:
+$C=0.5/(2\times50\times1.5)=3333\,\mu$F; choose $4700\,\mu$F, 25\,V.
+Then $V_{r(pp)}=0.5/(2\times50\times4700\,\mu)=1.06$\,V and
+$V_{dc}=16.27-0.53=15.74$\,V.
+
+\textbf{Regulator.} 7812. Minimum input $=12+2=14$\,V; the minimum capacitor voltage is
+$15.74-0.53=15.21$\,V, which leaves $1.2$\,V of margin.
+$P_{reg}=(15.74-12)\times0.5=1.87$\,W; use a small heatsink
+($R_{\theta JA}\approx20^\circ$C/W gives a $37^\circ$C rise).
+
+\textbf{Transformer current.} $I_{sec,rms}\approx1.8\times0.5=0.9$\,A; the 25\,VA
+rating is adequate ($24\times0.9=21.6$\,VA).
+\end{soln}
+
+\begin{codebox}{Centre-tap rectifier with filter}
+Centre-tap adapter
+V1 1 0 SIN(0 16.97 50)
+V2 2 0 SIN(0 16.97 50 0 0 180)
+D1 1 3 D1N4002
+D2 2 3 D1N4002
+C1 3 0 4700u
+RL 3 0 24
+.MODEL D1N4002 D(Is=14.11n Rs=33.89m N=1.984
++ Cjo=51.17p Vj=.3905 Bv=100.1 Ibv=10)
+.TRAN 100u 400m
+.PROBE V(1) V(2) V(3)
+.END
+\end{codebox}
+
+The two sources represent the two halves of the secondary, $180^\circ$ apart. The centre
+tap is node 0, so both diodes return to ground through the load. To add a regulator,
+replace \texttt{RL} by a 7812 model or simply plot the capacitor voltage and check it stays
+above $14$\,V.
+
+% ---------------------------------------------------------------------
+\subsection{Traps}
+% ---------------------------------------------------------------------
+
+\begin{trap}[Six adapter traps]
+\textbf{1. RMS versus peak.} A 12\,V transformer gives $16.97$\,V peak, not $12$\,V. Every
+rectifier calculation starts from the peak.
+
+\textbf{2. PIV.} The centre tap gives $2V_m$ per diode; the bridge gives $V_m$. A 50\,V
+diode is marginal for a 12\,V transformer; use 100\,V or more.
+
+\textbf{3. The capacitor's voltage rating.} At no load the capacitor charges to
+$V_p=16.27$\,V; a 16\,V capacitor fails. Use at least 25\,V.
+
+\textbf{4. Regulator dropout.} A 7812 needs about $14$--$14.5$\,V at its input. If the
+capacitor voltage dips below that, the output follows the ripple down: the regulator
+``drops out'' and the output is no longer regulated.
+
+\textbf{5. Transformer rating.} The DC current is not the secondary RMS current. A
+$0.5$\,A DC load needs about $0.9$\,A RMS from the secondary; a 12\,V, 6\,VA transformer
+overheats.
+
+\textbf{6. Isolation.} The transformer is the only mains isolation. Never connect the
+output ground to the mains side, and never test an adapter with the mains side exposed.
+\end{trap}
+
+\begin{trap}[No-load voltage]
+At no load the capacitor holds $V_p=16.27$\,V, not $12$\,V. The regulator dissipates almost
+nothing, but the capacitor and the regulator's input see the full peak. Design for the
+no-load voltage, not the loaded one.
+\end{trap}
+
+% ---------------------------------------------------------------------
+\subsection{One element moved: creative extensions}
+% ---------------------------------------------------------------------
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=2.2em]
+\item \textbf{Use a bridge instead of a centre tap.} The same $V_{dc}$ needs one more diode
+      drop, but the PIV halves and the transformer needs no centre tap. Compare the two
+      designs on diode count, PIV and transformer utilisation.
+\item \textbf{Change to a 5\,V output.} The 7805 dissipates $(V_{in}-5)I_L$, much more than
+      the 7812; the heatsink becomes the limiting component.
+\item \textbf{Halve the capacitor.} The ripple doubles; if the minimum input falls below
+      $14$\,V, the regulator drops out and the output shows the ripple.
+\item \textbf{Double the load current.} The ripple doubles and the transformer RMS current
+      doubles; the regulator dissipation doubles.
+\item \textbf{Remove the regulator.} The output is the capacitor voltage: about $15.7$\,V
+      at full load, rising to $16.3$\,V at no load, with $1$\,V of ripple. This is an
+      unregulated adapter, and it explains why cheap adapters read high off-load.
+\end{enumerate}
