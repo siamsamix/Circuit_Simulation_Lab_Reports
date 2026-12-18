@@ -63,8 +63,8 @@ def draw(s):
 
     # Junction dots.
     for p in ((X_BASE, Y_TOP), (X_BASE, Y_BASE),
-              (X_COLL, Y_COLL), (X_COLL, Y_EMIT),
-              (X_SRC, Y_BOT), (X_BASE, Y_BOT), (X_COLL, Y_BOT), (X_CE, Y_BOT)):
+              (X_COLL, Y_COLL),
+              (X_SRC, Y_BOT), (X_BASE, Y_BOT), (X_COLL, Y_BOT)):
         s.dot(p)
     s.ground((X_COLL, Y_BOT))
 

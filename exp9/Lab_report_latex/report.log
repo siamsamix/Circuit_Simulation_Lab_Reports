@@ -1,6 +1,6 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  17 DEC 2026 18:28
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  18 DEC 2026 12:26
 entering extended mode
- \write18 enabled.
+ restricted \write18 enabled.
  %&-line parsing enabled.
 **report.tex
 (./report.tex
@@ -1084,111 +1084,106 @@ ut line 350.
 File: ../graphs/theory_frequency_response.png Graphic file (type png)
 <use ../graphs/theory_frequency_response.png>
 Package pdftex.def Info: ../graphs/theory_frequency_response.png  used on input
- line 401.
+ line 393.
 (pdftex.def)             Requested size: 353.31439pt x 185.4897pt.
  [6 <../graphs/theory_frequency_response.png (PNG copy)>] [7]
 LaTeX Font Info:    Trying to load font information for TS1+ntxtlf on input lin
-e 499.
+e 491.
  (/usr/share/texmf-dist/tex/latex/newtx/ts1ntxtlf.fd
 File: ts1ntxtlf.fd 2015/01/18 v1.0 fd file for TS1/ntxtlf
 )
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 499.
+            Default family used instead on input line 491.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 8.8pt on input line 499.
+(Font)              scaled to size 8.8pt on input line 491.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 6.6pt on input line 499.
+(Font)              scaled to size 6.6pt on input line 491.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 511.
+            Default family used instead on input line 503.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 504.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
             Default family used instead on input line 512.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 520.
-LaTeX Info: Symbol \textmu not provided by
-            font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 522.
+            Default family used instead on input line 514.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 10.95pt on input line 539.
+(Font)              scaled to size 10.95pt on input line 531.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 12.0pt on input line 545.
+(Font)              scaled to size 12.0pt on input line 537.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 560.
+            Default family used instead on input line 552.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 562.
+            Default family used instead on input line 554.
  [8{/usr/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 585.
+            Default family used instead on input line 577.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 586.
+            Default family used instead on input line 578.
 LaTeX Font Info:    Trying to load font information for OT1+ntxtt on input line
- 592.
+ 584.
 
 (/usr/share/texmf-dist/tex/latex/newtx/ot1ntxtt.fd
 File: ot1ntxtt.fd 2012/04/20 v3.1
 )
 LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
-(Font)              scaled to size 12.0pt on input line 592.
+(Font)              scaled to size 12.0pt on input line 584.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 596.
+            Default family used instead on input line 588.
  [9]
 Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on i
-nput line 618.
+nput line 610.
 LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
-(Font)              scaled to size 10.95pt on input line 618.
+(Font)              scaled to size 10.95pt on input line 610.
 <../schematics/ce_nominal.png, id=264, 987.2082pt x 469.755pt>
 File: ../schematics/ce_nominal.png Graphic file (type png)
 <use ../schematics/ce_nominal.png>
-Package pdftex.def Info: ../schematics/ce_nominal.png  used on input line 640.
+Package pdftex.def Info: ../schematics/ce_nominal.png  used on input line 633.
 (pdftex.def)             Requested size: 443.9066pt x 211.2301pt.
- [10 <../schematics/ce_nominal.png>]
+ [10]
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 672.
- [11] [12]
+            Default family used instead on input line 665.
+ [11 <../schematics/ce_nominal.png>] [12]
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 768.
- [13]
+            Default family used instead on input line 761.
+ [13] [14]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 10.0pt on input line 827.
+(Font)              scaled to size 10.0pt on input line 820.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 869.
+            Default family used instead on input line 862.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 5.5pt on input line 869.
+(Font)              scaled to size 5.5pt on input line 862.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 871.
-<../graphs/ce_transient.png, id=334, 994.54639pt x 424.44727pt>
+            Default family used instead on input line 864.
+<../graphs/ce_transient.png, id=339, 994.54639pt x 424.44727pt>
 File: ../graphs/ce_transient.png Graphic file (type png)
 <use ../graphs/ce_transient.png>
-Package pdftex.def Info: ../graphs/ce_transient.png  used on input line 880.
+Package pdftex.def Info: ../graphs/ce_transient.png  used on input line 873.
 (pdftex.def)             Requested size: 416.72963pt x 177.84566pt.
- [14]
-<../graphs/ce_ac_gain.png, id=343, 994.54639pt x 424.44727pt>
+ [15]
+<../graphs/ce_ac_gain.png, id=348, 994.54639pt x 424.44727pt>
 File: ../graphs/ce_ac_gain.png Graphic file (type png)
 <use ../graphs/ce_ac_gain.png>
-Package pdftex.def Info: ../graphs/ce_ac_gain.png  used on input line 910.
+Package pdftex.def Info: ../graphs/ce_ac_gain.png  used on input line 903.
 (pdftex.def)             Requested size: 416.72963pt x 177.84566pt.
- [15 <../graphs/ce_transient.png>]
-<../graphs/ce_ac_phase.png, id=353, 994.54639pt x 424.44727pt>
-File: ../graphs/ce_ac_phase.png Graphic file (type png)
-<use ../graphs/ce_ac_phase.png>
-Package pdftex.def Info: ../graphs/ce_ac_phase.png  used on input line 920.
-(pdftex.def)             Requested size: 416.72963pt x 177.84566pt.
- [16 <../graphs/ce_ac_gain.png> <../graphs/ce_ac_phase.png>] [17]
+ [16 <../graphs/ce_transient.png>]
+[17 <../graphs/ce_ac_gain.png>]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/it' will be
-(Font)              scaled to size 12.0pt on input line 1071.
- [18] (./report.aux)
+(Font)              scaled to size 12.0pt on input line 1050.
+ [18] [19] (./report.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2020/03/25>
@@ -1202,11 +1197,11 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 (rerunfilecheck)             Checksum: BD93529411D244A57D2CF61D6EF85B39;3716.
  ) 
 Here is how much of TeX's memory you used:
- 23199 strings out of 469515
- 413987 string characters out of 5470806
- 798519 words of memory out of 5000000
- 51368 multiletter control sequences out of 15000+600000
- 696021 words of font info for 183 fonts, out of 8000000 for 9000
+ 23188 strings out of 469515
+ 413699 string characters out of 5470806
+ 797319 words of memory out of 5000000
+ 51358 multiletter control sequences out of 15000+600000
+ 695426 words of font info for 181 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  74i,20n,117p,1195b,1255s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf-dist/fonts/type1/public/newtx/NewTXMI.pfb></usr/share/texmf
@@ -1218,10 +1213,10 @@ s/type1/public/newtx/txsys.pfb></usr/share/texmf-dist/fonts/type1/public/txfont
 s/txtt.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmb.pfb></usr/share
 /texmf-dist/fonts/type1/public/newtx/ztmr.pfb></usr/share/texmf-dist/fonts/type
 1/public/newtx/ztmri.pfb>
-Output written on report.pdf (19 pages, 1761234 bytes).
+Output written on report.pdf (20 pages, 1625167 bytes).
 PDF statistics:
- 465 PDF objects out of 1000 (max. 8388607)
- 390 compressed objects within 4 object streams
- 146 named destinations out of 1000 (max. 500000)
- 250 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 466 PDF objects out of 1000 (max. 8388607)
+ 392 compressed objects within 4 object streams
+ 147 named destinations out of 1000 (max. 500000)
+ 245 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -386,15 +386,7 @@ In the general curve the third lower corner belongs to a bypass capacitor
 and the second upper corner to a second high-frequency RC section; with
 $R_E$ unbypassed and $C_{JC}=0$ this experiment has two lower corners,
 $f_{cl1}$ and $f_{cl2}$, and one upper corner, $f_H$.
-For a sinusoidal input the output is inverted in the midband, that is,
-shifted by $180^\circ$ with respect to the base signal. With the coupling
-capacitors in the way the phase starts at $0^\circ$ at very low frequency,
-where each coupling section contributes $+90^\circ$ and cancels the
-inversion, swings through $-90^\circ$ while the coupling corners are
-passed, and settles at $-180^\circ$ in the midband. Above $f_H$ the single
-high-frequency pole adds up to a further $90^\circ$ of lag, so the phase
-falls from $-180^\circ$ to $-227^\circ$ at $f_H$ and approaches
-$-270^\circ$ toward the top of the sweep.
+For a sinusoidal input the output is inverted in the midband.
 
 \begin{figure}[H]
   \centering
@@ -606,8 +598,8 @@ Table~\ref{tab:components}.
         \SI{100}{\mega\hertz} with 50 points per decade, with the input
         source AC magnitude set to unity, and run the sweep.
   \item Use the cursor or the measurement markers of the waveform viewer
-        to read the midband gain, the lower and upper $-3$\,dB frequencies,
-        the bandwidth and the phase at \SI{2}{\kilo\hertz}.
+        to read the midband gain, the lower and upper $-3$\,dB frequencies
+        and the bandwidth.
 \end{enumerate}
 
 \begin{lstlisting}[label={lst:ideal},
@@ -618,17 +610,18 @@ Table~\ref{tab:components}.
     transient use the \texttt{QNPN} card with the datasheet parasitics.}]
 * CE amplifier - frequency response - ac
 VCC  1 0 DC 12
-RC   1 2 1000
-R1   1 3 13000
-R2   3 0 6800
+RC   1 2 1k
+R1   1 3 13k
+R2   3 0 6.8k
 RE   4 0 560
-C1   5 3 1e-06
-C2   2 6 8.2e-07
+C1   5 3 1u
+C2   2 6 0.82u
 VIN  5 0 DC 0 AC 1 SIN(0 0.002 2000)
 Q1   2 3 4 QAC
-RLOAD 6 0 10000
+RLOAD 6 0 10k
 .MODEL QAC NPN(IS=1E-14 BF=120 VAF=100 CJE=500P CJC=0 TF=200P)
 .AC DEC 50 10 100Meg
+.PROBE
 .END
 \end{lstlisting}
 
@@ -889,13 +882,13 @@ difference of two much larger voltages.
 Figure~\ref{fig:transient} shows the input $v_{in}=V(5)$ and the output
 $v_{out}=V(6)$ on a common millivolt axis over the last three cycles of
 the \SI{40}{\milli\second} run. The output is a clean sinusoid at the
-same frequency, displaced by $180^\circ$ from the input (the correlation
+same frequency, inverted with respect to the input (the correlation
 of the two traces is $-0.9996$), which confirms that the stage operates
 as an inverting amplifier. With a \SI{4.0}{\milli\volt} peak-to-peak
 input the output is \SI{6.38}{\milli\volt} peak-to-peak, so the gain read
 directly from the two waveforms is
 \begin{equation}
-  |A_v| = \frac{6.3764\times10^{-3}}{3.99998\times10^{-3}} = 1.594 .
+  |A_v| = \frac{6.3764\times10^{-3}}{4.0000\times10^{-3}} = 1.594 .
 \end{equation}
 The output is drawn with circles and the input with diamonds, and the
 peaks used for the readings are marked with solid dots. Since
@@ -909,25 +902,16 @@ $0.07$\,\%.
   \centering
   \includegraphics[width=0.92\linewidth]{ce_ac_gain.png}
   \caption{Simulated frequency response with the transistor card of
-    Listing~\ref{lst:ideal}: input $\mathrm{DB}(V(5))$ and output
-    $\mathrm{DB}(V(6))$ on the same decibel axis, with the midband level
+    Listing~\ref{lst:ideal}: normalized input $\mathrm{DB}(V(5)/V(5))$
+    and output $\mathrm{DB}(V(6)/V(5))$ on the same decibel axis, with the midband level
     and the two $-3$\,dB corners marked.}
   \label{fig:ac-gain}
 \end{figure}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.92\linewidth]{ce_ac_phase.png}
-  \caption{Simulated frequency response, phase of $V(6)/V(5)$; it passes
-    $-180^\circ$ in the midband and approaches $-270^\circ$ above $f_H$.
-    The points read at \SI{2}{\kilo\hertz}, at $f_H$ and at
-    \SI{100}{\mega\hertz} are marked.}
-  \label{fig:ac-phase}
-\end{figure}
-
 The AC sweep in Figure~\ref{fig:ac-gain}, run with the card of
-Listing~\ref{lst:ideal}, plots the input $\mathrm{DB}(V(5))$ as the
-\SI{0}{\decibel} reference and the output $\mathrm{DB}(V(6))$ as the gain.
+Listing~\ref{lst:ideal}, plots the normalized input
+$\mathrm{DB}(V(5)/V(5))$ as the \SI{0}{\decibel} reference and the output
+$\mathrm{DB}(V(6)/V(5))$ as the gain.
 The gain plateaus at $1.595$ ($4.06$\,dB), falls to the $-3$\,dB level at
 the lower corner $f_L = \SI{44.6}{\hertz}$, and falls through the upper
 corner $f_H = \SI{39.94}{\mega\hertz}$, giving a bandwidth of
@@ -936,12 +920,7 @@ $-20$\,dB/decade and reaches $0.593$ ($-4.5$\,dB) at
 \SI{100}{\mega\hertz}, as in the generalized ideal response, because the
 $C_{JC}=0$ card removes the collector-base feedthrough path. At
 \SI{2}{\kilo\hertz} the sweep reads $1.595$, in agreement with the
-transient value. The phase in Figure~\ref{fig:ac-phase} is $-44^\circ$ at
-the \SI{10}{\hertz} start of the sweep, swings through $-90^\circ$ as the
-two coupling corners are passed, sits at $-180^\circ$ in the midband, and
-above $f_H$ the single high-frequency pole adds $90^\circ$ of lag in
-total: it reads $-227^\circ$ at $f_H$ and $-252^\circ$ at
-\SI{100}{\mega\hertz}, approaching $-270^\circ$.
+transient value.
 Tables~\ref{tab:gain} and~\ref{tab:cutoffs} compare the simulated values
 with the calculation.
 
@@ -981,7 +960,7 @@ with the calculation.
         |A_v| &= A_{\mathrm{mid}}H(f) = 1.5976(0.99975)\\
               &= 1.597
       \end{aligned}$ &
-      $\frac{6.3764}{3.99998}=1.594$ (transient) & $0.19$ \\
+      $\frac{6.3764}{4.0000}=1.594$ (transient) & $0.19$ \\
     \hline
   \end{tabular}
 \end{table}
@@ -1058,8 +1037,8 @@ removed, leaving $C_\pi = \SI{852}{\pico\farad}$ as the only
 high-frequency capacitance and a single pole at \SI{39.8}{\mega\hertz};
 the sweep reads \SI{39.94}{\mega\hertz}, so the bandwidth is about
 \SI{39.9}{\mega\hertz}. Because there is no collector-base feedthrough
-zero, the gain falls at the ideal $20$\,dB/decade above $f_H$ and the
-phase approaches $-270^\circ$, so the simulated response follows the
+zero, the gain falls at the ideal $20$\,dB/decade above $f_H$, so the
+simulated response follows the
 generalized ideal Bode shape; a real transistor has $C_\mu$, which adds a
 feedthrough zero and flattens the response.
 

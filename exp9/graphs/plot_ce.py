@@ -127,16 +127,18 @@ def note_prop():
 
 
 def add_note_at(ax, note, frame, curve_pts, avoid_rects, prefer, fsize, prop,
-                color="black"):
+                color="black", avoid_curves=True):
     """White thin-framed serif note at `prefer`, moved to the nearest free spot."""
     box_w = text_width(note, fsize, prop) + 2 * 0.0140 * AX_RECT[2] * FIG_W_PT
     box_h = 0.0925 * AX_H_PT
     m = 3.0
+    no_curve = (np.empty(0), np.empty(0))
 
     def free(cx, cy):
         return rect_is_free((cx - box_w / 2, cy - box_h / 2,
                              cx + box_w / 2, cy + box_h / 2),
-                            curve_pts, avoid_rects, m, frame)
+                            curve_pts if avoid_curves else no_curve,
+                            avoid_rects, m, frame)
 
     cx, cy = prefer[0] * frame.w, prefer[1] * frame.h
     if not free(cx, cy):
@@ -237,7 +239,7 @@ def _sat_sums(sat, x0, y0, x1, y1):
 
 
 def coord_tag(ax, frame, x, y, text, sat, prop, fsize, color="black",
-              marker_r=3.25, avoid_rects=None):
+              marker_r=3.25, avoid_rects=None, avoid_curves=True):
     """Grey-framed (x, y) read-out placed as close to the point as the curves allow."""
     if avoid_rects is None:
         avoid_rects = []
@@ -255,7 +257,9 @@ def coord_tag(ax, frame, x, y, text, sat, prop, fsize, color="black",
     gx, gy = np.meshgrid(xs, ys)
     x0, x1 = gx - box_w / 2, gx + box_w / 2
     y0, y1 = gy - box_h / 2, gy + box_h / 2
-    ok = _sat_sums(sat, x0, y0, x1, y1) == 0
+    ok = np.ones_like(gx, dtype=bool)
+    if avoid_curves:
+        ok &= _sat_sums(sat, x0, y0, x1, y1) == 0
     for ax0, ay0, ax1, ay1 in avoid:
         ok &= ((x1 + m <= ax0) | (x0 - m >= ax1) |
                (y1 + m <= ay0) | (y0 - m >= ay1))
@@ -354,10 +358,13 @@ def transient_combined_page(out, lim=4.0, step=1.0, tmin=37.0, tmax=40.0):
     fsize = note_fontsize(prop)
 
     # Reported data points: the positive and negative peaks of both traces.
-    # They are the same array extrema from which the peak-to-peak values
-    # (and hence the transient gain) are computed.
+    # The input peaks are taken from the first displayed cycle (left side);
+    # the output peaks come from the last displayed cycle so both output
+    # read-outs and their marked points sit on the right-hand side.
     i_in_max, i_in_min = int(np.argmax(vin)), int(np.argmin(vin))
-    i_out_max, i_out_min = int(np.argmax(vout)), int(np.argmin(vout))
+    last = np.flatnonzero(t >= 39.5)
+    i_out_max = int(last[np.argmax(vout[last])])
+    i_out_min = int(last[np.argmin(vout[last])])
     p_in, p_out = dense_curve(t, vin, frame), dense_curve(t, vout, frame)
     pts = (np.concatenate([p_in[0], p_out[0]]), np.concatenate([p_in[1], p_out[1]]))
     sat = _curve_sat(frame, pts)
@@ -373,12 +380,21 @@ def transient_combined_page(out, lim=4.0, step=1.0, tmin=37.0, tmax=40.0):
     for x, y, color in peaks:
         coord_tag(ax, frame, x, y,
                   f"({time_text(x)}, {y:.4f} mV)", sat, prop, fsize,
-                  color=color, marker_r=3.25, avoid_rects=avoid)
+                  color=color, marker_r=3.25, avoid_rects=avoid,
+                  avoid_curves=False)
 
-    add_note_at(ax, f"Input waveform ({np.ptp(vin):.4f} mVpp)", frame, pts, avoid,
-                (0.24, 0.60), fsize, prop, color="#ff0000")
-    add_note_at(ax, f"Output waveform ({np.ptp(vout):.4f} mVpp)", frame, pts, avoid,
-                (0.62, 0.34), fsize, prop, color="#0000ff")
+    # Put each waveform note next to its own trace (overlapping the curves is
+    # allowed); only the read-out tags are kept clear.
+    in_note = f"Input waveform ({np.ptp(vin):.4f} mVpp)"
+    out_note = f"Output waveform ({np.ptp(vout):.4f} mVpp)"
+    in_x, in_y = frame.to_pt(38.125, 2.75)
+    out_x, out_y = frame.to_pt(39.35, 3.72)
+    add_note_at(ax, in_note, frame, pts, avoid,
+                (in_x / frame.w, in_y / frame.h), fsize, prop,
+                color="#ff0000", avoid_curves=False)
+    add_note_at(ax, out_note, frame, pts, avoid,
+                (out_x / frame.w, out_y / frame.h), fsize, prop,
+                color="#0000ff", avoid_curves=False)
 
     add_legend_footer(fig, [("D", "#ff0000", "V(5)"), ("o", "#0000ff", "V(6)")],
                       "Time (ms)", ax)
@@ -390,8 +406,9 @@ def ac_gain_page(out):
     """Input and output voltage in dB against frequency, with both corners."""
     d = parse_raw(NET / "ce_nominal_ac.raw")
     f = d["frequency"].real
-    db_in = 20 * np.log10(np.abs(d["v(5)"]))
-    db_out = 20 * np.log10(np.abs(d["v(6)"]))
+    # Normalized Probe expressions: input reference V(5)/V(5) and gain V(6)/V(5).
+    db_in = 20 * np.log10(np.abs(d["v(5)"] / d["v(5)"]))
+    db_out = 20 * np.log10(np.abs(d["v(6)"] / d["v(5)"]))
 
     a = R["nominal"]["ac"]
     fl, fh = a["fl"], a["fh"]
@@ -446,8 +463,8 @@ def ac_gain_page(out):
     add_note_at(ax, f"BW = {a['bw'] / 1e6:.2f} MHz (fH - fL)",
                 frame, pts, avoid, (0.58, 0.58), note_fontsize(prop), prop)
 
-    add_legend_footer(fig, [("D", "#ff0000", "DB(V(5))"),
-                            ("o", "#0000ff", "DB(V(6))")],
+    add_legend_footer(fig, [("D", "#ff0000", "DB(V(5)/V(5))"),
+                            ("o", "#0000ff", "DB(V(6)/V(5))")],
                       "Frequency (Hz)", ax)
     add_y_label(fig, "Gain (dB)", ax)
     save_page(fig, out)
