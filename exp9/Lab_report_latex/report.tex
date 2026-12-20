@@ -380,27 +380,33 @@ $|H(j2\pi f)| = A_{\mathrm{mid}}/\sqrt{2}$ for this response gives
   \label{eq:fh}
 \end{equation}
 
-Figure~\ref{fig:theory-bode} shows the textbook shape: a flat midband
-between the dominant lower and upper critical frequencies, with
-$-20$\,dB/decade slopes and the gain $3$\,dB below midband at each cutoff.
-In the general curve the third lower corner belongs to a bypass capacitor
-and the second upper corner to a second high-frequency RC section; with
-$R_E$ unbypassed and $C_{bc}$ present this experiment has two lower
-corners and two upper corners.
+Figure~\ref{fig:theory-bode} shows the textbook sketch of this response:
+the gain is constant in the midband, where all capacitances can be
+neglected, falls off in the low-frequency band because the coupling
+capacitors no longer act as short circuits, and falls off in the
+high-frequency band because of the internal capacitive effects of the
+transistor. The band edges $f_L$ and $f_H$ are the frequencies at which
+the gain is $3$\,dB below its midband value $20\log|A_M|$\,dB, and the
+bandwidth is $\mathrm{BW} = f_H - f_L$. The sketch is the general case:
+it includes a bypass capacitor $C_E$ among the low-frequency elements
+($C_{C1}$ and $C_{C2}$ are this report's $C_1$ and $C_2$) and mentions
+both BJT and MOSFET internal capacitances, whereas this circuit has no
+$C_E$ and only a BJT.
 For a sinusoidal input the output is inverted in the midband.
 
 \newpage
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.78\textwidth]{theory_frequency_response.png}
-  \caption{Generalized ideal frequency response of a capacitively coupled
-    BJT amplifier, showing the individual corners, the dominant critical
-    frequencies and the midband gain\protect\footnotemark}
+  \includegraphics[width=0.90\textwidth]{theory_frequency_response.png}
+  \caption{Sketch of the magnitude of the gain of a capacitively coupled
+    common-emitter amplifier versus frequency, showing the low-frequency,
+    midband and high-frequency bands, the $-3$\,dB frequencies $f_L$ and
+    $f_H$ and the midband gain\protect\footnotemark}
   \label{fig:theory-bode}
 \end{figure}
-\footnotetext{[1] Fig. 10-45(b) from T. L. Floyd and D. M. Buchla,
-  \emph{Electronic Devices (Conventional Current Version)}, 10th ed.,
-  Global Edition. Harlow, U.K.: Pearson, 2018, p. 547.}
+\footnotetext{[2] Fig. 7.60 from A. S. Sedra and K. C. Smith,
+  \emph{Microelectronic Circuits}, 7th ed. New York, NY, USA: Oxford
+  University Press, 2015, p. 477.}
 
 The analysis assumes that $V_{BE} \approx \SI{0.6}{\volt}$, that $\beta$ is
 constant at its specified value, that the capacitors are ideal, and that
@@ -568,7 +574,7 @@ Table~\ref{tab:components}.
 \section{Working Procedure}
 % =====================================================================
 \begin{enumerate}[label=\arabic*.]
-  \item Create a new PSpice project [2] and place the NPN
+  \item Create a new PSpice project [3] and place the NPN
         transistor $Q_1$, the resistors $R_1$, $R_2$, $R_C$, $R_E$ and
         $R_L$, the capacitors $C_1$ and $C_2$, the \SI{12}{\volt}
         DC supply and the sinusoidal source on the schematic. No bypass
@@ -1022,7 +1028,7 @@ falls below the
 design goal of 2 because the \SI{10}{\kilo\ohm} load shunts $R_C$ and
 $R_E$ was rounded up; both effects are visible in
 $(R_C\parallel R_L)/R_E$. Degeneration therefore buys bias stability and
-linearity at the cost of gain [3].
+linearity at the cost of gain [4].
 
 The lower corner is a cascade of the two coupling sections: their
 individual corners, \SI{38.0}{\hertz} and \SI{17.6}{\hertz}, combine to
@@ -1046,6 +1052,8 @@ lower and upper corners.
   \item T. L. Floyd and D. M. Buchla, \emph{Electronic Devices
         (Conventional Current Version)}, 10th ed., Global Edition.
         Harlow, U.K.: Pearson, 2018.
+  \item A. S. Sedra and K. C. Smith, \emph{Microelectronic Circuits},
+        7th ed. New York, NY, USA: Oxford University Press, 2015.
   \item Cadence Design Systems, \emph{OrCAD PSpice Reference Guide}.
         San Jose, CA, USA: Cadence Design Systems, 2016.
   \item B. Razavi, \emph{Design of Analog CMOS Integrated Circuits},
