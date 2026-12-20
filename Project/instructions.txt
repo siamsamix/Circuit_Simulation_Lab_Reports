@@ -1,7 +1,7 @@
 PROJECT CONTEXT FOR AI SESSIONS
 Course: Circuit Simulation Laboratory (EEE 2102), 2nd year 1st semester.
 Project: A-3, Multi-Waveform Analog Signal Generator (square -> triangle -> sine).
-Last verified: 2026-12-14, report compiles clean at 28 pages.
+Last verified: 2026-12-20, report compiles clean at 29 pages.
 
 QUICK START
 Report source: Project/latex_codes/signal_generator_project.tex
@@ -14,7 +14,9 @@ Compile: cd Project/latex_codes && env pdflatex signal_generator_project.tex
 Generate the report graphs with matplotlib + Python, not the PSPICE theme modules.
 Use the Python at /mnt/G/Circuit Simulation Laboratory/spice/bin/python3.
 Plot script: Project/graphs/make_graphs.py. It writes supply_waveforms.png,
-test_point_waveforms.png and output_spectrum.png into the same folder.
+test_point_waveforms.png, output_spectrum.png and c1_sweep.png into the same folder.
+All four figures read LTspice .raw files in ../ltspice_data (4.raw for the
+design; 4_c1_100u.raw and 4_c1_1000u.raw for the C1 sweep).
 Every number printed in the report tables must be marked on its figure (marker +
 value label) at the same array index that produced the table value. The EXPECTED
 block in make_graphs.py holds those values and asserts them, so figure and report
@@ -23,49 +25,63 @@ then the report table, in that order.
 
 2. SOURCE OF TRUTH
 Integrated run: Project/ltspice_data/4.raw (LTspice 26, .tran 0 500m 490m uic,
-566 points, user window 0-10 ms). LTspice .raw files here are UTF-16 with a
-"Binary:" marker and "real forward" records: float64 time then float32 values.
-Reading them as ASCII silently gives garbage.
-Bias ladder run: Project/ltspice_data/3.5.raw.
-Schematics: 4.asc (complete), 3.5.asc (ladder). Models are LTspice library
-1N4007, 1N4148, 2N2222, BZX84C12L.
+552 points, saved last 10 ms, time axis 0-10 ms). LTspice .raw files here are
+UTF-16 with a "Binary:" marker and "real forward" records: float64 time then
+float32 values. Reading them as ASCII silently gives garbage.
+C1 sweep runs (complete circuit, same .tran, C1 = 100 uF / 1000 uF):
+Project/ltspice_data/4_c1_100u.raw and 4_c1_1000u.raw (netlists 4_c1_*.cir).
+Bias ladder run (old): Project/ltspice_data/3.5.raw.
+Schematics: 4.asc (complete), 3.5.asc (old ladder). Models are LTspice library
+1N4007, 1N4148, 2N2222, BZX84C12L (the 1N4742A design part is not in the library;
+the report explains the substitution).
+LTspice runs headless under Wine:
+wine "/home/cachy/.wine/drive_c/Program Files/ADI/LTspice/LTspice.exe" -b -Run "Z:\\path\\file.net"
+(a copy of 4.asc can be netlisted with -b -netlist).
 
 3. MEASURED VALUES FROM 4.raw (do not retype from memory)
-Rail V(q3_collector): mean 12.407 V, ripple 28.5 mVpp.
-C1 V(n003): mean 16.013 V, 0.564 Vpp. IRS1 30.0 mA, IZ 21.4 mA, chain draw 8.53 mA.
-TP1 10.000 Vpp; TP2 0.4898 Vpp; TP3 6.084 Vpp, mean 6.246 V;
-TP4 3.792 Vpp, mean 6.075 V; TP5 3.764 Vpp, mean 0.069 V.
-Harmonics (2nd to 9th, %): TP3 1.44 10.70 0.42 3.82 0.19 1.94 0.11 1.17;
-TP5 3.09 0.99 0.13 0.66 0.01 0.44 0.13 0.56.
-Measured 2N2222 beta 166 to 196 at operating currents, against 100 assumed;
-this explains the 14 % dc errors in the report discussion.
-Ladder taps from 3.5.raw: 7.105 / 6.371 / 6.000 / 5.629 / 4.895 V at 4.079 mA.
+Rail V(q2_collector): mean 12.377 V, ripple 32.5 mVpp.
+C1 V(n003): mean 16.011 V, 0.568 Vpp. IRS1 30.3 mA, IZ 17.3 mA, chain draw 13.0 mA.
+TP1 10.000 Vpp; TP2 0.4898 Vpp; TP3 6.083 Vpp, mean 6.229 V;
+TP4 3.853 Vpp, mean 6.202 V; TP5 3.831 Vpp, mean 0.001 V.
+Harmonics (2nd to 9th, %): TP3 1.44 10.70 0.42 3.82 0.19 1.95 0.11 1.17 (THD 11.69);
+TP5 1.23 1.19 0.03 0.71 0.06 0.32 0.02 0.48 (odd 1.50, total 1.94).
+DC: Q1 B/E/C 1.924 / 1.252 / 6.599 V, IC1 2.151 mA; Q2 E 6.229 V, IE2 3.123 mA;
+Q3 E 5.315 V, IE3 2.952 mA; ICC 13.02 mA.
+Measured 2N2222 beta 206 to 210 at operating currents, against 100 assumed;
+this explains the 14-28 % dc errors in the report discussion.
+Ladder taps: 7.337 / 6.576 / 6.188 / 5.801 / 5.040 V at 4.207 mA.
+C1 sweep (470 uF = design; columns 100 / 470 / 1000 uF):
+C1 mean 15.31 / 16.01 / 16.13 V; ripple 1.975 / 0.568 / 0.281 Vpp;
+rail mean 12.32 / 12.38 / 12.38 V; rail ripple 127.0 / 32.5 / 17.6 mVpp;
+IZ 12.0 / 17.3 / 18.2 mA; PZ 147 / 214 / 225 mW.
 
 4. DESIGN CONSTANTS
-RS = 120 ohm (user re-simulated and confirmed). RSH = 2.2k, RP1 = 6.2k,
-RP2 = 910 ohm, Rref = 100k, Csh = 10 uF, RL = 10k, Cout for output coupling.
-Ladder: 1.2k + 180 + 91 + 91 + 180 + 1.2k = 2.942k, 4.08 mA from the 12 V rail,
-each tap bypassed with 10 uF, centre node 6.00 V.
+RS = 120 ohm. RSH = 2.2k, RP1 = 6.2k, RP2 = 910 ohm, Rref = 100k,
+Csh = 10 uF, RL = 10k, Cout for output coupling.
+Ladder: RT1..RT6 = 1.2k + 180 + 91 + 91 + 180 + 1.2k = 2.942k, 4.08 mA from
+the 12 V rail, each tap bypassed with 10 uF, centre node 6.00 V.
+Schematic numbering: D1-D4 = 1N4148 shaper diodes, D5/D6 = 1N4007 rectifier,
+Dz1 = BZX84C12L; ladder RT1-RT6. Component List and Table 8 use these names.
 
 5. DECISIONS ALREADY MADE (ask the user before revisiting)
 - The square wave is the EXTERNAL bench generator input, 10 Vpp, 1 kHz, 50 % duty.
   Do not add a 555 timer or a discrete astable. The report describes the source as
   a laboratory square-wave source and simulates it as PULSE(0 10 0 1n 1n .5m 1m)
   in series with -5 V dc. The oscillator block in Fig. 1 is the bench instrument.
-- The report currently represents the four shaper taps with ideal sources V3-V6 at
-  the 12 V ladder values plus V8 at 6.00 V, and section 1.6 states this explicitly.
-  Replacing them with the real ladder is optional and already designed (values in
-  item 4). If 4.asc is rewired, the taps scale with the 12.407 V rail (about
-  +3.4 %), the centre moves to about 6.20 V, and every table plus the Discussion
-  must be regenerated. Do not change the schematic and the report independently.
+- 4.asc is wired with the real six-resistor ladder (RT1-RT6) across the 12.377 V
+  rail; the report text, Table 8 and all values come from that run. Do not change
+  the schematic and the report independently.
 - Theory figures in section 1.2 come from the textbooks in reference_books/ with a
   page-local footnote on the same page (Theraja p. 2726 Fig. 73.52 and p. 2727
-  Fig. 73.53; Floyd pp. 65, 130, 281, 294; Boylestad pp. 1078, 1080).
+  Fig. 73.53; Floyd pp. 65, 130, 281, 294). Boylestad [3] is cited in the text
+  (RC charging). theory_int_ckt.png / theory_int_wave.png are unused.
 - Footnote labels equal the reference-list numbers: Theraja [1], Floyd [2],
   Boylestad [3], Sedra [4], LTspice [5]. Markup is \footnotemark[n] plus
   \footnotetext[n]{...}, with \thefootnote set to [\arabic{footnote}] and a
   redefined \@makefntext for the gap after the mark. Never go back to bare
   \footnotemark with hand-written [n] labels.
+- Simulator naming: the report says LTspice (user decision). The 2026 project
+  brief text says "PSpice"; flag this at a demo/viva if the instructor is strict.
 
 6. REPORT RULES (from the project skill and the user)
 Follow .agents/skills/circuit-sim-lab-report/SKILL.md.
@@ -84,22 +100,21 @@ keep edits per block, not whole-file regex swaps. Ask the user when unsure.
 7. FILE MAP
 Report:      Project/latex_codes/signal_generator_project.tex and .pdf
 Theory figs: Project/latex_codes/figures/theory_*.png
-Plots:       Project/graphs/make_graphs.py and the three PNGs
-Data:        Project/ltspice_data/ (4.raw, 4.asc, 3.5.raw, 3.5.asc)
+Schematics:  Project/latex_codes/figures/signal_generator.pdf (complete circuit,
+             copied from ltspice_data/signal_generator.pdf) and
+             ac_to_dc_transformer.pdf (supply, copied from ltspice_data/).
+Plots:       Project/graphs/make_graphs.py and the four PNGs
+Data:        Project/ltspice_data/ (4.raw, 4.asc, 4_c1_100u.raw,
+             4_c1_1000u.raw, 4_c1_*.cir, 3.5.raw, 3.5.asc)
 Skill:       .agents/skills/circuit-sim-lab-report/
 References:  reference_books/ (Theraja, Boylestad, Floyd, Sedra & Smith, Sadiku)
 
 8. OPEN ITEMS
-- Section 1.6 still has two figure placeholders. The original instruction on this
-  file was to replace the complete-circuit placeholder with the vector export
-  4.svg (Project/ltspice_data/4.svg; its PDF export is
-  Project/latex_codes/figures/signal_generator.pdf), not a raster screenshot.
-- The supply-section placeholder (L1-L3, D5, D6, C1 470uF, RS1 120 ohm,
-  Dz1 BZX84C12L, C2 100uF) still needs its own enlarged export. Export it from
-  4.asc or crop 4.svg. Do NOT use 3.1.png: it is an older variant with RS 1.2k
-  and diodes D1/D2, not the simulated supply.
-- Optional: replace the ideal taps with the real ladder and re-run item 5.
-- No other known build issues; the last verified PDF is 28 pages and clean.
+- The complete-schematic export (ltspice_data/signal_generator.pdf) has 5.25 pt
+  text on a 745x609 pt page, so labels print small (~3.7 pt) at report size. It
+  is vector, so zoom works on screen; re-export with larger text if possible.
+- No placeholders remain. Last verified PDF is 29 pages and clean.
+- Optional: confirm whether the brief's "PSpice" wording needs a prose change.
 
 9. GIT
 Repo root: /mnt/G/Circuit Simulation Laboratory, branch main.

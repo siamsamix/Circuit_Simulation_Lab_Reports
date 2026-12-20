@@ -1,0 +1,18 @@
+LTspice 26.0.2 for Windows
+Circuit: Z:\tmp\lt_full\4_1000u.net
+Start Time: Sun Dec 20 14:08:49 2026
+solver = Normal
+Maximum thread count: 4
+tnom = 27
+temp = 27
+method = trap
+WARNING: Node n004 is floating.
+
+Per .tran options, skipping operating point for transient analysis.
+Total elapsed time: 0.685 seconds.
+
+Files loaded:
+Z:\tmp\lt_full\4_1000u.net
+C:\users\cachy\AppData\Local\LTspice\lib\cmp\standard.dio
+C:\users\cachy\AppData\Local\LTspice\lib\cmp\standard.bjt
+

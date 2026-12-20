@@ -29,6 +29,6 @@
 \contentsline {subsection}{\numberline {1.5.2}Calculated and simulated values}{18}{subsection.5.2}%
 \contentsline {subsection}{\numberline {1.5.3}Harmonic distortion}{22}{subsection.5.3}%
 \contentsline {subsection}{\numberline {1.5.4}Effect of the filter capacitor $C_1$}{23}{subsection.5.4}%
-\contentsline {section}{\numberline {1.6}Discussion and conclusion}{24}{section.6}%
+\contentsline {section}{\numberline {1.6}Discussion and conclusion}{25}{section.6}%
 \contentsline {subsection}{\numberline {1.6.1}Conclusion}{25}{subsection.6.1}%
-\contentsline {section}{\numberline {1.7}Reference}{25}{section.7}%
+\contentsline {section}{\numberline {1.7}Reference}{26}{section.7}%

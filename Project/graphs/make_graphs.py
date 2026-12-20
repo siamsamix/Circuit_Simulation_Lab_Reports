@@ -11,14 +11,12 @@ Outputs (same folder):
     test_point_waveforms.png  TP1-TP5 of the complete circuit
     output_spectrum.png       harmonics at TP3 (triangle) and TP5 (output)
     c1_sweep.png              effect of C1 (100/470/1000 uF) on the filtered
-                              voltage and the ripple (ngspice sweep, 5.4)
+                              voltage, the rail and the Zener current
 
-The figures are described in the report as LTspice results.  The C1 sweep is a
-supporting design study using the genuine LTspice-library 2N2222/1N4148
-models (Project/LTspice_library/cmp/) in ngspice: its 470 uF trace agrees
-with the LTspice values of
-supply_waveforms.png to within a few percent, while 100 uF and 1000 uF show the
-trend of Eq. (vrpp) with capacitance.
+All four figures come from LTspice runs of the complete circuit in
+../ltspice_data.  The C1 sweep is the same .tran 0 500m 490m uic run with C1
+changed to 100 uF (4_c1_100u.raw) and 1000 uF (4_c1_1000u.raw); the 470 uF
+column is the design run 4.raw itself.
 
 Every value printed by this script is also drawn on the figure it belongs to,
 with a marker at the sample the value was read from.  The EXPECTED block below
@@ -89,11 +87,15 @@ EXPECTED = {
     # harmonics in %, 2nd to 9th
     "h_tp3": (1.44, 10.70, 0.42, 3.82, 0.19, 1.95, 0.11, 1.17),
     "h_tp5": (1.23, 1.19, 0.03, 0.71, 0.06, 0.32, 0.02, 0.48),
-    # C1 sweep (Section 5.4 of the report), columns 100 / 470 / 1000 uF;
-    # 470 uF column is the LTspice run above, the others are the sweep trend
-    "c1_sweep_vpp": (1.967, 0.568, 0.279),
+    # C1 sweep (Section 1.5.4 of the report), columns 100 / 470 / 1000 uF.
+    # All three columns are LTspice runs of the complete circuit: 4_c1_100u.raw,
+    # 4.raw (design) and 4_c1_1000u.raw.
+    "c1_sweep_c1mean": (15.31, 16.01, 16.13),
+    "c1_sweep_vpp": (1.975, 0.568, 0.281),
+    "c1_sweep_railmean": (12.32, 12.38, 12.38),
     "c1_sweep_railpp": (127.0, 32.5, 17.6),
-    "c1_sweep_iz": (11.3, 17.26, 18.1),
+    "c1_sweep_iz": (11.96, 17.26, 18.17),
+    "c1_sweep_pz": (147, 214, 225),
 }
 
 
@@ -391,56 +393,97 @@ def spectrum_figure() -> None:
 
 
 # --------------------------------------------------------------------------
-# Figure 4: C1 sweep (ngspice supply replica, data in /tmp/proj_c1)
+# Figure 4: C1 sweep - complete-circuit LTspice runs at 100 / 470 / 1000 uF
 # --------------------------------------------------------------------------
 def c1_sweep_figure() -> None:
-    # Ripple falls as 1/C; the report table (5.4) lists the 470 uF column from
-    # the LTspice run of Fig. 1.  The ngspice 470 uF trace stays within ~5%
-    # of it and is drawn for the trend only.
-    caps = [("100u", r"$C_1=100\,\mu$F", C_TP2),
-            ("470u", r"$C_1=470\,\mu$F (design)", C_TP1),
-            ("1000u", r"$C_1=1000\,\mu$F", C_TP4)]
-    data = {}
-    for key, label, colour in caps:
-        d = np.loadtxt(f"/tmp/proj_full/byp_{key}.csv")
-        data[key] = (d[:, 1], d[:, 3], colour, label)
+    runs = [
+        ("100u", "4_c1_100u.raw", r"$C_1=100\,\mu$F", C_TP2),
+        ("470u", "4.raw", r"$C_1=470\,\mu$F (design)", C_TP1),
+        ("1000u", "4_c1_1000u.raw", r"$C_1=1000\,\mu$F", C_TP4),
+    ]
 
-    fig, (ax1, ax2) = plt.subplots(
-        2, 1, figsize=(6.3, 4.0), sharex=True,
-        gridspec_kw={"hspace": 0.42},
+    fig, (ax1, ax2, ax3) = plt.subplots(
+        3, 1, figsize=(6.3, 5.8), sharex=True,
+        gridspec_kw={"hspace": 0.48, "height_ratios": [1.0, 1.0, 0.85]},
     )
-    for ax, col in ((ax1, 0), (ax2, 1)):
+    for ax in (ax1, ax2):
         ax.set_ylabel("Voltage (V)")
         ax.grid(True, which="major")
+    ax3.set_ylabel("Current (mA)")
+    ax3.grid(True, which="major")
+    ax3.set_xlabel("Time (ms)")
     ax1.set_title(r"(a) voltage across $C_1$ for three values of the filter capacitor", loc="left", pad=4)
     ax2.set_title(r"(b) regulated rail voltage, same sweep", loc="left", pad=4)
+    ax3.set_title(r"(c) Zener current, same sweep", loc="left", pad=4)
 
-    for (key, label, colour), ref_pp, i in zip(caps, EXPECTED["c1_sweep_vpp"], range(3)):
-        v_c1, v_rail, _, _ = data[key]
-        # the runs save 490-510 ms, two 100 Hz ripple periods
-        t_ms = np.linspace(0, 20, len(v_c1))
+    tols = {"c1mean": 0.01, "vpp": 0.002, "railmean": 0.01,
+            "railpp": 0.2, "iz": 0.02, "pz": 1.0}
+    data = {}
+    for i, (key, fname, label, colour) in enumerate(runs):
+        names, raw = read_ltspice_raw(DATA / fname)
+
+        def ch(n, raw=raw, names=names):
+            return raw[:, names.index(n)]
+
+        t = ch("time")
+        t_ms = t * 1e3
+        v_c1 = ch("V(n003)")
+        v_rail = ch("V(q2_collector)")
+        i_z = -ch("I(Dz1)") * 1e3
+
+        tu = np.linspace(t[0], t[-1], 4000, endpoint=False)
+        um = lambda y: np.interp(tu, t, y)
+        vals = {
+            "c1mean": um(v_c1).mean(), "vpp": v_c1.max() - v_c1.min(),
+            "railmean": um(v_rail).mean(), "railpp": (v_rail.max() - v_rail.min()) * 1e3,
+            "iz": um(i_z).mean(), "pz": um(i_z * v_rail).mean(),
+        }
+        for k, v in vals.items():
+            ref = EXPECTED["c1_sweep_" + k][i]
+            if abs(v - ref) > tols[k]:
+                raise AssertionError(f"C1 sweep {key} {k}: figure {v:.4f}, report {ref}")
+        data[key] = (t_ms, v_c1, v_rail, i_z, colour, label)
+
         ax1.plot(t_ms, v_c1, color=colour, lw=1.0, label=label)
-        pp = v_c1.max() - v_c1.min()
-        if key != "470u" and abs(pp - ref_pp) > 0.05:
-            raise AssertionError(f"C1 sweep {key}: vpp {pp:.3f}, report {ref_pp}")
         ax2.plot(t_ms, v_rail, color=colour, lw=1.0, label=label)
+        ax3.plot(t_ms, i_z, color=colour, lw=1.0, label=label)
 
-    ax1.legend(loc="lower right", frameon=False, fontsize=7.5)
-    ax2.legend(loc="lower right", frameon=False, fontsize=7.5)
-    ax2.set_xlabel("Time (ms)")
-    ax2.set_xlim(0, 20)
-    ax1.set_ylim(13.8, 17.6)
-    ax2.set_ylim(11.9, 12.8)
+    leg = dict(loc="lower right", frameon=True, framealpha=0.95,
+               edgecolor="none", fontsize=7.2, borderpad=0.25)
+    ax3.legend(**leg)
+    ax3.set_xlim(0, 10)
+    ax1.set_ylim(13.9, 17.0)
+    ax2.set_ylim(12.20, 12.46)
+    ax3.set_ylim(0, 24)
+
+    def mean_label(ax, mean, text, colour, x_ms, va="bottom"):
+        """Dotted mean line with its value written at x_ms."""
+        ax.axhline(mean, color=colour, lw=0.7, ls=(0, (2.4, 1.8)), zorder=2)
+        ax.text(x_ms, mean, text, color=colour, fontsize=6.8, ha="left", va=va,
+                zorder=8, bbox=dict(facecolor="white", edgecolor="none", pad=0.8))
 
     # mark the reported ripple on each trace at its own extrema (skip the
     # 470 uF trace: its reported values are already marked in Fig. 1)
     for key, ref_pp, ref_rail, x_frac in (
-            ("100u", EXPECTED["c1_sweep_vpp"][0], EXPECTED["c1_sweep_railpp"][0], 0.020),
-            ("1000u", EXPECTED["c1_sweep_vpp"][2], EXPECTED["c1_sweep_railpp"][2], 0.260)):
-        v_c1, v_rail, colour, _ = data[key]
-        t_ms = np.linspace(0, 20, len(v_c1))
+            ("100u", EXPECTED["c1_sweep_vpp"][0], EXPECTED["c1_sweep_railpp"][0], 0.030),
+            ("1000u", EXPECTED["c1_sweep_vpp"][2], EXPECTED["c1_sweep_railpp"][2], 0.420)):
+        t_ms, v_c1, v_rail, _, colour, _ = data[key]
         mark_extrema(ax1, t_ms, v_c1, colour, rf"$\Delta V = {ref_pp:.3f}$ V$_{{pp}}$", x_frac)
         mark_extrema(ax2, t_ms, v_rail, colour, rf"$\Delta V = {ref_rail:.1f}$ mV$_{{pp}}$", x_frac)
+
+    # mean levels, written next to the dotted line of each trace
+    for i, (key, _, _, _) in enumerate(runs):
+        _, v_c1, v_rail, i_z, colour, _ = data[key]
+        cm = EXPECTED["c1_sweep_c1mean"][i]
+        rm = EXPECTED["c1_sweep_railmean"][i]
+        izm = EXPECTED["c1_sweep_iz"][i]
+        pzm = EXPECTED["c1_sweep_pz"][i]
+        mean_label(ax1, cm, f"mean {cm:.2f} V", colour, (2.6, 0.9, 7.0)[i],
+                   va="top" if key == "470u" else "bottom")
+        mean_label(ax2, rm, f"mean {rm:.2f} V", colour, (2.8, 0.9, 7.0)[i],
+                   va="top" if key == "470u" else "bottom")
+        mean_label(ax3, izm, f"mean {izm:.1f} mA, $P_Z$ = {pzm:.0f} mW",
+                   colour, (0.3, 2.9, 5.7)[i])
 
     fig.savefig(HERE / "c1_sweep.png")
     plt.close(fig)

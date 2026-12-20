@@ -79,11 +79,6 @@
 \renewcommand*\l@section{\@dottedtocline{1}{0em}{2.1em}}
 \makeatother
 
-% ---------- placeholder box for schematics still to be inserted ----------
-% usage:  \figph[height]{text}   or   \figph{text}
-\newcommand{\figph}[2][6.5cm]{%
-  \fbox{\begin{minipage}[c][#1][c]{0.92\textwidth}\centering\itshape #2\end{minipage}}}
-
 \begin{document}
 
 	% =====================================================================
@@ -153,7 +148,7 @@
 	\end{equation}
 	the average output voltage is
 	\begin{equation}
-		V_{\mathrm{dc}}=V_m-2V_D-\frac{V_{r(pp)}}{2},
+		V_{\mathrm{dc}}=V_m-V_D-\frac{V_{r(pp)}}{2},
 		\label{eq:vdc}
 	\end{equation}
 	with $V_D$ the conducting diode drop, and the ripple factor $r=V_{r(\mathrm{rms})}/V_{\mathrm{dc}}$ is
@@ -203,7 +198,7 @@
 		V_{pp}=\frac{A\,T}{2RC},
 		\label{eq:int-vpp}
 	\end{equation}
-	, so the amplitude is inversely proportional to frequency. The charging is exponential rather than linear; its curvature, as a fraction of amplitude, is
+	, so the amplitude is inversely proportional to frequency. The charging is exponential rather than linear \cite{ref:boylestad}; its curvature, as a fraction of amplitude, is
 	\begin{equation}
 		\delta\approx\frac{(V_{th}+V_p)\left(T/2\tau\right)^2}{8\,V_{pp}},
 		\label{eq:int-nl}
@@ -347,7 +342,7 @@
 
 	\subsection{Power supply}
 	\label{subsec:design-psu}
-	The supply is designed for the full signal chain as its load, so $I_{L(\mathrm{max})}=\SI{20}{\milli\ampere}$, with a minimum Zener current of \SI{5}{\milli\ampere} to remain in regulation. From Eq.~\eqref{eq:vm} the peak secondary voltage of each half-winding is \SI{16.97}{\volt}, so $V_m-2V_D=\SI{16.27}{\volt}$ and the peak inverse voltage of each diode is $2V_m=\SI{33.9}{\volt}$, which is met by a 1N4007. Allowing a design ripple of about \SI{1}{\volt}, Eq.~\eqref{eq:vrpp} gives
+	The supply is designed for the full signal chain as its load, so $I_{L(\mathrm{max})}=\SI{20}{\milli\ampere}$, with a minimum Zener current of \SI{5}{\milli\ampere} to remain in regulation. From Eq.~\eqref{eq:vm} the peak secondary voltage of each half-winding is \SI{16.97}{\volt}, so $V_m-V_D=\SI{16.27}{\volt}$ and the peak inverse voltage of each diode is $2V_m=\SI{33.9}{\volt}$, which is met by a 1N4007. Allowing a design ripple of about \SI{1}{\volt}, Eq.~\eqref{eq:vrpp} gives
 	\begin{equation}
 		C_1\ge\frac{I_L}{2fV_r}=\frac{35\times10^{-3}}{2(50)(1)}=\SI{350}{\micro\farad},
 		\label{eq:c1}
@@ -370,7 +365,7 @@
 
 	\subsection{Diode shaper and bias ladder}
 	\label{subsec:design-shaper}
-	With a target output of $V_o=\SI{2}{\volt}$ peak about the centre, the break points of Section~\ref{subsec:theory-shaper} fall at \SI{1.00}{\volt} and \SI{1.73}{\volt} above the centre, and the taps are these values reduced by one diode drop, that is at \SI{0.35}{\volt} and \SI{1.08}{\volt}, mirrored below the centre. With $R_{SH}=\SI{2.2}{\kilo\ohm}$, Eq.~\eqref{eq:rp} gives $R_{P1}=\SI{6.0}{\kilo\ohm}$ and $R_{P2}=\SI{925}{\ohm}$, for which the standard values \SI{6.2}{\kilo\ohm} and \SI{910}{\ohm} are selected; the resulting taps are at $6.00\pm0.37\,\mathrm{V}$ and $6.00\pm1.10\,\mathrm{V}$, that is 5.63, 6.37, 4.90 and \SI{7.10}{\volt}. The ladder $R_{T1}$ to $R_{T5}$ has a total resistance of \SI{2.94}{\kilo\ohm} and draws \SI{4.08}{\milli\ampere} from the rail; each tap is bypassed to ground so that its impedance stays low at the signal frequency. The shaper is ac coupled by $C_{sh}=\SI{10}{\micro\farad}$, and node $X$ is tied to the \SI{6.00}{\volt} centre of the ladder through $R_{ref}=\SI{100}{\kilo\ohm}$, so the shaping does not depend on the exact dc level of $Q_2$. This coupling was added because the emitter of $Q_2$ settles slightly away from \SI{6}{\volt} with the transistor model used, and a mismatch between the shaper centre and the tap centre makes the shaping asymmetric.
+	With a target output of $V_o=\SI{2}{\volt}$ peak about the centre, the break points of Section~\ref{subsec:theory-shaper} fall at \SI{1.00}{\volt} and \SI{1.73}{\volt} above the centre, and the taps are these values reduced by one diode drop, that is at \SI{0.35}{\volt} and \SI{1.08}{\volt}, mirrored below the centre. With $R_{SH}=\SI{2.2}{\kilo\ohm}$, Eq.~\eqref{eq:rp} gives $R_{P1}=\SI{6.0}{\kilo\ohm}$ and $R_{P2}=\SI{925}{\ohm}$, for which the standard values \SI{6.2}{\kilo\ohm} and \SI{910}{\ohm} are selected; the resulting taps are at $6.00\pm0.37\,\mathrm{V}$ and $6.00\pm1.10\,\mathrm{V}$, that is 5.63, 6.37, 4.90 and \SI{7.10}{\volt}. The ladder $R_{T1}$ to $R_{T6}$ has a total resistance of \SI{2.94}{\kilo\ohm} and draws \SI{4.08}{\milli\ampere} from the rail; each tap is bypassed to ground so that its impedance stays low at the signal frequency. The shaper is ac coupled by $C_{sh}=\SI{10}{\micro\farad}$, and node $X$ is tied to the \SI{6.00}{\volt} centre of the ladder through $R_{ref}=\SI{100}{\kilo\ohm}$, so the shaping does not depend on the exact dc level of $Q_2$. This coupling was added because the emitter of $Q_2$ settles slightly away from \SI{6}{\volt} with the transistor model used, and a mismatch between the shaper centre and the tap centre makes the shaping asymmetric.
 
 	\subsection{Output stage ($Q_3$)}
 	The output follower is biased at about \SI{4.2}{\volt} with $R_{B5}=R_{B6}=\SI{100}{\kilo\ohm}$ and $R_{E4}=\SI{1.8}{\kilo\ohm}$. A \SI{10}{\micro\farad} capacitor couples the shaper into the stage and another couples the output to $R_{Load}=\SI{10}{\kilo\ohm}$, so that the output is centred on zero. The input resistance of the stage is about \SI{38}{\kilo\ohm}, which is high enough not to alter the shaper slopes. The optional clamp diode $D_7$ is left out of the main design and is added only when a defined negative peak is required.
@@ -402,14 +397,14 @@
 
 	\subsection{Theoretical calculations}
 	\label{sec:calc}
-	The given values are $f=\SI{1}{\kilo\hertz}$ ($T=\SI{1}{\milli\second}$), $V_{CC}=\SI{12}{\volt}$, $V_{BE}=V_D=\SI{0.7}{\volt}$, $V_T=\SI{25}{\milli\volt}$ and $\beta=100$, together with the component values of Section~\ref{sec:design}. The percentage error used throughout Section~\ref{sec:results} is
+	The given values are $f=\SI{1}{\kilo\hertz}$ ($T=\SI{1}{\milli\second}$), $V_{CC}=\SI{12}{\volt}$, $V_{BE}=\SI{0.7}{\volt}$, $V_D=\SI{0.7}{\volt}$ for the rectifier and \SI{0.65}{\volt} for the shaper diodes, $V_T=\SI{25}{\milli\volt}$ and $\beta=100$, together with the component values of Section~\ref{sec:design}. The percentage error used throughout Section~\ref{sec:results} is
 	\begin{equation}
 		\%\,\mathrm{Error}=\left|\frac{\text{Theoretical value}-\text{Simulated value}}{\text{Theoretical value}}\right|\times100 .
 		\label{eq:perror}
 	\end{equation}
 
 	\subsubsection{Power supply}
-	From Eq.~\eqref{eq:vm}, $V_m=16.97\,\mathrm{V}$ and the unfiltered peak is $V_m-2V_D=16.27\,\mathrm{V}$, so $PIV=2V_m=33.9\,\mathrm{V}$. With $C_1=470\,\mu\mathrm{F}$ and the design load current, Eq.~\eqref{eq:vrpp} gives
+	From Eq.~\eqref{eq:vm}, $V_m=16.97\,\mathrm{V}$ and the unfiltered peak is $V_m-V_D=16.27\,\mathrm{V}$, so $PIV=2V_m=33.9\,\mathrm{V}$. With $C_1=470\,\mu\mathrm{F}$ and the design load current, Eq.~\eqref{eq:vrpp} gives
 	\begin{equation}
 		V_{r(pp)}=\frac{35\times10^{-3}}{2(50)(470\times10^{-6})}=0.745\,\mathrm{V},
 		\qquad
@@ -596,17 +591,17 @@
 		\hline
 		20 & Resistor $R_{P2}$ & \SI{910}{\ohm} & 2 \\
 		\hline
-		21 & Diode $D_3$--$D_6$ & 1N4148 & 4 \\
+		21 & Diode $D_1$--$D_4$ & 1N4148 & 4 \\
 		\hline
 		22 & Capacitor $C_{sh}$ & \SI{10}{\micro\farad} & 1 \\
 		\hline
 		23 & Resistor $R_{ref}$ & \SI{100}{\kilo\ohm} & 1 \\
 		\hline
-		24 & Resistor $R_{T1}$, $R_{T5}$ & \SI{1.2}{\kilo\ohm} & 2 \\
+		24 & Resistor $R_{T1}$, $R_{T6}$ & \SI{1.2}{\kilo\ohm} & 2 \\
 		\hline
-		25 & Resistor $R_{T2}$, $R_{T4}$ & \SI{180}{\ohm} & 2 \\
+		25 & Resistor $R_{T2}$, $R_{T5}$ & \SI{180}{\ohm} & 2 \\
 		\hline
-		26 & Resistor $R_{T3a}$, $R_{T3b}$ & \SI{91}{\ohm} & 2 \\
+		26 & Resistor $R_{T3}$, $R_{T4}$ & \SI{91}{\ohm} & 2 \\
 		\hline
 		27 & Capacitor, tap bypass & \SI{10}{\micro\farad} & 5 \\
 		\hline
@@ -650,11 +645,11 @@
 	% =====================================================================
 	\subsection{Complete circuit diagram}
 	% =====================================================================
-	The simulated circuit is shown in Fig.~\ref{fig:wd-chain}, with the supply section enlarged in Fig.~\ref{fig:wd-psu}. These are the LTspice schematics of the complete circuit that produced every waveform and every value of Section~\ref{sec:results}: the mains source $V_9$ drives the primary $L_1$, the coupled inductances $L_1$ to $L_3$ form the centre-tapped transformer, $D_5$ and $D_6$ rectify, $C_1$ filters, and $R_{S1}$, $D_{Z1}$ and $C_2$ regulate the rail node that supplies $Q_1$, $Q_2$ and $Q_3$. The six-resistor bias ladder $R_{T1}$ to $R_{T6}$ is wired directly across the rail in the same schematic, so the four shaper taps and the ladder centre take the actual rail voltage (Table~\ref{tab:taps}); no ideal tap sources are used. The test points TP1 to TP5 and the terminals of the three transistors are labelled by name, so that they can be probed directly. The devices are the library models 1N4007, 1N4148, 2N2222 and BZX84C12L.
+	The simulated circuit is shown in Fig.~\ref{fig:wd-chain}, with the supply section enlarged in Fig.~\ref{fig:wd-psu}. These LTspice schematics of the complete circuit produced every waveform and value of Section~\ref{sec:results}: $V_9$ drives the centre-tapped transformer $L_1$ to $L_3$ through $D_5$ and $D_6$, $C_1$ filters, and $R_{S1}$, $D_{Z1}$ and $C_2$ regulate the rail supplying $Q_1$ to $Q_3$. The six-resistor ladder $R_{T1}$ to $R_{T6}$ is wired across the rail, so the shaper taps and centre take the actual rail voltage (Table~\ref{tab:taps}); TP1 to TP5 are labelled for probing (Table~\ref{tab:testpoints}). The devices are the library models 1N4007, 1N4148, 2N2222 and BZX84C12L; the library has no 1N4742A, so the 12\,V BZX84C12L model (300\,mW) stands in for the 1N4742A of Table~\ref{tab:components} and dissipates 214\,mW at the operating point, within rating.
 	\begin{landscape}
 		\begin{figure}[H]
 			\centering
-			\figph[13cm]{Insert the LTspice schematic of the complete analog signal generator here (export of the complete circuit, schematic file 4.asc).}
+			\includegraphics[height=14.5cm]{signal_generator.pdf}
 			\caption{LTspice schematic of the complete multi-waveform analog signal generator}
 			\label{fig:wd-chain}
 		\end{figure}
@@ -662,7 +657,7 @@
 
 	\begin{figure}[H]
 		\centering
-		\figph[7.5cm]{Insert the enlarged LTspice schematic of the regulated dc supply here ($L_1$ to $L_3$, $D_5$, $D_6$, $C_1$, $R_{S1}$, $D_{Z1}$, $C_2$).}
+		\includegraphics[width=\textwidth]{ac_to_dc_transformer.pdf}
 		\caption{LTspice schematic of the regulated dc supply}
 		\label{fig:wd-psu}
 	\end{figure}
@@ -703,7 +698,7 @@
 		\label{fig:ra-psu}
 	\end{figure}
 
-	Fig.~\ref{fig:ra-psu} shows the supply under the load of the complete generator. The voltage across $C_1$ averages \SI{16.010}{\volt} with \SI{0.568}{\volt} peak-to-peak ripple, and the rail averages \SI{12.377}{\volt} with \SI{32.5}{\milli\volt} peak-to-peak ripple. The series resistor carries \SI{30.3}{\milli\ampere} on average, of which the Zener takes \SI{17.3}{\milli\ampere} and the signal chain with its ladder \SI{13.0}{\milli\ampere}, so the Zener works well above its \SI{5}{\milli\ampere} minimum and dissipates \SI{214}{\milli\watt}, below the \SI{1}{\watt} rating. The rail sits \SI{0.38}{\volt} above nominal because the BZX84C12L model operates at \SI{17.3}{\milli\ampere}, more than three times its \SI{5}{\milli\ampere} test current, and the same slope resistance attenuates the \SI{0.568}{\volt} ripple of $C_1$ to \SI{32.5}{\milli\volt} at the rail. The ripple across $C_1$ is below the \SI{0.745}{\volt} of Eq.~\eqref{eq:calc-supply} because the discharge current through $R_S$ averages \SI{30.3}{\milli\ampere} rather than the \SI{35}{\milli\ampere} assumed, and because the capacitor is recharged during the conduction interval of the diodes.
+	Fig.~\ref{fig:ra-psu} shows the supply under the load of the complete generator. The voltage across $C_1$ averages \SI{16.011}{\volt} with \SI{0.568}{\volt} peak-to-peak ripple, and the rail averages \SI{12.377}{\volt} with \SI{32.5}{\milli\volt} peak-to-peak ripple. The series resistor carries \SI{30.3}{\milli\ampere} on average, of which the Zener takes \SI{17.3}{\milli\ampere} and the signal chain with its ladder \SI{13.0}{\milli\ampere}, so the Zener works well above its \SI{5}{\milli\ampere} minimum and dissipates \SI{214}{\milli\watt}, below the \SI{1}{\watt} rating of the 1N4742A design part and the \SI{300}{\milli\watt} rating of the simulated BZX84C12L. The rail sits \SI{0.38}{\volt} above nominal because the BZX84C12L model operates at \SI{17.3}{\milli\ampere}, more than three times its \SI{5}{\milli\ampere} test current, and the same slope resistance attenuates the \SI{0.568}{\volt} ripple of $C_1$ to \SI{32.5}{\milli\volt} at the rail. The ripple across $C_1$ is below the \SI{0.745}{\volt} of Eq.~\eqref{eq:calc-supply} because the discharge current through $R_S$ averages \SI{30.3}{\milli\ampere} rather than the \SI{35}{\milli\ampere} assumed, and because the capacitor is recharged during the conduction interval of the diodes.
 
 \begin{figure}[t]
 		\centering
@@ -735,15 +730,15 @@
 		\endhead
 		\hline
 		\endlastfoot
-		Supply rail, $V_{\mathrm{rail}}$ & $\begin{aligned}V_{\mathrm{rail}}&{}=V_Z\\&{}=12.00\ \mathrm{V}\end{aligned}$ & \SI{12.377}{\volt} & 3.39 \\
+		Supply rail, $V_{\mathrm{rail}}$ & $\begin{aligned}V_{\mathrm{rail}}&{}=V_Z\\&{}=12.00\ \mathrm{V}\end{aligned}$ & \SI{12.377}{\volt} & 3.14 \\
 		\hline
-		Filter output, $V_{C1}$ & $\begin{aligned}V_{C1}&{}=V_m-2V_D-\frac{V_r}{2}\\&{}=16.27-0.37=15.90\ \mathrm{V}\end{aligned}$ & \SI{16.010}{\volt} & 0.71 \\
+		Filter output, $V_{C1}$ & $\begin{aligned}V_{C1}&{}=V_m-V_D-\frac{V_r}{2}\\&{}=16.27-0.37=15.90\ \mathrm{V}\end{aligned}$ & \SI{16.011}{\volt} & 0.70 \\
 		\hline
 		Square wave at TP1, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=2A\\&{}=2(5.00)=10.00\ \mathrm{V}\end{aligned}$ & \SI{10.000}{\volt} & 0.00 \\
 		\hline
 		Triangle at TP2, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=\frac{V_{th}T}{2\tau}\\&{}=\frac{4.55(1)}{2(4.64)}=0.490\ \mathrm{V}\end{aligned}$ & \SI{0.4898}{\volt} & 0.04 \\
 		\hline
-		Amplified triangle at TP3, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=0.99A_{v1}V_{pp2}\\&{}=0.99(12.6)(0.490)=6.11\ \mathrm{V}\end{aligned}$ & \SI{6.083}{\volt} & 0.32 \\
+		Amplified triangle at TP3, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=0.99A_{v1}V_{pp2}\\&{}=0.99(12.6)(0.490)=6.11\ \mathrm{V}\end{aligned}$ & \SI{6.083}{\volt} & 0.44 \\
 		\hline
 		Shaped wave at TP4, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=2V_{X,\mathrm{peak}}\\&{}=2(1.993)=3.99\ \mathrm{V}\end{aligned}$ & \SI{3.853}{\volt} & 3.43 \\
 		\hline
@@ -757,17 +752,17 @@
 		\hline
 		$Q_1$ collector current $I_{C1}$ & $\begin{aligned}I_{C1}&{}=\alpha I_E\\&{}=0.99(1.90)=1.88\ \mathrm{mA}\end{aligned}$ & \SI{2.151}{\milli\ampere} & 14.41 \\
 		\hline
-		$Q_2$ emitter voltage $V_{E2}$ & $\begin{aligned}V_{E2}&{}=I_ER_{E3}\\&{}=2.99(2)=5.98\ \mathrm{V}\end{aligned}$ & \SI{6.229}{\volt} & 4.45 \\
+		$Q_2$ emitter voltage $V_{E2}$ & $\begin{aligned}V_{E2}&{}=I_ER_{E3}\\&{}=2.99(2)=5.98\ \mathrm{V}\end{aligned}$ & \SI{6.229}{\volt} & 4.16 \\
 		\hline
 		$Q_2$ emitter current $I_{E2}$ & $\begin{aligned}I_{E2}&{}=\frac{V_{TH}-V_{BE}}{R_{E3}+R_{TH}/(\beta+1)}\\&{}=\frac{6.25}{2000+91.7}=2.99\ \mathrm{mA}\end{aligned}$ & \SI{3.123}{\milli\ampere} & 4.45 \\
 		\hline
-		$Q_3$ emitter voltage $V_{E3}$ & $\begin{aligned}V_{E3}&{}=I_ER_{E4}\\&{}=2.31(1.8)=4.16\ \mathrm{V}\end{aligned}$ & \SI{5.315}{\volt} & 27.74 \\
+		$Q_3$ emitter voltage $V_{E3}$ & $\begin{aligned}V_{E3}&{}=I_ER_{E4}\\&{}=2.31(1.8)=4.16\ \mathrm{V}\end{aligned}$ & \SI{5.315}{\volt} & 27.76 \\
 		\hline
 		$Q_3$ emitter current $I_{E3}$ & $\begin{aligned}I_{E3}&{}=\frac{6.00-0.70}{1800+50\,000/101}\\&{}=\frac{5.30}{2295}=2.31\ \mathrm{mA}\end{aligned}$ & \SI{2.952}{\milli\ampere} & 27.79 \\
 		\hline
 		Rail current of the chain and ladder & $\begin{aligned}I_{CC}&{}=2.1+3.3+2.4+4.1\\&{}=11.9\ \mathrm{mA}\end{aligned}$ & \SI{13.02}{\milli\ampere} & 9.41 \\
 		\hline
-		Distortion of the triangle at TP3, 2nd to 9th & $\begin{aligned}\mathrm{THD}&{}=\sqrt{h_3^2+h_5^2+h_7^2+h_9^2}\\&{}=\sqrt{11.11^2+4.00^2+2.04^2+1.23^2}\\&{}=12.05\,\%\end{aligned}$ & 11.68\,\% & 3.07 \\
+		Distortion of the triangle at TP3, 2nd to 9th & $\begin{aligned}\mathrm{THD}&{}=\sqrt{h_3^2+h_5^2+h_7^2+h_9^2}\\&{}=\sqrt{11.11^2+4.00^2+2.04^2+1.23^2}\\&{}=12.05\,\%\end{aligned}$ & 11.69\,\% & 2.99 \\
 		\hline
 		Distortion of the output at TP5, 3rd to 9th & $\begin{aligned}\mathrm{THD}&{}=\sqrt{h_3^2+h_5^2+h_7^2+h_9^2}\\&{}=\sqrt{1.06^2+0.05^2+0.03^2+0.21^2}\\&{}=1.08\,\%\end{aligned}$ & 1.50\,\% & 38.9 \\
 		\hline
@@ -786,22 +781,22 @@
 		\hline
 		\rowcolor{black!12}\textbf{Tap} & \textbf{Theoretical Value} & \textbf{Simulated} & \textbf{\% Error} \\
 		\hline
-		Upper tap, $R_{T1}$--$R_{T2}$ & $\begin{aligned}V&{}=12(R_{T2}+\dots+R_{T5})/\Sigma R\\&{}=12.377(1.742)/2.942=7.329\ \mathrm{V}\end{aligned}$ & \SI{7.337}{\volt} & 0.11 \\
+		Upper tap, $R_{T1}$--$R_{T2}$ & $\begin{aligned}V&{}=12(R_{T2}+\dots+R_{T6})/\Sigma R\\&{}=12.377(1.742)/2.942=7.329\ \mathrm{V}\end{aligned}$ & \SI{7.337}{\volt} & 0.11 \\
 		\hline
-		Second tap, $R_{T2}$--$R_{T3a}$ & $\begin{aligned}V&{}=12.377(1.562)/2.942\\&{}=6.571\ \mathrm{V}\end{aligned}$ & \SI{6.576}{\volt} & 0.08 \\
+		Second tap, $R_{T2}$--$R_{T3}$ & $\begin{aligned}V&{}=12.377(1.562)/2.942\\&{}=6.571\ \mathrm{V}\end{aligned}$ & \SI{6.576}{\volt} & 0.08 \\
 		\hline
-		Centre, $R_{T3a}$--$R_{T3b}$ & $\begin{aligned}V&{}=12.377(1.471)/2.942\\&{}=6.189\ \mathrm{V}\end{aligned}$ & \SI{6.188}{\volt} & 0.02 \\
+		Centre, $R_{T3}$--$R_{T4}$ & $\begin{aligned}V&{}=12.377(1.471)/2.942\\&{}=6.189\ \mathrm{V}\end{aligned}$ & \SI{6.188}{\volt} & 0.02 \\
 		\hline
-		Fourth tap, $R_{T3b}$--$R_{T4}$ & $\begin{aligned}V&{}=12.377(1.380)/2.942\\&{}=5.806\ \mathrm{V}\end{aligned}$ & \SI{5.801}{\volt} & 0.09 \\
+		Fourth tap, $R_{T4}$--$R_{T5}$ & $\begin{aligned}V&{}=12.377(1.380)/2.942\\&{}=5.806\ \mathrm{V}\end{aligned}$ & \SI{5.801}{\volt} & 0.09 \\
 		\hline
-		Lower tap, $R_{T4}$--$R_{T5}$ & $\begin{aligned}V&{}=12.377(1.200)/2.942\\&{}=5.048\ \mathrm{V}\end{aligned}$ & \SI{5.040}{\volt} & 0.16 \\
+		Lower tap, $R_{T5}$--$R_{T6}$ & $\begin{aligned}V&{}=12.377(1.200)/2.942\\&{}=5.048\ \mathrm{V}\end{aligned}$ & \SI{5.040}{\volt} & 0.16 \\
 		\hline
 		Ladder current & $\begin{aligned}I&{}=V_{CC}/\Sigma R\\&{}=12.377/2.942=4.207\ \mathrm{mA}\end{aligned}$ & \SI{4.207}{\milli\ampere} & 0.00 \\
 		\hline
 	\end{tabular}}
 \end{table}
 
-	The signal amplitudes agree closely with the design: the triangle is within 0.04\,\%, the amplified triangle within 0.5\,\% and the shaped wave and output within about 3\,\% of their calculated values, and the distortion of the triangle is within 3\,\% of the ideal $1/n^2$ series. The five ladder taps follow the divider scaled by the actual rail voltage of \SI{12.377}{\volt} (Table~\ref{tab:taps}). The largest errors are in the dc quantities of the transistor stages, reaching 28\,\% in the emitter voltage and current of $Q_3$ and about 14\,\% for $Q_1$. They share one cause. The 2N2222 model has a current gain of about 206 to 210 at these operating currents (base currents of 10 to 15\,$\mu$A for collector currents of 2.2 to 2.9\,mA), roughly twice the $\beta=100$ assumed in Section~\ref{sec:calc}, so the bias dividers are loaded less than the hand calculation assumes. For $Q_3$ the divider term $R_{TH}/(\beta+1)$ falls from \SI{495}{\ohm} to about \SI{240}{\ohm}, and the rail itself is 3\,\% above nominal, which together raise $I_E$ from \SI{2.31}{\milli\ampere} to \SI{2.95}{\milli\ampere} and $V_E$ to \SI{5.31}{\volt}, the measured value. The base of $Q_1$ is raised in the same way, and its emitter follows the model's base-emitter voltage of \SI{0.67}{\volt} rather than the assumed \SI{0.70}{\volt}. The rail current of \SI{13.02}{\milli\ampere} exceeds the \SI{11.9}{\milli\ampere} estimated in Table~\ref{tab:budget} by 9.4\,\%, still within the \SI{20}{\milli\ampere} design limit.
+	The signal amplitudes agree closely with the design: the triangle is within 0.04\,\%, the amplified triangle within 0.5\,\% and the shaped wave and output within 3.5\,\% of their calculated values, and the distortion of the triangle is within 3\,\% of the ideal $1/n^2$ series. The five ladder taps follow the divider scaled by the actual rail voltage of \SI{12.377}{\volt} (Table~\ref{tab:taps}). The largest errors are in the dc quantities of the transistor stages, reaching 28\,\% in the emitter voltage and current of $Q_3$ and about 14\,\% for $Q_1$. They share one cause. The 2N2222 model has a current gain of about 206 to 210 at these operating currents (base currents of 10 to 15\,$\mu$A for collector currents of 2.2 to 3.1\,mA), roughly twice the $\beta=100$ assumed in Section~\ref{sec:calc}, so the bias dividers are loaded less than the hand calculation assumes. For $Q_3$ the divider term $R_{TH}/(\beta+1)$ falls from \SI{495}{\ohm} to about \SI{240}{\ohm}, and the rail itself is 3\,\% above nominal, which together raise $I_E$ from \SI{2.31}{\milli\ampere} to \SI{2.95}{\milli\ampere} and $V_E$ to \SI{5.31}{\volt}, the measured value. The base of $Q_1$ is raised in the same way, and its emitter follows the model's base-emitter voltage of \SI{0.67}{\volt} rather than the assumed \SI{0.70}{\volt}. The rail current of \SI{13.02}{\milli\ampere} exceeds the \SI{11.9}{\milli\ampere} estimated in Table~\ref{tab:budget} by 9.4\,\%, still within the \SI{20}{\milli\ampere} design limit.
 
 	\subsection{Harmonic distortion}
 	The measured harmonic amplitudes of the triangle and of the output are listed in Table~\ref{tab:harmonics}, and their spectra are shown in Fig.~\ref{fig:ra-fft}.
@@ -825,11 +820,11 @@
 			\hline
 			6th & 0.00 & 0.19 & 0.06 \\
 			\hline
-			7th & 2.04 & 1.94 & 0.32 \\
+			7th & 2.04 & 1.95 & 0.32 \\
 			\hline
-			8th & 0.00 & 0.11 & 0.03 \\
+			8th & 0.00 & 0.11 & 0.02 \\
 			\hline
-			9th & 1.23 & 1.17 & 0.56 \\
+			9th & 1.23 & 1.17 & 0.48 \\
 			\hline
 			Total (2nd to 9th) & 12.05 & 11.69 & 1.94 \\
 			\hline
@@ -846,12 +841,12 @@
 	The triangle shows essentially only odd harmonics, falling almost exactly as $1/n^2$: the measured 10.70, 3.82, 1.95 and 1.17\,\% for the third to the ninth harmonic are within 0.4 points of the ideal 11.11, 4.00, 2.04 and 1.23\,\%, so the integrator converts the square wave into a triangle with negligible additional distortion. After the shaper the third harmonic has fallen from 10.70\,\% to 1.19\,\% and the odd-harmonic total from 11.59\,\% to 1.50\,\%, against 1.08\,\% for the loaded model, which is the purpose of the shaper. The residual is now shared between the 1.23\,\% second harmonic and the 1.19\,\% third: the second harmonic is already present in the amplified triangle at TP3 (1.44\,\%), because the collector current of $Q_1$ swings from 0.71 to 3.66\,mA about a bias of 2.15\,mA and the stage is therefore driven well into its exponential region. The shaper compresses the odd harmonics while leaving that even component, so the total distortion of the output falls to 1.94\,\%. A third branch on each side would reduce the odd residual further, but the even component is set by the amplifier.
 
 	\subsection{Effect of the filter capacitor $C_1$}
-	The design of $C_1$ in Section~\ref{sec:design} rests on Eq.~\eqref{eq:vrpp}, $V_{r(pp)}=I_L/(2fC_1)$, so the ripple falls inversely with capacitance while the average voltage rises toward the unfiltered peak. To quantify this, the supply was re-simulated with $C_1=\SI{100}{\micro\farad}$ and $\SI{1000}{\micro\farad}$ in place of the design value $\SI{470}{\micro\farad}$, keeping every other component and the load unchanged. Fig.~\ref{fig:c1sweep} shows the filtered voltage and the regulated rail for the three values, and Table~\ref{tab:c1sweep} lists the quantities read from the last \SI{10}{\milli\second} of each run; the $\SI{470}{\micro\farad}$ column is the complete-circuit run of Fig.~\ref{fig:ra-psu}.
+	The design of $C_1$ in Section~\ref{sec:design} rests on Eq.~\eqref{eq:vrpp}, $V_{r(pp)}=I_L/(2fC_1)$, so the ripple falls inversely with capacitance while the average voltage rises toward the unfiltered peak. To quantify this, the supply was re-simulated with $C_1=\SI{100}{\micro\farad}$ and $\SI{1000}{\micro\farad}$ in place of the design value $\SI{470}{\micro\farad}$, keeping every other component and the load unchanged. Fig.~\ref{fig:c1sweep} shows the filtered voltage, the regulated rail and the Zener current for the three values, and Table~\ref{tab:c1sweep} lists the quantities read from the last \SI{10}{\milli\second} of each run; the $\SI{470}{\micro\farad}$ column is the complete-circuit run of Fig.~\ref{fig:ra-psu}.
 
 	\begin{figure}[H]
 		\centering
 		\includegraphics[width=\textwidth]{c1_sweep.png}
-		\caption{Effect of the filter capacitor on (a) the voltage across $C_1$ and (b) the regulated rail, with the ripple values of Table~\ref{tab:c1sweep} marked. The $\SI{470}{\micro\farad}$ trace is the design value.}
+		\caption{Effect of the filter capacitor on (a) the voltage across $C_1$, (b) the regulated rail and (c) the Zener current, with the values of Table~\ref{tab:c1sweep} marked. The $\SI{470}{\micro\farad}$ trace is the design value.}
 		\label{fig:c1sweep}
 	\end{figure}
 
@@ -864,22 +859,22 @@
 			\hline
 			\rowcolor{black!12}\textbf{Quantity} & \textbf{$\SI{100}{\micro\farad}$} & \textbf{$\SI{470}{\micro\farad}$ (design)} & \textbf{$\SI{1000}{\micro\farad}$} \\
 			\hline
-			Mean voltage across $C_1$ & \SI{15.42}{\volt} & \SI{16.01}{\volt} & \SI{16.11}{\volt} \\
+			Mean voltage across $C_1$ & \SI{15.31}{\volt} & \SI{16.01}{\volt} & \SI{16.13}{\volt} \\
 			\hline
-			Ripple across $C_1$, $V_{r(pp)}$ & \SI{1.967}{\volt} & \SI{0.568}{\volt} & \SI{0.279}{\volt} \\
+			Ripple across $C_1$, $V_{r(pp)}$ & \SI{1.975}{\volt} & \SI{0.568}{\volt} & \SI{0.281}{\volt} \\
 			\hline
 			Mean rail voltage & \SI{12.32}{\volt} & \SI{12.38}{\volt} & \SI{12.38}{\volt} \\
 			\hline
 			Rail ripple, $V_{r(pp)}$ & \SI{127.0}{\milli\volt} & \SI{32.5}{\milli\volt} & \SI{17.6}{\milli\volt} \\
 			\hline
-			Mean Zener current $I_Z$ & \SI{11.3}{\milli\ampere} & \SI{17.3}{\milli\ampere} & \SI{18.1}{\milli\ampere} \\
+			Mean Zener current $I_Z$ & \SI{12.0}{\milli\ampere} & \SI{17.3}{\milli\ampere} & \SI{18.2}{\milli\ampere} \\
 			\hline
-			Zener power $P_Z$ & \SI{140}{\milli\watt} & \SI{214}{\milli\watt} & \SI{224}{\milli\watt} \\
+			Zener power $P_Z$ & \SI{147}{\milli\watt} & \SI{214}{\milli\watt} & \SI{225}{\milli\watt} \\
 			\hline
 		\end{tabular}
 	\end{table}
 
-	Reducing $C_1$ to \SI{100}{\micro\farad} raises the ripple across $C_1$ to \SI{1.967}{\volt} peak to peak and pulls its mean down to \SI{15.42}{\volt}. The rail ripple then grows to \SI{127.0}{\milli\volt}, nearly four times the design value, and the mean rail voltage sags to \SI{12.32}{\volt}, because the mean Zener current falls to \SI{11.3}{\milli\ampere} and the regulator begins to lose margin on the troughs of the ripple. Increasing $C_1$ to \SI{1000}{\micro\farad} halves the $C_1$ ripple again, to \SI{0.279}{\volt}, but the rail ripple improves only from \SI{32.5}{\milli\volt} to \SI{17.6}{\milli\volt}, because the residual is set by the dynamic resistance of the Zener rather than by $C_1$, while $I_Z$ and $P_Z$ rise to \SI{18.1}{\milli\ampere} and \SI{224}{\milli\watt}. The design value \SI{470}{\micro\farad} is therefore the balanced choice: the rail ripple is already small compared with the signal levels, the regulator keeps a comfortable current margin, and a larger capacitor would buy little extra smoothness at the cost of higher Zener dissipation and inrush current.
+	Reducing $C_1$ to \SI{100}{\micro\farad} raises the ripple across $C_1$ to \SI{1.975}{\volt} peak to peak and pulls its mean down to \SI{15.31}{\volt}. The rail ripple then grows to \SI{127.0}{\milli\volt}, nearly four times the design value, and the mean rail voltage sags to \SI{12.32}{\volt}, because the mean Zener current falls to \SI{12.0}{\milli\ampere} and the regulator begins to lose margin on the troughs of the ripple. Increasing $C_1$ to \SI{1000}{\micro\farad} halves the $C_1$ ripple again, to \SI{0.281}{\volt}, but the rail ripple improves only from \SI{32.5}{\milli\volt} to \SI{17.6}{\milli\volt}, because the residual is set by the dynamic resistance of the Zener rather than by $C_1$, while $I_Z$ and $P_Z$ rise to \SI{18.2}{\milli\ampere} and \SI{225}{\milli\watt}. The design value \SI{470}{\micro\farad} is therefore the balanced choice: the rail ripple is already small compared with the signal levels, the regulator keeps a comfortable current margin, and a larger capacitor would buy little extra smoothness at the cost of higher Zener dissipation and inrush current.
 
 	% =====================================================================
 	\section{Discussion and conclusion}
@@ -889,7 +884,7 @@
 	The remaining differences are traceable to the transistor model and the diodes rather than to the design. The current gain of the model is about 206 to 210 at the operating currents, roughly twice the 100 assumed, so the bias dividers are loaded less than the calculation expects and every dc level shifts, most visibly at $Q_3$, whose emitter reaches \SI{5.31}{\volt} against \SI{4.16}{\volt}; the amplitudes survive unharmed because each stage is ac coupled and the emitter degeneration fixes the gain. The distortion is limited by the amplifier, not by the shaper: $Q_1$ swings its collector current over a factor of five, so the triangle already carries a 1.44\,\% second harmonic before shaping, and the output total of 1.94\,\% is shared almost equally between that component and the residual third harmonic. The remaining limitations are inherent to the topology: the triangle amplitude is proportional to $1/f$, so the generator is a fixed-frequency design, and the sine is piecewise linear, so its odd-harmonic distortion would improve with a third branch on each side.
 
 	\subsection{Conclusion}
-	A complete multi-waveform analog signal generator was designed and simulated in LTspice from the taught concepts of rectification, filtering and Zener regulation, passive RC integration, bipolar transistor amplification and buffering, and diode wave shaping. Starting from a \SI{1}{\kilo\hertz} square wave, the chain produces a triangle and then a sine wave whose measured amplitudes agree with the hand calculations to within 3\,\%, whose output distortion is 1.94\,\%, and whose regulated supply ripple is \SI{32.5}{\milli\volt} peak to peak. The investigation of Section~\ref{sec:results} confirms that the chosen \SI{470}{\micro\farad} filter capacitor balances ripple against Zener dissipation. Future work within the same topology would add a third shaper branch per side to lower the odd-harmonic residual, and reduce the drive into $Q_1$ (or add degeneration) to lower the even harmonic that the amplifier contributes.
+	A complete multi-waveform analog signal generator was designed and simulated in LTspice from the taught concepts of rectification, filtering and Zener regulation, passive RC integration, bipolar transistor amplification and buffering, and diode wave shaping. Starting from a \SI{1}{\kilo\hertz} square wave, the chain produces a triangle and then a sine wave whose measured amplitudes agree with the hand calculations to within 3.5\,\%, whose output distortion is 1.94\,\%, and whose regulated supply ripple is \SI{32.5}{\milli\volt} peak to peak. The investigation of Section~\ref{sec:results} confirms that the chosen \SI{470}{\micro\farad} filter capacitor balances ripple against Zener dissipation. Future work within the same topology would add a third shaper branch per side to lower the odd-harmonic residual, and reduce the drive into $Q_1$ (or add degeneration) to lower the even harmonic that the amplifier contributes.
 
 	% =====================================================================
 	\section{Reference}
