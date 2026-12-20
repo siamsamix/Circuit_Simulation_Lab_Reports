@@ -232,32 +232,39 @@ swing before the transistor enters saturation or cutoff.
 \subsection{Small-signal voltage gain}
 
 For a signal small compared with the thermal voltage the transistor is
-replaced by its hybrid-$\pi$ model [2], shown in
-Fig.~\ref{fig:theory-hybrid-pi}. Its parameters at the
+replaced by its \(r_e\) model [1], shown in
+Fig.~\ref{fig:theory-re-model}. In this model the ac emitter resistance
+\(r_e\) carries the emitter current and the collector acts as a
+dependent current source $\beta i_b$ (equivalently $\alpha i_e$), with
+$\alpha=\beta/(1+\beta)$ the common-base current gain; the Early
+resistance \(r_o\) is added across the collector and emitter to account
+for the slope of the output characteristics. The parameters at the
 Q-point are
 \begin{equation}
   r_e = \frac{V_T}{I_E},
   \qquad
-  r_\pi = \beta r_e,
-  \qquad
   r_o = \frac{V_A}{I_C},
-  \label{eq:hybrid}
+  \label{eq:re}
 \end{equation}
-where $V_T \approx \SI{25.85}{\milli\volt}$ at \SI{27}{\celsius} and $V_A$
-is the Early voltage.
+where $V_T \approx \SI{25.85}{\milli\volt}$ at \SI{27}{\celsius}, the
+current gain is the ac beta $\beta$, and $V_A$ is the Early voltage. The
+textbook marks the internal ac resistances with a prime ($r_e'$ in
+Fig.~\ref{fig:theory-re-model}); the prime is omitted in the equations
+below.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.75\textwidth]{theory_hybrid_pi.png}
-  \caption{Hybrid-$\pi$ small-signal model of the BJT: (a) the
-    voltage-controlled form with the $g_m v_\pi$ source and (b) the
-    current-controlled form with the $\beta i_b$ source, with $r_o$
-    included\protect\footnotemark}
-  \label{fig:theory-hybrid-pi}
+  \includegraphics[width=0.62\textwidth]{theory_re_model.png}
+  \caption{\(r_e\) model of the BJT: (a) the generalized \(r\)-parameter
+    model with $r_b'$, $r_c'$ and $r_e'$, and (b) the simplified model
+    used in this analysis, with the dependent source
+    $\alpha_{ac}I_e \approx \beta_{ac}I_b$ and $r_e'$ between base and
+    emitter\protect\footnotemark}
+  \label{fig:theory-re-model}
 \end{figure}
-\footnotetext{[2] Fig. 7.25 from A. S. Sedra and K. C. Smith,
-  \emph{Microelectronic Circuits}, 7th ed. New York, NY, USA: Oxford
-  University Press, 2015, p. 408.}
+\footnotetext{[1] Fig. 6-5 from T. L. Floyd and D. M. Buchla,
+  \emph{Electronic Devices (Conventional Current Version)}, 10th ed.,
+  Global Edition. Harlow, U.K.: Pearson, 2018, p. 278.}
 
 At midband the collector resistor, the external load
 and the transistor output resistance are in parallel, so the effective AC
@@ -267,8 +274,8 @@ collector resistance is
   \label{eq:rcprime}
 \end{equation}
 With the emitter resistor left unbypassed, the emitter degeneration raises
-the output resistance of the transistor by the factor $(1+g_mR_E)$, so
-$r_o$ no longer loads the collector node and the gain is
+the output resistance of the transistor by the factor $1+\alpha R_E/r_e$,
+so $r_o$ no longer loads the collector node and the gain is
 \begin{equation}
   A_v = -\frac{R_C \parallel R_L}{R_E+r_e},
   \label{eq:avunbyp}
@@ -277,11 +284,11 @@ which is approximately $-R_C/R_E$ when $r_e \ll R_E$. This is the gain
 that the design procedure sizes $R_E$ for: with an unloaded collector,
 choosing $R_E = R_C/2$ would give a gain of about 2, and with the
 \SI{10}{\kilo\ohm} load the same ratio gives about 1.6. Equation~\eqref{eq:avunbyp} neglects the base current
-that is drawn from the same node, and the exact result of the hybrid-$\pi$
-analysis keeps it:
+that is drawn from the same node, and the $r_e$-model analysis that keeps
+it gives
 \begin{equation}
   A_v = -\frac{\beta\left(R_C \parallel R_L\right)}
-                {r_\pi+(1+\beta)R_E}
+                {\beta r_e+(1+\beta)R_E}
       = -\frac{R_C \parallel R_L}{r_e+R_E\left(1+1/\beta\right)} ,
   \label{eq:avexact}
 \end{equation}
@@ -300,7 +307,7 @@ resistance, which for the unbypassed stage includes the emitter
 resistance,
 \begin{equation}
   f_1 = \frac{1}{2\pi C_1\left(R_1 \parallel R_2 \parallel
-        \left[r_\pi+(1+\beta)R_E\right]\right)},
+        \left[\beta r_e+(1+\beta)R_E\right]\right)},
   \label{eq:f1}
 \end{equation}
 and the output coupling capacitor forms a corner with the output
@@ -334,44 +341,44 @@ capacitance, so the swept response has no feedthrough zero in the band
 and follows the generalized ideal frequency response of
 Fig.~\ref{fig:theory-bode}. At this bias the transconductance is
 $g_m = I_C/V_T = \SI{0.2201}{\siemens}$ and the base-emitter junction
-capacitance is \SI{808}{\pico\farad}, so the small-signal capacitance is
+capacitance is \SI{808}{\pico\farad}, so the base-emitter capacitance is
 \begin{equation}
-  C_\pi = C_{JE}(V_{BE}) + T_F g_m = 808 + 44 = \SI{852}{\pico\farad},
+  C_{be} = C_{JE}(V_{BE}) + T_F g_m = 808 + 44 = \SI{852}{\pico\farad},
   \qquad
-  C_\mu = 0 ,
+  C_{bc} = 0 ,
   \label{eq:caps}
 \end{equation}
 that is, the device has a single high-frequency capacitance;
-Fig.~\ref{fig:theory-hf-model} shows where $C_\pi$ and $C_\mu$ sit in the
-high-frequency hybrid-$\pi$ model.
+Fig.~\ref{fig:theory-hf-model} shows where $C_{be}$ and $C_{bc}$ sit on
+the transistor.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.82\textwidth]{theory_high_frequency_model.png}
-  \caption{High-frequency hybrid-$\pi$ model of the BJT showing the
-    base-emitter capacitance $C_\pi$ and the collector-base feedback
-    capacitance $C_\mu$; the parasitic base resistance $r_x$ and $C_\mu$
-    are zero in the sweep model\protect\footnotemark}
+  \includegraphics[width=0.22\textwidth]{theory_internal_capacitances.png}
+  \caption{Internal junction capacitances of the BJT: the base-emitter
+    capacitance $C_{be}$ and the collector-base feedback capacitance
+    $C_{bc}$; $C_{bc}$ is zero in the sweep model\protect\footnotemark}
   \label{fig:theory-hf-model}
 \end{figure}
-\footnotetext{[2] Fig. 10.14(a) from A. S. Sedra and K. C. Smith,
-  \emph{Microelectronic Circuits}, 7th ed. New York, NY, USA: Oxford
-  University Press, 2015, p. 718.}
+\footnotetext{[1] Fig. 10-3(a) from T. L. Floyd and D. M. Buchla,
+  \emph{Electronic Devices (Conventional Current Version)}, 10th ed.,
+  Global Edition. Harlow, U.K.: Pearson, 2018, p. 513.}
 
 Because the source is ideal, $C_1$ is driven from zero source resistance
 and the input pole that dominates a generator-fed stage is absent. With
-$C_\mu=0$ the hybrid-$\pi$ circuit has one real high-frequency pole, at
-which $C_\pi$ sees the effective resistance
+$C_{bc}=0$ the \(r_e\)-model circuit has one real high-frequency pole, at
+which the base-emitter capacitance \(C_{be}\) sees the effective
+resistance
 \begin{equation}
-  R_{eq} = \left[g_\pi + \frac{1}{R_E} + g_o + g_m
-           - \frac{g_o\left(g_m+g_o\right)}{g_o+1/R_C'}\right]^{-1}
+  R_{eq} = \left[\frac{1}{r_e} + \frac{1}{R_E} + g_o
+           - \frac{g_o\left(g_o+\alpha/r_e\right)}{g_o+1/R_C'}\right]^{-1}
          = \SI{4.692}{\ohm},
   \label{eq:req}
 \end{equation}
-where $g_\pi=1/r_\pi$, $g_o=1/r_o$ and $R_C'=R_C\parallel R_L$. The upper
-critical frequency is therefore
+where $\alpha=\beta/(1+\beta)$, $g_o=1/r_o$ and $R_C'=R_C\parallel R_L$.
+The upper critical frequency is therefore
 \begin{equation}
-  f_H = \frac{1}{2\pi C_\pi R_{eq}}
+  f_H = \frac{1}{2\pi C_{be} R_{eq}}
       = \frac{1}{2\pi(\SI{852}{\pico\farad})(\SI{4.692}{\ohm})}
       = \SI{39.8}{\mega\hertz},
   \qquad
@@ -479,14 +486,14 @@ value $R_2 = \SI{6.8}{\kilo\ohm}$ (E24).
 \subsection{Coupling capacitors}
 
 With $R_E$ unbypassed the resistance seen looking into the base is
-$r_\pi+(1+\beta)R_E$, so the input resistance of the stage at the design
+$\beta r_e+(1+\beta)R_E$, so the input resistance of the stage at the design
 point is
 \begin{equation}
-  R_{in} = R_1 \parallel R_2 \parallel \left[r_\pi+(1+\beta)R_E\right]
+  R_{in} = R_1 \parallel R_2 \parallel \left[\beta r_e+(1+\beta)R_E\right]
          = 13\,\mathrm{k}\parallel 6.8\,\mathrm{k}\parallel 68.3\,\mathrm{k}
          \approx \SI{4.19}{\kilo\ohm},
 \end{equation}
-with $r_\pi = \beta r_e \approx \SI{526}{\ohm}$ and
+with $\beta r_e \approx \SI{526}{\ohm}$ and
 $(1+\beta)R_E = \SI{68.3}{\kilo\ohm}$. The sheet fixes
 $C_1 = \SI{1}{\micro\farad}$, whose reactance at the reference frequency
 of \SI{2}{\kilo\hertz} is
@@ -566,7 +573,7 @@ Table~\ref{tab:components}.
 \section{Working Procedure}
 % =====================================================================
 \begin{enumerate}[label=\arabic*.]
-  \item Create a new PSpice project [3] and place the NPN
+  \item Create a new PSpice project [2] and place the NPN
         transistor $Q_1$, the resistors $R_1$, $R_2$, $R_C$, $R_E$ and
         $R_L$, the capacitors $C_1$ and $C_2$, the \SI{12}{\volt}
         DC supply and the sinusoidal source on the schematic. No bypass
@@ -592,7 +599,7 @@ Table~\ref{tab:components}.
         model of Listing~\ref{lst:ideal}, with $V_A = \SI{100}{\volt}$,
         $C_{JE} = \SI{500}{\pico\farad}$, $C_{JC} = 0$ and
         $T_F = \SI{200}{\pico\second}$, so that the sweep has the two
-        coupling corners and one high-frequency corner set by $C_\pi$, as
+        coupling corners and one high-frequency corner set by $C_{be}$, as
         in the generalized ideal frequency response.
   \item Change the analysis to an AC sweep from \SI{10}{\hertz} to
         \SI{100}{\mega\hertz} with 50 points per decade, with the input
@@ -690,7 +697,7 @@ $V_A = \SI{74.03}{\volt}$,
 \begin{align}
   r_e &= \frac{25.85\times10^{-3}}{5.899\times10^{-3}}
        = \SI{4.382}{\ohm}, \\
-  r_\pi &= 120(4.382) = \SI{525.8}{\ohm}, \\
+  \beta r_e &= 120(4.382) = \SI{525.8}{\ohm}, \\
   r_o &= \frac{74.03}{5.850\times10^{-3}} = \SI{12.65}{\kilo\ohm}.
 \end{align}
 The effective collector resistance at midband follows from
@@ -701,7 +708,7 @@ The effective collector resistance at midband follows from
 \end{equation}
 That value belongs to the bypassed stage, where $r_o$ loads the collector
 node. With $R_E$ unbypassed the degeneration multiplies $r_o$ by
-$(1+g_mR_E)$, so the collector sees only the external resistors; the
+$1+\alpha R_E/r_e$, so the collector sees only the external resistors; the
 textbook form \eqref{eq:avunbyp} gives
 \begin{equation}
   A_v = -\frac{1\,\mathrm{k}\parallel10\,\mathrm{k}}{560+4.382}
@@ -723,7 +730,7 @@ reproduces.
 The input resistance seen by $C_1$ now includes the unbypassed emitter
 resistance,
 \begin{equation}
-  R_{in} = R_1\parallel R_2\parallel\left[r_\pi+(1+\beta)R_E\right]
+  R_{in} = R_1\parallel R_2\parallel\left[\beta r_e+(1+\beta)R_E\right]
         = 13\,\mathrm{k}\parallel6.8\,\mathrm{k}\parallel68.3\,\mathrm{k}
         = \SI{4190.7}{\ohm},
 \end{equation}
@@ -732,7 +739,7 @@ so \eqref{eq:f1} gives
   f_1 = \frac{1}{2\pi(1\times10^{-6})(4190.7)} = \SI{38.0}{\hertz}.
 \end{equation}
 The unbypassed emitter raises the output resistance of the transistor by
-$(1+g_mR_E)$, so it is large compared with the collector resistor and the
+$1+\alpha R_E/r_e$, so it is large compared with the collector resistor and the
 collector resistor appears directly in series with the load; the output
 coupling capacitor therefore has its corner at
 \begin{equation}
@@ -756,25 +763,25 @@ is $0.99975$, so the gain at \SI{2}{\kilo\hertz} is only $0.025$\,\% below
 midband and the transient run should reproduce the midband value to a
 fraction of a percent.
 
-The upper cutoff follows from the card of Listing~\ref{lst:ideal}. With
-$g_m = \SI{0.2201}{\siemens}$, $g_\pi = 1/r_\pi = \SI{1.7918}{\milli\siemens}$
-($r_\pi = \SI{558}{\ohm}$), $g_o = 1/r_o = \SI{55.61}{\micro\siemens}$
-($r_o = \SI{18.0}{\kilo\ohm}$) and $C_\pi = \SI{852}{\pico\farad}$ at the
-operating point, the hybrid-$\pi$ circuit has one high-frequency pole.
-With $C_\mu = 0$ the capacitance $C_\pi$ sees
+The upper cutoff follows from the card of Listing~\ref{lst:ideal}. At the
+frequency-sweep operating point $r_e = \SI{4.507}{\ohm}$,
+$\alpha = \beta/(1+\beta) = 0.9917$, $g_o = 1/r_o = \SI{55.61}{\micro\siemens}$
+($r_o = \SI{18.0}{\kilo\ohm}$) and $C_{be} = \SI{852}{\pico\farad}$, the
+\(r_e\)-model circuit has one high-frequency pole. With $C_{bc} = 0$ the
+capacitance $C_{be}$ sees
 \begin{equation}
   \begin{aligned}
-  R_{eq} &= \left[g_\pi + \frac{1}{R_E} + g_o + g_m
-           - \frac{g_o\left(g_m+g_o\right)}{g_o+1/R_C'}\right]^{-1} \\
-         &= \left[1.7918\times10^{-3}+1.7857\times10^{-3}
-           +55.61\times10^{-6}+0.2201-0.01060\right]^{-1}
+  R_{eq} &= \left[\frac{1}{r_e} + \frac{1}{R_E} + g_o
+           - \frac{g_o\left(g_o+\alpha/r_e\right)}{g_o+1/R_C'}\right]^{-1} \\
+         &= \left[\frac{1}{4.507}+1.7857\times10^{-3}
+           +55.61\times10^{-6}-0.01060\right]^{-1}
            = \SI{4.692}{\ohm},
   \end{aligned}
 \end{equation}
 where $R_C'=R_C\parallel R_L=\SI{909.1}{\ohm}$. The pole, which is also
 the $-3$\,dB frequency of the single-pole response, is therefore
 \begin{equation}
-  f_H = \frac{1}{2\pi C_\pi R_{eq}}
+  f_H = \frac{1}{2\pi C_{be} R_{eq}}
       = \frac{1}{2\pi(\SI{852}{\pico\farad})(\SI{4.692}{\ohm})}
       = \SI{39.81}{\mega\hertz},
 \end{equation}
@@ -782,7 +789,6 @@ so the stage has a finite bandwidth of about \SI{39.8}{\mega\hertz}. The
 corner lies well above \SI{2}{\kilo\hertz}, so the midband gain measured
 there is unaffected.
 
-\newpage
 % =====================================================================
 \section{Result Analysis}
 % =====================================================================
@@ -993,7 +999,7 @@ with the calculation.
     \hline
     $f_H$ &
       $\begin{aligned}
-        f_H &= \frac{1}{2\pi C_\pi R_{eq}}
+        f_H &= \frac{1}{2\pi C_{be} R_{eq}}
              = \frac{1}{2\pi(852\,\mathrm{p})(4.692)}\\
             &= \SI{39.81}{\mega\hertz}
       \end{aligned}$ &
@@ -1024,7 +1030,7 @@ falls below the
 design goal of 2 because the \SI{10}{\kilo\ohm} load shunts $R_C$ and
 $R_E$ was rounded up; both effects are visible in
 $(R_C\parallel R_L)/R_E$. Degeneration therefore buys bias stability and
-linearity at the cost of gain [4].
+linearity at the cost of gain [3].
 
 The lower corner is a cascade of the two coupling sections: their
 individual corners, \SI{38.0}{\hertz} and \SI{17.6}{\hertz}, combine to
@@ -1033,13 +1039,13 @@ two-corner expression to $0.3$\,\%. The coupling capacitors therefore set
 $f_L$ only; with $R_E$ unbypassed there is no bypass-capacitor corner and
 the degeneration-stabilized midband gain is unchanged. The upper corner
 comes from the device: with $C_{JC}=0$ the feedback capacitance is
-removed, leaving $C_\pi = \SI{852}{\pico\farad}$ as the only
+removed, leaving $C_{be} = \SI{852}{\pico\farad}$ as the only
 high-frequency capacitance and a single pole at \SI{39.8}{\mega\hertz};
 the sweep reads \SI{39.94}{\mega\hertz}, so the bandwidth is about
 \SI{39.9}{\mega\hertz}. Because there is no collector-base feedthrough
 zero, the gain falls at the ideal $20$\,dB/decade above $f_H$, so the
 simulated response follows the
-generalized ideal Bode shape; a real transistor has $C_\mu$, which adds a
+generalized ideal Bode shape; a real transistor has $C_{bc}$, which adds a
 feedthrough zero and flattens the response.
 
 % =====================================================================
@@ -1049,8 +1055,6 @@ feedthrough zero and flattens the response.
   \item T. L. Floyd and D. M. Buchla, \emph{Electronic Devices
         (Conventional Current Version)}, 10th ed., Global Edition.
         Harlow, U.K.: Pearson, 2018.
-  \item A. S. Sedra and K. C. Smith, \emph{Microelectronic Circuits},
-        7th ed. New York, NY, USA: Oxford University Press, 2015.
   \item Cadence Design Systems, \emph{OrCAD PSpice Reference Guide}.
         San Jose, CA, USA: Cadence Design Systems, 2016.
   \item B. Razavi, \emph{Design of Analog CMOS Integrated Circuits},
