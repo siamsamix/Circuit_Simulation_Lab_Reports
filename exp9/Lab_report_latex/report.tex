@@ -334,30 +334,29 @@ raising the midband gain but adding a third low-frequency corner.
 
 The frequency-response run uses the card of Listing~\ref{lst:ideal}: the
 Early voltage is $V_A = \SI{100}{\volt}$ and the charge storage is
-specified by $C_{JE} = \SI{500}{\pico\farad}$, $C_{JC} = 0$ and
-$T_F = \SI{200}{\pico\second}$, with zero parasitic base and collector
-resistance. Setting $C_{JC}=0$ removes the collector-base feedback
-capacitance, so the swept response has no feedthrough zero in the band
-and follows the generalized ideal frequency response of
-Fig.~\ref{fig:theory-bode}. At this bias the transconductance is
-$g_m = I_C/V_T = \SI{0.2201}{\siemens}$ and the base-emitter junction
-capacitance is \SI{808}{\pico\farad}, so the base-emitter capacitance is
+specified by $C_{JE} = \SI{500}{\pico\farad}$,
+$C_{JC} = \SI{300}{\pico\farad}$ and $T_F = \SI{200}{\pico\second}$,
+with zero parasitic base and collector resistance. At this bias the
+transconductance is $g_m = I_C/V_T = \SI{0.2201}{\siemens}$ and the
+small-signal capacitances are
 \begin{equation}
   C_{be} = C_{JE}(V_{BE}) + T_F g_m = 808 + 44 = \SI{852}{\pico\farad},
   \qquad
-  C_{bc} = 0 ,
+  C_{bc} = \frac{C_{JC}}{\left(1+V_{CB}/V_{JC}\right)^{M_{JC}}}
+        = \SI{187}{\pico\farad},
   \label{eq:caps}
 \end{equation}
-that is, the device has a single high-frequency capacitance;
-Fig.~\ref{fig:theory-hf-model} shows where $C_{be}$ and $C_{bc}$ sit on
-the transistor.
+where $V_{JC}$ and $M_{JC}$ are the SPICE junction parameters. The
+collector-base capacitance $C_{bc}$ is the feedback path between the
+output and the input; Fig.~\ref{fig:theory-hf-model} shows where $C_{be}$
+and $C_{bc}$ sit on the transistor.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.22\textwidth]{theory_internal_capacitances.png}
   \caption{Internal junction capacitances of the BJT: the base-emitter
     capacitance $C_{be}$ and the collector-base feedback capacitance
-    $C_{bc}$; $C_{bc}$ is zero in the sweep model\protect\footnotemark}
+    $C_{bc}$\protect\footnotemark}
   \label{fig:theory-hf-model}
 \end{figure}
 \footnotetext{[1] Fig. 10-3(a) from T. L. Floyd and D. M. Buchla,
@@ -365,22 +364,17 @@ the transistor.
   Global Edition. Harlow, U.K.: Pearson, 2018, p. 513.}
 
 Because the source is ideal, $C_1$ is driven from zero source resistance
-and the input pole that dominates a generator-fed stage is absent. With
-$C_{bc}=0$ the \(r_e\)-model circuit has one real high-frequency pole, at
-which the base-emitter capacitance \(C_{be}\) sees the effective
-resistance
+and the input pole that dominates a generator-fed stage is absent. The
+upper corner is set at the collector, where $C_{bc}$ loads
+$R_C\parallel R_L$ and also feeds the input forward. The \(r_e\)-model
+circuit with \(C_{be}\) across the base-emitter junction and \(C_{bc}\)
+from base to collector then gives two real poles, at
+\SI{0.94}{\mega\hertz} and \SI{41.8}{\mega\hertz}, and a right-half-plane
+zero at \SI{1.44}{\mega\hertz}; the zero is the feedthrough path, so the
+gain does not fall to zero above \(f_H\) but approaches unity. Solving
+$|H(j2\pi f)| = A_{\mathrm{mid}}/\sqrt{2}$ for this response gives
 \begin{equation}
-  R_{eq} = \left[\frac{1}{r_e} + \frac{1}{R_E} + g_o
-           - \frac{g_o\left(g_o+\alpha/r_e\right)}{g_o+1/R_C'}\right]^{-1}
-         = \SI{4.692}{\ohm},
-  \label{eq:req}
-\end{equation}
-where $\alpha=\beta/(1+\beta)$, $g_o=1/r_o$ and $R_C'=R_C\parallel R_L$.
-The upper critical frequency is therefore
-\begin{equation}
-  f_H = \frac{1}{2\pi C_{be} R_{eq}}
-      = \frac{1}{2\pi(\SI{852}{\pico\farad})(\SI{4.692}{\ohm})}
-      = \SI{39.8}{\mega\hertz},
+  f_H = \SI{2.35}{\mega\hertz},
   \qquad
   \mathrm{BW} = f_H - f_L .
   \label{eq:fh}
@@ -391,10 +385,11 @@ between the dominant lower and upper critical frequencies, with
 $-20$\,dB/decade slopes and the gain $3$\,dB below midband at each cutoff.
 In the general curve the third lower corner belongs to a bypass capacitor
 and the second upper corner to a second high-frequency RC section; with
-$R_E$ unbypassed and $C_{JC}=0$ this experiment has two lower corners,
-$f_{cl1}$ and $f_{cl2}$, and one upper corner, $f_H$.
+$R_E$ unbypassed and $C_{bc}$ present this experiment has two lower
+corners and two upper corners.
 For a sinusoidal input the output is inverted in the midband.
 
+\newpage
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.78\textwidth]{theory_frequency_response.png}
@@ -597,10 +592,11 @@ Table~\ref{tab:components}.
         $v_{out}$ on the same axis.
   \item For the frequency-response run change the transistor card to the
         model of Listing~\ref{lst:ideal}, with $V_A = \SI{100}{\volt}$,
-        $C_{JE} = \SI{500}{\pico\farad}$, $C_{JC} = 0$ and
-        $T_F = \SI{200}{\pico\second}$, so that the sweep has the two
-        coupling corners and one high-frequency corner set by $C_{be}$, as
-        in the generalized ideal frequency response.
+        $C_{JE} = \SI{500}{\pico\farad}$,
+        $C_{JC} = \SI{300}{\pico\farad}$ and
+        $T_F = \SI{200}{\pico\second}$, so that the sweep includes the
+        high-frequency response of the device as well as the coupling
+        corners.
   \item Change the analysis to an AC sweep from \SI{10}{\hertz} to
         \SI{100}{\mega\hertz} with 50 points per decade, with the input
         source AC magnitude set to unity, and run the sweep.
@@ -611,10 +607,10 @@ Table~\ref{tab:components}.
 
 \begin{lstlisting}[label={lst:ideal},
   caption={Netlist of the frequency-response run. The
-    \texttt{QAC} card carries the Early voltage and the junction and
-    diffusion capacitances of step 7, with $C_{JC}=0$ removing the
-    collector-base feedback capacitance; the operating point and the
-    transient use the \texttt{QNPN} card with the datasheet parasitics.}]
+    \texttt{QAC} card carries the Early voltage, the base-emitter
+    capacitance and $C_{JC}=\SI{300}{\pico\farad}$, the collector-base
+    feedback capacitance; the operating point and the transient use the
+    \texttt{QNPN} card with the datasheet parasitics.}]
 * CE amplifier - frequency response - ac
 VCC  1 0 DC 12
 RC   1 2 1k
@@ -626,7 +622,7 @@ C2   2 6 0.82u
 VIN  5 0 DC 0 AC 1 SIN(0 0.002 2000)
 Q1   2 3 4 QAC
 RLOAD 6 0 10k
-.MODEL QAC NPN(IS=1E-14 BF=120 VAF=100 CJE=500P CJC=0 TF=200P)
+.MODEL QAC NPN(IS=1E-14 BF=120 VAF=100 CJE=500P CJC=300P TF=200P)
 .AC DEC 50 10 100Meg
 .PROBE
 .END
@@ -766,28 +762,24 @@ fraction of a percent.
 The upper cutoff follows from the card of Listing~\ref{lst:ideal}. At the
 frequency-sweep operating point $r_e = \SI{4.507}{\ohm}$,
 $\alpha = \beta/(1+\beta) = 0.9917$, $g_o = 1/r_o = \SI{55.61}{\micro\siemens}$
-($r_o = \SI{18.0}{\kilo\ohm}$) and $C_{be} = \SI{852}{\pico\farad}$, the
-\(r_e\)-model circuit has one high-frequency pole. With $C_{bc} = 0$ the
-capacitance $C_{be}$ sees
+($r_o = \SI{18.0}{\kilo\ohm}$), $C_{be} = \SI{852}{\pico\farad}$ and, with
+the SPICE defaults $V_{JC} = \SI{0.75}{\volt}$, $M_{JC} = 0.33$ and
+$V_{CB} = \SI{2.391}{\volt}$,
 \begin{equation}
-  \begin{aligned}
-  R_{eq} &= \left[\frac{1}{r_e} + \frac{1}{R_E} + g_o
-           - \frac{g_o\left(g_o+\alpha/r_e\right)}{g_o+1/R_C'}\right]^{-1} \\
-         &= \left[\frac{1}{4.507}+1.7857\times10^{-3}
-           +55.61\times10^{-6}-0.01060\right]^{-1}
-           = \SI{4.692}{\ohm},
-  \end{aligned}
+  C_{bc} = \frac{C_{JC}}{\left(1+V_{CB}/V_{JC}\right)^{M_{JC}}}
+        = \frac{300}{\left(1+2.391/0.75\right)^{0.33}}
+        = \SI{187}{\pico\farad}.
 \end{equation}
-where $R_C'=R_C\parallel R_L=\SI{909.1}{\ohm}$. The pole, which is also
-the $-3$\,dB frequency of the single-pole response, is therefore
+The \(r_e\)-model circuit with both capacitances has real poles at
+\SI{0.94}{\mega\hertz} and \SI{41.8}{\mega\hertz} and a right-half-plane
+zero at \SI{1.44}{\mega\hertz}. Substituting this response into the
+$-3$\,dB condition $|H(j2\pi f)| = A_{\mathrm{mid}}/\sqrt{2}$ gives
 \begin{equation}
-  f_H = \frac{1}{2\pi C_{be} R_{eq}}
-      = \frac{1}{2\pi(\SI{852}{\pico\farad})(\SI{4.692}{\ohm})}
-      = \SI{39.81}{\mega\hertz},
+  f_H = \SI{2.345}{\mega\hertz},
 \end{equation}
-so the stage has a finite bandwidth of about \SI{39.8}{\mega\hertz}. The
+so the stage has a finite bandwidth of about \SI{2.35}{\mega\hertz}. The
 corner lies well above \SI{2}{\kilo\hertz}, so the midband gain measured
-there is unaffected.
+there is unaffected, but it is low enough to appear inside the sweep.
 
 % =====================================================================
 \section{Result Analysis}
@@ -899,8 +891,8 @@ directly from the two waveforms is
 The output is drawn with circles and the input with diamonds, and the
 peaks used for the readings are marked with solid dots. Since
 \SI{2}{\kilo\hertz} is about forty-five times $f_L$, this is the midband
-gain, and it agrees with the $1.595$ midband of the AC sweep to
-$0.07$\,\%.
+gain, and it agrees with the $1.5945$ midband of the AC sweep to
+$0.02$\,\%.
 
 \subsection{Frequency response and bandwidth}
 
@@ -918,15 +910,14 @@ The AC sweep in Figure~\ref{fig:ac-gain}, run with the card of
 Listing~\ref{lst:ideal}, plots the normalized input
 $\mathrm{DB}(V(5)/V(5))$ as the \SI{0}{\decibel} reference and the output
 $\mathrm{DB}(V(6)/V(5))$ as the gain.
-The gain plateaus at $1.595$ ($4.06$\,dB), falls to the $-3$\,dB level at
-the lower corner $f_L = \SI{44.6}{\hertz}$, and falls through the upper
-corner $f_H = \SI{39.94}{\mega\hertz}$, giving a bandwidth of
-\SI{39.94}{\mega\hertz}. Above $f_H$ the gain continues to fall at
-$-20$\,dB/decade and reaches $0.593$ ($-4.5$\,dB) at
-\SI{100}{\mega\hertz}, as in the generalized ideal response, because the
-$C_{JC}=0$ card removes the collector-base feedthrough path. At
-\SI{2}{\kilo\hertz} the sweep reads $1.595$, in agreement with the
-transient value.
+The gain plateaus at $1.5945$ ($4.05$\,dB), falls to the $-3$\,dB level at
+the lower corner $f_L = \SI{44.61}{\hertz}$, and falls again through the
+upper corner $f_H = \SI{2.354}{\mega\hertz}$, giving a bandwidth of about
+\SI{2.354}{\mega\hertz}. Above $f_H$ the gain does not continue to fall
+but flattens near \SI{0}{\decibel}, because $C_{bc}$ feeds the input
+forward through the collector and the load; at \SI{100}{\mega\hertz} it
+reads $1.005$ ($0.05$\,dB). At \SI{2}{\kilo\hertz} the sweep reads
+$1.594$, in agreement with the transient value.
 Tables~\ref{tab:gain} and~\ref{tab:cutoffs} compare the simulated values
 with the calculation.
 
@@ -951,7 +942,7 @@ with the calculation.
                = \frac{909.1}{564.4}\\
               &= 1.611
       \end{aligned}$ &
-      $1.5953$ (midband of sweep) & $0.96$ \\
+      $1.5945$ (midband of sweep) & $1.01$ \\
     \hline
     Gain, exact form &
       $\begin{aligned}
@@ -959,7 +950,7 @@ with the calculation.
                = \frac{909.1}{569.1}\\
               &= 1.598
       \end{aligned}$ &
-      $1.5953$ (midband of sweep) & $0.14$ \\
+      $1.5945$ (midband of sweep) & $0.19$ \\
     \hline
     Gain at \SI{2}{\kilo\hertz} &
       $\begin{aligned}
@@ -995,15 +986,16 @@ with the calculation.
         f_L &= \left[\frac{1754+\sqrt{1754^2+4(1444)(310)}}{2}\right]^{1/2}\\
             &= \SI{44.5}{\hertz}
       \end{aligned}$ &
-      \SI{44.63}{\hertz} (lower $-3$\,dB) & $0.29$ \\
+      \SI{44.61}{\hertz} (lower $-3$\,dB) & $0.25$ \\
     \hline
     $f_H$ &
       $\begin{aligned}
-        f_H &= \frac{1}{2\pi C_{be} R_{eq}}
-             = \frac{1}{2\pi(852\,\mathrm{p})(4.692)}\\
-            &= \SI{39.81}{\mega\hertz}
+        \text{poles: } &0.94,\ 41.8\ \mathrm{MHz}\\
+        \text{zero: } &1.44\ \mathrm{MHz}\ (\mathrm{RHP})\\
+        |H(j2\pi f)| &= A_{\mathrm{mid}}/\sqrt{2}\\
+        f_H &= \SI{2.345}{\mega\hertz}
       \end{aligned}$ &
-      \SI{39.94}{\mega\hertz} (upper $-3$\,dB) & $0.33$ \\
+      \SI{2.354}{\mega\hertz} (upper $-3$\,dB) & $0.37$ \\
     \hline
   \end{tabular}
 \end{table}
@@ -1023,9 +1015,9 @@ because it is a difference of two voltages near \SI{6}{\volt} and
 With $R_E$ unbypassed the stage behaves as a transconductance set by the
 emitter resistor, so the gain is fixed by resistor values rather than by
 $\beta$. The textbook and exact forms differ only by the $R_E/\beta$ term,
-and the exact form reproduces the swept midband gain to $0.14$\,\%, while
+and the exact form reproduces the swept midband gain to $0.19$\,\%, while
 the transient run agrees with the sweep at \SI{2}{\kilo\hertz} to
-$0.05$\,\%. The measured $1.59$
+better than $0.01$\,\%. The measured $1.59$
 falls below the
 design goal of 2 because the \SI{10}{\kilo\ohm} load shunts $R_C$ and
 $R_E$ was rounded up; both effects are visible in
@@ -1034,19 +1026,18 @@ linearity at the cost of gain [3].
 
 The lower corner is a cascade of the two coupling sections: their
 individual corners, \SI{38.0}{\hertz} and \SI{17.6}{\hertz}, combine to
-\SI{44.5}{\hertz}, and the measured \SI{44.63}{\hertz} confirms the
-two-corner expression to $0.3$\,\%. The coupling capacitors therefore set
+\SI{44.5}{\hertz}, and the measured \SI{44.61}{\hertz} confirms the
+two-corner expression to $0.25$\,\%. The coupling capacitors therefore set
 $f_L$ only; with $R_E$ unbypassed there is no bypass-capacitor corner and
 the degeneration-stabilized midband gain is unchanged. The upper corner
-comes from the device: with $C_{JC}=0$ the feedback capacitance is
-removed, leaving $C_{be} = \SI{852}{\pico\farad}$ as the only
-high-frequency capacitance and a single pole at \SI{39.8}{\mega\hertz};
-the sweep reads \SI{39.94}{\mega\hertz}, so the bandwidth is about
-\SI{39.9}{\mega\hertz}. Because there is no collector-base feedthrough
-zero, the gain falls at the ideal $20$\,dB/decade above $f_H$, so the
-simulated response follows the
-generalized ideal Bode shape; a real transistor has $C_{bc}$, which adds a
-feedthrough zero and flattens the response.
+comes from the device: $C_{be} = \SI{852}{\pico\farad}$ and
+$C_{bc} = \SI{187}{\pico\farad}$ form the two high-frequency poles and the
+feedthrough zero, placing the $-3$\,dB point at $f_H = \SI{2.35}{\mega\hertz}$;
+the sweep reads \SI{2.354}{\mega\hertz}, so the bandwidth is about
+\SI{2.35}{\mega\hertz}. Because $C_{bc}$ feeds the input forward, the gain
+flattens near \SI{0}{\decibel} above $f_H$ instead of falling at
+$20$\,dB/decade; the simple ideal Bode picture holds only between the
+lower and upper corners.
 
 % =====================================================================
 \section{Reference}

@@ -27,17 +27,17 @@ vcc#branch                         -0.00631274
 
 No. of Data Rows : 40008
 
-Total analysis time (seconds) = 0.191972
+Total analysis time (seconds) = 0.211955
 
-Total elapsed time (seconds) = 0.196 
+Total elapsed time (seconds) = 0.228 
 
 Total DRAM available = 7868.199 MB.
-DRAM currently available =  527.008 MB.
-Maximum ngspice program size =   21.324 MB.
-Current ngspice program size =   12.242 MB.
+DRAM currently available =  598.949 MB.
+Maximum ngspice program size =   21.328 MB.
+Current ngspice program size =   12.406 MB.
 
-Shared ngspice pages =   10.402 MB.
+Shared ngspice pages =   10.562 MB.
 Text (code) pages =    6.469 MB.
 Stack = 0 bytes.
-Library pages =    1.914 MB.
+Library pages =    1.922 MB.
 

@@ -1,6 +1,6 @@
 LTspice 26.0.2 for Windows
 Circuit: C:\users\cachy\Desktop\Circuit Simulation Laboratory\Project\ltspice_data\4.net
-Start Time: Mon Dec 14 20:55:15 2026
+Start Time: Sun Dec 20 13:16:00 2026
 solver = Normal
 Maximum thread count: 4
 tnom = 27
@@ -9,7 +9,7 @@ method = trap
 WARNING: Node n004 is floating.
 
 Per .tran options, skipping operating point for transient analysis.
-Total elapsed time: 0.569 seconds.
+Total elapsed time: 0.630 seconds.
 
 Files loaded:
 C:\users\cachy\Desktop\Circuit Simulation Laboratory\Project\ltspice_data\4.net

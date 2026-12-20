@@ -36,13 +36,12 @@ NETLIST = HERE.parent / "netlist"
 #          dc operating point and the transient run, where the junction
 #          capacitances and the base resistance do not matter.
 #   QAC    frequency-response card: Early voltage 100 V, CJE 500 pF,
-#          TF 200 ps and CJC 0 (no base-collector feedback capacitance, so
-#          the sweep has no right-half-plane feedthrough zero and follows
-#          the generalized ideal frequency response of a capacitively
-#          coupled amplifier), with no parasitic base or collector
-#          resistance.  The swept response therefore has both coupling
-#          corners and a single high-frequency corner set by the junction
-#          and diffusion capacitances.
+#          CJC 300 pF and TF 200 ps, with no parasitic base or collector
+#          resistance.  The base-collector feedback capacitance adds a
+#          right-half-plane feedthrough zero and a second high-frequency
+#          pole, so the swept response has both coupling corners and two
+#          high-frequency corners, with the gain flattening near 0 dB
+#          above the upper corner instead of falling to zero.
 # --------------------------------------------------------------------------- #
 MODEL = """\
 .MODEL QNPN NPN(IS=1E-14 BF={bf} VAF=74.03 RB=10 RC=1
@@ -50,7 +49,7 @@ MODEL = """\
 + TR=239.5N TF=301.2P)"""
 
 MODEL_AC = """\
-.MODEL QAC NPN(IS=1E-14 BF={bf} VAF=100 CJE=500P CJC=0 TF=200P)"""
+.MODEL QAC NPN(IS=1E-14 BF={bf} VAF=100 CJE=500P CJC=300P TF=200P)"""
 
 # Nominal design (task sheet, emitter bypass capacitor not used) plus the
 # parameter variations of task 7.
