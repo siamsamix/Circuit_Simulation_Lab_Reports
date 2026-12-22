@@ -250,7 +250,7 @@ circuit is built, and only the source value changes during the sweep.
     3 & DC voltage source & $V_1$, $0$ V initially; swept from
       \SI{-60}{\volt} to \SI{60}{\volt} in \SI{0.01}{\volt} steps & 1 \\
     \hline
-    4 & Analog ground & 0 V (EGND) & 1 \\
+    4 & Earth ground & 0 V (EGND) & 1 \\
     \hline
     5 & Simulation software & PSpice Schematics 9.1 and PSpice A/D
       Student & 1 \\
@@ -262,7 +262,7 @@ circuit is built, and only the source value changes during the sweep.
 \section{Circuit Diagram}
 The simulated circuit is shown in Fig.~\ref{fig:circuit}. The DC source
 $V_1$ feeds the \SI{1}{\kilo\ohm} current-limiting resistor $R_S$, and the
-D1N750 Zener diode connects the far end of $R_S$ to analog ground. The
+D1N750 Zener diode connects the far end of $R_S$ to earth ground. The
 diode is oriented so that a positive source voltage forward biases it and a
 negative source voltage reverse biases it. The node between $R_S$ and the
 diode is the regulator output node, and its voltage is the diode voltage
@@ -282,7 +282,7 @@ recorded as \texttt{V(n002)} in the SPICE export used for the analysis.
   \item Start the PSpice Schematics program.
   \item Select Draw $\rightarrow$ Get New Part and place the DC voltage
         source, a \SI{1}{\kilo\ohm} resistor, the D1N750 Zener diode, and
-        an analog ground (EGND) on the schematic.
+        an earth ground (EGND) on the schematic.
   \item Double-click each part and set $V_1 = 0$ V, $R_S =
         \SI{1}{\kilo\ohm}$, and the diode type to D1N750.
   \item Select Draw $\rightarrow$ Wire and connect the components as shown
@@ -378,10 +378,10 @@ sweep is therefore
 Figure \ref{fig:full} shows the complete I-V characteristic over the whole
 sweep. The curve lies almost on the zero-current axis for most of the
 \SI{-60}{\volt} to \SI{60}{\volt} range and turns sharply at two places
-only: just above \SI{0.7}{\volt} in the forward direction and near
-\SI{-4.7}{\volt} in the reverse direction. Between those two knees the
-device carries microamperes or less, so the blocking region extends over
-almost the entire sweep.
+only: at the forward knee (Fig.~\ref{fig:forward}) and at the Zener
+breakdown (Fig.~\ref{fig:reverse}). Between those two knees the device
+carries microamperes or less, so the blocking region extends over almost
+the entire sweep.
 
 \begin{figure}[H]
   \centering
@@ -394,42 +394,105 @@ almost the entire sweep.
 \subsection{Forward-Bias Region}
 
 The forward region is expanded in Fig.~\ref{fig:forward}. The forward
-voltage is \SI{0.7043}{\volt} at \SI{1}{\milli\ampere},
-\SI{0.7555}{\volt} at \SI{5}{\milli\ampere}, \SI{0.7761}{\volt} at
-\SI{10}{\milli\ampere}, \SI{0.7974}{\volt} at \SI{20}{\milli\ampere}, and
-\SI{0.8333}{\volt} at \SI{55}{\milli\ampere}. An elevenfold increase in current from
-\SI{5}{\milli\ampere} to \SI{55}{\milli\ampere} therefore raises the
-forward voltage by only \SI{77.7}{\milli\volt}, which is the exponential
-compression predicted by \eqref{eq:shockley}. The marked knee point is
-\SI{0.7729834}{\volt} at \SI{9.017017}{\milli\ampere}. The static
-resistance there is \SI{85.725}{\ohm}, while the slope between the two
-marked points gives a dynamic resistance of \SI{1.0489}{\ohm}, a factor of
-about 82 lower.
+voltage rises from \SI{0.7555}{\volt} at \SI{5}{\milli\ampere} to
+\SI{0.8333}{\volt} at \SI{55}{\milli\ampere}; an elevenfold increase in
+current therefore raises the forward voltage by only
+\SI{77.7}{\milli\volt}, which is the exponential compression predicted by
+\eqref{eq:shockley}. The marked knee point is \SI{0.7729834}{\volt} at
+\SI{9.017017}{\milli\ampere}. The static resistance there is
+\SI{85.725}{\ohm}, while the slope between the two marked points gives a
+dynamic resistance of \SI{1.0489}{\ohm}, a factor of about 82 lower.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{zener_forward_zoom.png}
-  \caption{Forward-bias region of the D1N750 characteristic with the knee
-    and the two slope points marked.}
+  \caption{Forward-bias region of the D1N750 characteristic with the knee,
+    the two slope points, and the \SI{5}{\milli\ampere} and
+    \SI{55}{\milli\ampere} points marked.}
   \label{fig:forward}
 \end{figure}
 
 \subsection{Reverse-Bias and Regulator Output Region}
 
-The reverse region is expanded in Fig.~\ref{fig:reverse}. The leakage
-current grows steadily as the voltage approaches $V_Z$: it is
-\SI{0.130}{\micro\ampere} at \SI{-1}{\volt}, \SI{1.85}{\micro\ampere} at
-\SI{-2}{\volt}, \SI{23.1}{\micro\ampere} at \SI{-2.977}{\volt}, and
-\SI{195}{\micro\ampere} at \SI{-3.805}{\volt}. Breakdown then occurs at
-\SI{-4.656962}{\volt} and \SI{-8.97304}{\milli\ampere}. The static reverse
-resistance at that point is \SI{518.99}{\ohm}, but the slope of the
-breakdown characteristic is only \SI{1.6523}{\ohm}, so once breakdown has
-started the current changes by tens of milliamperes for a few millivolts of
-voltage change.
+The reverse region is expanded in Fig.~\ref{fig:reverse}. Below breakdown
+the leakage current grows steadily as the voltage approaches $V_Z$, and
+then the current turns sharply upward at the breakdown point. Breakdown
+occurs at \SI{-4.656962}{\volt} and \SI{-8.97304}{\milli\ampere}. The
+static reverse resistance at that point is \SI{518.99}{\ohm}, but the slope
+of the breakdown characteristic is only \SI{1.6523}{\ohm}, so once
+breakdown has started the current changes by tens of milliamperes for a few
+millivolts of voltage change.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{zener_reverse_zoom.png}
+  \caption{Reverse-breakdown region of the D1N750 characteristic with the
+    breakdown voltage, the two slope points, and the end-of-sweep point
+    marked.}
+  \label{fig:reverse}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Characteristic parameters calculated from the marked sweep points}
+  \label{tab:parameters}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.7}
+  \setlength{\extrarowheight}{5pt}
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Quantity} & \textbf{Theoretical Value} \\
+    \hline
+    Forward knee voltage $V_F$ &
+      $V_F = \SI{0.7729834}{\volt}$ at $I_F = \SI{9.017017}{\milli\ampere}$ \\
+    \hline
+    Static forward resistance $R_F$ &
+      $\begin{aligned}
+        R_F &= V_F/I_F = 0.7729834/0.009017017 \\
+            &= \SI{85.725}{\ohm}
+      \end{aligned}$ \\
+    \hline
+    Dynamic forward resistance $r_f$ &
+      $\begin{aligned}
+        r_f &= \Delta V_F/\Delta I_F = (0.8209298-0.8082932)/(0.03990907-0.02786171) \\
+            &= \SI{1.0489}{\ohm}
+      \end{aligned}$ \\
+    \hline
+    Zener breakdown voltage $V_Z$ &
+      $V_Z = \SI{4.656962}{\volt}$ at $I_Z = \SI{8.97304}{\milli\ampere}$ \\
+    \hline
+    Static reverse resistance $R_r$ &
+      $\begin{aligned}
+        R_r &= |V_Z|/|I_Z| = 4.656962/0.00897304 \\
+            &= \SI{518.99}{\ohm}
+      \end{aligned}$ \\
+    \hline
+    Dynamic reverse resistance $r_r$ &
+      $\begin{aligned}
+        r_r &= \Delta V_Z/\Delta I_Z = (4.735795-4.718342)/(0.03875421-0.02819166) \\
+            &= \SI{1.6523}{\ohm}
+      \end{aligned}$ \\
+    \hline
+    Zener power at marked point &
+      $\begin{aligned}
+        P_Z &= |V_Z I_Z| = 4.735795\times 0.03875421 \\
+            &= \SI{0.18353}{\watt}
+      \end{aligned}$ \\
+    \hline
+    Power at sweep limit &
+      $\begin{aligned}
+        P_{Z,\max} &= |V_Z I_Z| = 4.756176\times 0.05524382 \\
+                   &= \SI{0.26275}{\watt}
+      \end{aligned}$ \\
+    \hline
+  \end{tabular}
+\end{table}
 
 That near-vertical segment is the output characteristic of the shunt
-regulator. Over the marked range from \SI{9.017}{\milli\ampere} to
-\SI{55.244}{\milli\ampere}, a sixfold change of Zener current, the output
+regulator. Over the marked range from \SI{8.97304}{\milli\ampere} to
+\SI{55.24382}{\milli\ampere}, a sixfold change of Zener current, the output
 voltage moves only from \SI{4.656962}{\volt} to \SI{4.756176}{\volt}, a
 change of \SI{0.099}{\volt} or about 2.1\%. The simulated breakdown also
 agrees with the 4.7 V nominal value of the 1N750: the marked
@@ -439,59 +502,6 @@ the rated test current. The dissipation at the end of the sweep is
 \SI{0.26275}{\watt}, as calculated in \eqref{eq:pzmax}. The parameters,
 together with the formulas and the substitutions used to obtain them, are
 collected in Table~\ref{tab:parameters}.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{zener_reverse_zoom.png}
-  \caption{Reverse-breakdown region of the D1N750 characteristic with the
-    breakdown voltage and the two slope points marked.}
-  \label{fig:reverse}
-\end{figure}
-
-\begin{table}[H]
-  \centering
-  \caption{Characteristic parameters with the formulas used and the
-    substitutions from the marked points}
-  \label{tab:parameters}
-  \renewcommand{\arraystretch}{1.25}
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.21\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.17\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.35\textwidth}|
-                  >{\raggedright\arraybackslash}p{0.17\textwidth}|}
-    \hline
-    \rowcolor{black!12}
-    \textbf{Parameter} & \textbf{Formula} & \textbf{Calculation} &
-    \textbf{Result} \\
-    \hline
-    Forward knee voltage $V_F$ & read from curve &
-      sweep row at \SI{9.017017}{\milli\ampere} & \SI{0.7729834}{\volt} \\
-    \hline
-    Static forward resistance $R_F$ & $V_F/I_F$ &
-      $0.7729834/0.009017017$ & \SI{85.725}{\ohm} \\
-    \hline
-    Dynamic forward resistance $r_f$ & $\Delta V_F/\Delta I_F$ &
-      $(0.8209298-0.8082932)$ / $(0.03990907-0.02786171)$ &
-      \SI{1.0489}{\ohm} \\
-    \hline
-    Zener breakdown voltage $V_Z$ & read from curve &
-      sweep row at \SI{8.97304}{\milli\ampere} & \SI{4.656962}{\volt} \\
-    \hline
-    Static reverse resistance $R_r$ & $|V_Z|/|I_Z|$ &
-      $4.656962/0.00897304$ & \SI{518.99}{\ohm} \\
-    \hline
-    Dynamic reverse resistance $r_r$ & $\Delta V_Z/\Delta I_Z$ &
-      $(4.735795-4.718342)$ / $(0.03875421-0.02819166)$ &
-      \SI{1.6523}{\ohm} \\
-    \hline
-    Zener power at the marked point & $|V_Z I_Z|$ &
-      $4.735795\times 0.03875421$ & \SI{0.18353}{\watt} \\
-    \hline
-    Power at the sweep limit & $|V_Z I_Z|$ &
-      $4.756176\times 0.05524382$ & \SI{0.26275}{\watt} \\
-    \hline
-  \end{tabular}
-\end{table}
 
 % =====================================================================
 \section{Discussion}
@@ -506,9 +516,9 @@ other. The measured knee of \SI{0.773}{\volt} lies a little above the
 series resistance of the D1N750 model rather than a different conduction
 mechanism.
 
-In reverse bias the leakage is not constant: it rises by three orders of
-magnitude between \SI{-1}{\volt} and \SI{-3.8}{\volt} before the current
-turns sharply upward at $V_Z$. The sharpness of that turn, \SI{1.65}{\ohm}
+In reverse bias the leakage is not constant: it stays small well below
+$V_Z$, grows as the voltage approaches breakdown, and then the current
+turns sharply upward. The sharpness of that turn, \SI{1.65}{\ohm}
 dynamic against \SI{519}{\ohm} static, is what makes the shunt regulator
 work: the output moves only about 2.1\% while the load current changes
 sixfold, and the dissipation stays below \SI{0.263}{\watt} even at the end

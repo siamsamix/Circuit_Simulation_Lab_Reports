@@ -2,27 +2,33 @@
 """
 plot_zener.py - Probe-style figures for the Experiment 8 report (Zener diode I-V).
 
-Three pages, one LaTeX float each, all on the shared pspice_theme.py page
+Four pages, one LaTeX float each, all on the shared pspice_theme.py page
 (991 x 423 pt, white background, solid black major grid, dotted minor grid on
 the y axis, green trace with hollow square markers, legend and centred axis
 label underneath, thin-framed serif note box, cursor crosshairs with
 "(x,y)" read-outs and a dV/dI right triangle):
 
   zener_iv_full.png        complete I-V characteristic, both quadrants
-  zener_forward_zoom.png   forward knee with the two slope points
-  zener_reverse_zoom.png   Zener breakdown with the two slope points
+  zener_forward_zoom.png   forward knee with the two slope points and the
+                           5 mA / 55 mA points quoted in the report
+  zener_reverse_zoom.png   Zener breakdown with the two slope points and the
+                           end-of-sweep point
 
 Data: ../netlist/zener_sweep.txt, a PSpice DC-sweep export with columns
 V1, V(n002), I(D1); V(n002) is the voltage across the zener (V1 sits behind
 the 1 k series resistor) and I(D1) is the diode current.
 
-Measured quantities (all read from the export rows the cursors sit on):
+Measured quantities (all read from the export rows the markers sit on):
   V_Z   breakdown voltage at I_Z = 8.97304 mA
   R_F   static forward resistance at the knee point
   r_f   dynamic forward resistance between the two forward points
   R_r   static reverse resistance at the breakdown point
   r_r   dynamic reverse resistance between the two reverse points
   P_Z   power at the highest marked reverse point
+  P_Z,max  power at the end of the reverse sweep (V1 = -60 V)
+
+Every value quoted in the report is marked on the figure it came from, and the
+assertions below tie each marked coordinate to an actual export row.
 
 Usage: /usr/bin/python3 plot_zener.py [data_file] [--out folder] [--dpi 260]
 """
@@ -40,7 +46,7 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.patches import FancyBboxPatch
 
 from pspice_theme import (AX_H_PT, AX_RECT, FIG_W_PT, NOTE_EDGE, NOTE_SERIF,
-                          add_footer, choose_font, dense_curve, draw_trace,
+                          add_footer, choose_font, draw_trace,
                           load_table, major_ticks, minor_between, new_page,
                           qty_label, spice_format, style_axes, text_width)
 
@@ -50,13 +56,27 @@ NOTE = "Current through zener diode"
 KNEE = (0.7729834, 0.009017017)
 FWD_A = (0.8082932, 0.02786171)
 FWD_B = (0.8209298, 0.03990907)
-BRK_Z = (-4.656962, -0.00897304)
+FWD_5MA = (0.7555437, 0.005004456)     # row nearest 5 mA
+FWD_55MA = (0.8332586, 0.05499674)     # row nearest 55 mA
+BRK_Z = (-4.656962, -0.00897304)       # export row carries -0.008973038 A
 REV_C = (-4.718342, -0.02819166)
 REV_E = (-4.735795, -0.03875421)
+SWEEP_END = (-4.756176, -0.05524382)   # V1 = -60 V, end of reverse sweep
+
+
+def format_sig(value, sig=7):
+    """Engineering-prefix read-out with enough digits to match the report."""
+    if value == 0:
+        return "0"
+    for scale, suffix in ((1e9, "G"), (1e6, "Meg"), (1e3, "K"), (1.0, ""),
+                          (1e-3, "m"), (1e-6, "u"), (1e-9, "n"), (1e-12, "p")):
+        if abs(value) >= scale:
+            return f"{value / scale:.{sig}g}{suffix}"
+    return f"{value:.{sig}g}"
 
 
 def mark_point(ax, frame, x0, y0, label, fsize, dx=0.0, dy=0.0,
-               ha="left", va="bottom", box=True):
+               ha="left", va="bottom", box=True, readout=None):
     """Theme cursor: crosshairs, a small dot on the point and (optionally) a
     grey-framed read-out box. Returns the box rectangle in page points."""
     xmin, ymin = ax.get_xlim()[0], ax.get_ylim()[0]
@@ -70,7 +90,8 @@ def mark_point(ax, frame, x0, y0, label, fsize, dx=0.0, dy=0.0,
                     bbox=dict(boxstyle="square,pad=0.18", fc="white", ec="none"))
         return None
 
-    readout = f"({spice_format(x0)},{spice_format(y0)})"
+    if readout is None:
+        readout = f"({format_sig(x0)},{format_sig(y0)})"
     if label:
         readout = f"{label}\n{readout}"
     ax.annotate(readout, xy=(x0, y0), xytext=(dx, dy), textcoords="offset points",
@@ -87,6 +108,16 @@ def mark_point(ax, frame, x0, y0, label, fsize, dx=0.0, dy=0.0,
     by0, by1 = ((py + dy - pad, py + dy + h + pad) if va == "bottom"
                 else (py + dy - h - pad, py + dy + pad))
     return (bx0, by0, bx1, by1)
+
+
+def mark_simple(ax, x0, y0, label, fsize, dx=0.0, dy=0.0,
+                ha="left", va="bottom"):
+    """Reported point with a value label, without cursor crosshairs."""
+    ax.plot([x0], [y0], marker="o", markersize=4.0, color="black", zorder=6,
+            linestyle="none", clip_on=False)
+    ax.annotate(label, xy=(x0, y0), xytext=(dx, dy), textcoords="offset points",
+                ha=ha, va=va, fontsize=fsize, color="black", zorder=7,
+                bbox=dict(boxstyle="square,pad=0.28", fc="white", ec=NOTE_EDGE, lw=1.0))
 
 
 def draw_rtriangle(ax, xa, ya, xb, yb):
@@ -116,34 +147,18 @@ def note_at(ax, note, frame, fx, fy):
             fontproperties=prop, fontsize=fontsize, color="black", zorder=11)
 
 
-def cursor_table(ax, rows, frame, fx, fy):
-    """Small framed list of cursor read-outs, centred at (fx, fy)."""
-    installed = {f.name for f in font_manager.fontManager.ttflist}
-    family = next((f for f in NOTE_SERIF if f in installed), "serif")
-    prop = FontProperties(family=family)
-    fsize = 8.4
-    lead = 1.55 * fsize
-    width = max(text_width(r, fsize, prop) for r in rows) + 14
-    height = lead * len(rows) + 12
-    fw, fh = width / frame.w, height / frame.h
-    ax.add_patch(FancyBboxPatch((fx - fw / 2, fy - fh / 2), fw, fh,
-                                boxstyle=f"round,pad=0,rounding_size={2.0 / frame.w}",
-                                mutation_aspect=frame.w / frame.h, transform=ax.transAxes,
-                                facecolor="white", edgecolor=NOTE_EDGE, linewidth=1.0,
-                                zorder=10, clip_on=False))
-    y = fy + fh / 2 - 8.0 / frame.h
-    for line in rows:
-        ax.text(fx, y, line, transform=ax.transAxes, ha="center", va="top",
-                fontproperties=prop, fontsize=fsize, color="black", zorder=11)
-        y -= lead / frame.h
-
-
 def draw_page(fig, ax, frame, note, note_xy, trace_name, axis_label, path, dpi):
     add_footer(fig, trace_name, axis_label)
     if note:
         note_at(ax, note, frame, *note_xy)
     fig.savefig(path, dpi=dpi, facecolor="white")
     plt.close(fig)
+
+
+def assert_row(v, i, x0, y0, name):
+    """The report quotes values that must exist on an actual export row."""
+    ok = (np.abs(v - x0) <= 1e-9) & (np.abs(i - y0) <= max(1e-15, abs(y0) * 1e-6))
+    assert np.any(ok), f"{name} {x0, y0} is not an export row"
 
 
 def main():
@@ -162,6 +177,12 @@ def main():
     i = data[:, header.index("I(D1)")]
     order = np.argsort(v)
     v, i = v[order], i[order]
+
+    for name, (x0, y0) in (("KNEE", KNEE), ("FWD_A", FWD_A), ("FWD_B", FWD_B),
+                           ("FWD_5MA", FWD_5MA), ("FWD_55MA", FWD_55MA),
+                           ("BRK_Z", BRK_Z), ("REV_C", REV_C), ("REV_E", REV_E),
+                           ("SWEEP_END", SWEEP_END)):
+        assert_row(v, i, x0, y0, name)
 
     # ------------------------------------------------------------------ full
     xlo, xhi, ylo, yhi = -5.2, 1.0, -60e-3, 60e-3
@@ -193,11 +214,17 @@ def main():
                dx=-9, dy=-10, ha="right", va="top")
     mark_point(ax, frame, FWD_B[0], FWD_B[1], "", fsize,
                dx=-9, dy=10, ha="right", va="bottom")
+    mark_simple(ax, FWD_5MA[0], FWD_5MA[1],
+                f"{FWD_5MA[0]:.4f} V at 5 mA", fsize,
+                dx=8, dy=-14, ha="left", va="top")
+    mark_simple(ax, FWD_55MA[0], FWD_55MA[1],
+                f"{FWD_55MA[0]:.4f} V at 55 mA", fsize,
+                dx=-8, dy=-10, ha="right", va="top")
     draw_page(fig, ax, frame, NOTE, (0.18, 0.80), "I(D1)", r"$V_D$ (V)",
               os.path.join(a.out, "zener_forward_zoom.png"), a.dpi)
 
     # ------------------------------------------------------------- reverse
-    xlo, xhi, ylo, yhi = -4.80, -4.55, -55e-3, 0.0
+    xlo, xhi, ylo, yhi = -4.80, -4.55, -64e-3, 0.0
     xticks = major_ticks(xlo, xhi, 0.05)
     yticks = major_ticks(ylo, yhi, 10e-3)
     fig, ax, frame = new_page((xlo, xhi), (ylo, yhi),
@@ -210,12 +237,11 @@ def main():
     mark_point(ax, frame, BRK_Z[0], BRK_Z[1], r"$V_Z$", fsize,
                dx=10, dy=-10, ha="left", va="top")
     mark_point(ax, frame, REV_C[0], REV_C[1], "C", fsize,
-               dx=10, dy=8, ha="left", va="bottom", box=False)
+               dx=-10, dy=8, ha="right", va="bottom")
     mark_point(ax, frame, REV_E[0], REV_E[1], "E", fsize,
-               dx=10, dy=8, ha="left", va="bottom", box=False)
-    rows = [r"C  (-4.71834, -28.1917m)",
-            r"E  (-4.73580, -38.7542m)"]
-    cursor_table(ax, rows, frame, 0.80, 0.27)
+               dx=-10, dy=8, ha="right", va="bottom")
+    mark_point(ax, frame, SWEEP_END[0], SWEEP_END[1], "End of sweep", fsize,
+               dx=10, dy=-8, ha="left", va="top")
     draw_page(fig, ax, frame, NOTE, (0.16, 0.80), "I(D1)", r"$V_D$ (V)",
               os.path.join(a.out, "zener_reverse_zoom.png"), a.dpi)
 
@@ -223,13 +249,17 @@ def main():
     res = {
         "knee": {"v": KNEE[0], "i": KNEE[1]},
         "forward_points": [[FWD_A[0], FWD_A[1]], [FWD_B[0], FWD_B[1]]],
+        "forward_5mA": {"v": FWD_5MA[0], "i": FWD_5MA[1]},
+        "forward_55mA": {"v": FWD_55MA[0], "i": FWD_55MA[1]},
         "breakdown": {"v": BRK_Z[0], "i": BRK_Z[1]},
         "reverse_points": [[REV_C[0], REV_C[1]], [REV_E[0], REV_E[1]]],
+        "sweep_end": {"v": SWEEP_END[0], "i": SWEEP_END[1]},
         "R_F": KNEE[0] / KNEE[1],
         "r_f": (FWD_B[0] - FWD_A[0]) / (FWD_B[1] - FWD_A[1]),
         "R_r": -BRK_Z[0] / -BRK_Z[1],
         "r_r": (REV_E[0] - REV_C[0]) / (REV_E[1] - REV_C[1]),
         "P_Z": abs(REV_E[0] * REV_E[1]),
+        "P_Z_max": abs(SWEEP_END[0] * SWEEP_END[1]),
     }
     with open(os.path.join(a.out, "results.json"), "w") as fh:
         json.dump(res, fh, indent=2)
