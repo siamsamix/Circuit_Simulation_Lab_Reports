@@ -258,6 +258,7 @@ circuit is built, and only the source value changes during the sweep.
   \end{tabular}
 \end{table}
 
+\newpage
 % =====================================================================
 \section{Circuit Diagram}
 The simulated circuit is shown in Fig.~\ref{fig:circuit}. The DC source
@@ -266,7 +267,7 @@ D1N750 Zener diode connects the far end of $R_S$ to earth ground. The
 diode is oriented so that a positive source voltage forward biases it and a
 negative source voltage reverse biases it. The node between $R_S$ and the
 diode is the regulator output node, and its voltage is the diode voltage
-recorded as \texttt{V(n002)} in the SPICE export used for the analysis.
+recorded as \texttt{V(2)} in the SPICE export used for the analysis.
 
 \begin{figure}[H]
   \centering
@@ -443,7 +444,7 @@ millivolts of voltage change.
   \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|}
     \hline
     \rowcolor{black!12}
-    \textbf{Quantity} & \textbf{Theoretical Value} \\
+    \textbf{Quantity} & \textbf{Simulated Value} \\
     \hline
     Forward knee voltage $V_F$ &
       $V_F = \SI{0.7729834}{\volt}$ at $I_F = \SI{9.017017}{\milli\ampere}$ \\
@@ -503,6 +504,7 @@ the rated test current. The dissipation at the end of the sweep is
 together with the formulas and the substitutions used to obtain them, are
 collected in Table~\ref{tab:parameters}.
 
+\newpage
 % =====================================================================
 \section{Discussion}
 The two halves of the sweep look like two different devices. In forward

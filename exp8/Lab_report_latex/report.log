@@ -1,6 +1,6 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  22 DEC 2026 09:37
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  22 DEC 2026 09:45
 entering extended mode
- restricted \write18 enabled.
+ \write18 enabled.
  %&-line parsing enabled.
 **report.tex
 (./report.tex
@@ -1116,44 +1116,45 @@ LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
 (Font)              scaled to size 10.95pt on input line 236.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
 (Font)              scaled to size 12.0pt on input line 242.
+ [4]
 LaTeX Font Info:    Trying to load font information for OT1+ntxtt on input line
- 269.
+ 270.
 
 (/usr/share/texmf-dist/tex/latex/newtx/ot1ntxtt.fd
 File: ot1ntxtt.fd 2012/04/20 v3.1
 )
 LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
-(Font)              scaled to size 12.0pt on input line 269.
-<../schematics/zener_dc_sweep.png, id=151, 1006.51031pt x 630.10406pt>
+(Font)              scaled to size 12.0pt on input line 270.
+<../schematics/zener_dc_sweep.png, id=157, 1006.51031pt x 630.10406pt>
 File: ../schematics/zener_dc_sweep.png Graphic file (type png)
 <use ../schematics/zener_dc_sweep.png>
 Package pdftex.def Info: ../schematics/zener_dc_sweep.png  used on input line 2
-73.
+74.
 (pdftex.def)             Requested size: 389.55266pt x 243.86475pt.
- [4] [5 <../schematics/zener_dc_sweep.png>] [6]
-<../graphs/zener_iv_full.png, id=196, 994.54639pt x 424.44727pt>
+ [5 <../schematics/zener_dc_sweep.png>] [6]
+<../graphs/zener_iv_full.png, id=195, 994.54639pt x 424.44727pt>
 File: ../graphs/zener_iv_full.png Graphic file (type png)
 <use ../graphs/zener_iv_full.png>
-Package pdftex.def Info: ../graphs/zener_iv_full.png  used on input line 388.
+Package pdftex.def Info: ../graphs/zener_iv_full.png  used on input line 389.
 (pdftex.def)             Requested size: 452.9679pt x 193.31163pt.
-<../graphs/zener_forward_zoom.png, id=199, 994.54639pt x 424.44727pt>
+<../graphs/zener_forward_zoom.png, id=198, 994.54639pt x 424.44727pt>
 File: ../graphs/zener_forward_zoom.png Graphic file (type png)
 <use ../graphs/zener_forward_zoom.png>
 Package pdftex.def Info: ../graphs/zener_forward_zoom.png  used on input line 4
-08.
+09.
 (pdftex.def)             Requested size: 452.9679pt x 193.31163pt.
  [7 <../graphs/zener_iv_full.png>]
 <../graphs/zener_reverse_zoom.png, id=209, 994.54639pt x 424.44727pt>
 File: ../graphs/zener_reverse_zoom.png Graphic file (type png)
 <use ../graphs/zener_reverse_zoom.png>
 Package pdftex.def Info: ../graphs/zener_reverse_zoom.png  used on input line 4
-28.
+29.
 (pdftex.def)             Requested size: 452.9679pt x 193.31163pt.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 10.0pt on input line 446.
+(Font)              scaled to size 10.0pt on input line 447.
  [8 <../graphs/zener_forward_zoom.png> <../graphs/zener_reverse_zoom.png>] [9]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/it' will be
-(Font)              scaled to size 12.0pt on input line 534.
+(Font)              scaled to size 12.0pt on input line 536.
  [10] (./report.aux)
  ***********
 LaTeX2e <2025-11-01>
@@ -1165,11 +1166,11 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 Here is how much of TeX's memory you used:
  21494 strings out of 469515
  390983 string characters out of 5470806
- 770133 words of memory out of 5000000
+ 768132 words of memory out of 5000000
  49765 multiletter control sequences out of 15000+600000
  692799 words of font info for 172 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 74i,18n,117p,1195b,1261s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 74i,18n,117p,1195b,1257s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf-dist/fonts/type1/public/newtx/NewTXMI.pfb></usr/share/texmf
 -dist/fonts/type1/public/newtx/NewTXMI7.pfb></usr/share/texmf-dist/fonts/type1/
 public/newtx/txexs.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/txmiaX.p
@@ -1177,7 +1178,7 @@ fb></usr/share/texmf-dist/fonts/type1/public/newtx/txsys.pfb></usr/share/texmf-
 dist/fonts/type1/public/txfonts/txtt.pfb></usr/share/texmf-dist/fonts/type1/pub
 lic/newtx/ztmb.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmr.pfb></u
 sr/share/texmf-dist/fonts/type1/public/newtx/ztmri.pfb>
-Output written on report.pdf (13 pages, 924893 bytes).
+Output written on report.pdf (13 pages, 924884 bytes).
 PDF statistics:
  287 PDF objects out of 1000 (max. 8388607)
  217 compressed objects within 3 object streams
