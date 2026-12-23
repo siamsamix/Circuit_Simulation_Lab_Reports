@@ -1,0 +1,9 @@
+* Zener diode voltage regulator, change of source voltage
+V1 1 0 DC 15V
+R1 1 2 1K
+D1 0 2 DZ
+RL 2 0 1K
+.MODEL DZ D(IS=1E-14 BV=5.6 IBV=5mA)
+.DC V1 0 20 0.01
+.PROBE
+.END

@@ -1,0 +1,29 @@
+
+Note: No compatibility mode selected!
+
+Note: Empty .probe command, treated as .probe alli
+
+Circuit: * zener diode voltage regulator, change of load current
+
+binary raw file "/mnt/G/Circuit Simulation Laboratory/exp8/netlist/zener_reg_load.raw"
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+No. of Data Columns : 9  
+
+No. of Data Rows : 100
+
+Total analysis time (seconds) = 0.000396665
+
+Total elapsed time (seconds) = 0.002 
+
+Total DRAM available = 7868.203 MB.
+DRAM currently available =  814.699 MB.
+Maximum ngspice program size =   21.324 MB.
+Current ngspice program size =   12.461 MB.
+
+Shared ngspice pages =   10.613 MB.
+Text (code) pages =    6.469 MB.
+Stack = 0 bytes.
+Library pages =    1.918 MB.
+
