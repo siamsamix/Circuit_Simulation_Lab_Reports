@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  23 DEC 2026 15:02
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  23 DEC 2026 16:22
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -933,9 +933,9 @@ LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
 (Font)              scaled to size 14.4pt on input line 108.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 17.28pt on input line 116.
+(Font)              scaled to size 15.0pt on input line 116.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 17.28pt on input line 116.
+(Font)              scaled to size 15.0pt on input line 116.
 LaTeX Font Info:    Trying to load font information for OT1+minntx on input lin
 e 125.
 
@@ -1008,15 +1008,19 @@ LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
 (Font)              scaled to size 8.8pt on input line 125.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
 (Font)              scaled to size 6.6pt on input line 125.
+LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
+(Font)              scaled to size 14.0pt on input line 134.
+LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
+(Font)              scaled to size 14.0pt on input line 134.
 
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has 
 been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.164 \end{equation}
+l.169 \end{equation}
                      [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr
 /share/texmf-dist/fonts/enc/dvips/newtx/ntx-ot1-tlf.enc}]
-<../graphs/theory_zener_characteristic.png, id=146, 1114.1625pt x 483.8075pt>
+<../graphs/theory_zener_characteristic.png, id=147, 1114.1625pt x 483.8075pt>
 File: ../graphs/theory_zener_characteristic.png Graphic file (type png)
 <use ../graphs/theory_zener_characteristic.png>
 Package pdftex.def Info: ../graphs/theory_zener_characteristic.png  used on inp
@@ -1133,9 +1137,9 @@ pdfTeX warning (ext4): destination with the same identifier (name{page.2}) has
 been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.212 \end{equation}
-                     [2 <../graphs/theory_zener_characteristic.png (PNG copy)>]
-<../graphs/theory_zener_reverse.png, id=155, 652.4375pt x 508.90125pt>
+l.220 
+       [2 <../graphs/theory_zener_characteristic.png (PNG copy)>]
+<../graphs/theory_zener_reverse.png, id=156, 652.4375pt x 508.90125pt>
 File: ../graphs/theory_zener_reverse.png Graphic file (type png)
 <use ../graphs/theory_zener_reverse.png>
 Package pdftex.def Info: ../graphs/theory_zener_reverse.png  used on input line
@@ -1146,15 +1150,16 @@ pdfTeX warning (ext4): destination with the same identifier (name{page.3}) has
 been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.255 
-       [3 <../graphs/theory_zener_reverse.png (PNG copy)>]
+l.264 \begin{equation}
+                       [3 <../graphs/theory_zener_reverse.png (PNG copy)>]
 <../graphs/theory_zener_reg_input.png, id=169, 1375.1375pt x 983.675pt>
 File: ../graphs/theory_zener_reg_input.png Graphic file (type png)
 <use ../graphs/theory_zener_reg_input.png>
 Package pdftex.def Info: ../graphs/theory_zener_reg_input.png  used on input li
 ne 310.
 (pdftex.def)             Requested size: 380.49136pt x 272.17003pt.
- [4]
+
+[4]
 <../graphs/theory_zener_reg_load.png, id=184, 1084.05pt x 356.33125pt>
 File: ../graphs/theory_zener_reg_load.png Graphic file (type png)
 <use ../graphs/theory_zener_reg_load.png>
@@ -1174,7 +1179,8 @@ LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
  [6]
 LaTeX Font Info:    Trying to load font information for OT1+ntxtt on input line
  405.
- (/usr/share/texmf-dist/tex/latex/newtx/ot1ntxtt.fd
+
+(/usr/share/texmf-dist/tex/latex/newtx/ot1ntxtt.fd
 File: ot1ntxtt.fd 2012/04/20 v3.1
 )
 LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
@@ -1184,12 +1190,12 @@ Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on i
 nput line 460.
 LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
 (Font)              scaled to size 10.95pt on input line 460.
-<../schematics/zener_dc_sweep.png, id=226, 1006.51031pt x 630.10406pt>
+<../schematics/zener_dc_sweep.png, id=226, 516.0078pt x 311.9655pt>
 File: ../schematics/zener_dc_sweep.png Graphic file (type png)
 <use ../schematics/zener_dc_sweep.png>
 Package pdftex.def Info: ../schematics/zener_dc_sweep.png  used on input line 4
 98.
-(pdftex.def)             Requested size: 344.2531pt x 215.51129pt.
+(pdftex.def)             Requested size: 344.2531pt x 208.12564pt.
  [8]
 <../schematics/zener_regulator.png, id=255, 631.3989pt x 311.9655pt>
 File: ../schematics/zener_regulator.png Graphic file (type png)
@@ -1197,62 +1203,61 @@ File: ../schematics/zener_regulator.png Graphic file (type png)
 Package pdftex.def Info: ../schematics/zener_regulator.png  used on input line 
 515.
 (pdftex.def)             Requested size: 280.83788pt x 138.75995pt.
-
-[9 <../schematics/zener_dc_sweep.png> <../schematics/zener_regulator.png>]
-[10]
-<../graphs/zener_iv_full.png, id=284, 994.54639pt x 424.44727pt>
+ [9 <../schematics/zener_dc_sweep.png> <../schematics/zener_regulator.png>] [10
+]
+<../graphs/zener_iv_full.png, id=285, 994.54639pt x 424.44727pt>
 File: ../graphs/zener_iv_full.png Graphic file (type png)
 <use ../graphs/zener_iv_full.png>
-Package pdftex.def Info: ../graphs/zener_iv_full.png  used on input line 593.
+Package pdftex.def Info: ../graphs/zener_iv_full.png  used on input line 592.
 (pdftex.def)             Requested size: 452.9679pt x 193.31163pt.
  [11 <../graphs/zener_iv_full.png>]
 <../graphs/zener_forward_zoom.png, id=297, 994.54639pt x 424.44727pt>
 File: ../graphs/zener_forward_zoom.png Graphic file (type png)
 <use ../graphs/zener_forward_zoom.png>
 Package pdftex.def Info: ../graphs/zener_forward_zoom.png  used on input line 6
-14.
+13.
 (pdftex.def)             Requested size: 452.9679pt x 193.31163pt.
  [12 <../graphs/zener_forward_zoom.png>]
 <../graphs/zener_reverse_zoom.png, id=304, 994.54639pt x 424.44727pt>
 File: ../graphs/zener_reverse_zoom.png Graphic file (type png)
 <use ../graphs/zener_reverse_zoom.png>
 Package pdftex.def Info: ../graphs/zener_reverse_zoom.png  used on input line 6
-35.
+34.
 (pdftex.def)             Requested size: 452.9679pt x 193.31163pt.
-[13 <../graphs/zener_reverse_zoom.png>]
+ [13 <../graphs/zener_reverse_zoom.png>]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 10.0pt on input line 721.
+(Font)              scaled to size 10.0pt on input line 723.
  [14] [15]
-<../graphs/zener_reg_source.png, id=336, 994.54639pt x 424.44727pt>
+<../graphs/zener_reg_source.png, id=335, 994.54639pt x 424.44727pt>
 File: ../graphs/zener_reg_source.png Graphic file (type png)
 <use ../graphs/zener_reg_source.png>
-Package pdftex.def Info: ../graphs/zener_reg_source.png  used on input line 798
+Package pdftex.def Info: ../graphs/zener_reg_source.png  used on input line 800
 .
 (pdftex.def)             Requested size: 452.9679pt x 193.31163pt.
-<../graphs/zener_reg_load.png, id=340, 994.54639pt x 424.44727pt>
+<../graphs/zener_reg_load.png, id=339, 994.54639pt x 424.44727pt>
 File: ../graphs/zener_reg_load.png Graphic file (type png)
 <use ../graphs/zener_reg_load.png>
-Package pdftex.def Info: ../graphs/zener_reg_load.png  used on input line 829.
+Package pdftex.def Info: ../graphs/zener_reg_load.png  used on input line 831.
 (pdftex.def)             Requested size: 452.9679pt x 193.31163pt.
  [16 <../graphs/zener_reg_source.png>] [17 <../graphs/zener_reg_load.png>] [18]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/it' will be
-(Font)              scaled to size 12.0pt on input line 936.
+(Font)              scaled to size 12.0pt on input line 954.
  [19] (./report.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2020/03/25>
  ***********
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: 5AE546254FFC6002F5A1BE6891EF649D;3371.
+(rerunfilecheck)             Checksum: 6E21897F9FA8F8EA06DC8628278C08E5;3361.
  ) 
 Here is how much of TeX's memory you used:
- 23228 strings out of 469515
- 415114 string characters out of 5470806
- 809790 words of memory out of 5000000
- 51421 multiletter control sequences out of 15000+600000
- 694428 words of font info for 176 fonts, out of 8000000 for 9000
+ 23234 strings out of 469515
+ 415191 string characters out of 5470806
+ 809910 words of memory out of 5000000
+ 51424 multiletter control sequences out of 15000+600000
+ 697001 words of font info for 180 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 74i,18n,117p,1195b,1257s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 74i,18n,117p,1195b,1261s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf-dist/fonts/type1/public/newtx/NewTXMI.pfb></usr/share/texmf
 -dist/fonts/type1/public/newtx/NewTXMI7.pfb></usr/share/texmf-dist/fonts/type1/
 public/newtx/txexs.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/txmiaX.p
@@ -1260,10 +1265,10 @@ fb></usr/share/texmf-dist/fonts/type1/public/newtx/txsys.pfb></usr/share/texmf-
 dist/fonts/type1/public/txfonts/txtt.pfb></usr/share/texmf-dist/fonts/type1/pub
 lic/newtx/ztmb.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmr.pfb></u
 sr/share/texmf-dist/fonts/type1/public/newtx/ztmri.pfb>
-Output written on report.pdf (22 pages, 1406813 bytes).
+Output written on report.pdf (22 pages, 1420859 bytes).
 PDF statistics:
- 440 PDF objects out of 1000 (max. 8388607)
- 352 compressed objects within 4 object streams
- 129 named destinations out of 1000 (max. 500000)
+ 441 PDF objects out of 1000 (max. 8388607)
+ 353 compressed objects within 4 object streams
+ 130 named destinations out of 1000 (max. 500000)
  253 words of extra memory for PDF output out of 10000 (max. 10000000)
 

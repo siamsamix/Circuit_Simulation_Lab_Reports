@@ -64,12 +64,12 @@
   {\parindent 1em\noindent\hb@xt@2em{\hss\@makefnmark}\hspace{0.3em}#1}
 \makeatother
 
-% ----- Headings: bold, left-aligned, 14/15 pt -----
+% ----- Headings: bold, left-aligned, 15/14 pt -----
 \usepackage{titlesec}
 \titleformat{\section}
-  {\normalfont\Large\bfseries}{\thesection}{0.8em}{}
+  {\normalfont\fontsize{15}{18}\selectfont\bfseries}{\thesection}{0.8em}{}
 \titleformat{\subsection}
-  {\normalfont\large\bfseries}{\thesubsection}{0.8em}{}
+  {\normalfont\fontsize{14}{17}\selectfont\bfseries}{\thesubsection}{0.8em}{}
 \titlespacing*{\section}{0pt}{*3}{*2}
 \titlespacing*{\subsection}{0pt}{*2.5}{*1.5}
 
@@ -113,7 +113,7 @@
 \vspace{6pt}
 
 % =====================================================================
-\section{Objectives}
+\section{Objective}
 \begin{enumerate}[label=\roman*.]
   \item To simulate the forward- and reverse-bias I-V characteristics of
         the D1N750 Zener diode in PSpice.
@@ -580,13 +580,12 @@ and at $V_1=\SI{15}{\volt}$ and $R_L=\SI{100}{\ohm}$:
 \section{Result Analysis}\label{sec:results}
 \subsection{Complete Characteristic}
 
-Figure \ref{fig:full} shows the complete I-V characteristic over the whole
-sweep. The curve lies almost on the zero-current axis for most of the
-\SI{-60}{\volt} to \SI{60}{\volt} range and turns sharply at two places
-only: at the forward knee (Fig.~\ref{fig:forward}) and at the Zener
-breakdown (Fig.~\ref{fig:reverse}). Between those two knees the device
-carries microamperes or less, so the blocking region extends over almost
-the entire sweep.
+Figure~\ref{fig:full} shows the I--V characteristic obtained from the
+\SI{-60}{\volt} to \SI{60}{\volt} source sweep. The diode voltage remains
+between about \SI{-4.76}{\volt} and \SI{0.84}{\volt}. The current is small
+over most of the region between the forward knee (Fig.~\ref{fig:forward})
+and Zener breakdown (Fig.~\ref{fig:reverse}), and rises steeply beyond
+them.
 
 \begin{figure}[H]
   \centering
@@ -699,13 +698,16 @@ regulator relies. Over the marked range from \SI{8.97304}{\milli\ampere}
 to \SI{55.24382}{\milli\ampere}, a sixfold change of Zener current, the
 output voltage moves only from \SI{4.656962}{\volt} to
 \SI{4.756176}{\volt}, a change of \SI{0.099}{\volt} or about 2.1\%. The
-simulated breakdown also agrees with the 4.7 V nominal value of the 1N750:
-the marked \SI{4.656962}{\volt} is 0.916\% below nominal, and the
-difference is consistent with the finite slope of the characteristic at a
-current below the rated test current. The dissipation at the end of the
-sweep is \SI{0.26275}{\watt}, as calculated in \eqref{eq:pzmax}. The
-parameters, together with the formulas and the substitutions used to
-obtain them, are collected in Table~\ref{tab:parameters}.
+breakdown voltage $V_Z$ is read at the marked knee
+($I_Z = \SI{8.97304}{\milli\ampere}$), where breakdown begins, rather than
+at the \SI{20}{\milli\ampere} rated test current; at
+\SI{20}{\milli\ampere} the simulated voltage is \SI{4.700}{\volt}, so the
+0.916\% difference at the knee reflects the finite slope of the
+characteristic rather than a lower nominal value. The dissipation at the
+end of the sweep is \SI{0.26275}{\watt}, about 53\% of the
+\SI{500}{\milli\watt} power rating of the D1N750. The parameters,
+together with the formulas and the substitutions used to obtain them, are
+collected in Table~\ref{tab:parameters}.
 
 \begin{table}[H]
   \centering
@@ -840,12 +842,20 @@ Table~\ref{tab:regcompare} collects the comparison. The divider points
 agree with Eq.~\eqref{eq:reg-divider} to the printed precision, and the
 regulated points agree with the ideal $V_Z=\SI{5.6}{\volt}$ to within
 0.26\%. The output is slightly below \SI{5.6}{\volt} at the lower Zener
-current (the \SI{15}{\volt} and \SI{1}{\kilo\ohm} operating point) and
-slightly above it at the higher current end, which is the sign expected
-from the positive dynamic reverse resistance \SI{1.6523}{\ohm} found in
-Part-1. The Part-2 circuit therefore repeats the same breakdown physics
-as the Part-1 sweep, now with the Zener current set by the difference
-between the series-resistor current and the load current.
+current and slightly above it at higher current, as expected from a
+positive dynamic resistance. Between $V_1 = \SI{15}{\volt}$ and
+\SI{19}{\volt}, $\Delta V_o = \SI{18.4}{\milli\volt}$ and
+$\Delta I_Z = \SI{3.96}{\milli\ampere}$, giving a dynamic resistance of
+about \SI{4.6}{\ohm} for the DZ diode.
+
+The percentage error listed in Table~\ref{tab:regcompare} is the absolute
+percentage error,
+\begin{equation}
+  \text{Percentage error}
+  = \left|\frac{\text{Theoretical value} - \text{Simulated value}}
+    {\text{Theoretical value}}\right|\times 100\%.
+  \label{eq:percerror}
+\end{equation}
 
 \begin{table}[H]
   \centering
@@ -854,12 +864,12 @@ between the series-resistor current and the load current.
   \footnotesize
   \renewcommand{\arraystretch}{3.5}
   \setlength{\extrarowheight}{5pt}
-  \setlength{\tabcolsep}{25pt}
+  \setlength{\tabcolsep}{20pt}
   \begin{tabular}{|>{\raggedright\arraybackslash}p{3.0cm}|c|c|c|}
     \hline
     \rowcolor{black!12}
     \textbf{Quantity} & \textbf{Theoretical Value} & \textbf{Simulated} &
-    \textbf{\% Error} \\
+    \textbf{Absolute Error (\%)} \\
     \hline
     Divider output at $V_1=10$ V, $R_L=1$ k$\Omega$ &
       $\begin{aligned}
@@ -922,15 +932,23 @@ tracks the divider until \SI{11.2}{\volt}, then clamps near
 \SI{15}{\volt} and \SI{19}{\volt} ($0.46\%$ line regulation); in the load
 sweep it falls to \SI{1.3636}{\volt} at \SI{100}{\ohm}, where the Zener
 is off, and stays within \SI{21.7}{\milli\volt} ($0.39\%$) from
-\SI{1}{\kilo\ohm} to \SI{10}{\kilo\ohm}. The soft knee and the small rise
-of the regulated output with Zener current reflect the dynamic reverse
-resistance measured in Part-1 rather than an ideal zero-resistance clamp.
+\SI{1}{\kilo\ohm} to \SI{10}{\kilo\ohm}. The small rise of the regulated
+output with Zener current reflects the DZ diode's dynamic resistance of
+about \SI{4.6}{\ohm}, rather than an ideal zero-resistance clamp.
 Part-2 uses the manual's DZ model ($BV=\SI{5.6}{\volt}$), so its regulated
 level is \SI{5.6}{\volt} rather than the \SI{4.7}{\volt} of the D1N750 in
 Part-1.
 
+Changing $R_1$ shifts the Zener current for a fixed source: a larger $R_1$
+starves the diode and eventually lets the output fall out of regulation,
+while a smaller $R_1$ raises $I_Z$ and the diode dissipation. Changing
+$R_L$ moves the current between the load and the Zener: a lighter load
+leaves more current in the Zener, whereas a heavier load below
+$R_{L,\min}$ turns the Zener off and drops the output to the divider
+value.
+
 % =====================================================================
-\section{References}
+\section{Reference}
 \begin{enumerate}[label={[\arabic*]}, leftmargin=2.2em]
   \item R. L. Boylestad and L. Nashelsky, \emph{Electronic Devices and
         Circuit Theory}, 11th ed. Upper Saddle River, NJ, USA: Pearson,
