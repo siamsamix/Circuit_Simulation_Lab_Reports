@@ -391,43 +391,7 @@ and uses the DZ Zener model.
 
 \newpage
 % =====================================================================
-\section{Circuit Diagram}
-The simulated circuit for Part-1 is shown in Fig.~\ref{fig:circuit}. The DC
-source $V_1$ feeds the \SI{1}{\kilo\ohm} current-limiting resistor $R_1$,
-and the D1N750 Zener diode connects the far end of $R_1$ to earth ground.
-The diode is oriented so that a positive source voltage forward biases it
-and a negative source voltage reverse biases it. The node between $R_1$
-and the diode is the diode-voltage node, recorded as \texttt{V(2)} in the
-SPICE export used for the analysis.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.76\textwidth]{zener_dc_sweep.png}
-  \caption{PSpice DC-sweep circuit for the D1N750 Zener diode with a
-    \SI{1}{\kilo\ohm} current-limiting resistor.}
-  \label{fig:circuit}
-\end{figure}
-
-For Part-2, the regulator circuit is shown in Fig.~\ref{fig:regcircuit}.
-The DC source $V_1$, set to \SI{15}{\volt}, drives the series resistor
-$R_1 = \SI{1}{\kilo\ohm}$. The Zener diode $D_1$, model \texttt{DZ} with
-$BV=\SI{5.6}{\volt}$, $IS=10^{-14}$ A, and $IBV=\SI{5}{\milli\ampere}$,
-is connected with its cathode at output node 2 and its anode at earth
-ground. The load resistor $R_L = \SI{1}{\kilo\ohm}$ is connected from
-node 2 to earth ground, and the regulated output voltage is
-\texttt{V(2)}.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.62\textwidth]{zener_regulator.png}
-  \caption{PSpice regulator circuit for Part-2 with $V_1 = \SI{15}{\volt}$,
-    $R_1 = \SI{1}{\kilo\ohm}$, Zener diode $D_1$ (model \texttt{DZ}) and
-    load resistor $R_L = \SI{1}{\kilo\ohm}$.}
-  \label{fig:regcircuit}
-\end{figure}
-
-% =====================================================================
-\section{Simulation Procedure}
+\section{Working Procedure}
 \begin{enumerate}[label=(\arabic*)]
   \item Start the PSpice Schematics program.
   \item Select Draw $\rightarrow$ Get New Part and place the DC voltage
@@ -518,6 +482,42 @@ RL    2      0      {RL_VALUE}
 .PROBE
 .END
 \end{lstlisting}
+
+% =====================================================================
+\section{Working Diagram}
+The simulated circuit for Part-1 is shown in Fig.~\ref{fig:circuit}. The DC
+source $V_1$ feeds the \SI{1}{\kilo\ohm} current-limiting resistor $R_1$,
+and the D1N750 Zener diode connects the far end of $R_1$ to earth ground.
+The diode is oriented so that a positive source voltage forward biases it
+and a negative source voltage reverse biases it. The node between $R_1$
+and the diode is the diode-voltage node, recorded as \texttt{V(2)} in the
+SPICE export used for the analysis.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\textwidth]{zener_dc_sweep.png}
+  \caption{PSpice DC-sweep circuit for the D1N750 Zener diode with a
+    \SI{1}{\kilo\ohm} current-limiting resistor.}
+  \label{fig:circuit}
+\end{figure}
+
+For Part-2, the regulator circuit is shown in Fig.~\ref{fig:regcircuit}.
+The DC source $V_1$, set to \SI{15}{\volt}, drives the series resistor
+$R_1 = \SI{1}{\kilo\ohm}$. The Zener diode $D_1$, model \texttt{DZ} with
+$BV=\SI{5.6}{\volt}$, $IS=10^{-14}$ A, and $IBV=\SI{5}{\milli\ampere}$,
+is connected with its cathode at output node 2 and its anode at earth
+ground. The load resistor $R_L = \SI{1}{\kilo\ohm}$ is connected from
+node 2 to earth ground, and the regulated output voltage is
+\texttt{V(2)}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{zener_regulator.png}
+  \caption{PSpice regulator circuit for Part-2 with $V_1 = \SI{15}{\volt}$,
+    $R_1 = \SI{1}{\kilo\ohm}$, Zener diode $D_1$ (model \texttt{DZ}) and
+    load resistor $R_L = \SI{1}{\kilo\ohm}$.}
+  \label{fig:regcircuit}
+\end{figure}
 
 \newpage
 % =====================================================================
