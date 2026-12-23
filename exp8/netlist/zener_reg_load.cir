@@ -1,0 +1,11 @@
+* Zener diode voltage regulator, change of load current
+* Auxiliary sweep source VSW is the load resistance in ohms (V(10)).
+V1 1 0 DC 15V
+R1 1 2 1K
+D1 0 2 DZ
+.MODEL DZ D(IS=1E-14 BV=5.6 IBV=5mA)
+VSW 10 0 DC 100
+BRL 2 0 I = V(2)/V(10)
+.DC VSW 100 10k 100
+.PROBE
+.END

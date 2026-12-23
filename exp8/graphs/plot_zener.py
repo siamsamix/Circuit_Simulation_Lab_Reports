@@ -1,22 +1,28 @@
 #!/usr/bin/env python3
 """
-plot_zener.py - Probe-style figures for the Experiment 8 report (Zener diode I-V).
+plot_zener.py - Probe-style figures for the Experiment 8 report (Zener diode I-V
+and Zener diode voltage regulator).
 
-Four pages, one LaTeX float each, all on the shared pspice_theme.py page
+Five pages, one LaTeX float each, all on the shared pspice_theme.py page
 (991 x 423 pt, white background, solid black major grid, dotted minor grid on
 the y axis, green trace with hollow square markers, legend and centred axis
 label underneath, thin-framed serif note box, cursor crosshairs with
 "(x,y)" read-outs and a dV/dI right triangle):
 
-  zener_iv_full.png        complete I-V characteristic, both quadrants
+  zener_iv_full.png        complete Part-1 I-V characteristic, both quadrants
   zener_forward_zoom.png   forward knee with the two slope points and the
                            5 mA / 55 mA points quoted in the report
   zener_reverse_zoom.png   Zener breakdown with the two slope points and the
                            end-of-sweep point
+  zener_reg_source.png     Part-2 regulator output voltage against source
+                           voltage with the marked operating points
+  zener_reg_load.png       Part-2 regulator output voltage against load
+                           resistance with the marked operating points
 
 Data: ../netlist/zener_sweep.txt, a PSpice DC-sweep export with columns
-V1, V(n002), I(D1); V(n002) is the voltage across the zener (V1 sits behind
-the 1 k series resistor) and I(D1) is the diode current.
+V1, V(n002), I(D1) for Part-1, and ../netlist/zener_reg_source.txt /
+zener_reg_load.txt (ngspice exports, columns V1 or RL_VALUE, V(2), I(D1))
+for Part-2.
 
 Measured quantities (all read from the export rows the markers sit on):
   V_Z   breakdown voltage at I_Z = 8.97304 mA
@@ -62,6 +68,12 @@ BRK_Z = (-4.656962, -0.00897304)       # export row carries -0.008973038 A
 REV_C = (-4.718342, -0.02819166)
 REV_E = (-4.735795, -0.03875421)
 SWEEP_END = (-4.756176, -0.05524382)   # V1 = -60 V, end of reverse sweep
+
+# Part-2 regulator sweep points are selected from the exported ngspice rows.
+SRC_TARGETS = (("divider", 10.0), ("knee", 11.2),
+               ("operating", 15.0), ("high_line", 19.0))
+LOAD_TARGETS = (("heavy", 100.0), ("knee", 600.0),
+                ("nominal", 1000.0), ("light", 10000.0))
 
 
 def format_sig(value, sig=7):
@@ -245,6 +257,86 @@ def main():
     draw_page(fig, ax, frame, NOTE, (0.16, 0.80), "I(D1)", r"$V_D$ (V)",
               os.path.join(a.out, "zener_reverse_zoom.png"), a.dpi)
 
+    # ------------------------------------------- Part-2 source-voltage sweep
+    reg_src = os.path.join(os.path.dirname(__file__), "..", "netlist",
+                           "zener_reg_source.txt")
+    header, data = load_table(reg_src)
+    v1_reg = data[:, header.index("V1")]
+    vout_reg = data[:, header.index("V(2)")]
+    order = np.argsort(v1_reg)
+    v1_reg, vout_reg = v1_reg[order], vout_reg[order]
+
+    def pick_row(grid, target, tol, name):
+        hits = np.where(np.abs(grid - target) <= tol)[0]
+        assert len(hits) > 0, f"no export row near {name} = {target}"
+        return int(hits[0])
+
+    src_pts = {}
+    for name, target in SRC_TARGETS:
+        idx = pick_row(v1_reg, target, 5e-3, name)
+        src_pts[name] = (float(v1_reg[idx]), float(vout_reg[idx]))
+
+    xlo, xhi, ylo, yhi = 0.0, 20.0, 0.0, 7.0
+    xticks = major_ticks(xlo, xhi, 5.0)
+    yticks = major_ticks(ylo, yhi, 1.0)
+    fig, ax, frame = new_page((xlo, xhi), (ylo, yhi),
+                              [qty_label(y, "V") for y in yticks])
+    style_axes(ax, xticks, [qty_label(x, "V") for x in xticks],
+               yticks, [qty_label(y, "V") for y in yticks],
+               minor_between(yticks, 2))
+    m = (v1_reg >= xlo) & (v1_reg <= xhi) & (vout_reg >= ylo) & (vout_reg <= yhi)
+    draw_trace(ax, v1_reg[m], vout_reg[m], frame)
+    for name, (dx, dy, ha, va) in {
+            "divider": (-8, 10, "right", "bottom"),
+            "knee": (8, -16, "left", "top"),
+            "operating": (14, -44, "left", "top"),
+            "high_line": (-8, -14, "right", "top")}.items():
+        x0, y0 = src_pts[name]
+        mark_simple(ax, x0, y0, f"{y0:.4f} V at {x0:g} V", fsize,
+                    dx=dx, dy=dy, ha=ha, va=va)
+    draw_page(fig, ax, frame, "Voltage across load resistor", (0.23, 0.86),
+              "V(2)", r"$V_1$ (V)",
+              os.path.join(a.out, "zener_reg_source.png"), a.dpi)
+
+    # ------------------------------------------- Part-2 load-resistance sweep
+    reg_load = os.path.join(os.path.dirname(__file__), "..", "netlist",
+                            "zener_reg_load.txt")
+    header, data = load_table(reg_load)
+    rl_reg = data[:, header.index("RL_VALUE")]
+    vout_load = data[:, header.index("V(2)")]
+    order = np.argsort(rl_reg)
+    rl_reg, vout_load = rl_reg[order], vout_load[order]
+
+    load_pts = {}
+    for name, target in LOAD_TARGETS:
+        idx = pick_row(rl_reg, target, 1.0, name)
+        load_pts[name] = (float(rl_reg[idx]), float(vout_load[idx]))
+
+    def res_label(value):
+        return "0" if value == 0 else f"{value / 1000:g}K"
+
+    xlo, xhi, ylo, yhi = 0.0, 10000.0, 0.0, 7.0
+    xticks = major_ticks(xlo, xhi, 1000.0)
+    yticks = major_ticks(ylo, yhi, 1.0)
+    fig, ax, frame = new_page((xlo, xhi), (ylo, yhi),
+                              [qty_label(y, "V") for y in yticks])
+    style_axes(ax, xticks, [res_label(x) for x in xticks],
+               yticks, [qty_label(y, "V") for y in yticks],
+               minor_between(yticks, 2))
+    m = (rl_reg >= xlo) & (rl_reg <= xhi) & (vout_load >= ylo) & (vout_load <= yhi)
+    draw_trace(ax, rl_reg[m], vout_load[m], frame)
+    for name, (dx, dy, ha, va) in {
+            "heavy": (10, 12, "left", "bottom"),
+            "knee": (8, -18, "left", "top"),
+            "nominal": (10, 15, "left", "bottom"),
+            "light": (-8, 12, "right", "bottom")}.items():
+        x0, y0 = load_pts[name]
+        mark_simple(ax, x0, y0, f"{y0:.4f} V at {x0:g} $\\Omega$", fsize,
+                    dx=dx, dy=dy, ha=ha, va=va)
+    draw_page(fig, ax, frame, "Voltage across load resistor", (0.62, 0.40),
+              "V(2)", r"$R_L$ ($\Omega$)",
+              os.path.join(a.out, "zener_reg_load.png"), a.dpi)
+
     # ------------------------------------------------------------ results
     res = {
         "knee": {"v": KNEE[0], "i": KNEE[1]},
@@ -260,6 +352,24 @@ def main():
         "r_r": (REV_E[0] - REV_C[0]) / (REV_E[1] - REV_C[1]),
         "P_Z": abs(REV_E[0] * REV_E[1]),
         "P_Z_max": abs(SWEEP_END[0] * SWEEP_END[1]),
+        "regulator": {
+            "source_points": {k: {"v1": x, "vo": y}
+                              for k, (x, y) in src_pts.items()},
+            "load_points": {k: {"rl": x, "vo": y}
+                            for k, (x, y) in load_pts.items()},
+            "V_Z": 5.6,
+            "divider_100": 15.0 * 100.0 / (1000.0 + 100.0),
+            "source_threshold": 5.6 * (1.0 + 1000.0 / 1000.0),
+            "load_threshold": 5.6 * 1000.0 / (15.0 - 5.6),
+            "nominal_IR1": (15.0 - 5.6) / 1000.0,
+            "nominal_IL": 5.6 / 1000.0,
+            "nominal_IZ": (15.0 - 5.6) / 1000.0 - 5.6 / 1000.0,
+            "line_reg_pct": abs(src_pts["high_line"][1] - src_pts["operating"][1])
+                            / abs(src_pts["high_line"][0] - src_pts["operating"][0])
+                            * 100.0,
+            "load_change_pct": abs(load_pts["light"][1] - load_pts["nominal"][1])
+                               / load_pts["nominal"][1] * 100.0,
+        },
     }
     with open(os.path.join(a.out, "results.json"), "w") as fh:
         json.dump(res, fh, indent=2)
