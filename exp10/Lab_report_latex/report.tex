@@ -1,0 +1,935 @@
+% circuit-sim-lab-report - report.tex
+% Course 0714-EEE-2102, Circuit Simulation Laboratory
+% Experiment 10 - common-emitter L-C-R parallel tuned amplifier
+%
+% Compile (twice, from Lab_report_latex/):
+%   env pdflatex -interaction=nonstopmode report.tex
+
+\documentclass[12pt,a4paper]{article}
+
+% ----- Page geometry: A4, 1 inch margins all sides -----
+\usepackage[margin=1in]{geometry}
+
+% ----- Times New Roman (text + math) -----
+\usepackage{newtxtext,newtxmath}
+
+% ----- Spacing: 1.5 line spacing, 6 pt paragraph spacing -----
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{parskip}
+\setlength{\parskip}{6pt plus 1pt}
+
+% ----- Math, SI units -----
+\usepackage{amsmath}
+\usepackage{siunitx}
+
+% ----- Netlist listings: framed monospace block, small type -----
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black},
+  numbers=none,
+  columns=fullflexible,
+  keepspaces=true,
+  captionpos=t,
+  aboveskip=8pt,
+  belowskip=6pt,
+  xleftmargin=0pt,
+}
+\renewcommand{\lstlistingname}{Listing}
+
+% ----- Graphics, tables, captions, floats -----
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float}
+% Simulation figures live in ../graphs/, the capture schematic in
+% ../schematics/; ./figures/ is kept for report-local images.
+\graphicspath{{../graphs/}{../schematics/}{./figures/}}
+
+% ----- Lists -----
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=2em, label=\textbullet}
+
+% ----- Front matter and PDF output -----
+\usepackage{pdfpages}
+\usepackage[hidelinks]{hyperref}
+
+% ----- Footnote labels match the numbered reference list -----
+\renewcommand{\thefootnote}{[\arabic{footnote}]}
+\makeatletter
+\renewcommand{\@makefntext}[1]
+  {\parindent 1em\noindent\hb@xt@2em{\hss\@makefnmark}\hspace{0.3em}#1}
+\makeatother
+
+% ----- Headings: bold, left-aligned -----
+\usepackage{titlesec}
+\titleformat{\section}
+{\normalfont\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}
+{\normalfont\large\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{*3}{*2}
+\titlespacing*{\subsection}{0pt}{*2.5}{*1.5}
+
+% ----- Captions: figures below, tables above -----
+% Figure labels stay roman; table labels stay bold.
+\captionsetup{font=small, labelfont=bf, justification=centering}
+\captionsetup[table]{position=above, skip=4pt}
+\captionsetup[figure]{position=below, skip=4pt, labelfont=rm}
+
+% ----- Page number: bottom-center -----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% ----- Experiment number: sections then number 10.1-10.9 -----
+\newcommand{\expnumber}{10}
+\renewcommand{\thesection}{\expnumber.\arabic{section}}
+
+\begin{document}
+
+% =====================================================================
+% HEADER BLOCK
+% The experiment folder does not contain an instructor cover page or
+% task sheet, so no \includepdf front matter is inserted; the body
+% starts at page 1.
+% =====================================================================
+\begin{center}
+  {\large\bfseries Experiment No. \expnumber}\\[4pt]
+  {\large\bfseries Name of the Experiment: Simulation of Common Emitter
+    L-C-R parallel tuned circuit}
+\end{center}
+\vspace{6pt}
+
+% =====================================================================
+\section{Objective}
+% =====================================================================
+The objectives of this experiment are:
+\begin{enumerate}[label=\roman*.]
+  \item To simulate a common-emitter L-C-R parallel tuned amplifier in
+        PSpice and determine its DC operating point.
+  \item To analyze the frequency-selective collector tank and determine
+        the resonant frequency, quality factor, bandwidth and half-power
+        frequencies from an AC sweep.
+  \item To verify the theoretical resonant frequency, peak output voltage
+        and voltage gain against the simulated results through percentage
+        error.
+  \item To investigate how the tank inductance, capacitance and damping
+        resistance control the resonant frequency and the bandwidth.
+\end{enumerate}
+
+% =====================================================================
+\section{Theory}
+% =====================================================================
+\subsection{Parallel resonance and selectivity}
+
+The frequency-selective part of the amplifier is the parallel L-C-R
+network, or tank circuit, shown in Fig.~\ref{fig:theory-parallel}. The
+resistor $R$ represents the total loss across the tank; in this experiment
+the damping resistor $R_t = \SI{2.2}{\kilo\ohm}$ is placed directly in
+parallel with $L_1$ and $C_1$. The admittance of the parallel network is
+\begin{equation}
+  Y(j\omega) = \frac{1}{R} + j\left(\omega C - \frac{1}{\omega L}\right).
+  \label{eq:admittance}
+\end{equation}
+At the resonant frequency the susceptance vanishes, the inductive and
+capacitive currents cancel, and the network behaves as a pure resistance
+$R$; the impedance is maximum at this point [1]. Setting the imaginary
+part of \eqref{eq:admittance} to zero gives
+\begin{equation}
+  \omega_0 = \frac{1}{\sqrt{LC}}, \qquad
+  f_0 = \frac{1}{2\pi\sqrt{LC}}.
+  \label{eq:f0}
+\end{equation}
+Below $f_0$ the inductive branch dominates and the tank looks inductive;
+above $f_0$ the capacitive branch dominates and the tank looks capacitive,
+so the impedance magnitude falls on both sides of the peak.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.52\textwidth]{theory_parallel_rlc.png}
+  \caption{Ideal parallel resonant network, with the total tank impedance
+    $Z_T$ and the voltage $V_C$ across the parallel branches\protect\footnotemark[1]}
+  \label{fig:theory-parallel}
+\end{figure}
+\footnotetext[1]{Fig. 20.21 from R. L. Boylestad, \emph{Introductory
+  Circuit Analysis}, 11th ed. Upper Saddle River, NJ, USA: Pearson
+  Prentice Hall, 2007, p. 885.}
+
+The sharpness of the response is described by the quality factor and the
+bandwidth,
+\begin{equation}
+  Q = \frac{R}{\omega_0 L} = \omega_0 C R = R\sqrt{\frac{C}{L}},
+  \label{eq:Q}
+\end{equation}
+\begin{equation}
+  B = \frac{1}{RC}\ \mathrm{rad/s}, \qquad
+  \mathrm{BW} = \frac{f_0}{Q} = \frac{1}{2\pi RC}\ \mathrm{Hz}.
+  \label{eq:bw}
+\end{equation}
+The half-power frequencies are those at which the impedance magnitude,
+and therefore the output voltage of a transconductance-driven tank, falls
+to $1/\sqrt{2}$ of its resonant value. They are
+\begin{equation}
+  f_{1,2} = f_0\left(\sqrt{1+\frac{1}{4Q^2}} \mp \frac{1}{2Q}\right),
+  \qquad f_0 = \sqrt{f_1 f_2}.
+  \label{eq:halfpower}
+\end{equation}
+For $Q \gg 1$ these reduce to $f_{1,2} \approx f_0 \mp \mathrm{BW}/2$, but
+the quality factor of this circuit is around $1.6$, so the exact forms are
+used. With $L$ and $C$ fixed, increasing $R$ raises $Q$ and narrows the
+bandwidth; changing $L$ or $C$ moves $f_0$. This is the basis of the
+statement in the manual that $L_t$ and $C_t$ determine the resonance
+frequency while $R_t$ determines the bandwidth.
+
+Fig.~\ref{fig:theory-response} shows the idealized frequency response of a
+tuned amplifier [2]. The gain is maximum at the center frequency
+$\omega_0$, falls to $1/\sqrt{2}$ of its peak at the two 3-dB points, and
+continues to fall outside the 3-dB bandwidth $B$; the ratio of the 30-dB
+bandwidth to the 3-dB bandwidth is the skirt selectivity $S$. A tuned
+amplifier therefore passes a narrow band around $f_0$ and rejects
+frequencies on both sides.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.63\textwidth]{theory_tuned_response.png}
+  \caption{Frequency response of a tuned amplifier, defining the center
+    frequency $\omega_0$, the 3-dB bandwidth $B$ and the skirt
+    selectivity $S$\protect\footnotemark[2]}
+  \label{fig:theory-response}
+\end{figure}
+\footnotetext[2]{Fig. 17.41 from A. S. Sedra and K. C. Smith,
+  \emph{Microelectronic Circuits}, 7th ed. New York, NY, USA: Oxford
+  University Press, 2015, p. 1360.}
+
+\subsection{Common-emitter tuned amplifier}
+
+Fig.~\ref{fig:theory-tuned} shows the tuned common-emitter topology: the
+collector is loaded by a parallel L-C tank and the amplified output is
+capacitively coupled to the load resistor $R_L$ [3]. The textbook figure
+uses a Class-C bias; in this experiment $Q_1$ is biased in the
+forward-active region by the voltage divider $R_{b1}$ and $R_{b2}$ and by
+the emitter resistor $R_e$, with $C_e$ bypassing $R_e$ at signal
+frequencies, so the stage operates as a linear small-signal Class-A tuned
+amplifier. The bias calculation and the small-signal parameters are given
+in Section~\ref{sec:calc}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.44\textwidth]{theory_tuned_amplifier.png}
+  \caption{Tuned common-emitter amplifier with a parallel LC tank as the
+    collector load and a capacitor-coupled
+    load\protect\footnotemark[3]}
+  \label{fig:theory-tuned}
+\end{figure}
+\footnotetext[3]{Fig. 10-25(a) from A. Malvino, D. J. Bates, and
+  P. E. Hoppe, \emph{Electronic Principles}, 2025 Release. New York, NY,
+  USA: McGraw Hill, 2025, p. 396.}
+
+At DC the coupling and bypass capacitors are open circuits, the inductor
+$L_1$ is a short circuit and the tank resistor $R_t$ is shunted by $L_1$,
+so the collector current flows from $V_{CC}$ through $L_1$ and $R_c$ into
+the collector. The bias network therefore fixes $I_C$ and with it the
+emitter resistance $r_e = V_T/I_E$, where $V_T$ is the thermal voltage.
+At signal frequencies near $f_0$ the coupling and bypass capacitors act as
+short circuits, the emitter is at AC ground, and $Q_1$ behaves as a
+transconductance source $g_m = I_C/V_T \approx 1/r_e$ driving the tank.
+The collector load is the tank in series with the small resistor $R_c$,
+shunted by the transistor output resistance $r_o = V_A/I_C$ and by the
+load $R_L$ coupled through $C_{out}$. The voltage gain magnitude is
+\begin{equation}
+  |A_v(f)| = g_m |Z_L(f)| \approx \frac{|Z_L(f)|}{r_e},
+  \label{eq:gainfreq}
+\end{equation}
+where $Z_L(f)$ is the impedance of the loaded tank,
+\begin{equation}
+  Z_L(f) = \left[\frac{1}{R_{eq}} + j\left(\omega C_1 -
+           \frac{1}{\omega L_1}\right)\right]^{-1}.
+  \label{eq:ZL}
+\end{equation}
+At resonance the susceptance cancels and the gain reaches
+\begin{equation}
+  |A_{v0}| = g_m R_{eq} \approx \frac{R_{eq}}{r_e},
+  \label{eq:Av0}
+\end{equation}
+with the loaded resistance
+\begin{equation}
+  R_{eq} = (R_t + R_c) \parallel r_o \parallel R_L
+        \approx R_t \parallel r_o \parallel R_L,
+  \label{eq:Req}
+\end{equation}
+because $R_c = \SI{10}{\ohm}$ is much smaller than
+$R_t = \SI{2.2}{\kilo\ohm}$. The transistor output resistance and the
+load are therefore in parallel with the tank and lower its quality factor
+and bandwidth with respect to the unloaded LC calculation.
+
+The collector-base junction capacitance $C_{JC}$ of the transistor also
+appears across the tank, because the base is held at AC ground by the
+low-impedance source and $C_{in}$. It adds to $C_1$ and pulls the
+resonance frequency down:
+\begin{equation}
+  C_{tot} = C_1 + C_{JC}(V_{CB}), \qquad
+  C_{JC}(V_{CB}) = \frac{C_{JC0}}
+  {\left(1+V_{CB}/V_{JC}\right)^{M_{JC}}}, \qquad
+  f_0' = \frac{1}{2\pi\sqrt{L_1 C_{tot}}}.
+  \label{eq:cjc}
+\end{equation}
+Finally, the coupling and bypass capacitors are large enough that their
+reactances at $f_0$ are negligible compared with the impedances they
+bridge, so they do not set the resonant frequency; their low-frequency
+corners lie well below the \SI{10}{\kilo\hertz} start of the sweep. The
+complete set of component values is listed in Table~\ref{tab:components}.
+
+% =====================================================================
+\section{List of Components}
+% =====================================================================
+\begin{table}[H]
+  \centering
+  \caption{Components, instruments and software used in the simulation}
+  \label{tab:components}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{|c|l|>{\raggedright\arraybackslash}p{0.42\textwidth}|c|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Sl. No.} & \textbf{Component/Instrument} &
+    \textbf{Specification/Value} & \textbf{Quantity} \\
+    \hline
+    1 & NPN transistor & $Q_1$: 2N2222 (PSpice \texttt{Q2N2222} model) & 1 \\
+    \hline
+    2 & Resistor & $R_{b1} = \SI{47}{\kilo\ohm}$ & 1 \\
+    \hline
+    3 & Resistor & $R_{b2} = \SI{10}{\kilo\ohm}$ & 1 \\
+    \hline
+    4 & Resistor & $R_c = \SI{10}{\ohm}$ & 1 \\
+    \hline
+    5 & Resistor & $R_e = \SI{560}{\ohm}$ & 1 \\
+    \hline
+    6 & Resistor & $R_t = \SI{2.2}{\kilo\ohm}$ (tank damping) & 1 \\
+    \hline
+    7 & Resistor & $R_L = \SI{100}{\kilo\ohm}$ & 1 \\
+    \hline
+    8 & Inductor & $L_1 = \SI{200}{\micro\henry}$ & 1 \\
+    \hline
+    9 & Capacitor & $C_1 = \SI{120}{\pico\farad}$ (tank) & 1 \\
+    \hline
+    10 & Capacitor & $C_{in} = \SI{1}{\micro\farad}$ & 1 \\
+    \hline
+    11 & Capacitor & $C_{out} = \SI{10}{\micro\farad}$ & 1 \\
+    \hline
+    12 & Capacitor & $C_e = \SI{10}{\micro\farad}$ & 1 \\
+    \hline
+    13 & DC supply & $V_{CC} = \SI{12}{\volt}$ & 1 \\
+    \hline
+    14 & AC source & $V_s = \SI{0.5}{\volt}$ AC, \SI{0}{\volt} DC & 1 \\
+    \hline
+    15 & Simulation software & PSpice & 1 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Working Procedure}
+% =====================================================================
+\begin{enumerate}[label=\arabic*.]
+  \item Create a new PSpice project [4] and place the NPN transistor
+        $Q_1$, the resistors $R_{b1}$, $R_{b2}$, $R_c$, $R_e$, $R_t$ and
+        $R_L$, the capacitors $C_{in}$, $C_{out}$, $C_e$ and $C_1$, the
+        inductor $L_1$, the \SI{12}{\volt} DC supply $V_{CC}$ and the AC
+        source $V_s$ on the schematic.
+  \item Set the component values to those in Table~\ref{tab:components}:
+        $R_{b1} = \SI{47}{\kilo\ohm}$, $R_{b2} = \SI{10}{\kilo\ohm}$,
+        $R_c = \SI{10}{\ohm}$, $R_e = \SI{560}{\ohm}$,
+        $R_t = \SI{2.2}{\kilo\ohm}$, $R_L = \SI{100}{\kilo\ohm}$,
+        $L_1 = \SI{200}{\micro\henry}$, $C_1 = \SI{120}{\pico\farad}$,
+        $C_{in} = \SI{1}{\micro\farad}$,
+        $C_{out} = C_e = \SI{10}{\micro\farad}$.
+  \item Assign $Q_1$ the 2N2222 model card given in Listing~\ref{lst:netlist},
+        with $\beta = 255.9$, $V_A = \SI{74.03}{\volt}$,
+        $C_{JC} = \SI{7.306}{\pico\farad}$,
+        $C_{JE} = \SI{22.01}{\pico\farad}$ and
+        $T_F = \SI{411.1}{\pico\second}$.
+  \item Connect the circuit: the divider $R_{b1}$--$R_{b2}$ to the base,
+        $C_{in}$ from $V_s$ to the base, $R_e$ from the emitter to ground
+        with $C_e$ in parallel, $R_c$ from the collector to the tank node,
+        the parallel combination $L_1 \parallel C_1 \parallel R_t$ from
+        the tank node to the $V_{CC}$ rail, and $C_{out}$ from the
+        collector to the load $R_L$.
+  \item Set the input source to \SI{0.5}{\volt} AC with \SI{0}{\volt} DC
+        and the supply to \SI{12}{\volt} DC.
+  \item Add a DC operating-point analysis (\texttt{.OP}), run the
+        simulation, and record $V_B$, $V_E$, $V_C$, $I_C$ and $V_{CE}$.
+  \item Replace the operating-point analysis by an AC sweep with a
+        logarithmic (decade) sweep, start frequency \SI{10}{\kilo\hertz},
+        stop frequency \SI{1}{\giga\hertz} and 100 points per decade, and
+        select the output voltage across $R_L$ as the plotted variable.
+  \item Run the sweep and use the cursor or measurement markers to read
+        the peak output voltage, the resonant frequency, and the two
+        frequencies at which the output falls to $1/\sqrt{2}$ of its
+        peak value. Record these readings.
+  \item Change $R_t$ to \SI{1}{\kilo\ohm} and then to
+        \SI{4.7}{\kilo\ohm}, repeat the AC sweep for each value and record
+        the bandwidth.
+  \item Restore $R_t = \SI{2.2}{\kilo\ohm}$, change $C_1$ to
+        \SI{100}{\pico\farad} and then to \SI{150}{\pico\farad}, repeat the
+        sweep for each value and record the resonant frequency.
+  \item Compare the simulated values with the theoretical values
+        calculated in Section~\ref{sec:calc} and record the percentage
+        errors.
+\end{enumerate}
+
+\begin{lstlisting}[label={lst:netlist},
+  caption={PSpice netlist of the common-emitter tuned amplifier used for
+    the AC sweep. Replacing \texttt{.AC DEC 100 10k 1G} by \texttt{.OP}
+    gives the operating-point run.}]
+* CE tuned amplifier - nominal tank Rt = 2.2 kOhm, C1 = 120 pF - ac
+VCC 1 0 DC 12
+RB1 1 2 47k
+RB2 2 0 10k
+RC 3 4 10
+RT 4 1 2.2k
+L1 4 1 200u
+C1 4 1 120p
+CIN 5 2 1u
+COUT 3 6 10u
+RL 6 0 100k
+VS 5 0 DC 0 AC 0.5
+Q1 3 2 7 0 Q2N2222
+RE 7 0 560
+CE 7 0 10u
+.MODEL Q2N2222 NPN(IS=14.34F XTI=3 EG=1.11 VAF=74.03 BF=255.9 NE=1.307
++ ISE=14.34F IKF=.2847 XTB=1.5 BR=6.092 NC=2 ISC=0 IKR=0
++ RC=1 CJC=7.306P MJC=.3416 VJC=.75 FC=.5
++ CJE=22.01P MJE=.377 VJE=.75 TR=46.91N TF=411.1P
++ ITF=.6 VTF=1.7 XTF=3 RB=10)
+.AC DEC 100 10k 1G
+.END
+\end{lstlisting}
+
+\textbf{Explanation of the netlist lines.}
+\texttt{VCC 1 0 DC 12} defines the \SI{12}{\volt} supply between node 1
+and ground; \texttt{VS 5 0 DC 0 AC 0.5} sets the input at node 5 to
+\SI{0}{\volt} DC with a \SI{0.5}{\volt} AC magnitude for the sweep.
+\texttt{RB1 1 2 47k} and \texttt{RB2 2 0 10k} form the voltage divider
+from the supply rail to the base node 2; \texttt{RE 7 0 560} is the
+emitter resistor and \texttt{CE 7 0 10u} is its bypass capacitor.
+\texttt{CIN 5 2 1u} couples the source to the base and
+\texttt{COUT 3 6 10u} couples the collector node 3 to the load node 6,
+where \texttt{RL 6 0 100k} returns to ground. \texttt{Q1 3 2 7 0 Q2N2222}
+is the NPN transistor with collector 3, base 2, emitter 7 and substrate
+0. \texttt{RC 3 4 10} connects the collector to the tank node 4, and
+\texttt{RT 4 1 2.2k}, \texttt{L1 4 1 200u} and \texttt{C1 4 1 120p} form
+the parallel tank between node 4 and the supply rail 1. The
+\texttt{.MODEL Q2N2222 NPN} card sets the 2N2222 parameters
+($I_S$, $\beta_F$, $V_{AF}$, $R_B$, $R_C$, $C_{JE}$, $C_{JC}$, $T_F$ and
+the remaining junction and transit-time parameters). The
+\texttt{.AC DEC 100 10k 1G} line selects a logarithmic AC sweep from
+\SI{10}{\kilo\hertz} to \SI{1}{\giga\hertz} with 100 points per decade,
+and \texttt{.END} terminates the netlist.
+
+% =====================================================================
+\section{Working Diagram}
+% =====================================================================
+Fig.~\ref{fig:schematic} shows the complete capture schematic of the
+simulated circuit; its connections and component values correspond to
+Listing~\ref{lst:netlist} and Table~\ref{tab:components}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{tuned_nominal.png}
+  \caption{PSpice schematic of the common-emitter L-C-R parallel tuned
+    amplifier, drawn from the simulated netlist with the values of
+    Table~\ref{tab:components}. The emitter resistor $R_e$ is bypassed by
+    $C_e$; the collector drives the parallel tank $L_1 \parallel C_1
+    \parallel R_t$ through $R_c = \SI{10}{\ohm}$, and $C_{out}$ couples
+    the collector to $R_L = \SI{100}{\kilo\ohm}$.}
+  \label{fig:schematic}
+\end{figure}
+
+% =====================================================================
+\section{Calculation}
+\label{sec:calc}
+% =====================================================================
+\subsection{DC operating point}
+
+The given values are $V_{CC} = \SI{12}{\volt}$,
+$R_{b1} = \SI{47}{\kilo\ohm}$, $R_{b2} = \SI{10}{\kilo\ohm}$,
+$R_c = \SI{10}{\ohm}$, $R_e = \SI{560}{\ohm}$, $\beta = 255.9$ and
+$V_{BE} = \SI{0.7}{\volt}$. The Th\'evenin voltage and resistance of the
+divider are
+\begin{align}
+  V_{BB} &= V_{CC}\frac{R_{b2}}{R_{b1}+R_{b2}}
+          = 12\frac{10}{47+10} = \SI{2.1053}{\volt}, \\
+  R_{BB} &= R_{b1}\parallel R_{b2}
+          = \frac{(47)(10)}{47+10}\,\mathrm{k}
+          = \SI{8.2456}{\kilo\ohm}.
+\end{align}
+The base current follows from the base loop:
+\begin{equation}
+  I_B = \frac{V_{BB}-V_{BE}}{R_{BB}+(1+\beta)R_e}
+      = \frac{2.1053-0.7}{8.2456\times10^{3}+256.9(560)}
+      = \SI{9.2385}{\micro\ampere}.
+\end{equation}
+Hence
+\begin{align}
+  I_C &= \beta I_B = 255.9(9.2385\times10^{-6})
+       = \SI{2.3641}{\milli\ampere}, \\
+  I_E &= (1+\beta)I_B = 256.9(9.2385\times10^{-6})
+       = \SI{2.3734}{\milli\ampere}.
+\end{align}
+Because $L_1$ is a DC short, the tank node is at $V_{CC}$ and $R_t$
+carries no DC current, so the collector voltage is set by $R_c$ alone:
+\begin{align}
+  V_B &= V_{BB}-I_B R_{BB}
+      = 2.1053-(9.2385\times10^{-6})(8245.6)
+      = \SI{2.0291}{\volt}, \\
+  V_E &= I_E R_e = (2.3734\times10^{-3})(560)
+      = \SI{1.3291}{\volt}, \\
+  V_C &= V_{CC}-I_C R_c
+      = 12-(2.3641\times10^{-3})(10)
+      = \SI{11.9764}{\volt}, \\
+  V_{CE} &= V_C-V_E = 11.9764-1.3291
+         = \SI{10.6473}{\volt}.
+\end{align}
+The theoretical quiescent point is therefore
+$Q(V_{CE},I_C) = (\SI{10.647}{\volt}, \SI{2.364}{\milli\ampere})$,
+well inside the forward-active region since $V_{CE} > V_{BE}$.
+
+\subsection{Small-signal parameters and resonant frequency}
+
+With $V_T = \SI{25.85}{\milli\volt}$ and $V_A = \SI{74.03}{\volt}$,
+\begin{align}
+  r_e &= \frac{V_T}{I_E}
+       = \frac{25.85\times10^{-3}}{2.3734\times10^{-3}}
+       = \SI{10.892}{\ohm}, \\
+  g_m &= \frac{I_C}{V_T}
+       = \frac{2.3641\times10^{-3}}{25.85\times10^{-3}}
+       = \SI{91.46}{\milli\siemens}, \\
+  r_o &= \frac{V_A}{I_C}
+       = \frac{74.03}{2.3641\times10^{-3}}
+       = \SI{31.314}{\kilo\ohm}.
+\end{align}
+For the ideal lossless tank, $L_1 = \SI{200}{\micro\henry}$ and
+$C_1 = \SI{120}{\pico\farad}$ give
+\begin{equation}
+  f_0 = \frac{1}{2\pi\sqrt{L_1 C_1}}
+      = \frac{1}{2\pi\sqrt{200\times10^{-6}\times120\times10^{-12}}}
+      = \SI{1.0273}{\mega\hertz}.
+\end{equation}
+The unloaded quality factor and bandwidth are
+\begin{align}
+  Q_0 &= \frac{R_t}{\omega_0 L_1}
+       = \frac{2200}{2\pi(1.0273\times10^{6})(200\times10^{-6})}
+       = 1.704, \\
+  \mathrm{BW}_0 &= \frac{f_0}{Q_0} = \frac{1.0273\times10^{6}}{1.704}
+       = \SI{602.9}{\kilo\hertz},
+\end{align}
+and the ideal half-power frequencies from \eqref{eq:halfpower} are
+$f_{1,0} = \SI{769.2}{\kilo\hertz}$ and
+$f_{2,0} = \SI{1.3721}{\mega\hertz}$.
+
+The transistor collector-base capacitance adds to the tank. At the
+operating point $V_{CB} = V_C - V_B = 11.9764-2.0291 =
+\SI{9.947}{\volt}$, so from \eqref{eq:cjc} with $C_{JC0} =
+\SI{7.306}{\pico\farad}$, $V_{JC} = \SI{0.75}{\volt}$ and $M_{JC}=0.3416$,
+\begin{equation}
+  C_{JC}(V_{CB}) = \frac{7.306\,\mathrm{p}}
+    {(1+9.947/0.75)^{0.3416}} = \SI{2.947}{\pico\farad},
+\end{equation}
+\begin{equation}
+  C_{tot} = 120+2.947 = \SI{122.95}{\pico\farad}, \qquad
+  f_0' = \frac{1}{2\pi\sqrt{200\times10^{-6}\times122.95\times10^{-12}}}
+       = \SI{1.0150}{\mega\hertz}.
+\end{equation}
+
+\subsection{Loaded tank, quality factor and bandwidth}
+
+The transistor output resistance and the load shunt the tank. First,
+\begin{equation}
+  r_o\parallel R_L = 31.314\,\mathrm{k}\parallel100\,\mathrm{k}
+  = \SI{23.847}{\kilo\ohm},
+\end{equation}
+so the resistance loading the tank node is
+\begin{equation}
+  R_{eq,t} = R_t \parallel (R_c + r_o\parallel R_L)
+  = 2.2\,\mathrm{k}\parallel(0.010+23.847)\,\mathrm{k}
+  = \SI{2.014}{\kilo\ohm}.
+\end{equation}
+For the gain at the collector node, the tank appears in series with
+$R_c$:
+\begin{equation}
+  R_{eq,c} = (R_t+R_c)\parallel r_o\parallel R_L
+  = 2.210\,\mathrm{k}\parallel31.314\,\mathrm{k}\parallel100\,\mathrm{k}
+  = \SI{2.023}{\kilo\ohm}.
+\end{equation}
+The loaded quality factor and bandwidth at $f_0'$ are
+\begin{align}
+  Q &= \frac{R_{eq,t}}{\omega_0' L_1}
+     = \frac{2014}{2\pi(1.0150\times10^{6})(200\times10^{-6})}
+     = 1.579, \\
+  \mathrm{BW} &= \frac{f_0'}{Q}
+              = \frac{1.0150\times10^{6}}{1.579}
+              = \SI{642.7}{\kilo\hertz}.
+\end{align}
+The corresponding half-power frequencies from \eqref{eq:halfpower} are
+\begin{align}
+  f_1 &= f_0'\left(\sqrt{1+\frac{1}{4Q^2}}-\frac{1}{2Q}\right)
+       = \SI{743.3}{\kilo\hertz}, \\
+  f_2 &= f_0'\left(\sqrt{1+\frac{1}{4Q^2}}+\frac{1}{2Q}\right)
+       = \SI{1.3859}{\mega\hertz}.
+\end{align}
+
+\subsection{Voltage gain and peak output voltage}
+
+At resonance, using the collector-node load of \eqref{eq:Req} and the
+$r_e$ of the operating point,
+\begin{equation}
+  |A_{v0}| = \frac{R_{eq,c}}{r_e}
+           = \frac{2022.6}{10.892} = 185.7.
+\end{equation}
+With an input magnitude of \SI{0.5}{\volt}, the predicted peak output
+voltage is
+\begin{equation}
+  V_{o,p} = |A_{v0}|V_s = 185.7(0.5) = \SI{92.85}{\volt}.
+\end{equation}
+The coupling and bypass capacitors are much larger than needed at
+$f_0$: at \SI{1}{\mega\hertz},
+$X_{C_{in}} = 1/(2\pi f C_{in}) = \SI{0.159}{\ohm}$ and
+$X_{C_{out}} = X_{C_e} = \SI{0.0159}{\ohm}$, negligible compared with
+the \si{\kilo\ohm}-range impedances they bridge. They therefore do not
+disturb the resonance calculation.
+
+% =====================================================================
+\section{Result Analysis}
+% =====================================================================
+The percentage error in the comparison tables is computed as
+\begin{equation}
+  \%\,\mathrm{error}
+    = \frac{\left|\text{theoretical}-\text{simulated}\right|}
+           {\text{theoretical}}
+      \times 100 .
+  \label{eq:perror}
+\end{equation}
+
+\subsection{DC operating point}
+
+The operating point from the PSpice bias-point analysis is compared with
+the theoretical calculation in Table~\ref{tab:qpoint}. The collector
+current, collector voltage and collector-emitter voltage agree to better
+than $0.1$\,\%. The base voltage differs by $1.6$\,\% and the base current
+by a larger amount because the 2N2222 card includes a non-ideal
+base-emitter diode through $I_{SE}$ and $N_E$; the extra base current is
+supplied by the divider and changes $V_B$ slightly, while it leaves the
+collector current essentially unchanged.
+
+\begin{table}[H]
+  \centering
+  \caption{Theoretical and simulated quiescent point, with the derivation
+    of each theoretical value}
+  \label{tab:qpoint}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.7}
+  \setlength{\extrarowheight}{5pt}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|c|c|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Quantity} & \textbf{Theoretical Value} &
+    \textbf{Simulated} & \textbf{\% Error} \\
+    \hline
+    $V_B$ &
+      $\begin{aligned}
+        V_B &= V_{BB}-I_BR_{BB} = 2.1053-0.0762\\
+            &= \SI{2.029}{\volt}
+      \end{aligned}$ &
+      \SI{1.996}{\volt} ($V(2)$) & $1.61$ \\
+    \hline
+    $V_E$ &
+      $\begin{aligned}
+        V_E &= I_ER_E = 2.3734\times10^{-3}\times560\\
+            &= \SI{1.329}{\volt}
+      \end{aligned}$ &
+      \SI{1.331}{\volt} ($V(7)$) & $0.17$ \\
+    \hline
+    $V_C$ &
+      $\begin{aligned}
+        V_C &= V_{CC}-I_CR_C = 12-2.3641\times10^{-3}\times10\\
+            &= \SI{11.976}{\volt}
+      \end{aligned}$ &
+      \SI{11.976}{\volt} ($V(3)$) & $0.00$ \\
+    \hline
+    $V_{CE}$ &
+      $\begin{aligned}
+        V_{CE} &= V_C-V_E = 11.9764-1.3291\\
+               &= \SI{10.647}{\volt}
+      \end{aligned}$ &
+      \SI{10.645}{\volt} ($V(3)-V(7)$) & $0.02$ \\
+    \hline
+    $I_C$ &
+      $\begin{aligned}
+        I_C &= \beta I_B = 255.9(9.2385\,\mu\mathrm{A})\\
+            &= \SI{2.364}{\milli\ampere}
+      \end{aligned}$ &
+      \SI{2.364}{\milli\ampere} & $0.00$ \\
+    \hline
+    $I_B$ &
+      $\begin{aligned}
+        I_B &= \frac{V_{BB}-V_{BE}}{R_{BB}+(1+\beta)R_E}
+             = \frac{1.4053}{152.11\,\mathrm{k}}\\
+            &= \SI{9.238}{\micro\ampere}
+      \end{aligned}$ &
+      $\begin{aligned}
+        I_E-I_C &= 2.3773-2.3641\\
+                &= \SI{13.20}{\micro\ampere}
+      \end{aligned}$ & $42.93$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Frequency response}
+
+Figure~\ref{fig:response} shows the simulated output voltage across
+$R_L$ for the nominal circuit of Listing~\ref{lst:netlist}. The response
+is a bandpass curve with a single peak at $f_0 = \SI{1.000}{\mega\hertz}$
+and a peak output of \SI{91.94}{\volt}. The half-power level is
+$0.707V_{o,p} = \SI{65.01}{\volt}$; the output crosses this level at
+$f_1 = \SI{739.2}{\kilo\hertz}$ and
+$f_2 = \SI{1.364}{\mega\hertz}$, giving a bandwidth of
+\SI{624.8}{\kilo\hertz} and $Q = f_0/\mathrm{BW} = 1.60$. The peak
+output corresponds to a voltage gain of
+$91.936/0.500 = 183.9$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{tuned_response.png}
+  \caption{Simulated output voltage $V(6)$ across $R_L$ against frequency
+    for the nominal tuned amplifier. The peak, the two half-power points
+    and the corresponding bandwidth and quality factor are marked.}
+  \label{fig:response}
+\end{figure}
+
+Tables~\ref{tab:resonance} and~\ref{tab:selectivity} compare the
+simulated values with the calculations of Section~\ref{sec:calc}. The
+ideal tank formulas overestimate $f_0$ by $2.66$\,\% because they omit
+$C_{JC}$; including the bias-dependent junction capacitance reduces the
+error to $1.47$\,\%. The loaded-tank calculation reproduces the peak gain
+to $0.98$\,\%, the quality factor to $1.34$\,\% and the bandwidth to
+$2.78$\,\%, confirming that $r_o$, $R_L$ and $C_{JC}$ must be included
+for a quantitative prediction.
+
+\begin{table}[H]
+  \centering
+  \caption{Theoretical and simulated resonant frequency, peak output
+    voltage and voltage gain, with the derivation of each theoretical
+    value}
+  \label{tab:resonance}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.7}
+  \setlength{\extrarowheight}{5pt}
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|c|c|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Quantity} & \textbf{Theoretical Value} &
+    \textbf{Simulated} & \textbf{\% Error} \\
+    \hline
+    $f_0$ (ideal LC) &
+      $\begin{aligned}
+        f_0 &= \frac{1}{2\pi\sqrt{L_1C_1}}
+             = \frac{1}{2\pi\sqrt{200\,\mu\times120\,\mathrm{p}}}\\
+            &= \SI{1.027}{\mega\hertz}
+      \end{aligned}$ &
+      \SI{1.000}{\mega\hertz} & $2.66$ \\
+    \hline
+    $f_0$ with $C_{JC}$ &
+      $\begin{aligned}
+        C_{JC} &= \frac{7.306\,\mathrm{p}}{(1+9.947/0.75)^{0.3416}}
+                = \SI{2.947}{\pico\farad}\\
+        f_0' &= \frac{1}{2\pi\sqrt{200\,\mu\times122.95\,\mathrm{p}}}\\
+             &= \SI{1.015}{\mega\hertz}
+      \end{aligned}$ &
+      \SI{1.000}{\mega\hertz} & $1.47$ \\
+    \hline
+    Peak output voltage &
+      $\begin{aligned}
+        R_{eq} &= (R_t+R_c)\parallel r_o\parallel R_L\\
+               &= \SI{2.023}{\kilo\ohm}\\
+        V_{o,p} &= \frac{0.5R_{eq}}{r_e}
+                 = \frac{0.5(2023)}{10.89}\\
+                &= \SI{92.85}{\volt}
+      \end{aligned}$ &
+      \SI{91.94}{\volt} & $0.98$ \\
+    \hline
+    Voltage gain &
+      $\begin{aligned}
+        |A_{v0}| &= \frac{R_{eq}}{r_e} = \frac{2023}{10.89}\\
+                 &= 185.7
+      \end{aligned}$ &
+      $\begin{aligned}
+        \frac{91.936}{0.500} &= 183.9
+      \end{aligned}$ & $0.98$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Theoretical and simulated quality factor, bandwidth and
+    half-power frequencies, with the derivation of each theoretical value}
+  \label{tab:selectivity}
+  \footnotesize
+  \renewcommand{\arraystretch}{2.6}
+  \setlength{\extrarowheight}{5pt}
+  \setlength{\tabcolsep}{7pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|c|c|}
+    \hline
+    \rowcolor{black!12}
+    \textbf{Quantity} & \textbf{Theoretical Value} &
+    \textbf{Simulated} & \textbf{\% Error} \\
+    \hline
+    $Q$ (unloaded) &
+      $\begin{aligned}
+        Q_0 &= \frac{R_t}{\omega_0L_1}
+             = \frac{2200}{2\pi(1.0273\,\mathrm{M})(200\,\mu)}\\
+            &= 1.704
+      \end{aligned}$ &
+      $1.600$ & $6.08$ \\
+    \hline
+    $Q$ (loaded) &
+      $\begin{aligned}
+        Q &= \frac{R_{eq,t}}{\omega_0'L_1}
+             = \frac{2014}{2\pi(1.015\,\mathrm{M})(200\,\mu)}\\
+          &= 1.579
+      \end{aligned}$ &
+      $1.600$ & $1.34$ \\
+    \hline
+    BW (ideal) &
+      $\begin{aligned}
+        \mathrm{BW}_0 &= \frac{f_0}{Q_0}
+                       = \frac{1.0273}{1.704}\\
+                      &= \SI{602.9}{\kilo\hertz}
+      \end{aligned}$ &
+      \SI{624.8}{\kilo\hertz} & $3.64$ \\
+    \hline
+    BW (loaded) &
+      $\begin{aligned}
+        \mathrm{BW} &= \frac{f_0'}{Q}
+                     = \frac{1.015}{1.579}\\
+                    &= \SI{642.7}{\kilo\hertz}
+      \end{aligned}$ &
+      \SI{624.8}{\kilo\hertz} & $2.78$ \\
+    \hline
+    $f_1$ &
+      $\begin{aligned}
+        f_1 &= f_0'\left(\sqrt{1+\frac{1}{4Q^2}}-\frac{1}{2Q}\right)\\
+            &= \SI{743.3}{\kilo\hertz}
+      \end{aligned}$ &
+      \SI{739.2}{\kilo\hertz} & $0.55$ \\
+    \hline
+    $f_2$ &
+      $\begin{aligned}
+        f_2 &= f_0'\left(\sqrt{1+\frac{1}{4Q^2}}+\frac{1}{2Q}\right)\\
+            &= \SI{1.386}{\mega\hertz}
+      \end{aligned}$ &
+      \SI{1.364}{\mega\hertz} & $1.58$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Effect of tank parameters}
+
+Fig.~\ref{fig:rt-variation} compares the output response for
+$R_t = \SI{1}{\kilo\ohm}$, \SI{2.2}{\kilo\ohm} and
+\SI{4.7}{\kilo\ohm}. All three curves peak at the same
+$f_0 = \SI{1.000}{\mega\hertz}$ because the inductance and capacitance
+are unchanged, but the half-power bandwidth falls from
+\SI{1.316}{\mega\hertz} at \SI{1}{\kilo\ohm} to \SI{624.8}{\kilo\hertz}
+at \SI{2.2}{\kilo\ohm} and to \SI{318.6}{\kilo\hertz} at
+\SI{4.7}{\kilo\ohm}. The peak output rises with $R_t$ because the tank
+resistance forms the collector load; the damping resistor therefore
+controls the bandwidth and the gain, as expected from \eqref{eq:Q} and
+\eqref{eq:bw}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{tuned_rt.png}
+  \caption{Simulated output voltage for three values of the tank damping
+    resistor. The half-power points and the resulting bandwidths are
+    marked; the resonant frequency remains \SI{1.000}{\mega\hertz}.}
+  \label{fig:rt-variation}
+\end{figure}
+
+Fig.~\ref{fig:c1-variation} shows the effect of changing the tank
+capacitor. As $C_1$ increases from \SI{100}{\pico\farad} to
+\SI{150}{\pico\farad}, the resonant frequency moves from
+\SI{1.096}{\mega\hertz} to \SI{0.912}{\mega\hertz}, while the peak
+amplitude stays close to \SI{91.9}{\volt}. This confirms that $L$ and
+$C$ set $f_0$ through \eqref{eq:f0} and do not change the resonant load
+resistance.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{tuned_c1.png}
+  \caption{Simulated output voltage for three values of the tank
+    capacitor. The peak frequency shifts from \SI{1.096}{\mega\hertz} to
+    \SI{0.912}{\mega\hertz} while the peak amplitude remains nearly
+    constant.}
+  \label{fig:c1-variation}
+\end{figure}
+
+% =====================================================================
+\section{Discussion}
+% =====================================================================
+The simulated response has the expected bandpass shape: it peaks near
+\SI{1}{\mega\hertz}, and the peak output of \SI{91.94}{\volt} corresponds
+to a voltage gain of $183.9$. The loaded-tank calculation reproduces the
+peak gain to $0.98$\,\%, the bandwidth to $2.78$\,\% and the quality
+factor to $1.34$\,\%. The ideal lossless LC formula overestimates the
+resonant frequency by $2.66$\,\% because it ignores the collector-base
+capacitance of the 2N2222; at the operating point
+$C_{JC} \approx \SI{2.95}{\pico\farad}$ adds to the \SI{120}{\pico\farad}
+tank capacitor and lowers $f_0$ from \SI{1.027}{\mega\hertz} to about
+\SI{1.015}{\mega\hertz}. The unloaded tank quality factor of $1.704$
+also falls to $1.60$ in the simulation because $r_o$, $R_L$ and $R_c$
+shunt the tank. The small remaining errors come from the hand
+small-signal model (constant $V_{BE}$, nominal $\beta$ and $r_e$) and
+from the finite sweep resolution of 100 points per decade.
+
+The parameter sweeps show the two design levers of a tuned amplifier.
+Changing $C_1$ from \SI{100}{\pico\farad} to \SI{150}{\pico\farad} moves
+$f_0$ from \SI{1.096}{\mega\hertz} to \SI{0.912}{\mega\hertz} without
+changing the peak gain, confirming $f_0 \propto 1/\sqrt{LC}$. Changing
+$R_t$ from \SI{1}{\kilo\ohm} to \SI{4.7}{\kilo\ohm} narrows the
+bandwidth from \SI{1.316}{\mega\hertz} to \SI{318.6}{\kilo\hertz} but
+also raises the peak output because the damping resistor is the
+collector load; a larger $R_t$ therefore buys selectivity at the cost of
+a larger voltage swing. The quality factor of this circuit is low
+($\approx 1.6$), so its response is broad; a practical intermediate-
+frequency amplifier would use a larger $R_t$ and a low-loss inductor to
+obtain a much narrower pass band. The simulation uses an ideal inductor
+with no winding resistance, so a real circuit would have a slightly
+lower $Q$ and a wider bandwidth. Finally, the AC sweep is a small-signal
+linear analysis around the operating point; the predicted
+\SI{92}{\volt} output from a \SI{0.5}{\volt} input would exceed the
+\SI{12}{\volt} supply in a real amplifier, so the input amplitude in
+practice must be kept small enough to avoid clipping.
+
+% =====================================================================
+\section{Reference}
+% =====================================================================
+\begin{enumerate}[label={[\arabic*]}, leftmargin=2.5em]
+  \item R. L. Boylestad, \emph{Introductory Circuit Analysis}, 11th ed.
+        Upper Saddle River, NJ, USA: Pearson Prentice Hall, 2007.
+  \item A. S. Sedra and K. C. Smith, \emph{Microelectronic Circuits},
+        7th ed. New York, NY, USA: Oxford University Press, 2015.
+  \item A. Malvino, D. J. Bates, and P. E. Hoppe, \emph{Electronic
+        Principles}, 2025 Release. New York, NY, USA: McGraw Hill, 2025.
+  \item Cadence Design Systems, \emph{OrCAD PSpice Reference Guide}.
+        San Jose, CA, USA: Cadence Design Systems, 2016.
+\end{enumerate}
+
+\end{document}
