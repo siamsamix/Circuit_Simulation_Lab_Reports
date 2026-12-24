@@ -303,32 +303,14 @@ much lower gain that \eqref{eq:avunbyp} shows.
 
 Two coupling capacitors limit the low-frequency response. The input
 coupling capacitor $C_1$ forms a high-pass section with the amplifier input
-resistance, which for the unbypassed stage includes the emitter
-resistance,
-\begin{equation}
-  f_1 = \frac{1}{2\pi C_1\left(R_1 \parallel R_2 \parallel
-        \left[\beta r_e+(1+\beta)R_E\right]\right)},
-  \label{eq:f1}
-\end{equation}
-and the output coupling capacitor forms a corner with the output
-resistance and the load,
-\begin{equation}
-  f_2 = \frac{1}{2\pi C_2\left(R_C \parallel r_o + R_L\right)} .
-  \label{eq:f2}
-\end{equation}
-The two corners are close enough to interact, and the $-3$\,dB point of the
-cascaded pair is where the product of the two high-pass factors falls to
-$1/\sqrt{2}$. Solving that condition for $f$ gives
-\begin{equation}
-  f_L = \left[\frac{f_1^2+f_2^2+\sqrt{\left(f_1^2+f_2^2\right)^2+
-        4f_1^2f_2^2}}{2}\right]^{1/2} ,
-  \label{eq:fl}
-\end{equation}
-which reduces to $1.55f$ for two coincident corners and to
-$\sqrt{f_1^2+f_2^2}$ when one corner dominates. At midband both coupling
-capacitors are short circuits and do not affect the gain: changing either
-value moves only its own corner and therefore $f_L$. The emitter resistor
-is unbypassed, so there is no bypass-capacitor corner; a bypass capacitor
+resistance, which for the unbypassed stage includes the emitter resistance;
+the output coupling capacitor $C_2$ forms a corner with the output
+resistance and the load. Each corner is inversely proportional to the
+capacitance and to the resistance seen by it, so increasing either
+capacitor lowers its corner. At midband both coupling capacitors are short
+circuits and do not affect the gain: changing either value moves only its
+own corner and therefore the lower band edge $f_L$. The emitter resistor is
+unbypassed, so there is no bypass-capacitor corner; a bypass capacitor
 across $R_E$ would remove the emitter degeneration at signal frequencies,
 raising the midband gain but adding a third low-frequency corner.
 
@@ -336,20 +318,11 @@ The frequency-response run uses the card of Listing~\ref{lst:ideal}: the
 Early voltage is $V_A = \SI{100}{\volt}$ and the charge storage is
 specified by $C_{JE} = \SI{500}{\pico\farad}$,
 $C_{JC} = \SI{300}{\pico\farad}$ and $T_F = \SI{200}{\pico\second}$,
-with zero parasitic base and collector resistance. At this bias the
-transconductance is $g_m = I_C/V_T = \SI{0.2201}{\siemens}$ and the
-small-signal capacitances are
-\begin{equation}
-  C_{be} = C_{JE}(V_{BE}) + T_F g_m = 808 + 44 = \SI{852}{\pico\farad},
-  \qquad
-  C_{bc} = \frac{C_{JC}}{\left(1+V_{CB}/V_{JC}\right)^{M_{JC}}}
-        = \SI{187}{\pico\farad},
-  \label{eq:caps}
-\end{equation}
-where $V_{JC}$ and $M_{JC}$ are the SPICE junction parameters. The
-collector-base capacitance $C_{bc}$ is the feedback path between the
-output and the input; Fig.~\ref{fig:theory-hf-model} shows where $C_{be}$
-and $C_{bc}$ sit on the transistor.
+with zero parasitic base and collector resistance. These parameters give
+the base-emitter capacitance $C_{be}$ of the forward-biased junction and
+the smaller collector-base capacitance $C_{bc}$ of the reverse-biased
+junction; Fig.~\ref{fig:theory-hf-model} shows where the two internal
+capacitances sit on the transistor.
 
 \begin{figure}[H]
   \centering
@@ -363,22 +336,11 @@ and $C_{bc}$ sit on the transistor.
   \emph{Electronic Devices (Conventional Current Version)}, 10th ed.,
   Global Edition. Harlow, U.K.: Pearson, 2018, p. 513.}
 
-Because the source is ideal, $C_1$ is driven from zero source resistance
-and the input pole that dominates a generator-fed stage is absent. The
-upper corner is set at the collector, where $C_{bc}$ loads
-$R_C\parallel R_L$ and also feeds the input forward. The \(r_e\)-model
-circuit with \(C_{be}\) across the base-emitter junction and \(C_{bc}\)
-from base to collector then gives two real poles, at
-\SI{0.94}{\mega\hertz} and \SI{41.8}{\mega\hertz}, and a right-half-plane
-zero at \SI{1.44}{\mega\hertz}; the zero is the feedthrough path, so the
-gain does not fall to zero above \(f_H\) but approaches unity. Solving
-$|H(j2\pi f)| = A_{\mathrm{mid}}/\sqrt{2}$ for this response gives
-\begin{equation}
-  f_H = \SI{2.35}{\mega\hertz},
-  \qquad
-  \mathrm{BW} = f_H - f_L .
-  \label{eq:fh}
-\end{equation}
+In the high-frequency band $C_{be}$ shunts the base-emitter junction and
+$C_{bc}$ loads the collector node while also feeding the input forward from
+the output. Because $C_{bc}$ is a feedback path across the inverting
+stage, the gain does not fall to zero above the upper corner but
+approaches unity.
 
 Figure~\ref{fig:theory-bode} shows the textbook sketch of this response:
 the gain is constant in the midband, where all capacitances can be
@@ -391,8 +353,8 @@ bandwidth is $\mathrm{BW} = f_H - f_L$. The sketch is the general case:
 it includes a bypass capacitor $C_E$ among the low-frequency elements
 ($C_{C1}$ and $C_{C2}$ are this report's $C_1$ and $C_2$) and mentions
 both BJT and MOSFET internal capacitances, whereas this circuit has no
-$C_E$ and only a BJT.
-For a sinusoidal input the output is inverted in the midband.
+$C_E$ and only a BJT. For a sinusoidal input the output is inverted in
+the midband.
 
 \newpage
 \begin{figure}[H]
@@ -501,16 +463,11 @@ of \SI{2}{\kilo\hertz} is
 \begin{equation}
   X_{C1} = \frac{1}{2\pi(2000)(1\times10^{-6})} = \SI{79.6}{\ohm},
 \end{equation}
-about one fiftieth of $R_{in}$. The capacitor is therefore a short at
-midband, and the corner it creates is
-\begin{equation}
-  f_1 = \frac{1}{2\pi(4.19\times10^{3})(1\times10^{-6})}
-      = \SI{38.0}{\hertz}.
-\end{equation}
-The one-tenth rule of the sheet, applied to the larger input resistance of
-the unbypassed stage, would allow \SI{0.19}{\micro\farad}; the specified
-\SI{1}{\micro\farad} is kept because it is the more conservative standard
-value and moves the corner well below the operating frequency.
+about one fiftieth of $R_{in}$. The one-tenth rule of the sheet, applied
+to the larger input resistance of the unbypassed stage, would allow
+\SI{0.19}{\micro\farad}; the specified \SI{1}{\micro\farad} is kept because
+it is the more conservative standard value and places its corner well
+below the operating frequency.
 
 The output capacitor is chosen from the collector resistance in the same
 way,
@@ -520,16 +477,11 @@ way,
   C_2 = \frac{1}{2\pi(2000)(100)} = \SI{0.796}{\micro\farad},
 \end{equation}
 rounded to $C_2 = \SI{0.82}{\micro\farad}$ (E12). It sees
-$R_C+R_L = \SI{11}{\kilo\ohm}$, so its reactance there is
-\SI{97}{\ohm} and its corner is
-\begin{equation}
-  f_2 = \frac{1}{2\pi(11\times10^{3})(0.82\times10^{-6})}
-      = \SI{17.6}{\hertz},
-\end{equation}
-which is also far below the operating frequency. Both coupling corners sit
-in the tens of hertz, and the amplifier therefore works at midband at
-\SI{2}{\kilo\hertz}. The complete set of designed values is listed in
-Table~\ref{tab:components}.
+$R_C+R_L = \SI{11}{\kilo\ohm}$, so its reactance there, \SI{97}{\ohm}, is
+also far below that resistance and its corner lies far below the operating
+frequency. Both coupling capacitors are therefore short circuits at
+\SI{2}{\kilo\hertz}, and the amplifier works at midband there. The
+complete set of designed values is listed in Table~\ref{tab:components}.
 
 % =====================================================================
 \section{List of Components}
@@ -727,72 +679,11 @@ $0.8$\,\% difference between them is the $R_E/\beta = \SI{4.67}{\ohm}$ that
 the simple form drops, and the exact value is the one the simulator
 reproduces.
 
-\subsection{Cutoff frequencies and bandwidth}
-
-The input resistance seen by $C_1$ now includes the unbypassed emitter
-resistance,
-\begin{equation}
-  R_{in} = R_1\parallel R_2\parallel\left[\beta r_e+(1+\beta)R_E\right]
-        = 13\,\mathrm{k}\parallel6.8\,\mathrm{k}\parallel68.3\,\mathrm{k}
-        = \SI{4190.7}{\ohm},
-\end{equation}
-so \eqref{eq:f1} gives
-\begin{equation}
-  f_1 = \frac{1}{2\pi(1\times10^{-6})(4190.7)} = \SI{38.0}{\hertz}.
-\end{equation}
-The unbypassed emitter raises the output resistance of the transistor by
-$1+\alpha R_E/r_e$, so it is large compared with the collector resistor and the
-collector resistor appears directly in series with the load; the output
-coupling capacitor therefore has its corner at
-\begin{equation}
-  f_2 = \frac{1}{2\pi(0.82\times10^{-6})(1\,000+10\,000)}
-      = \SI{17.6}{\hertz}.
-\end{equation}
-The two corners are within a factor of two of each other, so the
-two-corner form \eqref{eq:fl} is used rather than a coincidence factor:
-\begin{equation}
-  f_L = \left[\frac{38.0^2+17.6^2+\sqrt{(38.0^2+17.6^2)^2
-        +4(38.0^2)(17.6^2)}}{2}\right]^{1/2}
-      = \SI{44.5}{\hertz}.
-\end{equation}
-At the operating frequency of \SI{2}{\kilo\hertz}, forty-five times $f_L$,
-the high-pass factor
-\begin{equation}
-  H(f) = \frac{1}{\sqrt{1+(f_L/f)^2}}
-  \label{eq:hpf}
-\end{equation}
-is $0.99975$, so the gain at \SI{2}{\kilo\hertz} is only $0.025$\,\% below
-midband and the transient run should reproduce the midband value to a
-fraction of a percent.
-
-The upper cutoff follows from the card of Listing~\ref{lst:ideal}. At the
-frequency-sweep operating point $r_e = \SI{4.507}{\ohm}$,
-$\alpha = \beta/(1+\beta) = 0.9917$, $g_o = 1/r_o = \SI{55.61}{\micro\siemens}$
-($r_o = \SI{18.0}{\kilo\ohm}$), $C_{be} = \SI{852}{\pico\farad}$ and, with
-the SPICE defaults $V_{JC} = \SI{0.75}{\volt}$, $M_{JC} = 0.33$ and
-$V_{CB} = \SI{2.391}{\volt}$,
-\begin{equation}
-  C_{bc} = \frac{C_{JC}}{\left(1+V_{CB}/V_{JC}\right)^{M_{JC}}}
-        = \frac{300}{\left(1+2.391/0.75\right)^{0.33}}
-        = \SI{187}{\pico\farad}.
-\end{equation}
-The \(r_e\)-model circuit with both capacitances has real poles at
-\SI{0.94}{\mega\hertz} and \SI{41.8}{\mega\hertz} and a right-half-plane
-zero at \SI{1.44}{\mega\hertz}. Substituting this response into the
-$-3$\,dB condition $|H(j2\pi f)| = A_{\mathrm{mid}}/\sqrt{2}$ gives
-\begin{equation}
-  f_H = \SI{2.345}{\mega\hertz},
-\end{equation}
-so the stage has a finite bandwidth of about \SI{2.35}{\mega\hertz}. The
-corner lies well above \SI{2}{\kilo\hertz}, so the midband gain measured
-there is unaffected, but it is low enough to appear inside the sweep.
-
 % =====================================================================
 \section{Result Analysis}
 % =====================================================================
-The tables in this section give, for each quantity, the theoretical value
-with its derivation, the value read from the simulation and the percentage
-error. The error is computed throughout as
+The percentage error is evaluated for the two comparisons requested by the
+task sheet, the DC operating point and the voltage gain, and is computed as
 \begin{equation}
   \%\,\mathrm{error}
     = \frac{\left|\text{theoretical}-\text{simulated}\right|}
@@ -800,6 +691,10 @@ error. The error is computed throughout as
       \times 100 .
   \label{eq:perror}
 \end{equation}
+Tables~\ref{tab:qpoint} and~\ref{tab:gain} give, for each quantity, the
+theoretical value with its derivation, the value read from the simulation
+and this percentage error. The frequency-response quantities read from
+the sweep are collected separately in Table~\ref{tab:cutoffs}.
 
 \subsection{DC operating point}
 
@@ -896,9 +791,9 @@ directly from the two waveforms is
 \end{equation}
 The output is drawn with circles and the input with diamonds, and the
 peaks used for the readings are marked with solid dots. Since
-\SI{2}{\kilo\hertz} is about forty-five times $f_L$, this is the midband
-gain, and it agrees with the $1.5945$ midband of the AC sweep to
-$0.02$\,\%.
+\SI{2}{\kilo\hertz} is about forty-five times the lower corner measured in
+the sweep, this is the midband gain, and it agrees with the $1.5945$
+midband of the AC sweep.
 
 \subsection{Frequency response and bandwidth}
 
@@ -924,8 +819,9 @@ but flattens near \SI{0}{\decibel}, because $C_{bc}$ feeds the input
 forward through the collector and the load; at \SI{100}{\mega\hertz} it
 reads $1.005$ ($0.05$\,dB). At \SI{2}{\kilo\hertz} the sweep reads
 $1.594$, in agreement with the transient value.
-Tables~\ref{tab:gain} and~\ref{tab:cutoffs} compare the simulated values
-with the calculation.
+Table~\ref{tab:gain} compares the midband gain with the theoretical value,
+and Table~\ref{tab:cutoffs} lists the cutoff frequencies and bandwidth
+read from the sweep.
 
 \begin{table}[H]
   \centering
@@ -958,50 +854,32 @@ with the calculation.
       \end{aligned}$ &
       $1.5945$ (midband of sweep) & $0.19$ \\
     \hline
-    Gain at \SI{2}{\kilo\hertz} &
-      $\begin{aligned}
-        |A_v| &= A_{\mathrm{mid}}H(f) = 1.5976(0.99975)\\
-              &= 1.597
-      \end{aligned}$ &
-      $\frac{6.3764}{4.0000}=1.594$ (transient) & $0.19$ \\
-    \hline
   \end{tabular}
 \end{table}
 
 \begin{table}[H]
   \centering
-  \caption{Theoretical and simulated cutoff frequencies, with the
-    derivation of each theoretical value}
+  \caption{Cutoff frequencies and bandwidth read from the AC sweep}
   \label{tab:cutoffs}
   \footnotesize
-  \renewcommand{\arraystretch}{2.6}
+  \renewcommand{\arraystretch}{1.7}
   \setlength{\extrarowheight}{5pt}
-  \setlength{\tabcolsep}{7pt}
-  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|c|c|}
+  \setlength{\tabcolsep}{14pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.7cm}|c|}
     \hline
     \rowcolor{black!12}
-    \textbf{Quantity} & \textbf{Theoretical Value} &
-    \textbf{Simulated} & \textbf{\% Error} \\
+    \textbf{Quantity} & \textbf{Simulated Value} \\
     \hline
-    $f_L$ &
-      $\begin{aligned}
-        f_1 &= \frac{1}{2\pi(1\,\mu)(4.19\,\mathrm{k})}
-             = 38.0\ \mathrm{Hz}\\
-        f_2 &= \frac{1}{2\pi(0.82\,\mu)(11\,\mathrm{k})}
-             = 17.6\ \mathrm{Hz}\\
-        f_L &= \left[\frac{1754+\sqrt{1754^2+4(1444)(310)}}{2}\right]^{1/2}\\
-            &= \SI{44.5}{\hertz}
-      \end{aligned}$ &
-      \SI{44.61}{\hertz} (lower $-3$\,dB) & $0.25$ \\
+    $f_L$ (lower $-3$\,dB) & \SI{44.61}{\hertz} \\
     \hline
-    $f_H$ &
+    $f_H$ (upper $-3$\,dB) & \SI{2.354}{\mega\hertz} \\
+    \hline
+    Bandwidth &
       $\begin{aligned}
-        \text{poles: } &0.94,\ 41.8\ \mathrm{MHz}\\
-        \text{zero: } &1.44\ \mathrm{MHz}\ (\mathrm{RHP})\\
-        |H(j2\pi f)| &= A_{\mathrm{mid}}/\sqrt{2}\\
-        f_H &= \SI{2.345}{\mega\hertz}
-      \end{aligned}$ &
-      \SI{2.354}{\mega\hertz} (upper $-3$\,dB) & $0.37$ \\
+        \mathrm{BW} &= f_H-f_L \\
+                    &= 2.354\,\mathrm{MHz}-44.61\,\mathrm{Hz} \\
+                    &= \SI{2.354}{\mega\hertz}
+      \end{aligned}$ \\
     \hline
   \end{tabular}
 \end{table}
@@ -1030,20 +908,24 @@ $R_E$ was rounded up; both effects are visible in
 $(R_C\parallel R_L)/R_E$. Degeneration therefore buys bias stability and
 linearity at the cost of gain [4].
 
-The lower corner is a cascade of the two coupling sections: their
-individual corners, \SI{38.0}{\hertz} and \SI{17.6}{\hertz}, combine to
-\SI{44.5}{\hertz}, and the measured \SI{44.61}{\hertz} confirms the
-two-corner expression to $0.25$\,\%. The coupling capacitors therefore set
-$f_L$ only; with $R_E$ unbypassed there is no bypass-capacitor corner and
-the degeneration-stabilized midband gain is unchanged. The upper corner
-comes from the device: $C_{be} = \SI{852}{\pico\farad}$ and
-$C_{bc} = \SI{187}{\pico\farad}$ form the two high-frequency poles and the
-feedthrough zero, placing the $-3$\,dB point at $f_H = \SI{2.35}{\mega\hertz}$;
-the sweep reads \SI{2.354}{\mega\hertz}, so the bandwidth is about
-\SI{2.35}{\mega\hertz}. Because $C_{bc}$ feeds the input forward, the gain
-flattens near \SI{0}{\decibel} above $f_H$ instead of falling at
-$20$\,dB/decade; the simple ideal Bode picture holds only between the
-lower and upper corners.
+The lower corner comes from the two coupling sections. The input
+capacitor works against the divider and the unbypassed base input
+resistance, about \SI{4.2}{\kilo\ohm}, and the output capacitor works
+against the collector resistor in series with the \SI{10}{\kilo\ohm} load,
+about \SI{11}{\kilo\ohm}. Raising either capacitance lowers its corner and
+therefore $f_L$, while the midband gain stays unchanged because both
+capacitors are already short circuits at \SI{2}{\kilo\hertz}; the sweep
+reads $f_L = \SI{44.61}{\hertz}$. With $R_E$ unbypassed there is no
+bypass-capacitor corner, and the degeneration-stabilized midband gain is
+unchanged. A bypass capacitor across $R_E$ would remove that degeneration
+at signal frequencies, raising the midband gain but adding a third
+low-frequency corner. The upper corner comes from the device: $C_{be}$ and
+$C_{bc}$ load the input and the collector at high frequencies, and because
+$C_{bc}$ also feeds the input forward the gain flattens near
+\SI{0}{\decibel} above $f_H$ instead of falling at $20$\,dB/decade. The
+sweep reads $f_H = \SI{2.354}{\mega\hertz}$, so the bandwidth is about
+\SI{2.354}{\mega\hertz}; the simple ideal Bode picture holds only between
+the lower and upper corners.
 
 % =====================================================================
 \section{Reference}
