@@ -793,35 +793,8 @@ The output is drawn with circles and the input with diamonds, and the
 peaks used for the readings are marked with solid dots. Since
 \SI{2}{\kilo\hertz} is about forty-five times the lower corner measured in
 the sweep, this is the midband gain, and it agrees with the $1.5945$
-midband of the AC sweep.
-
-\subsection{Frequency response and bandwidth}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.92\linewidth]{ce_ac_gain.png}
-  \caption{Simulated frequency response with the transistor card of
-    Listing~\ref{lst:ideal}: normalized input $\mathrm{DB}(V(5)/V(5))$
-    and output $\mathrm{DB}(V(6)/V(5))$ on the same decibel axis, with the midband level
-    and the two $-3$\,dB corners marked.}
-  \label{fig:ac-gain}
-\end{figure}
-
-The AC sweep in Figure~\ref{fig:ac-gain}, run with the card of
-Listing~\ref{lst:ideal}, plots the normalized input
-$\mathrm{DB}(V(5)/V(5))$ as the \SI{0}{\decibel} reference and the output
-$\mathrm{DB}(V(6)/V(5))$ as the gain.
-The gain plateaus at $1.5945$ ($4.05$\,dB), falls to the $-3$\,dB level at
-the lower corner $f_L = \SI{44.61}{\hertz}$, and falls again through the
-upper corner $f_H = \SI{2.354}{\mega\hertz}$, giving a bandwidth of about
-\SI{2.354}{\mega\hertz}. Above $f_H$ the gain does not continue to fall
-but flattens near \SI{0}{\decibel}, because $C_{bc}$ feeds the input
-forward through the collector and the load; at \SI{100}{\mega\hertz} it
-reads $1.005$ ($0.05$\,dB). At \SI{2}{\kilo\hertz} the sweep reads
-$1.594$, in agreement with the transient value.
-Table~\ref{tab:gain} compares the midband gain with the theoretical value,
-and Table~\ref{tab:cutoffs} lists the cutoff frequencies and bandwidth
-read from the sweep.
+midband of the AC sweep. Table~\ref{tab:gain} compares the swept midband
+gain with the theoretical voltage gain.
 
 \begin{table}[H]
   \centering
@@ -856,6 +829,33 @@ read from the sweep.
     \hline
   \end{tabular}
 \end{table}
+
+\subsection{Frequency response and bandwidth}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{ce_ac_gain.png}
+  \caption{Simulated frequency response with the transistor card of
+    Listing~\ref{lst:ideal}: normalized input $\mathrm{DB}(V(5)/V(5))$
+    and output $\mathrm{DB}(V(6)/V(5))$ on the same decibel axis, with the midband level
+    and the two $-3$\,dB corners marked.}
+  \label{fig:ac-gain}
+\end{figure}
+
+The AC sweep in Figure~\ref{fig:ac-gain}, run with the card of
+Listing~\ref{lst:ideal}, plots the normalized input
+$\mathrm{DB}(V(5)/V(5))$ as the \SI{0}{\decibel} reference and the output
+$\mathrm{DB}(V(6)/V(5))$ as the gain.
+The gain plateaus at $1.5945$ ($4.05$\,dB), falls to the $-3$\,dB level at
+the lower corner $f_L = \SI{44.61}{\hertz}$, and falls again through the
+upper corner $f_H = \SI{2.354}{\mega\hertz}$, giving a bandwidth of about
+\SI{2.354}{\mega\hertz}. Above $f_H$ the gain does not continue to fall
+but flattens near \SI{0}{\decibel}, because $C_{bc}$ feeds the input
+forward through the collector and the load; at \SI{100}{\mega\hertz} it
+reads $1.005$ ($0.05$\,dB). At \SI{2}{\kilo\hertz} the sweep reads
+$1.594$, in agreement with the transient value.
+Table~\ref{tab:cutoffs} lists the cutoff frequencies and bandwidth read
+from the sweep.
 
 \begin{table}[H]
   \centering
