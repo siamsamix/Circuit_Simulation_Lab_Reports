@@ -13,7 +13,7 @@ The report figures are one Probe page each:
 
   ce_transient_input.png   input V(5) in mV
   ce_transient_output.png  output V(6) in V
-  ce_ac_gain.png           gain in dB with the -3 dB levels and bandwidth
+  ce_ac_gain.png           gain in dB, 40 Hz to 10 MHz, with the -3 dB levels and bandwidth
   ce_ac_phase.png          phase in degrees
   ce_bypass_compare.png    nominal vs C_E = 100 uF (task 6)
   ce_caps_compare.png      nominal vs C1 = 0.22 uF, C2 = 0.1 uF (task 6)
@@ -61,6 +61,11 @@ TRACE_STYLES = ((GREEN, "s"), (PURPLE, "v"), ("#ff0000", "D"),
 # Probe-style x tick labels for the AC sweeps (no unit; the axis title has it).
 FREQ_LABELS = {10: "10", 100: "100", 1e3: "1K", 1e4: "10K",
                1e5: "100K", 1e6: "1M", 1e7: "10M", 1e8: "100M"}
+# Probe-style labels with units on the linear frequency-response page
+# (40 Hz to 10 MHz, as the PSpice axis reads).
+GAIN_FREQ_LABELS = {40: "40Hz", 100: "100Hz", 1e3: "1.0KHz",
+                    1e4: "10KHz", 1e5: "100KHz", 1e6: "1.0MHz",
+                    1e7: "10MHz"}
 
 
 # --------------------------------------------------------------------------- #
@@ -404,23 +409,24 @@ def transient_combined_page(out, lim=4.0, step=1.0, tmin=37.0, tmax=40.0):
 
 
 def ac_gain_page(out):
-    """Input and output voltage in dB against frequency, with both corners."""
+    """Normalized input and voltage gain in dB against frequency, with both corners."""
     d = parse_raw(NET / "ce_nominal_ac.raw")
     f = d["frequency"].real
-    # Normalized Probe expressions: input reference V(5)/V(5) and gain V(6)/V(5).
+    # Normalized Probe expressions: input reference DB(V(5)/V(5)) and gain DB(V(6)/V(5)).
     db_in = 20 * np.log10(np.abs(d["v(5)"] / d["v(5)"]))
     db_out = 20 * np.log10(np.abs(d["v(6)"] / d["v(5)"]))
 
     a = R["nominal"]["ac"]
     fl, fh = a["fl"], a["fh"]
     mid_db = 20 * np.log10(a["midband"])
+    lower_db = mid_db - 3.0
 
-    xlim, ylim = (10.0, 1e8), (-20.0, 10.0)
-    y_majors = major_ticks(-20, 0, 10)
-    y_labels = [f"{y:g}" for y in y_majors]
-    y_minors = minor_between(y_majors, 4)
-    xticks = sorted(FREQ_LABELS)
-    xlabels = [FREQ_LABELS[x] for x in xticks]
+    xlim, ylim = (40.0, 10e6), (0.0, 5.0)
+    y_majors = major_ticks(0, 5, 1)
+    y_labels = ["0" if y == 0 else f"{y:.1f}" for y in y_majors]
+    y_minors = minor_between(y_majors, 5)
+    xticks = sorted(GAIN_FREQ_LABELS)
+    xlabels = [GAIN_FREQ_LABELS[x] for x in xticks]
 
     fig, ax, fr0 = new_page(xlim, ylim, y_labels)
     ax.set_xscale("log")
@@ -428,37 +434,52 @@ def ac_gain_page(out):
     style_axes(ax, xticks, xlabels, y_majors, y_labels, y_minors)
     frame = LogXFrame(xlim[0], xlim[1], ylim[0], ylim[1], fr0.w, fr0.h)
 
-    draw_trace(ax, f, db_in, frame, "#ff0000", "D", 4, MARKER_FIRST_PT)
-    draw_trace(ax, f, db_out, frame, "#0000ff", "o", 5, MARKER_FIRST_PT)
+    # Dotted vertical grid at 3x each decade, as on the Probe page.
+    for fx in (3e2, 3e3, 3e4, 3e5, 3e6):
+        if xlim[0] < fx < xlim[1]:
+            ax.axvline(fx, color="black", lw=0.6, ls=(0, (1.2, 1.2)), zorder=1)
+
+    # The sweep is sampled logarithmically; add the exact axis endpoints so the
+    # trace starts and ends on the frame border.
+    m = (f >= xlim[0]) & (f <= xlim[1])
+    ff = np.concatenate([[xlim[0]], f[m], [xlim[1]]])
+    db_out = np.concatenate([
+        [np.interp(np.log10(xlim[0]), np.log10(f), db_out)],
+        db_out[m],
+        [np.interp(np.log10(xlim[1]), np.log10(f), db_out)]])
+    db_in = np.zeros_like(ff)
+
+    draw_trace(ax, ff, db_in, frame, "#ff0000", "D", 4, MARKER_FIRST_PT)
+    draw_trace(ax, ff, db_out, frame, "#0000ff", "o", 5, MARKER_FIRST_PT)
 
     # midband and -3 dB levels, with the lower and upper corners
     ax.axhline(mid_db, color="black", lw=0.8, ls=(0, (1.6, 2.4)), zorder=3)
-    ax.axhline(mid_db - 3, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
+    ax.axhline(lower_db, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
     ax.axvline(fl, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
     ax.axvline(fh, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
     i_mid = int(np.argmax(db_out))
-    ax.plot([f[i_mid]], [db_out[i_mid]], linestyle="none", marker="o",
+    ax.plot([ff[i_mid]], [db_out[i_mid]], linestyle="none", marker="o",
             markersize=6.5, markerfacecolor="black", markeredgecolor="black",
             zorder=8)
     for fx in (fl, fh):
-        ax.plot([fx], [mid_db - 3], linestyle="none", marker="o",
+        ax.plot([fx], [lower_db], linestyle="none", marker="o",
                 markersize=5.5, markerfacecolor="black", markeredgecolor="black",
                 markeredgewidth=1.0, zorder=8)
 
     prop = note_prop()
     tag_size = note_fontsize(prop)
-    p_in, p_out = dense_curve(f, db_in, frame), dense_curve(f, db_out, frame)
+    p_in, p_out = dense_curve(ff, db_in, frame), dense_curve(ff, db_out, frame)
     pts = (np.concatenate([p_in[0], p_out[0]]),
            np.concatenate([p_in[1], p_out[1]]))
     # The gain labels may cover the 0 dB input reference line, but not the gain trace.
     sat = _curve_sat(frame, p_out)
     avoid = []
-    coord_tag(ax, frame, f[i_mid], db_out[i_mid],
-              f"({freq_text(f[i_mid])}, {mid_db:.2f} dB)", sat, prop,
+    coord_tag(ax, frame, ff[i_mid], db_out[i_mid],
+              f"({freq_text(ff[i_mid])}, {mid_db:.2f} dB)", sat, prop,
               tag_size, marker_r=3.25, avoid_rects=avoid)
     for fx in (fl, fh):
-        coord_tag(ax, frame, fx, mid_db - 3,
-                  f"({freq_text(fx)}, {mid_db - 3:.2f} dB)", sat, prop,
+        coord_tag(ax, frame, fx, lower_db,
+                  f"({freq_text(fx)}, {lower_db:.2f} dB)", sat, prop,
                   tag_size, marker_r=2.75, avoid_rects=avoid)
 
     add_note_at(ax, f"BW = {a['bw'] / 1e6:.2f} MHz (fH - fL)",
