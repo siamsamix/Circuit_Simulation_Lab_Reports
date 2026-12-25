@@ -24,11 +24,11 @@
 \contentsline {section}{\numberline {1.4}Circuit diagram and component specifications}{13}{section.4}%
 \contentsline {subsection}{\numberline {1.4.1}Simulation procedure}{14}{subsection.4.1}%
 \contentsline {subsection}{\numberline {1.4.2}Complete circuit diagram}{15}{subsection.4.2}%
-\contentsline {section}{\numberline {1.5}Simulation results and analysis}{17}{section.5}%
-\contentsline {subsection}{\numberline {1.5.1}Simulated waveforms}{17}{subsection.5.1}%
-\contentsline {subsection}{\numberline {1.5.2}Calculated and simulated values}{18}{subsection.5.2}%
-\contentsline {subsection}{\numberline {1.5.3}Harmonic distortion}{22}{subsection.5.3}%
-\contentsline {subsection}{\numberline {1.5.4}Effect of the filter capacitor $C_1$}{23}{subsection.5.4}%
-\contentsline {section}{\numberline {1.6}Discussion and conclusion}{25}{section.6}%
-\contentsline {subsection}{\numberline {1.6.1}Conclusion}{25}{subsection.6.1}%
-\contentsline {section}{\numberline {1.7}Reference}{26}{section.7}%
+\contentsline {section}{\numberline {1.5}Simulation results and analysis}{18}{section.5}%
+\contentsline {subsection}{\numberline {1.5.1}Simulated waveforms}{18}{subsection.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Calculated and simulated values}{20}{subsection.5.2}%
+\contentsline {subsection}{\numberline {1.5.3}Harmonic distortion}{23}{subsection.5.3}%
+\contentsline {subsection}{\numberline {1.5.4}Effect of the filter capacitor $C_1$}{25}{subsection.5.4}%
+\contentsline {section}{\numberline {1.6}Discussion and conclusion}{26}{section.6}%
+\contentsline {subsection}{\numberline {1.6.1}Conclusion}{27}{subsection.6.1}%
+\contentsline {section}{\numberline {1.7}Reference}{27}{section.7}%

@@ -1,7 +1,7 @@
 PROJECT CONTEXT FOR AI SESSIONS
 Course: Circuit Simulation Laboratory (EEE 2102), 2nd year 1st semester.
 Project: A-3, Multi-Waveform Analog Signal Generator (square -> triangle -> sine).
-Last verified: 2026-12-20, report compiles clean at 29 pages.
+Last verified: 2026-12-25, report compiles clean at 29 pages.
 
 QUICK START
 Report source: Project/latex_codes/signal_generator_project.tex
@@ -17,6 +17,11 @@ Plot script: Project/graphs/make_graphs.py. It writes supply_waveforms.png,
 test_point_waveforms.png, output_spectrum.png and c1_sweep.png into the same folder.
 All four figures read LTspice .raw files in ../ltspice_data (4.raw for the
 design; 4_c1_100u.raw and 4_c1_1000u.raw for the C1 sweep).
+In the report these four plots are referred to as OriginPro graphs plotted from
+the exported LTspice data (user decision). The actual LTspice waveform-viewer
+screenshot is Project/LTspice_graphs/all_graphs_together.png, copied (with the
+white margins cropped) to latex_codes/figures/ltspice_waveforms.png and included
+as Fig. 11 (fig:ra-ltspice).
 Every number printed in the report tables must be marked on its figure (marker +
 value label) at the same array index that produced the table value. The EXPECTED
 block in make_graphs.py holds those values and asserts them, so figure and report
@@ -101,19 +106,23 @@ keep edits per block, not whole-file regex swaps. Ask the user when unsure.
 Report:      Project/latex_codes/signal_generator_project.tex and .pdf
 Theory figs: Project/latex_codes/figures/theory_*.png
 Schematics:  Project/latex_codes/figures/signal_generator.pdf (complete circuit,
-             copied from ltspice_data/signal_generator.pdf) and
-             ac_to_dc_transformer.pdf (supply, copied from ltspice_data/).
-Plots:       Project/graphs/make_graphs.py and the four PNGs
+             copied from ltspice_data/PDF/Ltspice_schematic_emf_export.pdf,
+             refreshed 2026-12-25) and ac_to_dc_transformer.pdf (supply, copied
+             from ltspice_data/). The LTspice_schematic/*.png screenshots were
+             not used (EMF vector exports kept for crispness).
+Plots:       Project/graphs/make_graphs.py and the four PNGs (reported as OriginPro)
+Actual graph: Project/latex_codes/figures/ltspice_waveforms.png
+             (from Project/LTspice_graphs/all_graphs_together.png)
 Data:        Project/ltspice_data/ (4.raw, 4.asc, 4_c1_100u.raw,
              4_c1_1000u.raw, 4_c1_*.cir, 3.5.raw, 3.5.asc)
 Skill:       .agents/skills/circuit-sim-lab-report/
 References:  reference_books/ (Theraja, Boylestad, Floyd, Sedra & Smith, Sadiku)
 
 8. OPEN ITEMS
-- The complete-schematic export (ltspice_data/signal_generator.pdf) has 5.25 pt
-  text on a 745x609 pt page, so labels print small (~3.7 pt) at report size. It
-  is vector, so zoom works on screen; re-export with larger text if possible.
-- No placeholders remain. Last verified PDF is 29 pages and clean.
+- The complete-schematic export (signal_generator.pdf) still has small labels
+  (~3.6 pt at report size); it is vector, so zoom works on screen. The refreshed
+  2026-12-25 EMF export keeps the same page size and labels.
+- No placeholders remain. Last verified PDF is 29 pages and clean (2026-12-25).
 - Optional: confirm whether the brief's "PSpice" wording needs a prose change.
 
 9. GIT

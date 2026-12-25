@@ -621,6 +621,8 @@
 		\hline
 		35 & Oscilloscope & 4-channel (virtual) & 1 \\
 		\hline
+		36 & Plotting software & OriginPro & 1 \\
+		\hline
 	\end{longtable}
 
 	% =====================================================================
@@ -639,7 +641,7 @@
 		\item \textbf{Run the complete circuit.} Connect all stages as in Fig.~\ref{fig:wd-chain} and run \texttt{.tran 0 500m 490m uic}. The last \SI{10}{\milli\second} of the run is saved, which is one full period of the \SI{100}{\hertz} supply ripple and ten periods of the signal, so every reading comes from the settled state.
 		\item \textbf{Read the waveforms.} Display the nodes TP1 to TP5 together with the \texttt{Trace} menu, use the cursors to read the maximum, minimum and peak-to-peak value of each waveform, and read the dc levels as the average over a whole number of periods.
 		\item \textbf{Analyse the harmonics.} Perform an FFT of the triangle at TP3 and of the output at TP5 over an integer number of periods, with a fundamental of \SI{1}{\kilo\hertz}, and record the amplitude of the second to the ninth harmonic as a percentage of the fundamental. Compare the triangle with the ideal $1/n^2$ series of Eq.~\eqref{eq:tri-series}.
-		\item \textbf{Export and tabulate.} Export the waveform data as text, plot the graphs for the report, and tabulate the measured values against the calculated values of Section~\ref{sec:calc}, evaluating the percentage error with Eq.~\eqref{eq:perror}.
+		\item \textbf{Export and tabulate.} Export the waveform data as text, plot the graphs in OriginPro from the exported data, and tabulate the measured values against the calculated values of Section~\ref{sec:calc}, evaluating the percentage error with Eq.~\eqref{eq:perror}.
 	\end{enumerate}
 
 	% =====================================================================
@@ -689,12 +691,12 @@
 	\label{sec:results}
 	% =====================================================================
 	\subsection{Simulated waveforms}
-	All values in this section are read from the saved last \SI{10}{\milli\second} of the run, that is from the steady state, and every average is taken over a whole number of periods.
+	All values in this section are read from the saved last \SI{10}{\milli\second} of the run, that is from the steady state, and every average is taken over a whole number of periods. The time-domain results plotted in OriginPro from the exported LTspice waveform data are shown in Figs.~\ref{fig:ra-psu} and \ref{fig:ra-tp}, while Fig.~\ref{fig:ra-ltspice} shows the five test-point traces as displayed directly in the LTspice waveform viewer.
 
 	\begin{figure}[t]
 		\centering
 		\includegraphics[width=\textwidth]{supply_waveforms.png}
-		\caption{Simulated waveforms of the regulated dc supply over one period of the \SI{100}{\hertz} ripple: (a) voltage across $C_1$, (b) the regulated rail and (c) the series-resistor and Zener currents, with the values used in Table~\ref{tab:compare} marked.}
+		\caption{OriginPro graph from the exported LTspice data of the regulated dc supply over one period of the \SI{100}{\hertz} ripple: (a) voltage across $C_1$, (b) the regulated rail and (c) the series-resistor and Zener currents, with the values used in Table~\ref{tab:compare} marked.}
 		\label{fig:ra-psu}
 	\end{figure}
 
@@ -703,11 +705,18 @@
 \begin{figure}[t]
 		\centering
 		\includegraphics[width=\textwidth]{test_point_waveforms.png}
-		\caption{Simulated waveforms at the five test points of the complete generator over four \SI{1}{\kilo\hertz} periods: square, triangle, amplified triangle, shaped wave and output sine, with the peak-to-peak values used in Table~\ref{tab:compare} marked.}
+		\caption{OriginPro graph from the exported LTspice data of the waveforms at the five test points of the complete generator over four \SI{1}{\kilo\hertz} periods: square, triangle, amplified triangle, shaped wave and output sine, with the peak-to-peak values used in Table~\ref{tab:compare} marked.}
 		\label{fig:ra-tp}
 	\end{figure}
 
-	Down the signal chain the waveforms have the expected shapes (Fig.~\ref{fig:ra-tp}). TP1 is a square wave of $10.000\,\mathrm{V_{pp}}$, TP2 a triangle of $0.4898\,\mathrm{V_{pp}}$ whose small residual curvature is the non-linearity predicted by Eq.~\eqref{eq:int-nl}, and TP3 the same triangle inverted and amplified to $6.083\,\mathrm{V_{pp}}$ about a dc level of \SI{6.229}{\volt}. TP4 is the shaped wave of $3.853\,\mathrm{V_{pp}}$ about \SI{6.202}{\volt}, and TP5 is a sine wave of $3.831\,\mathrm{V_{pp}}$ centred on zero, its mean of \SI{0.001}{\volt} showing that the output coupling capacitor blocks the dc level completely. The shaped wave is smaller than the design value because the 1N4148 branches turn on slightly later than the \SI{0.65}{\volt} threshold assumed, so node $X$ reaches $\pm1.93\,\mathrm{V}$ rather than $\pm1.99\,\mathrm{V}$.
+	\begin{figure}[t]
+		\centering
+		\includegraphics[width=\textwidth]{ltspice_waveforms.png}
+		\caption{Waveforms at the five test points displayed together in the LTspice waveform viewer at the end of the complete-circuit run (last \SI{10}{\milli\second}, ten \SI{1}{\kilo\hertz} periods): $V(\mathrm{tp1})$ square, $V(\mathrm{tp2})$ triangle, $V(\mathrm{q2\_emitter})$ amplified triangle at TP3, $V(\mathrm{tp4})$ shaped wave and $V(\mathrm{tp5})$ output sine.}
+		\label{fig:ra-ltspice}
+	\end{figure}
+
+	Down the signal chain the waveforms have the expected shapes (Fig.~\ref{fig:ra-tp}). TP1 is a square wave of $10.000\,\mathrm{V_{pp}}$, TP2 a triangle of $0.4898\,\mathrm{V_{pp}}$ whose small residual curvature is the non-linearity predicted by Eq.~\eqref{eq:int-nl}, and TP3 the same triangle inverted and amplified to $6.083\,\mathrm{V_{pp}}$ about a dc level of \SI{6.229}{\volt}. TP4 is the shaped wave of $3.853\,\mathrm{V_{pp}}$ about \SI{6.202}{\volt}, and TP5 is a sine wave of $3.831\,\mathrm{V_{pp}}$ centred on zero, its mean of \SI{0.001}{\volt} showing that the output coupling capacitor blocks the dc level completely. The same five waves appear together in the LTspice waveform viewer in Fig.~\ref{fig:ra-ltspice}, where the trace named $V(\mathrm{q2\_emitter})$ is TP3. The shaped wave is smaller than the design value because the 1N4148 branches turn on slightly later than the \SI{0.65}{\volt} threshold assumed, so node $X$ reaches $\pm1.93\,\mathrm{V}$ rather than $\pm1.99\,\mathrm{V}$.
 
 	\subsection{Calculated and simulated values}
 	The quantities measured from the simulated waveforms are compared with the calculated values of Section~\ref{sec:calc} in Table~\ref{tab:compare}, and the five tap voltages of the bias ladder in the complete circuit are compared in Table~\ref{tab:taps}, scaled by the actual rail voltage.
@@ -834,7 +843,7 @@
 	\begin{figure}[H]
 		\centering
 		\includegraphics[width=0.86\textwidth]{output_spectrum.png}
-		\caption{Harmonic amplitudes of the triangle at TP3 and of the output at TP5, obtained from an FFT of four \SI{1}{\milli\second} periods, with the values of Table~\ref{tab:harmonics} marked.}
+		\caption{OriginPro graph from the exported LTspice data: harmonic amplitudes of the triangle at TP3 and of the output at TP5, obtained from an FFT of four \SI{1}{\milli\second} periods, with the values of Table~\ref{tab:harmonics} marked.}
 		\label{fig:ra-fft}
 	\end{figure}
 
@@ -846,7 +855,7 @@
 	\begin{figure}[H]
 		\centering
 		\includegraphics[width=\textwidth]{c1_sweep.png}
-		\caption{Effect of the filter capacitor on (a) the voltage across $C_1$, (b) the regulated rail and (c) the Zener current, with the values of Table~\ref{tab:c1sweep} marked. The $\SI{470}{\micro\farad}$ trace is the design value.}
+		\caption{OriginPro graphs from the exported LTspice data showing the effect of the filter capacitor on (a) the voltage across $C_1$, (b) the regulated rail and (c) the Zener current, with the values of Table~\ref{tab:c1sweep} marked. The $\SI{470}{\micro\farad}$ trace is the design value.}
 		\label{fig:c1sweep}
 	\end{figure}
 
