@@ -1,6 +1,6 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  25 DEC 2026 10:12
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  25 DEC 2026 10:39
 entering extended mode
- restricted \write18 enabled.
+ \write18 enabled.
  %&-line parsing enabled.
 **report.tex
 (./report.tex
@@ -1195,7 +1195,7 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 Here is how much of TeX's memory you used:
  23159 strings out of 469515
  413415 string characters out of 5470806
- 798008 words of memory out of 5000000
+ 797007 words of memory out of 5000000
  51350 multiletter control sequences out of 15000+600000
  694694 words of font info for 179 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
@@ -1208,7 +1208,7 @@ share/texmf-dist/fonts/type1/public/newtx/txsys.pfb></usr/share/texmf-dist/font
 s/type1/public/txfonts/txtt.pfb></usr/share/texmf-dist/fonts/type1/public/newtx
 /ztmb.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmr.pfb></usr/share/
 texmf-dist/fonts/type1/public/newtx/ztmri.pfb>
-Output written on report.pdf (17 pages, 1721855 bytes).
+Output written on report.pdf (17 pages, 1721837 bytes).
 PDF statistics:
  425 PDF objects out of 1000 (max. 8388607)
  356 compressed objects within 4 object streams
