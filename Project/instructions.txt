@@ -1,7 +1,7 @@
 PROJECT CONTEXT FOR AI SESSIONS
 Course: Circuit Simulation Laboratory (EEE 2102), 2nd year 1st semester.
 Project: A-3, Multi-Waveform Analog Signal Generator (square -> triangle -> sine).
-Last verified: 2026-12-25, report compiles clean at 29 pages.
+Last verified: 2026-12-25, report compiles clean at 28 pages.
 
 QUICK START
 Report source: Project/latex_codes/signal_generator_project.tex
@@ -85,8 +85,8 @@ Dz1 = BZX84C12L; ladder RT1-RT6. Component List and Table 8 use these names.
   \footnotetext[n]{...}, with \thefootnote set to [\arabic{footnote}] and a
   redefined \@makefntext for the gap after the mark. Never go back to bare
   \footnotemark with hand-written [n] labels.
-- Simulator naming: the report says LTspice (user decision). The 2026 project
-  brief text says "PSpice"; flag this at a demo/viva if the instructor is strict.
+- Simulator naming: the report says LTspice. The instructor clarified on 2026-12-25
+  that LTspice may be used (the brief's "PSpice" wording is not strict).
 
 6. REPORT RULES (from the project skill and the user)
 Follow .agents/skills/circuit-sim-lab-report/SKILL.md.
@@ -122,8 +122,7 @@ References:  reference_books/ (Theraja, Boylestad, Floyd, Sedra & Smith, Sadiku)
 - The complete-schematic export (signal_generator.pdf) still has small labels
   (~3.6 pt at report size); it is vector, so zoom works on screen. The refreshed
   2026-12-25 EMF export keeps the same page size and labels.
-- No placeholders remain. Last verified PDF is 29 pages and clean (2026-12-25).
-- Optional: confirm whether the brief's "PSpice" wording needs a prose change.
+- No placeholders remain. Last verified PDF is 28 pages and clean (2026-12-25).
 
 9. GIT
 Repo root: /mnt/G/Circuit Simulation Laboratory, branch main.

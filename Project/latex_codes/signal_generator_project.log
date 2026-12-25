@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  25 DEC 2026 20:10
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  25 DEC 2026 21:53
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1287,123 +1287,122 @@ File: ot1ntxtt.fd 2012/04/20 v3.1
 )
 LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
 (Font)              scaled to size 12.0pt on input line 635.
- [14] [15] [16]
-<figures/signal_generator.pdf, id=412, 734.5908pt x 603.72523pt>
+ [14]
+<figures/signal_generator.pdf, id=391, 734.5908pt x 603.72523pt>
 File: figures/signal_generator.pdf Graphic file (type pdf)
 <use figures/signal_generator.pdf>
-Package pdftex.def Info: figures/signal_generator.pdf  used on input line 654.
-(pdftex.def)             Requested size: 501.99232pt x 412.56496pt.
-
-[17
-
- <./figures/signal_generator.pdf>]
-<figures/ac_to_dc_transformer.pdf, id=425, 1100.31659pt x 419.51215pt>
+Package pdftex.def Info: figures/signal_generator.pdf  used on input line 653.
+(pdftex.def)             Requested size: 452.9679pt x 372.27911pt.
+ [15]
+<figures/ac_to_dc_transformer.pdf, id=409, 1100.31659pt x 419.51215pt>
 File: figures/ac_to_dc_transformer.pdf Graphic file (type pdf)
 <use figures/ac_to_dc_transformer.pdf>
 Package pdftex.def Info: figures/ac_to_dc_transformer.pdf  used on input line 6
-62.
+60.
 (pdftex.def)             Requested size: 452.9679pt x 172.69882pt.
-<../graphs/supply_waveforms.png, id=429, 445.9059pt x 344.487pt>
+ [16 <./figures/signal_generator.pdf> <./figures/ac_to_dc_transformer.pdf>]
+<../graphs/supply_waveforms.png, id=431, 445.9059pt x 344.487pt>
 File: ../graphs/supply_waveforms.png Graphic file (type png)
 <use ../graphs/supply_waveforms.png>
-Package pdftex.def Info: ../graphs/supply_waveforms.png  used on input line 698
+Package pdftex.def Info: ../graphs/supply_waveforms.png  used on input line 696
 .
 (pdftex.def)             Requested size: 452.9679pt x 349.96335pt.
- [18
-
- <./figures/ac_to_dc_transformer.pdf>]
-<../graphs/test_point_waveforms.png, id=449, 441.3288pt x 426.6339pt>
+<../graphs/test_point_waveforms.png, id=437, 441.3288pt x 426.6339pt>
 File: ../graphs/test_point_waveforms.png Graphic file (type png)
 <use ../graphs/test_point_waveforms.png>
 Package pdftex.def Info: ../graphs/test_point_waveforms.png  used on input line
- 707.
+ 705.
 (pdftex.def)             Requested size: 452.9679pt x 437.89496pt.
-<figures/ltspice_waveforms.png, id=452, 1929.2075pt x 842.14626pt>
+<figures/ltspice_waveforms.png, id=440, 1929.2075pt x 842.14626pt>
 File: figures/ltspice_waveforms.png Graphic file (type png)
 <use figures/ltspice_waveforms.png>
-Package pdftex.def Info: figures/ltspice_waveforms.png  used on input line 714.
+Package pdftex.def Info: figures/ltspice_waveforms.png  used on input line 712.
 
 (pdftex.def)             Requested size: 452.9679pt x 197.72449pt.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 6.1pt on input line 715.
-[19 <../graphs/supply_waveforms.png>]
+(Font)              scaled to size 6.1pt on input line 713.
+ [17]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 10.0pt on input line 733.
- [20 <../graphs/test_point_waveforms.png>]
-ignored: Infinite glue shrinkage found in box 
-being split [21 <./figures/ltspice_waveforms.png>] [22] [23]
-<../graphs/output_spectrum.png, id=491, 393.6306pt x 205.2468pt>
+(Font)              scaled to size 10.0pt on input line 731.
+
+ignored: Infinite glue shrinkage found in box being split [18 <../graphs/supply_waveform
+s.png>]
+ignored: Infinite glue shrinkage found in box being split [19] [20] [21 <../graph
+s/test_point_waveforms.png>]
+<../graphs/output_spectrum.png, id=481, 393.6306pt x 205.2468pt>
 File: ../graphs/output_spectrum.png Graphic file (type png)
 <use ../graphs/output_spectrum.png>
-Package pdftex.def Info: ../graphs/output_spectrum.png  used on input line 845.
+Package pdftex.def Info: ../graphs/output_spectrum.png  used on input line 843.
 
 (pdftex.def)             Requested size: 389.55266pt x 203.11977pt.
- [24 <../graphs/output_spectrum.png>]
+[22 <./figures/ltspice_waveforms.png>]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 852.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 852.
+(hyperref)                removing `math shift' on input line 850.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 852.
+(hyperref)                removing `subscript' on input line 850.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 850.
 
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 853.
+            Default family used instead on input line 851.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 853.
+            Default family used instead on input line 851.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 853.
+            Default family used instead on input line 851.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 853.
-<../graphs/c1_sweep.png, id=504, 397.2441pt x 366.6498pt>
+            Default family used instead on input line 851.
+<../graphs/c1_sweep.png, id=494, 397.2441pt x 366.6498pt>
 File: ../graphs/c1_sweep.png Graphic file (type png)
 <use ../graphs/c1_sweep.png>
-Package pdftex.def Info: ../graphs/c1_sweep.png  used on input line 857.
+Package pdftex.def Info: ../graphs/c1_sweep.png  used on input line 855.
 (pdftex.def)             Requested size: 452.9679pt x 418.10257pt.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 858.
+            Default family used instead on input line 856.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 858.
+            Default family used instead on input line 856.
+[23 <../graphs/output_spectrum.png>]
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 869.
+            Default family used instead on input line 867.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 8.8pt on input line 869.
+(Font)              scaled to size 8.8pt on input line 867.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 6.6pt on input line 869.
+(Font)              scaled to size 6.6pt on input line 867.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 869.
+            Default family used instead on input line 867.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 869.
-[25 <../graphs/c1_sweep.png>]
+            Default family used instead on input line 867.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 886.
+            Default family used instead on input line 884.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 886.
+            Default family used instead on input line 884.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 886.
- [26]
+            Default family used instead on input line 884.
+ [24 <../graphs/c1_sweep.png>]
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 896.
+            Default family used instead on input line 894.
+ [25]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/it' will be
-(Font)              scaled to size 12.0pt on input line 904.
- [27] (./signal_generator_project.aux)
+(Font)              scaled to size 12.0pt on input line 902.
+
+[26] (./signal_generator_project.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2020/03/25>
@@ -1413,10 +1412,10 @@ d.
 (rerunfilecheck)             Checksum: 5AA3087E363077821CA0F9CECC57B362;6261.
  ) 
 Here is how much of TeX's memory you used:
- 21939 strings out of 469515
- 399080 string characters out of 5470806
- 813978 words of memory out of 5000000
- 50110 multiletter control sequences out of 15000+600000
+ 21936 strings out of 469515
+ 399011 string characters out of 5470806
+ 814978 words of memory out of 5000000
+ 50108 multiletter control sequences out of 15000+600000
  708289 words of font info for 207 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  74i,19n,117p,1581b,1279s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1429,10 +1428,10 @@ s/type1/public/newtx/txsys.pfb></usr/share/texmf-dist/fonts/type1/public/txfont
 s/txtt.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmb.pfb></usr/share
 /texmf-dist/fonts/type1/public/newtx/ztmr.pfb></usr/share/texmf-dist/fonts/type
 1/public/newtx/ztmri.pfb>
-Output written on signal_generator_project.pdf (29 pages, 1374599 bytes).
+Output written on signal_generator_project.pdf (28 pages, 1374281 bytes).
 PDF statistics:
- 606 PDF objects out of 1000 (max. 8388607)
- 511 compressed objects within 6 object streams
- 144 named destinations out of 1000 (max. 500000)
+ 602 PDF objects out of 1000 (max. 8388607)
+ 508 compressed objects within 6 object streams
+ 143 named destinations out of 1000 (max. 500000)
  353 words of extra memory for PDF output out of 10000 (max. 10000000)
 
