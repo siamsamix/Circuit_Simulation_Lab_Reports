@@ -15,7 +15,8 @@ The report figures are one Probe page each:
   ce_transient_output.png  output V(6) in V
   ce_ac_gain.png           gain in dB with the -3 dB levels and bandwidth
   ce_ac_phase.png          phase in degrees
-  ce_bypass.png            C_E = 100 uF / 10 uF / removed
+  ce_bypass_compare.png    nominal vs C_E = 100 uF (task 6)
+  ce_caps_compare.png      nominal vs C1 = 0.22 uF, C2 = 0.1 uF (task 6)
   ce_variants.png          nominal, R_C, R_2, C_1 and C_2 variations
 
 Data comes from the ngspice raw files in ../netlist (through simulate_ce's
@@ -567,6 +568,71 @@ def family_page(out, keys, labels, xlim, ylim, step, ytitle, note=None):
     save_page(fig, out)
 
 
+def comparison_page(out, key, labels, ylim, step):
+    """Nominal and one capacitor variant on a Probe-style frequency-response page.
+
+    `labels` gives the two legend entries (nominal, variant).  Both the lower
+    cutoff crossing (midband - 3 dB) and the midband gain point are marked and
+    tagged for each curve, since those are the values compared in the report.
+    """
+    y_majors = major_ticks(ylim[0], ylim[1], step)
+    y_labels = [f"{y:g}" for y in y_majors]
+    y_minors = minor_between(y_majors, 4)
+    xlim = (10.0, 1e8)
+    xticks = sorted(FREQ_LABELS)
+    xlabels = [FREQ_LABELS[x] for x in xticks]
+
+    fig, ax, fr0 = new_page(xlim, ylim, y_labels)
+    ax.set_xscale("log")
+    ax.set_xlim(*xlim)
+    style_axes(ax, xticks, xlabels, y_majors, y_labels, y_minors)
+    frame = LogXFrame(xlim[0], xlim[1], ylim[0], ylim[1], fr0.w, fr0.h)
+
+    curves = []
+    for k in ("nominal", key):
+        a = R[k]["ac"]
+        f = np.asarray(a["f"])
+        g = np.asarray(a["gain"])
+        m = (f >= xlim[0]) & (f <= xlim[1])
+        curves.append((f[m], g[m], 20 * np.log10(g[m]), a))
+
+    for idx, (f, g, db, a) in enumerate(curves):
+        color, marker = TRACE_STYLES[idx % len(TRACE_STYLES)]
+        draw_trace(ax, f, db, frame, color, marker, 5 - idx,
+                   MARKER_FIRST_PT + idx * MARKER_SPACING_PT / 2)
+
+    prop = note_prop()
+    tag_size = note_fontsize(prop)
+    pts = [dense_curve(f, db, frame) for f, _, db, _ in curves]
+    every = (np.concatenate([p[0] for p in pts]),
+             np.concatenate([p[1] for p in pts]))
+    sat = _curve_sat(frame, every)
+    avoid = []
+    for idx, (f, g, db, a) in enumerate(curves):
+        color, _ = TRACE_STYLES[idx % len(TRACE_STYLES)]
+        i_mid = int(np.argmax(db))
+        mid_db = db[i_mid]
+        fl = a["fl"]
+        ax.plot([f[i_mid]], [mid_db], linestyle="none", marker="o",
+                markersize=6.5, markerfacecolor=color, markeredgecolor="black",
+                markeredgewidth=1.1, zorder=12)
+        ax.plot([fl], [mid_db - 3], linestyle="none", marker="o",
+                markersize=5.5, markerfacecolor=color, markeredgecolor="black",
+                markeredgewidth=1.0, zorder=12)
+        coord_tag(ax, frame, f[i_mid], mid_db,
+                  f"({freq_text(f[i_mid])}, {mid_db:.2f} dB)", sat, prop,
+                  tag_size, color=color, marker_r=3.25, avoid_rects=avoid)
+        coord_tag(ax, frame, fl, mid_db - 3,
+                  f"({freq_text(fl)}, {mid_db - 3:.2f} dB)", sat, prop,
+                  tag_size, color=color, marker_r=2.75, avoid_rects=avoid)
+
+    entries = [(TRACE_STYLES[0][1], TRACE_STYLES[0][0], labels[0]),
+               (TRACE_STYLES[1][1], TRACE_STYLES[1][0], labels[1])]
+    add_family_footer(fig, entries, "Frequency (Hz)", ax)
+    add_y_label(fig, "Gain (dB)", ax)
+    save_page(fig, out)
+
+
 def main():
     global DPI
     parser = argparse.ArgumentParser(
@@ -580,6 +646,14 @@ def main():
 
     ac_gain_page(HERE / "ce_ac_gain.png")
     ac_phase_page(HERE / "ce_ac_phase.png")
+
+    comparison_page(HERE / "ce_bypass_compare.png", "bypass_100u",
+                    ["nominal (C_E absent)", "C_E = 100 \u00b5F"],
+                    (-20.0, 50.0), 10.0)
+    comparison_page(HERE / "ce_caps_compare.png", "caps_changed",
+                    ["nominal (C1 = 1 \u00b5F, C2 = 0.82 \u00b5F)",
+                     "C1 = 0.22 \u00b5F, C2 = 0.1 \u00b5F"],
+                    (-50.0, 10.0), 10.0)
 
     family_page(HERE / "ce_variants.png",
                 ["nominal", "rc_1k2", "r2_5k6", "c1_220n", "c2_100n"],

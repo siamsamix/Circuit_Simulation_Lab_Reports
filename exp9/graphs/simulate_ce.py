@@ -52,25 +52,29 @@ MODEL_AC = """\
 .MODEL QAC NPN(IS=1E-14 BF={bf} VAF=100 CJE=500P CJC=300P TF=200P)"""
 
 # Nominal design (task sheet, emitter bypass capacitor not used) plus the
-# parameter variations of task 7.
+# parameter variations of task 7 and the task-6 capacitor comparisons.
 BASE = dict(vcc=12.0, r1=13e3, r2=6.8e3, rc=1e3, re=560.0,
-            c1=1e-6, c2=0.82e-6, bf=120.0, rload=10e3,
+            c1=1e-6, c2=0.82e-6, ce=0.0, bf=120.0, rload=10e3,
             amp=2e-3, freq=2e3)
 
 VARIANTS = {
-    "nominal":   dict(),
-    "rc_1k2":    dict(rc=1.2e3),                # task 7: R_C increased
-    "r2_5k6":    dict(r2=5.6e3),                # task 7: bias resistor
-    "c1_220n":   dict(c1=0.22e-6),              # task 7: input capacitor
-    "c2_100n":   dict(c2=0.1e-6),               # task 7: output capacitor
+    "nominal":      dict(),
+    "rc_1k2":       dict(rc=1.2e3),                  # task 7: R_C increased
+    "r2_5k6":       dict(r2=5.6e3),                  # task 7: bias resistor
+    "c1_220n":      dict(c1=0.22e-6),                # task 7: input capacitor
+    "c2_100n":      dict(c2=0.1e-6),                 # task 7: output capacitor
+    "bypass_100u":  dict(ce=100e-6),                 # task 6: C_E across R_E
+    "caps_changed": dict(c1=0.22e-6, c2=0.1e-6),    # task 6: C1 and C2 changed
 }
 
 DESCRIPTION = {
-    "nominal":   "nominal voltage-divider bias, R_E unbypassed",
-    "rc_1k2":    "collector resistor raised to 1.2 kOhm",
-    "r2_5k6":    "lower divider resistor lowered to 5.6 kOhm",
-    "c1_220n":   "input coupling capacitor reduced to 0.22 uF",
-    "c2_100n":   "output coupling capacitor reduced to 0.1 uF",
+    "nominal":      "nominal voltage-divider bias, R_E unbypassed",
+    "rc_1k2":       "collector resistor raised to 1.2 kOhm",
+    "r2_5k6":       "lower divider resistor lowered to 5.6 kOhm",
+    "c1_220n":      "input coupling capacitor reduced to 0.22 uF",
+    "c2_100n":      "output coupling capacitor reduced to 0.1 uF",
+    "bypass_100u":  "emitter bypass capacitor C_E = 100 uF added across R_E",
+    "caps_changed": "no bypass capacitor; C1 = 0.22 uF and C2 = 0.1 uF",
 }
 
 
@@ -88,6 +92,8 @@ def netlist_text(name, params, analysis):
         f"C1 5 3 {p['c1']:g}",
         f"C2 2 6 {p['c2']:g}",
     ]
+    if p["ce"]:
+        lines.append(f"CE 4 0 {p['ce']:g}")
     lines += [
         f"VIN 5 0 DC 0 AC 1 SIN(0 {p['amp']:g} {p['freq']:g})",
         f"Q1 2 3 4 {'QAC' if ideal else 'QNPN'}",

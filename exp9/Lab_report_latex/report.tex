@@ -527,17 +527,17 @@ complete set of designed values is listed in Table~\ref{tab:components}.
 % =====================================================================
 \begin{enumerate}[label=\arabic*.]
   \item Create a new PSpice project [3] and place the NPN
-        transistor $Q_1$, the resistors $R_1$, $R_2$, $R_C$, $R_E$ and
-        $R_L$, the capacitors $C_1$ and $C_2$, the \SI{12}{\volt}
-        DC supply and the sinusoidal source on the schematic. No bypass
-        capacitor is placed across $R_E$.
+        transistor \texttt{Q2N3904}, the resistors $R_1$, $R_2$, $R_C$,
+        $R_E$ and $R_L$, the capacitors $C_1$ and $C_2$, the
+        \SI{12}{\volt} DC supply and the sinusoidal source on the
+        schematic. No bypass capacitor is placed across $R_E$.
   \item Set the component values to those found in the design section:
         $R_1 = \SI{13}{\kilo\ohm}$, $R_2 = \SI{6.8}{\kilo\ohm}$,
         $R_C = \SI{1}{\kilo\ohm}$, $R_E = \SI{560}{\ohm}$,
         $R_L = \SI{10}{\kilo\ohm}$, $C_1 = \SI{1}{\micro\farad}$ and
         $C_2 = \SI{0.82}{\micro\farad}$.
-  \item Assign the transistor model a forward current gain
-        $\beta = 120$ and connect the emitter, base and collector to the
+  \item Assign the \texttt{Q2N3904} model a forward current gain
+        $\beta = 120$ and connect its emitter, base and collector to the
         corresponding nodes of the bias network.
   \item Set the input source to a \SI{2}{\milli\volt} peak sinusoid at
         \SI{2}{\kilo\hertz} and enable a DC operating-point analysis
@@ -563,12 +563,28 @@ complete set of designed values is listed in Table~\ref{tab:components}.
         and the bandwidth.
 \end{enumerate}
 
+% =====================================================================
+\section{Working Diagram}
+% =====================================================================
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{ce_nominal.png}
+  \caption{Common-emitter amplifier with voltage-divider bias, rendered
+    from the simulated netlist. The chain runs from the source through
+    $C_1$ to the base node, where $R_2$ returns to ground and $R_1$ goes
+    on to the \SI{12}{\volt} supply; the same supply node feeds $R_C$,
+    whose far end is the collector, and $C_2$ couples that collector to
+    the \SI{10}{\kilo\ohm} load. $R_E$ is unbypassed, and $Q_1$ is the
+    \texttt{Q2N3904} model with $\beta = 120$.}
+  \label{fig:schematic}
+\end{figure}
+
 \begin{lstlisting}[label={lst:ideal},
   caption={Netlist of the frequency-response run. The
     \texttt{QAC} card carries the Early voltage, the base-emitter
     capacitance and $C_{JC}=\SI{300}{\pico\farad}$, the collector-base
     feedback capacitance; the operating point and the transient use the
-    \texttt{QNPN} card with the datasheet parasitics.}]
+    \texttt{Q2N3904} card with the datasheet parasitics.}]
 * CE amplifier - frequency response - ac
 VCC  1 0 DC 12
 RC   1 2 1k
@@ -585,22 +601,6 @@ RLOAD 6 0 10k
 .PROBE
 .END
 \end{lstlisting}
-
-% =====================================================================
-\section{Working Diagram}
-% =====================================================================
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.98\linewidth]{ce_nominal.png}
-  \caption{Common-emitter amplifier with voltage-divider bias, rendered
-    from the simulated netlist. The chain runs from the source through
-    $C_1$ to the base node, where $R_2$ returns to ground and $R_1$ goes
-    on to the \SI{12}{\volt} supply; the same supply node feeds $R_C$,
-    whose far end is the collector, and $C_2$ couples that collector to
-    the \SI{10}{\kilo\ohm} load. $R_E$ is unbypassed, and $Q_1$ is the
-    \texttt{QNPN} model with $\beta = 120$.}
-  \label{fig:schematic}
-\end{figure}
 
 % =====================================================================
 \section{Calculation}
