@@ -7,7 +7,7 @@ Five pages, one LaTeX float each, all on the shared pspice_theme.py page
 (991 x 423 pt, white background, solid black major grid, dotted minor grid on
 the y axis, green trace with hollow square markers, legend and centred axis
 label underneath, thin-framed serif note box, cursor crosshairs with
-"(x,y)" read-outs and a dV/dI right triangle):
+"(x, y)" read-outs and a dV/dI right triangle):
 
   zener_iv_full.png        complete Part-1 I-V characteristic, both quadrants
   zener_forward_zoom.png   forward knee with the two slope points and the
@@ -52,7 +52,7 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.patches import FancyBboxPatch
 
 from pspice_theme import (AX_H_PT, AX_RECT, FIG_W_PT, NOTE_EDGE, NOTE_SERIF,
-                          add_footer, choose_font, draw_trace,
+                          add_footer, add_y_label, choose_font, draw_trace,
                           load_table, major_ticks, minor_between, new_page,
                           qty_label, spice_format, style_axes, text_width)
 
@@ -103,7 +103,7 @@ def mark_point(ax, frame, x0, y0, label, fsize, dx=0.0, dy=0.0,
         return None
 
     if readout is None:
-        readout = f"({format_sig(x0)},{format_sig(y0)})"
+        readout = f"({format_sig(x0)}, {format_sig(y0)})"
     if label:
         readout = f"{label}\n{readout}"
     ax.annotate(readout, xy=(x0, y0), xytext=(dx, dy), textcoords="offset points",
@@ -159,8 +159,10 @@ def note_at(ax, note, frame, fx, fy):
             fontproperties=prop, fontsize=fontsize, color="black", zorder=11)
 
 
-def draw_page(fig, ax, frame, note, note_xy, trace_name, axis_label, path, dpi):
+def draw_page(fig, ax, frame, note, note_xy, trace_name, axis_label, y_label,
+              path, dpi):
     add_footer(fig, trace_name, axis_label)
+    add_y_label(fig, y_label, ax)
     if note:
         note_at(ax, note, frame, *note_xy)
     fig.savefig(path, dpi=dpi, facecolor="white")
@@ -207,6 +209,7 @@ def main():
     m = (v >= xlo) & (v <= xhi) & (i >= ylo) & (i <= yhi)
     draw_trace(ax, v[m], i[m], frame)
     draw_page(fig, ax, frame, NOTE, (0.70, 0.66), "I(D1)", r"$V_D$ (V)",
+              "Current (A)",
               os.path.join(a.out, "zener_iv_full.png"), a.dpi)
 
     # ------------------------------------------------------------- forward
@@ -227,12 +230,13 @@ def main():
     mark_point(ax, frame, FWD_B[0], FWD_B[1], "", fsize,
                dx=-9, dy=10, ha="right", va="bottom")
     mark_simple(ax, FWD_5MA[0], FWD_5MA[1],
-                f"{FWD_5MA[0]:.4f} V at 5 mA", fsize,
+                f"({FWD_5MA[0]:.4f} V, {FWD_5MA[1] * 1e3:.4g} mA)", fsize,
                 dx=8, dy=-14, ha="left", va="top")
     mark_simple(ax, FWD_55MA[0], FWD_55MA[1],
-                f"{FWD_55MA[0]:.4f} V at 55 mA", fsize,
+                f"({FWD_55MA[0]:.4f} V, {FWD_55MA[1] * 1e3:.4g} mA)", fsize,
                 dx=-8, dy=-10, ha="right", va="top")
     draw_page(fig, ax, frame, NOTE, (0.18, 0.80), "I(D1)", r"$V_D$ (V)",
+              "Current (A)",
               os.path.join(a.out, "zener_forward_zoom.png"), a.dpi)
 
     # ------------------------------------------------------------- reverse
@@ -255,6 +259,7 @@ def main():
     mark_point(ax, frame, SWEEP_END[0], SWEEP_END[1], "End of sweep", fsize,
                dx=10, dy=-8, ha="left", va="top")
     draw_page(fig, ax, frame, NOTE, (0.16, 0.80), "I(D1)", r"$V_D$ (V)",
+              "Current (A)",
               os.path.join(a.out, "zener_reverse_zoom.png"), a.dpi)
 
     # ------------------------------------------- Part-2 source-voltage sweep
@@ -292,10 +297,10 @@ def main():
             "operating": (14, -44, "left", "top"),
             "high_line": (-8, -14, "right", "top")}.items():
         x0, y0 = src_pts[name]
-        mark_simple(ax, x0, y0, f"{y0:.4f} V at {x0:g} V", fsize,
+        mark_simple(ax, x0, y0, f"({x0:g} V, {y0:.4f} V)", fsize,
                     dx=dx, dy=dy, ha=ha, va=va)
     draw_page(fig, ax, frame, "Voltage across load resistor", (0.23, 0.86),
-              "V(2)", r"$V_1$ (V)",
+              "V(2)", r"$V_1$ (V)", "Voltage (V)",
               os.path.join(a.out, "zener_reg_source.png"), a.dpi)
 
     # ------------------------------------------- Part-2 load-resistance sweep
@@ -331,10 +336,10 @@ def main():
             "nominal": (10, 15, "left", "bottom"),
             "light": (-8, 12, "right", "bottom")}.items():
         x0, y0 = load_pts[name]
-        mark_simple(ax, x0, y0, f"{y0:.4f} V at {x0:g} $\\Omega$", fsize,
+        mark_simple(ax, x0, y0, f"({x0:g} $\\Omega$, {y0:.4f} V)", fsize,
                     dx=dx, dy=dy, ha=ha, va=va)
     draw_page(fig, ax, frame, "Voltage across load resistor", (0.62, 0.40),
-              "V(2)", r"$R_L$ ($\Omega$)",
+              "V(2)", r"$R_L$ ($\Omega$)", "Voltage (V)",
               os.path.join(a.out, "zener_reg_load.png"), a.dpi)
 
     # ------------------------------------------------------------ results

@@ -38,7 +38,7 @@ Header block: experiment number + the full experiment name (copy it exactly from
 3. **Design** — only if the experiment requires component/parameter selection; otherwise omit the section entirely.
 4. **List of Components** — table with Sl. No. / Component–Instrument / Specification–Value / Quantity; include the simulation software.
 5. **Working Procedure** — numbered steps, reproducible by another student; no results, no conclusions.
-6. **Working Diagram** — the actual simulation schematic export, labeled.
+6. **Working Diagram** — the actual simulation schematic export, labeled. When the experiment requires netlists to be shown, place them in this section after the circuit diagram(s), never in Working Procedure.
 7. **Calculation** — given values → equations → substitution → intermediate steps → final value with units; show the steps, not just the answer.
 8. **Result Analysis** — figures, simulated vs theoretical comparison tables, % error, parameter-variation results. Every table must show how each value was obtained, as a chain in the cell itself: **formula = numbers inserted into that formula = result** (e.g. `V_p(out) = V_m − 2V_D = 100 − 1.4`, then on the next line `= 98.6 V`). A bare number is not acceptable. Every such value is also marked on the graph it came from.
 9. **Discussion** — analysis, not a repeat of 1.8: why the waveforms look as they do, why simulated differs from theoretical, parameter effects, model limitations, practical significance.
@@ -128,6 +128,7 @@ The % error definition, per-section details, and the guideline's own examples ar
 - Theory section becomes a textbook dump instead of explaining the observed behavior.
 - Discussion repeats Result Analysis numbers instead of interpreting them.
 - Results or conclusions leak into the Working Procedure.
+- A netlist listing placed in Working Procedure, or anywhere other than under Working Diagram after its circuit diagram(s).
 - % error computed as simulated-over-theoretical, or with the subtraction flipped.
 - The simulation software missing from the components table.
 - A hand-redrawn schematic instead of the actual simulation export.

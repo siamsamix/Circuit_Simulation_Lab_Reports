@@ -453,35 +453,6 @@ and uses the DZ Zener model.
   \item Export both sweep tables and read the knee and operating points
         used in Section~8.7 from the exported rows.
 \end{enumerate}
-The two PSpice netlists used for the Part-2 sweeps are given in
-Listings~\ref{lst:reg-source} and~\ref{lst:reg-load}.
-
-\begin{lstlisting}[label={lst:reg-source},
-  caption={PSpice netlist for the source-voltage sweep of the Part-2 Zener regulator.}]
-* Zener diode voltage regulator, change of source voltage
-V1    1      0      DC     15V
-R1    1      2      1K
-D1    0      2      DZ
-RL    2      0      1K
-.MODEL       DZ     D(IS=1E-14 BV=5.6 IBV=5mA)
-.DC V1       0      20     0.01
-.PROBE
-.END
-\end{lstlisting}
-
-\begin{lstlisting}[label={lst:reg-load},
-  caption={PSpice netlist for the load-resistance sweep of the Part-2 Zener regulator.}]
-* Zener diode voltage regulator, change of load current
-V1    1      0      DC     15V
-R1    1      2      1K
-D1    0      2      DZ
-.MODEL       DZ     D(IS=1E-14 BV=5.6 IBV=5mA)
-RL    2      0      {RL_VALUE}
-.PARAM       RL_VALUE=1K
-.DC PARAM           RL_VALUE 100 10k 100
-.PROBE
-.END
-\end{lstlisting}
 
 % =====================================================================
 \section{Working Diagram}
@@ -518,6 +489,36 @@ node 2 to earth ground, and the regulated output voltage is
     load resistor $R_L = \SI{1}{\kilo\ohm}$.}
   \label{fig:regcircuit}
 \end{figure}
+
+The two PSpice netlists used for the Part-2 sweeps are given in
+Listings~\ref{lst:reg-source} and~\ref{lst:reg-load}.
+
+\begin{lstlisting}[label={lst:reg-source},
+  caption={PSpice netlist for the source-voltage sweep of the Part-2 Zener regulator.}]
+* Zener diode voltage regulator, change of source voltage
+V1    1      0      DC     15V
+R1    1      2      1K
+D1    0      2      DZ
+RL    2      0      1K
+.MODEL       DZ     D(IS=1E-14 BV=5.6 IBV=5mA)
+.DC V1       0      20     0.01
+.PROBE
+.END
+\end{lstlisting}
+
+\begin{lstlisting}[label={lst:reg-load},
+  caption={PSpice netlist for the load-resistance sweep of the Part-2 Zener regulator.}]
+* Zener diode voltage regulator, change of load current
+V1    1      0      DC     15V
+R1    1      2      1K
+D1    0      2      DZ
+.MODEL       DZ     D(IS=1E-14 BV=5.6 IBV=5mA)
+RL    2      0      {RL_VALUE}
+.PARAM       RL_VALUE=1K
+.DC PARAM           RL_VALUE 100 10k 100
+.PROBE
+.END
+\end{lstlisting}
 
 \newpage
 % =====================================================================
