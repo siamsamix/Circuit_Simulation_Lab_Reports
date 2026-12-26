@@ -1,0 +1,34 @@
+Measured values from the ngspice runs of the complete generator
+Nominal run: C1 = 470 uF, .tran 1u 3 2.99 uic
+
+SUPPLY
+  C1 voltage: mean 16.086 V, ripple 0.3176 Vpp
+  rail: mean 4.683 V, ripple 3.7 mVpp
+  I(RS1) 16.77 mA, I(Dz1) 12.84 mA, chain 3.93 mA, PZ 60.1 mW
+
+TEST POINTS (4 ms window)
+  TP1: 10.0000 Vpp (4 ms), mean 0.0098 V (10 ms; 4 ms mean 0.0001 V)
+  TP2: 0.4895 Vpp (4 ms), mean 0.0000 V (10 ms; 4 ms mean 0.0000 V)
+  TP3: 2.7342 Vpp (4 ms), mean 1.8506 V (10 ms; 4 ms mean 1.8502 V)
+  TP4: 1.7800 Vpp (4 ms), mean 2.3533 V (10 ms; 4 ms mean 2.3531 V)
+  TP5: 1.7326 Vpp (4 ms), mean -0.0003 V (10 ms; 4 ms mean -0.0005 V)
+
+DC OPERATING POINT
+  Q1 B/E/C 1.206 / 0.574 / 2.758 V
+  Q2 E 1.851 V (4 ms 1.850 V)
+  Q3 E 1.442 V (4 ms 1.442 V)
+  Q1 C 2.758 V (4 ms 2.758 V)
+  IC1 0.713 mA, IB1 4.9 uA
+  IE2 0.925 mA, IB2 6.1 uA
+  IE3 0.801 mA, IB3 5.3 uA
+
+LADDER
+  taps 2.625 / 2.392 / 2.342 / 2.292 / 2.058 V
+  ladder current 1.286 mA
+  TP3 harmonics 2-9 %: 2.23 9.54 0.50 3.14 0.14 1.49 0.03 0.86  total 10.44  odd 10.18
+  TP5 harmonics 2-9 %: 1.71 0.89 0.10 0.82 0.00 0.41 0.05 0.52  total 2.20  odd 1.37
+
+C1 SWEEP
+  100u: C1 15.65 V / 1.348 Vpp, rail 4.68 V / 8.7 mVpp, IZ 12.2 mA, PZ 57 mW
+  470u: C1 16.09 V / 0.318 Vpp, rail 4.68 V / 3.7 mVpp, IZ 12.8 mA, PZ 60 mW
+  1000u: C1 16.13 V / 0.152 Vpp, rail 4.68 V / 2.9 mVpp, IZ 12.9 mA, PZ 60 mW

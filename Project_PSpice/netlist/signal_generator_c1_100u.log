@@ -1,0 +1,41 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * signal generator - complete circuit, c1 = 100 uf
+
+Warning: Model issue on line 75 :
+  .model d1n750 d(is=880.5e-18 rs=.25 ikf=0 n=1 xti=3 eg=1.11 cjo=175p m=. ...
+unrecognized parameter (ibvl) - ignored
+unrecognized parameter (nbvl) - ignored
+
+binary raw file "/mnt/G/Circuit Simulation Laboratory/Project_PSpice/netlist/signal_generator_c1_100u.raw"
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Warning: d1n750: IKF too small - model effect disabled!
+Using SPARSE 1.3 as Direct Linear Solver
+No. of Data Columns : 105  
+
+Warning: memory required (2.3469 GB), made of
+       105 nodes and approximately 3.00000e6 time steps,
+       is more than the DRAM memory available (1.9521 GB)!
+       Swapping data to SSD may slow down the simulation.
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 10185
+
+Total analysis time (seconds) = 42.1667
+
+Total elapsed time (seconds) = 42.202 
+
+Total DRAM available = 7868.199 MB.
+DRAM currently available = 2088.195 MB.
+Maximum ngspice program size =   21.457 MB.
+Current ngspice program size =   12.902 MB.
+
+Shared ngspice pages =   10.949 MB.
+Text (code) pages =    6.469 MB.
+Stack = 0 bytes.
+Library pages =    2.051 MB.
+

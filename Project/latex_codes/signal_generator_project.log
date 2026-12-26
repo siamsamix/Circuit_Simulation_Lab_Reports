@@ -1,6 +1,6 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  25 DEC 2026 21:53
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  26 DEC 2026 12:10
 entering extended mode
- restricted \write18 enabled.
+ \write18 enabled.
  %&-line parsing enabled.
 **signal_generator_project.tex
 (./signal_generator_project.tex
@@ -1288,32 +1288,45 @@ File: ot1ntxtt.fd 2012/04/20 v3.1
 LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
 (Font)              scaled to size 12.0pt on input line 635.
  [14]
-<figures/signal_generator.pdf, id=391, 734.5908pt x 603.72523pt>
-File: figures/signal_generator.pdf Graphic file (type pdf)
-<use figures/signal_generator.pdf>
-Package pdftex.def Info: figures/signal_generator.pdf  used on input line 653.
-(pdftex.def)             Requested size: 452.9679pt x 372.27911pt.
- [15]
-<figures/ac_to_dc_transformer.pdf, id=409, 1100.31659pt x 419.51215pt>
-File: figures/ac_to_dc_transformer.pdf Graphic file (type pdf)
-<use figures/ac_to_dc_transformer.pdf>
-Package pdftex.def Info: figures/ac_to_dc_transformer.pdf  used on input line 6
-60.
-(pdftex.def)             Requested size: 452.9679pt x 172.69882pt.
- [16 <./figures/signal_generator.pdf> <./figures/ac_to_dc_transformer.pdf>]
-<../graphs/supply_waveforms.png, id=431, 445.9059pt x 344.487pt>
+
+pdfTeX warning: /usr/bin/pdflatex (file ../ltspice_data/PDF/Ltspice_schematic_e
+mf_export.pdf): PDF inclusion: found PDF version <2.0>, but at most version <1.
+7> allowed
+<../ltspice_data/PDF/Ltspice_schematic_emf_export.pdf, id=391, 823.95346pt x 68
+7.54228pt>
+File: ../ltspice_data/PDF/Ltspice_schematic_emf_export.pdf Graphic file (type p
+df)
+<use ../ltspice_data/PDF/Ltspice_schematic_emf_export.pdf>
+Package pdftex.def Info: ../ltspice_data/PDF/Ltspice_schematic_emf_export.pdf  
+used on input line 653.
+(pdftex.def)             Requested size: 452.9679pt x 377.98157pt.
+[15]
+
+pdfTeX warning: /usr/bin/pdflatex (file ../ltspice_data/PDF/dc_supply_emf_expor
+t.pdf): PDF inclusion: found PDF version <2.0>, but at most version <1.7> allow
+ed
+<../ltspice_data/PDF/dc_supply_emf_export.pdf, id=409, 1415.66403pt x 409.51141
+pt>
+File: ../ltspice_data/PDF/dc_supply_emf_export.pdf Graphic file (type pdf)
+<use ../ltspice_data/PDF/dc_supply_emf_export.pdf>
+Package pdftex.def Info: ../ltspice_data/PDF/dc_supply_emf_export.pdf  used on 
+input line 660.
+(pdftex.def)             Requested size: 452.9679pt x 131.02757pt.
+[16 <../ltspice_data/PDF/Ltspice_schematic_emf_export.pdf> <../ltspice_data/PDF
+/dc_supply_emf_export.pdf>]
+<../graphs/supply_waveforms.png, id=429, 445.9059pt x 344.487pt>
 File: ../graphs/supply_waveforms.png Graphic file (type png)
 <use ../graphs/supply_waveforms.png>
 Package pdftex.def Info: ../graphs/supply_waveforms.png  used on input line 696
 .
 (pdftex.def)             Requested size: 452.9679pt x 349.96335pt.
-<../graphs/test_point_waveforms.png, id=437, 441.3288pt x 426.6339pt>
+<../graphs/test_point_waveforms.png, id=435, 441.3288pt x 426.6339pt>
 File: ../graphs/test_point_waveforms.png Graphic file (type png)
 <use ../graphs/test_point_waveforms.png>
 Package pdftex.def Info: ../graphs/test_point_waveforms.png  used on input line
  705.
 (pdftex.def)             Requested size: 452.9679pt x 437.89496pt.
-<figures/ltspice_waveforms.png, id=440, 1929.2075pt x 842.14626pt>
+<figures/ltspice_waveforms.png, id=438, 1929.2075pt x 842.14626pt>
 File: figures/ltspice_waveforms.png Graphic file (type png)
 <use figures/ltspice_waveforms.png>
 Package pdftex.def Info: figures/ltspice_waveforms.png  used on input line 712.
@@ -1327,15 +1340,15 @@ LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
 
 ignored: Infinite glue shrinkage found in box being split [18 <../graphs/supply_waveform
 s.png>]
-ignored: Infinite glue shrinkage found in box being split [19] [20] [21 <../graph
-s/test_point_waveforms.png>]
-<../graphs/output_spectrum.png, id=481, 393.6306pt x 205.2468pt>
+ignored: Infinite glue shrinkage found in box being split [19]
+[20] [21 <../graphs/test_point_waveforms.png>]
+<../graphs/output_spectrum.png, id=479, 393.6306pt x 205.2468pt>
 File: ../graphs/output_spectrum.png Graphic file (type png)
 <use ../graphs/output_spectrum.png>
 Package pdftex.def Info: ../graphs/output_spectrum.png  used on input line 843.
 
 (pdftex.def)             Requested size: 389.55266pt x 203.11977pt.
-[22 <./figures/ltspice_waveforms.png>]
+ [22 <./figures/ltspice_waveforms.png>]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 850.
@@ -1360,7 +1373,7 @@ LaTeX Info: Symbol \textmu not provided by
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
             Default family used instead on input line 851.
-<../graphs/c1_sweep.png, id=494, 397.2441pt x 366.6498pt>
+<../graphs/c1_sweep.png, id=492, 397.2441pt x 366.6498pt>
 File: ../graphs/c1_sweep.png Graphic file (type png)
 <use ../graphs/c1_sweep.png>
 Package pdftex.def Info: ../graphs/c1_sweep.png  used on input line 855.
@@ -1413,8 +1426,8 @@ d.
  ) 
 Here is how much of TeX's memory you used:
  21936 strings out of 469515
- 399011 string characters out of 5470806
- 814978 words of memory out of 5000000
+ 399287 string characters out of 5470806
+ 815014 words of memory out of 5000000
  50108 multiletter control sequences out of 15000+600000
  708289 words of font info for 207 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
@@ -1428,9 +1441,9 @@ s/type1/public/newtx/txsys.pfb></usr/share/texmf-dist/fonts/type1/public/txfont
 s/txtt.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmb.pfb></usr/share
 /texmf-dist/fonts/type1/public/newtx/ztmr.pfb></usr/share/texmf-dist/fonts/type
 1/public/newtx/ztmri.pfb>
-Output written on signal_generator_project.pdf (28 pages, 1374281 bytes).
+Output written on signal_generator_project.pdf (28 pages, 1408457 bytes).
 PDF statistics:
- 602 PDF objects out of 1000 (max. 8388607)
+ 600 PDF objects out of 1000 (max. 8388607)
  508 compressed objects within 6 object streams
  143 named destinations out of 1000 (max. 500000)
  353 words of extra memory for PDF output out of 10000 (max. 10000000)

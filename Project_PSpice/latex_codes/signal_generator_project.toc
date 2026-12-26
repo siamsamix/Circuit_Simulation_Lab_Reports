@@ -1,0 +1,34 @@
+\contentsline {section}{\numberline {1.1}Objectives}{1}{section.1}%
+\contentsline {section}{\numberline {1.2}Introduction and working principle}{1}{section.2}%
+\contentsline {subsection}{\numberline {1.2.1}Power supply: rectification, filtering and regulation}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Square-to-triangle conversion by RC integration}{3}{subsection.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Common-emitter amplifier}{4}{subsection.2.3}%
+\contentsline {subsection}{\numberline {1.2.4}Emitter follower}{5}{subsection.2.4}%
+\contentsline {subsection}{\numberline {1.2.5}Diode shaper: triangle to sine}{6}{subsection.2.5}%
+\contentsline {subsection}{\numberline {1.2.6}Output stage and dc restoration}{7}{subsection.2.6}%
+\contentsline {section}{\numberline {1.3}Circuit analysis and theoretical calculations}{7}{section.3}%
+\contentsline {subsection}{\numberline {1.3.1}Power supply}{8}{subsection.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Integrator}{8}{subsection.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}Common-emitter amplifier ($Q_1$)}{9}{subsection.3.3}%
+\contentsline {subsection}{\numberline {1.3.4}Emitter follower ($Q_2$)}{9}{subsection.3.4}%
+\contentsline {subsection}{\numberline {1.3.5}Diode shaper and bias ladder}{9}{subsection.3.5}%
+\contentsline {subsection}{\numberline {1.3.6}Output stage ($Q_3$)}{9}{subsection.3.6}%
+\contentsline {subsection}{\numberline {1.3.7}Supply current budget}{10}{subsection.3.7}%
+\contentsline {subsection}{\numberline {1.3.8}Theoretical calculations}{10}{subsection.3.8}%
+\contentsline {subsubsection}{\numberline {1.3.8.1}Power supply}{10}{subsubsection.3.8.1}%
+\contentsline {subsubsection}{\numberline {1.3.8.2}Integrator}{11}{subsubsection.3.8.2}%
+\contentsline {subsubsection}{\numberline {1.3.8.3}Common-emitter amplifier ($Q_1$)}{11}{subsubsection.3.8.3}%
+\contentsline {subsubsection}{\numberline {1.3.8.4}Emitter follower ($Q_2$)}{12}{subsubsection.3.8.4}%
+\contentsline {subsubsection}{\numberline {1.3.8.5}Diode shaper}{12}{subsubsection.3.8.5}%
+\contentsline {subsubsection}{\numberline {1.3.8.6}Output stage ($Q_3$)}{13}{subsubsection.3.8.6}%
+\contentsline {section}{\numberline {1.4}Circuit diagram and component specifications}{13}{section.4}%
+\contentsline {subsection}{\numberline {1.4.1}Simulation procedure}{14}{subsection.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Complete circuit diagram}{16}{subsection.4.2}%
+\contentsline {section}{\numberline {1.5}Simulation results and analysis}{17}{section.5}%
+\contentsline {subsection}{\numberline {1.5.1}Simulated waveforms}{17}{subsection.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Calculated and simulated values}{22}{subsection.5.2}%
+\contentsline {subsection}{\numberline {1.5.3}Harmonic distortion}{25}{subsection.5.3}%
+\contentsline {subsection}{\numberline {1.5.4}Effect of the filter capacitor $C_1$}{27}{subsection.5.4}%
+\contentsline {section}{\numberline {1.6}Discussion and conclusion}{29}{section.6}%
+\contentsline {subsection}{\numberline {1.6.1}Conclusion}{29}{subsection.6.1}%
+\contentsline {section}{\numberline {1.7}Reference}{29}{section.7}%

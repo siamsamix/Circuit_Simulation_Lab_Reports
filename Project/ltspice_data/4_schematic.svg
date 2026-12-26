@@ -1,0 +1,710 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 826.673 690.576">
+  <defs>
+    <style>
+      .cls-1{fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.75;stroke-linecap:round;stroke-linejoin:round}
+      .cls-2{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-1.109px;font-kerning:none}
+      .cls-3{letter-spacing:-0.653px}
+      .cls-4{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-0.397px;font-kerning:none}
+      .cls-5{letter-spacing:-1.109px}
+      .cls-6{letter-spacing:-0.879px}
+      .cls-7{letter-spacing:-0.682px}
+      .cls-8{letter-spacing:0.049px}
+      .cls-9{letter-spacing:-0.849px}
+      .cls-10{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-0.623px;font-kerning:none;text-anchor:middle}
+      .cls-11{letter-spacing:-0.196px}
+      .cls-12{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-0.653px;font-kerning:none;text-anchor:middle}
+      .cls-13{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-0.623px;font-kerning:none}
+      .cls-14{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-0.653px;font-kerning:none}
+      .cls-15{letter-spacing:-0.573px}
+      .cls-16{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-0.623px;font-kerning:none;text-anchor:end}
+      .cls-17{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-0.653px;font-kerning:none;text-anchor:end}
+      .cls-18{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-1.109px;font-kerning:none;text-anchor:end}
+      .cls-19{letter-spacing:-0.909px}
+      .cls-20{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-0.682px;font-kerning:none}
+      .cls-21{letter-spacing:-0.427px}
+      .cls-22{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-0.879px;font-kerning:none}
+      .cls-23{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:0.049px;font-kerning:none}
+      .cls-24{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-1.109px;font-kerning:none;text-anchor:middle}
+      .cls-25{letter-spacing:-0.397px}
+      .cls-26{font-family:&apos;Times New Roman&apos;, serif;font-size:8.812px;fill:#000000;letter-spacing:-0.879px;font-kerning:none;text-anchor:end}
+      .cls-27{font-family:&apos;Times New Roman&apos;, serif;font-size:8.804px;fill:#000000;letter-spacing:-0.878px;font-kerning:none}
+      .cls-28{letter-spacing:-0.396px}
+      .cls-29{letter-spacing:-0.652px}
+      .cls-30{font-family:&apos;Times New Roman&apos;, serif;font-size:8.804px;fill:#000000;letter-spacing:-1.108px;font-kerning:none}
+      .cls-31{letter-spacing:-0.908px}
+      .cls-32{letter-spacing:-0.426px}
+      .cls-33{font-family:&apos;Times New Roman&apos;, serif;font-size:8.804px;fill:#000000;letter-spacing:-0.465px;font-kerning:none}
+      .cls-34{letter-spacing:-1.108px}
+      .cls-35{fill:#000000;fill-rule:evenodd}
+    </style>
+  </defs>
+  <title>Artboard 1</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <line x1="62.423" y1="276.992" x2="66.173" y2="276.992" class="cls-1"/>
+    <line x1="62.423" y1="286" x2="66.173" y2="286" class="cls-1"/>
+    <line x1="63.923" y1="275.491" x2="63.923" y2="279.244" class="cls-1"/>
+    <line x1="63.923" y1="290.504" x2="63.923" y2="289.003" class="cls-1"/>
+    <line x1="63.923" y1="272.488" x2="63.923" y2="274.74" class="cls-1"/>
+    <ellipse cx="63.923" cy="281.496" rx="6.75" ry="6.756" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 69.923 275.837)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">V</tspan><tspan x="5.255" y="0" class="cls-3">1</tspan></text>
+    <text transform="matrix(0.999 0 0 1 69.923 293.852)" x="0" y="0" xml:space="preserve" class="cls-4"><tspan x="0" y="0">P</tspan><tspan x="4.504" y="0" class="cls-5">U</tspan><tspan x="9.759" y="0" class="cls-6">L</tspan><tspan x="14.263" y="0">S</tspan><tspan x="18.767" y="0" class="cls-6">E</tspan><tspan x="23.27" y="0" class="cls-7">(</tspan><tspan x="25.522" y="0" class="cls-3">0</tspan><tspan x="29.276" y="0" class="cls-8"> </tspan><tspan x="31.528" y="0" class="cls-3">10</tspan><tspan x="39.034" y="0" class="cls-8"> </tspan><tspan x="41.286" y="0" class="cls-3">0</tspan><tspan x="45.039" y="0" class="cls-8"> </tspan><tspan x="47.291" y="0" class="cls-3">1n</tspan><tspan x="54.798" y="0" class="cls-8"> </tspan><tspan x="57.05" y="0" class="cls-3">1n</tspan><tspan x="64.557" y="0" class="cls-8"> .</tspan><tspan x="69.06" y="0" class="cls-3">5</tspan><tspan x="72.814" y="0" class="cls-9">m</tspan><tspan x="78.819" y="0" class="cls-8"> </tspan><tspan x="81.071" y="0" class="cls-3">1</tspan><tspan x="84.824" y="0" class="cls-9">m</tspan><tspan x="90.83" y="0" class="cls-7">)</tspan></text>
+    <line x1="102.173" y1="240.21" x2="100.673" y2="240.21" class="cls-1"/>
+    <line x1="103.673" y1="236.457" x2="102.173" y2="240.21" class="cls-1"/>
+    <line x1="107.423" y1="243.963" x2="103.673" y2="236.457" class="cls-1"/>
+    <line x1="111.173" y1="236.457" x2="107.423" y2="243.963" class="cls-1"/>
+    <line x1="114.923" y1="243.963" x2="111.173" y2="236.457" class="cls-1"/>
+    <polyline points="118.673,240.21 116.423,240.21 114.923,243.963" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 109.771 234.551)" x="-0.098" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.098" y="0">R</tspan><tspan class="cls-11">i</tspan><tspan class="cls-3">n</tspan><tspan class="cls-11">t</tspan></text>
+    <text transform="matrix(0.999 0 0 1 109.999 251.816)" x="-0.326" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.326" y="0">510</tspan></text>
+    <line x1="165.173" y1="284.499" x2="165.173" y2="290.504" class="cls-1"/>
+    <line x1="165.173" y1="282.997" x2="165.173" y2="276.241" class="cls-1"/>
+    <line x1="161.423" y1="282.997" x2="168.923" y2="282.997" class="cls-1"/>
+    <line x1="161.423" y1="284.499" x2="168.923" y2="284.499" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 167.423 281.842)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">C</tspan><tspan x="5.255" y="0" class="cls-11">i</tspan><tspan x="7.507" y="0" class="cls-3">n</tspan><tspan x="11.26" y="0" class="cls-11">t</tspan></text>
+    <text transform="matrix(0.999 0 0 1 167.423 292.351)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">10</tspan><tspan x="7.507" y="0" class="cls-15">µ</tspan></text>
+    <line x1="207.923" y1="240.21" x2="201.173" y2="240.21" class="cls-1"/>
+    <line x1="209.423" y1="240.21" x2="216.173" y2="240.21" class="cls-1"/>
+    <line x1="209.423" y1="236.457" x2="209.423" y2="243.963" class="cls-1"/>
+    <line x1="207.923" y1="236.457" x2="207.923" y2="243.963" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 208.999 234.551)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">C</tspan><tspan class="cls-3">4</tspan></text>
+    <text transform="matrix(0.999 0 0 1 208.959 251.816)" x="-0.287" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.287" y="0">10</tspan><tspan class="cls-15">µ</tspan></text>
+    <line x1="237.173" y1="289.003" x2="237.173" y2="290.504" class="cls-1"/>
+    <line x1="234.173" y1="287.501" x2="237.173" y2="289.003" class="cls-1"/>
+    <line x1="240.923" y1="283.748" x2="234.173" y2="287.501" class="cls-1"/>
+    <line x1="234.173" y1="279.995" x2="240.923" y2="283.748" class="cls-1"/>
+    <line x1="240.923" y1="276.241" x2="234.173" y2="279.995" class="cls-1"/>
+    <polyline points="237.173,272.488 237.173,274.74 240.923,276.241" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 241.673 281.842)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">RB</tspan><tspan x="10.509" y="0" class="cls-3">2</tspan></text>
+    <text transform="matrix(0.999 0 0 1 241.673 289.348)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">9</tspan><tspan x="3.753" y="0" class="cls-8">.</tspan><tspan x="6.005" y="0">1k</tspan></text>
+    <line x1="237.173" y1="216.94" x2="237.173" y2="218.441" class="cls-1"/>
+    <line x1="234.173" y1="214.688" x2="237.173" y2="216.94" class="cls-1"/>
+    <line x1="240.923" y1="211.685" x2="234.173" y2="214.688" class="cls-1"/>
+    <line x1="234.173" y1="207.932" x2="240.923" y2="211.685" class="cls-1"/>
+    <line x1="240.923" y1="204.178" x2="234.173" y2="207.932" class="cls-1"/>
+    <polyline points="237.173,200.425 237.173,202.677 240.923,204.178" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 241.673 209.028)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">RB</tspan><tspan x="10.509" y="0" class="cls-3">1</tspan></text>
+    <text transform="matrix(0.999 0 0 1 241.673 217.286)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">47k</tspan></text>
+    <line x1="290.423" y1="246.966" x2="288.923" y2="248.467" class="cls-1"/>
+    <line x1="294.923" y1="251.47" x2="290.423" y2="246.966" class="cls-1"/>
+    <line x1="294.923" y1="251.47" x2="288.923" y2="248.467" class="cls-1"/>
+    <line x1="289.673" y1="247.717" x2="284.423" y2="243.963" class="cls-1"/>
+    <line x1="284.423" y1="247.717" x2="284.423" y2="232.703" class="cls-1"/>
+    <line x1="284.423" y1="236.457" x2="294.923" y2="229.701" class="cls-1"/>
+    <line x1="284.423" y1="240.21" x2="280.673" y2="240.21" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 293.423 239.805)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">Q</tspan><tspan x="5.255" y="0" class="cls-3">1</tspan></text>
+    <text transform="matrix(0.999 0 0 1 293.423 248.062)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">2</tspan><tspan x="3.753" y="0" class="cls-5">N</tspan><tspan x="9.008" y="0">2222</tspan></text>
+    <line x1="294.923" y1="216.94" x2="294.923" y2="218.441" class="cls-1"/>
+    <line x1="291.923" y1="214.688" x2="294.923" y2="216.94" class="cls-1"/>
+    <line x1="298.673" y1="211.685" x2="291.923" y2="214.688" class="cls-1"/>
+    <line x1="291.923" y1="207.932" x2="298.673" y2="211.685" class="cls-1"/>
+    <line x1="298.673" y1="204.178" x2="291.923" y2="207.932" class="cls-1"/>
+    <polyline points="294.923,200.425 294.923,202.677 298.673,204.178" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 299.423 209.028)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">RC</tspan><tspan x="10.509" y="0" class="cls-3">1</tspan></text>
+    <text transform="matrix(0.999 0 0 1 299.423 217.286)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">2</tspan><tspan x="3.753" y="0" class="cls-8">.</tspan><tspan x="6.005" y="0">7k</tspan></text>
+    <line x1="294.923" y1="278.493" x2="294.923" y2="279.995" class="cls-1"/>
+    <line x1="291.923" y1="276.241" x2="294.923" y2="278.493" class="cls-1"/>
+    <line x1="298.673" y1="272.488" x2="291.923" y2="276.241" class="cls-1"/>
+    <line x1="291.923" y1="269.486" x2="298.673" y2="272.488" class="cls-1"/>
+    <line x1="298.673" y1="265.732" x2="291.923" y2="269.486" class="cls-1"/>
+    <polyline points="294.923,261.979 294.923,263.48 298.673,265.732" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 299.423 270.582)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">R</tspan><tspan x="5.255" y="0" class="cls-6">E</tspan><tspan x="9.759" y="0" class="cls-3">1</tspan></text>
+    <text transform="matrix(0.999 0 0 1 299.423 278.839)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">150</tspan></text>
+    <line x1="294.923" y1="310.772" x2="294.923" y2="312.273" class="cls-1"/>
+    <line x1="291.923" y1="309.27" x2="294.923" y2="310.772" class="cls-1"/>
+    <line x1="298.673" y1="305.517" x2="291.923" y2="309.27" class="cls-1"/>
+    <line x1="291.923" y1="301.764" x2="298.673" y2="305.517" class="cls-1"/>
+    <line x1="298.673" y1="298.01" x2="291.923" y2="301.764" class="cls-1"/>
+    <polyline points="294.923,294.257 294.923,296.509 298.673,298.01" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 299.423 303.611)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">R</tspan><tspan x="5.255" y="0" class="cls-6">E</tspan><tspan x="9.759" y="0" class="cls-3">2</tspan></text>
+    <text transform="matrix(0.999 0 0 1 299.423 311.118)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">430</tspan></text>
+    <line x1="338.423" y1="302.514" x2="338.423" y2="309.27" class="cls-1"/>
+    <line x1="338.423" y1="301.013" x2="338.423" y2="294.257" class="cls-1"/>
+    <line x1="334.673" y1="301.013" x2="342.173" y2="301.013" class="cls-1"/>
+    <line x1="334.673" y1="302.514" x2="342.173" y2="302.514" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 340.673 299.858)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">C</tspan><tspan x="5.255" y="0" class="cls-6">E</tspan></text>
+    <text transform="matrix(0.999 0 0 1 340.673 310.367)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">100</tspan><tspan x="11.26" y="0" class="cls-15">µ</tspan></text>
+    <line x1="111.173" y1="440.635" x2="111.173" y2="442.887" class="cls-1"/>
+    <line x1="107.423" y1="439.134" x2="111.173" y2="440.635" class="cls-1"/>
+    <line x1="114.923" y1="435.381" x2="107.423" y2="439.134" class="cls-1"/>
+    <line x1="107.423" y1="431.627" x2="114.923" y2="435.381" class="cls-1"/>
+    <line x1="114.923" y1="427.874" x2="107.423" y2="431.627" class="cls-1"/>
+    <polyline points="111.173,424.871 111.173,426.373 114.923,427.874" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 115.673 433.474)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">RB</tspan><tspan x="10.509" y="0" class="cls-3">3</tspan></text>
+    <text transform="matrix(0.999 0 0 1 115.673 441.732)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">16k</tspan></text>
+    <line x1="111.173" y1="509.696" x2="111.173" y2="511.197" class="cls-1"/>
+    <line x1="107.423" y1="507.444" x2="111.173" y2="509.696" class="cls-1"/>
+    <line x1="114.923" y1="503.69" x2="107.423" y2="507.444" class="cls-1"/>
+    <line x1="107.423" y1="500.688" x2="114.923" y2="503.69" class="cls-1"/>
+    <line x1="114.923" y1="496.934" x2="107.423" y2="500.688" class="cls-1"/>
+    <polyline points="111.173,493.181 111.173,494.682 114.923,496.934" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 115.673 501.784)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">RB</tspan><tspan x="10.509" y="0" class="cls-3">4</tspan></text>
+    <text transform="matrix(0.999 0 0 1 115.673 510.041)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">22k</tspan></text>
+    <line x1="333.923" y1="222.194" x2="327.923" y2="222.194" class="cls-1"/>
+    <line x1="336.173" y1="222.194" x2="342.173" y2="222.194" class="cls-1"/>
+    <line x1="336.173" y1="218.441" x2="336.173" y2="225.948" class="cls-1"/>
+    <line x1="333.923" y1="218.441" x2="333.923" y2="225.948" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 334.999 216.535)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">C</tspan><tspan class="cls-3">5</tspan></text>
+    <text transform="matrix(0.999 0 0 1 334.959 233.8)" x="-0.287" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.287" y="0">10</tspan><tspan class="cls-15">µ</tspan></text>
+    <line x1="160.673" y1="466.908" x2="159.173" y2="468.409" class="cls-1"/>
+    <line x1="165.173" y1="471.412" x2="160.673" y2="466.908" class="cls-1"/>
+    <line x1="165.173" y1="471.412" x2="159.173" y2="468.409" class="cls-1"/>
+    <line x1="159.923" y1="467.659" x2="154.673" y2="463.906" class="cls-1"/>
+    <line x1="154.673" y1="467.659" x2="154.673" y2="453.396" class="cls-1"/>
+    <line x1="154.673" y1="457.15" x2="165.173" y2="449.643" class="cls-1"/>
+    <line x1="154.673" y1="460.903" x2="150.923" y2="460.903" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 163.673 460.498)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">Q</tspan><tspan x="5.255" y="0" class="cls-3">2</tspan></text>
+    <text transform="matrix(0.999 0 0 1 163.673 468.755)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">2</tspan><tspan x="3.753" y="0" class="cls-5">N</tspan><tspan x="9.008" y="0">2222</tspan></text>
+    <line x1="165.173" y1="512.698" x2="165.173" y2="514.95" class="cls-1"/>
+    <line x1="161.423" y1="511.197" x2="165.173" y2="512.698" class="cls-1"/>
+    <line x1="168.923" y1="507.444" x2="161.423" y2="511.197" class="cls-1"/>
+    <line x1="161.423" y1="503.69" x2="168.923" y2="507.444" class="cls-1"/>
+    <line x1="168.923" y1="500.688" x2="161.423" y2="503.69" class="cls-1"/>
+    <polyline points="165.173,496.934 165.173,498.436 168.923,500.688" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 169.673 505.537)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">R</tspan><tspan x="5.255" y="0" class="cls-6">E</tspan><tspan x="9.759" y="0" class="cls-3">3</tspan></text>
+    <text transform="matrix(0.999 0 0 1 169.673 513.795)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">2k</tspan></text>
+    <line x1="342.173" y1="498.436" x2="342.173" y2="496.934" class="cls-1"/>
+    <line x1="345.923" y1="500.688" x2="342.173" y2="498.436" class="cls-1"/>
+    <line x1="338.423" y1="503.69" x2="345.923" y2="500.688" class="cls-1"/>
+    <line x1="345.923" y1="507.444" x2="338.423" y2="503.69" class="cls-1"/>
+    <line x1="338.423" y1="511.197" x2="345.923" y2="507.444" class="cls-1"/>
+    <polyline points="342.173,514.95 342.173,512.698 338.423,511.197" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 357.825 504.787)" x="-0.653" y="0" xml:space="preserve" class="cls-16"><tspan x="-0.653" y="0">R</tspan><tspan class="cls-3">10</tspan></text>
+    <text transform="matrix(0.999 0 0 1 358.575 514.545)" x="-0.653" y="0" xml:space="preserve" class="cls-17"><tspan x="-0.653" y="0">6</tspan><tspan class="cls-8">.</tspan><tspan>2k</tspan></text>
+    <line x1="392.423" y1="512.698" x2="392.423" y2="514.95" class="cls-1"/>
+    <line x1="389.423" y1="511.197" x2="392.423" y2="512.698" class="cls-1"/>
+    <line x1="396.173" y1="507.444" x2="389.423" y2="511.197" class="cls-1"/>
+    <line x1="389.423" y1="503.69" x2="396.173" y2="507.444" class="cls-1"/>
+    <line x1="396.173" y1="500.688" x2="389.423" y2="503.69" class="cls-1"/>
+    <polyline points="392.423,496.934 392.423,498.436 396.173,500.688" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 396.923 505.537)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">R</tspan><tspan x="5.255" y="0" class="cls-3">11</tspan></text>
+    <text transform="matrix(0.999 0 0 1 396.923 513.795)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">6</tspan><tspan x="3.753" y="0" class="cls-8">.</tspan><tspan x="6.005" y="0">2k</tspan></text>
+    <line x1="396.173" y1="544.976" x2="389.423" y2="544.976" class="cls-1"/>
+    <polyline points="396.173,550.231 389.423,550.231 392.423,544.976" class="cls-1"/>
+    <line x1="396.173" y1="550.231" x2="392.423" y2="544.976" class="cls-1"/>
+    <line x1="392.423" y1="554.735" x2="392.423" y2="550.231" class="cls-1"/>
+    <line x1="392.423" y1="544.976" x2="392.423" y2="539.722" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 391.575 543.07)" x="-0.653" y="0" xml:space="preserve" class="cls-18"><tspan x="-0.653" y="0">D</tspan><tspan class="cls-3">1</tspan></text>
+    <text transform="matrix(0.999 0 0 1 391.575 558.083)" x="-0.653" y="0" xml:space="preserve" class="cls-17"><tspan x="-0.653" y="0">1</tspan><tspan class="cls-5">N</tspan><tspan>4148</tspan></text>
+    <line x1="338.423" y1="550.231" x2="345.923" y2="550.231" class="cls-1"/>
+    <polyline points="338.423,544.976 345.923,544.976 342.173,550.231" class="cls-1"/>
+    <line x1="338.423" y1="544.976" x2="342.173" y2="550.231" class="cls-1"/>
+    <line x1="342.173" y1="539.722" x2="342.173" y2="544.976" class="cls-1"/>
+    <line x1="342.173" y1="550.231" x2="342.173" y2="554.735" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 342.923 537.065)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">1</tspan><tspan x="3.753" y="0" class="cls-5">N</tspan><tspan x="9.008" y="0">4148</tspan></text>
+    <text transform="matrix(0.999 0 0 1 343.673 543.07)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">D</tspan><tspan x="5.255" y="0" class="cls-3">2</tspan></text>
+    <line x1="306.173" y1="494.682" x2="306.173" y2="493.181" class="cls-1"/>
+    <line x1="309.923" y1="496.934" x2="306.173" y2="494.682" class="cls-1"/>
+    <line x1="302.423" y1="500.688" x2="309.923" y2="496.934" class="cls-1"/>
+    <line x1="309.923" y1="503.69" x2="302.423" y2="500.688" class="cls-1"/>
+    <line x1="302.423" y1="507.444" x2="309.923" y2="503.69" class="cls-1"/>
+    <polyline points="306.173,511.197 306.173,509.696 302.423,507.444" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 302.325 501.034)" x="-0.653" y="0" xml:space="preserve" class="cls-16"><tspan x="-0.653" y="0">R</tspan><tspan class="cls-3">12</tspan></text>
+    <text transform="matrix(0.999 0 0 1 302.325 509.291)" x="-0.653" y="0" xml:space="preserve" class="cls-17"><tspan x="-0.653" y="0">910</tspan></text>
+    <line x1="302.423" y1="550.231" x2="309.923" y2="550.231" class="cls-1"/>
+    <polyline points="302.423,544.976 309.923,544.976 306.173,550.231" class="cls-1"/>
+    <line x1="302.423" y1="544.976" x2="306.173" y2="550.231" class="cls-1"/>
+    <line x1="306.173" y1="539.722" x2="306.173" y2="544.976" class="cls-1"/>
+    <line x1="306.173" y1="550.231" x2="306.173" y2="554.735" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 307.673 543.07)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">D</tspan><tspan x="5.255" y="0" class="cls-3">3</tspan></text>
+    <text transform="matrix(0.999 0 0 1 307.673 558.083)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">1</tspan><tspan x="3.753" y="0" class="cls-5">N</tspan><tspan x="9.008" y="0">4148</tspan></text>
+    <line x1="425.423" y1="544.976" x2="417.923" y2="544.976" class="cls-1"/>
+    <polyline points="425.423,550.231 417.923,550.231 421.673,544.976" class="cls-1"/>
+    <line x1="425.423" y1="550.231" x2="421.673" y2="544.976" class="cls-1"/>
+    <line x1="421.673" y1="554.735" x2="421.673" y2="550.231" class="cls-1"/>
+    <line x1="421.673" y1="544.976" x2="421.673" y2="539.722" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 420.075 543.07)" x="-0.653" y="0" xml:space="preserve" class="cls-18"><tspan x="-0.653" y="0">D</tspan><tspan class="cls-3">4</tspan></text>
+    <text transform="matrix(0.999 0 0 1 420.075 558.083)" x="-0.653" y="0" xml:space="preserve" class="cls-17"><tspan x="-0.653" y="0">1</tspan><tspan class="cls-5">N</tspan><tspan>4148</tspan></text>
+    <line x1="421.673" y1="512.698" x2="421.673" y2="514.95" class="cls-1"/>
+    <line x1="417.923" y1="511.197" x2="421.673" y2="512.698" class="cls-1"/>
+    <line x1="425.423" y1="507.444" x2="417.923" y2="511.197" class="cls-1"/>
+    <line x1="417.923" y1="503.69" x2="425.423" y2="507.444" class="cls-1"/>
+    <line x1="425.423" y1="500.688" x2="417.923" y2="503.69" class="cls-1"/>
+    <polyline points="421.673,496.934 421.673,498.436 425.423,500.688" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 426.173 505.537)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">R</tspan><tspan x="5.255" y="0" class="cls-3">13</tspan></text>
+    <text transform="matrix(0.999 0 0 1 426.173 513.795)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">910</tspan></text>
+    <line x1="580.673" y1="466.157" x2="580.673" y2="467.659" class="cls-1"/>
+    <line x1="576.923" y1="463.906" x2="580.673" y2="466.157" class="cls-1"/>
+    <line x1="583.673" y1="460.903" x2="576.923" y2="463.906" class="cls-1"/>
+    <line x1="576.923" y1="457.15" x2="583.673" y2="460.903" class="cls-1"/>
+    <line x1="583.673" y1="453.396" x2="576.923" y2="457.15" class="cls-1"/>
+    <polyline points="580.673,449.643 580.673,451.895 583.673,453.396" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 585.173 458.246)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">RB</tspan><tspan x="10.509" y="0" class="cls-3">5</tspan></text>
+    <text transform="matrix(0.999 0 0 1 585.173 466.503)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">100k</tspan></text>
+    <line x1="580.673" y1="534.467" x2="580.673" y2="536.719" class="cls-1"/>
+    <line x1="576.923" y1="532.966" x2="580.673" y2="534.467" class="cls-1"/>
+    <line x1="583.673" y1="529.213" x2="576.923" y2="532.966" class="cls-1"/>
+    <line x1="576.923" y1="525.459" x2="583.673" y2="529.213" class="cls-1"/>
+    <line x1="583.673" y1="521.706" x2="576.923" y2="525.459" class="cls-1"/>
+    <polyline points="580.673,518.703 580.673,520.205 583.673,521.706" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 585.173 527.307)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">RB</tspan><tspan x="10.509" y="0" class="cls-3">6</tspan></text>
+    <text transform="matrix(0.999 0 0 1 585.173 535.564)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">100k</tspan></text>
+    <line x1="489.173" y1="500.688" x2="483.173" y2="500.688" class="cls-1"/>
+    <line x1="490.673" y1="500.688" x2="497.423" y2="500.688" class="cls-1"/>
+    <line x1="490.673" y1="496.934" x2="490.673" y2="503.69" class="cls-1"/>
+    <line x1="489.173" y1="496.934" x2="489.173" y2="503.69" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 490.249 495.028)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">C</tspan><tspan class="cls-3">10</tspan></text>
+    <text transform="matrix(0.999 0 0 1 490.209 511.543)" x="-0.287" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.287" y="0">10</tspan><tspan class="cls-15">µ</tspan></text>
+    <line x1="666.173" y1="506.693" x2="663.923" y2="508.194" class="cls-1"/>
+    <line x1="670.673" y1="511.197" x2="666.173" y2="506.693" class="cls-1"/>
+    <line x1="670.673" y1="511.197" x2="663.923" y2="508.194" class="cls-1"/>
+    <line x1="665.423" y1="507.444" x2="659.423" y2="503.69" class="cls-1"/>
+    <line x1="659.423" y1="507.444" x2="659.423" y2="493.181" class="cls-1"/>
+    <line x1="659.423" y1="496.934" x2="670.673" y2="489.428" class="cls-1"/>
+    <line x1="659.423" y1="500.688" x2="656.423" y2="500.688" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 668.423 500.283)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">Q</tspan><tspan x="5.255" y="0" class="cls-3">3</tspan></text>
+    <text transform="matrix(0.999 0 0 1 668.423 508.54)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">2</tspan><tspan x="3.753" y="0" class="cls-5">N</tspan><tspan x="9.008" y="0">2222</tspan></text>
+    <line x1="670.673" y1="545.727" x2="670.673" y2="547.228" class="cls-1"/>
+    <line x1="666.923" y1="543.475" x2="670.673" y2="545.727" class="cls-1"/>
+    <line x1="674.423" y1="539.722" x2="666.923" y2="543.475" class="cls-1"/>
+    <line x1="666.923" y1="536.719" x2="674.423" y2="539.722" class="cls-1"/>
+    <line x1="674.423" y1="532.966" x2="666.923" y2="536.719" class="cls-1"/>
+    <polyline points="670.673,529.213 670.673,530.714 674.423,532.966" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 675.173 537.816)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">R</tspan><tspan x="5.255" y="0" class="cls-6">E</tspan><tspan x="9.759" y="0" class="cls-3">4</tspan></text>
+    <text transform="matrix(0.999 0 0 1 675.173 546.073)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">1</tspan><tspan x="3.753" y="0" class="cls-8">.</tspan><tspan x="6.005" y="0">8k</tspan></text>
+    <line x1="730.673" y1="518.703" x2="724.673" y2="518.703" class="cls-1"/>
+    <line x1="732.923" y1="518.703" x2="738.923" y2="518.703" class="cls-1"/>
+    <line x1="732.923" y1="514.95" x2="732.923" y2="521.706" class="cls-1"/>
+    <line x1="730.673" y1="514.95" x2="730.673" y2="521.706" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 732.271 513.044)" x="-0.098" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.098" y="0">C</tspan><tspan class="cls-3">ou</tspan><tspan class="cls-11">t</tspan></text>
+    <text transform="matrix(0.999 0 0 1 732.459 529.558)" x="-0.287" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.287" y="0">10</tspan><tspan class="cls-15">µ</tspan></text>
+    <line x1="771.923" y1="545.727" x2="771.923" y2="547.228" class="cls-1"/>
+    <line x1="768.173" y1="543.475" x2="771.923" y2="545.727" class="cls-1"/>
+    <line x1="774.923" y1="539.722" x2="768.173" y2="543.475" class="cls-1"/>
+    <line x1="768.173" y1="536.719" x2="774.923" y2="539.722" class="cls-1"/>
+    <line x1="774.923" y1="532.966" x2="768.173" y2="536.719" class="cls-1"/>
+    <polyline points="771.923,529.213 771.923,530.714 774.923,532.966" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 776.423 537.816)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">R</tspan><tspan x="5.255" y="0" class="cls-6">L</tspan><tspan x="9.759" y="0" class="cls-3">o</tspan><tspan x="13.512" y="0" class="cls-19">a</tspan><tspan x="16.514" y="0" class="cls-3">d</tspan></text>
+    <text transform="matrix(0.999 0 0 1 776.423 546.073)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">10k</tspan></text>
+    <line x1="62.423" y1="302.514" x2="66.173" y2="302.514" class="cls-1"/>
+    <line x1="62.423" y1="311.522" x2="66.173" y2="311.522" class="cls-1"/>
+    <line x1="63.923" y1="301.013" x2="63.923" y2="304.766" class="cls-1"/>
+    <line x1="63.923" y1="316.026" x2="63.923" y2="314.525" class="cls-1"/>
+    <line x1="63.923" y1="298.01" x2="63.923" y2="300.262" class="cls-1"/>
+    <ellipse cx="63.923" cy="307.018" rx="6.75" ry="6.756" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 69.923 301.359)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">V</tspan><tspan x="5.255" y="0" class="cls-3">7</tspan></text>
+    <text transform="matrix(0.999 0 0 1 69.923 319.375)" x="0" y="0" xml:space="preserve" class="cls-20"><tspan x="0" y="0">-</tspan><tspan x="2.252" y="0" class="cls-3">5</tspan></text>
+    <line x1="261.173" y1="460.903" x2="258.923" y2="460.903" class="cls-1"/>
+    <line x1="262.673" y1="457.15" x2="261.173" y2="460.903" class="cls-1"/>
+    <line x1="266.423" y1="463.906" x2="262.673" y2="457.15" class="cls-1"/>
+    <line x1="270.173" y1="457.15" x2="266.423" y2="463.906" class="cls-1"/>
+    <line x1="273.923" y1="463.906" x2="270.173" y2="457.15" class="cls-1"/>
+    <polyline points="276.923,460.903 275.423,460.903 273.923,463.906" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 268.249 455.244)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">R</tspan><tspan class="cls-3">18</tspan></text>
+    <text transform="matrix(0.999 0 0 1 268.249 471.758)" x="-0.326" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.326" y="0">2</tspan><tspan class="cls-8">.</tspan><tspan>2k</tspan></text>
+    <line x1="232.673" y1="460.903" x2="226.673" y2="460.903" class="cls-1"/>
+    <line x1="234.923" y1="460.903" x2="240.923" y2="460.903" class="cls-1"/>
+    <line x1="234.923" y1="457.15" x2="234.923" y2="463.906" class="cls-1"/>
+    <line x1="232.673" y1="457.15" x2="232.673" y2="463.906" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 234.499 455.244)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">C</tspan><tspan class="cls-21">s</tspan><tspan class="cls-3">h</tspan></text>
+    <text transform="matrix(0.999 0 0 1 234.459 471.758)" x="-0.287" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.287" y="0">10</tspan><tspan class="cls-15">µ</tspan></text>
+    <line x1="468.173" y1="541.974" x2="468.173" y2="543.475" class="cls-1"/>
+    <line x1="465.173" y1="539.722" x2="468.173" y2="541.974" class="cls-1"/>
+    <line x1="471.923" y1="536.719" x2="465.173" y2="539.722" class="cls-1"/>
+    <line x1="465.173" y1="532.966" x2="471.923" y2="536.719" class="cls-1"/>
+    <line x1="471.923" y1="529.213" x2="465.173" y2="532.966" class="cls-1"/>
+    <polyline points="468.173,525.459 468.173,527.711 471.923,529.213" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 472.673 534.062)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">R</tspan><tspan x="5.255" y="0" class="cls-7">r</tspan><tspan x="7.507" y="0" class="cls-19">e</tspan><tspan x="10.509" y="0" class="cls-7">f</tspan></text>
+    <text transform="matrix(0.999 0 0 1 472.673 542.32)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">100k</tspan></text>
+    <line x1="12.173" y1="57.05" x2="15.173" y2="57.05" class="cls-1"/>
+    <line x1="12.173" y1="66.058" x2="15.173" y2="66.058" class="cls-1"/>
+    <line x1="13.673" y1="55.549" x2="13.673" y2="58.551" class="cls-1"/>
+    <line x1="13.673" y1="70.562" x2="13.673" y2="69.06" class="cls-1"/>
+    <line x1="13.673" y1="52.546" x2="13.673" y2="54.047" class="cls-1"/>
+    <ellipse cx="13.298" cy="61.178" rx="7.125" ry="7.131" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 18.923 55.894)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">V</tspan><tspan x="5.255" y="0" class="cls-3">9</tspan></text>
+    <text transform="matrix(0.999 0 0 1 18.923 73.91)" x="0" y="0" xml:space="preserve" class="cls-4"><tspan x="0" y="0">S</tspan><tspan x="4.504" y="0" class="cls-7">I</tspan><tspan x="6.756" y="0" class="cls-5">N</tspan><tspan x="12.011" y="0" class="cls-6">E</tspan><tspan x="16.515" y="0" class="cls-7">(</tspan><tspan x="18.766" y="0" class="cls-3">0</tspan><tspan x="22.52" y="0" class="cls-8"> </tspan><tspan x="24.772" y="0" class="cls-3">311</tspan><tspan x="36.032" y="0" class="cls-8">.</tspan><tspan x="38.284" y="0" class="cls-3">13</tspan><tspan x="45.79" y="0" class="cls-8"> </tspan><tspan x="48.042" y="0" class="cls-3">50</tspan><tspan x="55.549" y="0" class="cls-7">)</tspan></text>
+    <ellipse cx="98.048" cy="63.806" rx="0.375" ry="0.751" class="cls-1"/>
+    <polyline points="97.673,55.549 99.173,54.798 100.673,54.047 102.173,54.798 103.673,56.299 103.673,57.801 103.673,59.302 102.173,60.803 100.673,61.554 99.173,61.554 97.673,60.803 99.173,60.052 100.673,60.052 101.423,60.052 102.923,60.803 103.673,61.554 103.673,63.055 103.673,64.556 102.923,66.058 101.423,66.808 100.673,66.808" class="cls-1"/>
+    <polyline points="100.673,48.793 101.423,48.793 102.923,49.543 103.673,51.045 103.673,52.546 103.673,54.047 102.923,54.798 101.423,55.549 100.673,56.299 99.173,55.549 97.673,54.798" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 105.173 57.396)" x="0" y="0" xml:space="preserve" class="cls-22"><tspan x="0" y="0">L</tspan><tspan x="4.504" y="0" class="cls-3">1</tspan></text>
+    <text transform="matrix(0.999 0 0 1 105.173 66.404)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">100</tspan><tspan x="11.26" y="0" class="cls-9">m</tspan></text>
+    <ellipse cx="130.673" cy="38.659" rx="0.75" ry="0.375" class="cls-1"/>
+    <polyline points="129.923,30.026 131.423,29.276 133.673,29.276 135.173,30.026 135.923,30.777 136.673,32.278 135.923,34.53 135.173,35.281 133.673,36.031 131.423,36.031 129.923,35.281 131.423,34.53 132.923,34.53 134.423,34.53 135.173,35.281 135.923,36.782 136.673,38.283 135.923,39.034 135.173,40.535 134.423,41.286 132.923,41.286" class="cls-1"/>
+    <polyline points="132.923,23.27 134.423,24.021 135.173,24.772 135.923,25.522 136.673,27.024 135.923,28.525 135.173,30.026 134.423,30.777 132.923,30.777 131.423,30.777 129.923,30.026" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 137.423 32.624)" x="0" y="0" xml:space="preserve" class="cls-22"><tspan x="0" y="0">L</tspan><tspan x="4.504" y="0" class="cls-3">2</tspan></text>
+    <text transform="matrix(0.999 0 0 1 137.423 41.632)" x="0" y="0" xml:space="preserve" class="cls-23"><tspan x="0" y="0">.</tspan><tspan x="2.252" y="0" class="cls-3">3</tspan><tspan x="6.005" y="0" class="cls-9">m</tspan></text>
+    <ellipse cx="130.673" cy="88.953" rx="0.75" ry="0.375" class="cls-1"/>
+    <polyline points="129.923,80.32 131.423,79.57 133.673,79.57 135.173,80.32 135.923,81.822 136.673,83.323 135.923,84.824 135.173,86.325 133.673,87.076 131.423,86.325 129.923,85.575" class="cls-1"/>
+    <polyline points="129.923,86.325 131.423,85.575 132.923,84.824 134.423,85.575 135.173,86.325 135.923,87.076 136.673,88.577 135.923,90.079 135.173,90.829 134.423,91.58 132.923,92.331" class="cls-1"/>
+    <polyline points="132.923,74.315 134.423,74.315 135.173,75.066 135.923,76.567 136.673,78.068 135.923,78.819 135.173,80.32 134.423,81.071 132.923,81.071 131.423,81.071 129.923,80.32" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 137.423 82.918)" x="0" y="0" xml:space="preserve" class="cls-22"><tspan x="0" y="0">L</tspan><tspan x="4.504" y="0" class="cls-3">3</tspan></text>
+    <text transform="matrix(0.999 0 0 1 137.423 91.926)" x="0" y="0" xml:space="preserve" class="cls-23"><tspan x="0" y="0">.</tspan><tspan x="2.252" y="0" class="cls-3">3</tspan><tspan x="6.005" y="0" class="cls-9">m</tspan></text>
+    <line x1="189.923" y1="20.268" x2="189.923" y2="12.761" class="cls-1"/>
+    <polyline points="183.923,20.268 183.923,12.761 189.923,16.514" class="cls-1"/>
+    <line x1="183.923" y1="20.268" x2="189.923" y2="16.514" class="cls-1"/>
+    <line x1="179.423" y1="16.514" x2="183.923" y2="16.514" class="cls-1"/>
+    <line x1="189.923" y1="16.514" x2="194.423" y2="16.514" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 187.249 10.855)" x="-0.326" y="0" xml:space="preserve" class="cls-24"><tspan x="-0.326" y="0">D</tspan><tspan class="cls-3">5</tspan></text>
+    <text transform="matrix(0.999 0 0 1 187.249 28.12)" x="-0.326" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.326" y="0">1</tspan><tspan class="cls-5">N</tspan><tspan>4007</tspan></text>
+    <line x1="189.923" y1="99.087" x2="189.923" y2="92.331" class="cls-1"/>
+    <polyline points="183.923,99.087 183.923,92.331 189.923,96.084" class="cls-1"/>
+    <line x1="183.923" y1="99.087" x2="189.923" y2="96.084" class="cls-1"/>
+    <line x1="179.423" y1="96.084" x2="183.923" y2="96.084" class="cls-1"/>
+    <line x1="189.923" y1="96.084" x2="194.423" y2="96.084" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 187.249 90.425)" x="-0.326" y="0" xml:space="preserve" class="cls-24"><tspan x="-0.326" y="0">D</tspan><tspan class="cls-3">6</tspan></text>
+    <text transform="matrix(0.999 0 0 1 187.249 106.939)" x="-0.326" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.326" y="0">1</tspan><tspan class="cls-5">N</tspan><tspan>4007</tspan></text>
+    <line x1="219.173" y1="82.572" x2="219.173" y2="88.577" class="cls-1"/>
+    <line x1="219.173" y1="80.32" x2="219.173" y2="74.315" class="cls-1"/>
+    <line x1="216.173" y1="80.32" x2="222.923" y2="80.32" class="cls-1"/>
+    <line x1="216.173" y1="82.572" x2="222.923" y2="82.572" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 221.423 79.165)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">C</tspan><tspan x="5.255" y="0" class="cls-3">1</tspan></text>
+    <text transform="matrix(0.999 0 0 1 221.423 90.425)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">470</tspan><tspan x="11.26" y="0" class="cls-15">µ</tspan></text>
+    <line x1="231.923" y1="56.299" x2="230.423" y2="56.299" class="cls-1"/>
+    <line x1="234.173" y1="52.546" x2="231.923" y2="56.299" class="cls-1"/>
+    <line x1="237.173" y1="60.052" x2="234.173" y2="52.546" class="cls-1"/>
+    <line x1="240.923" y1="52.546" x2="237.173" y2="60.052" class="cls-1"/>
+    <line x1="244.673" y1="60.052" x2="240.923" y2="52.546" class="cls-1"/>
+    <polyline points="248.423,56.299 246.173,56.299 244.673,60.052" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 239.749 50.64)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">R</tspan><tspan class="cls-25">S</tspan><tspan class="cls-3">1</tspan></text>
+    <text transform="matrix(0.999 0 0 1 239.749 67.905)" x="-0.326" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.326" y="0">120</tspan></text>
+    <line x1="306.173" y1="78.819" x2="306.923" y2="78.068" class="cls-1"/>
+    <line x1="298.673" y1="78.819" x2="297.923" y2="79.57" class="cls-1"/>
+    <line x1="306.173" y1="78.819" x2="298.673" y2="78.819" class="cls-1"/>
+    <polyline points="306.173,84.073 298.673,84.073 302.423,78.819" class="cls-1"/>
+    <line x1="306.173" y1="84.073" x2="302.423" y2="78.819" class="cls-1"/>
+    <line x1="302.423" y1="88.577" x2="302.423" y2="84.073" class="cls-1"/>
+    <line x1="302.423" y1="78.819" x2="302.423" y2="74.315" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 301.575 77.663)" x="-0.653" y="0" xml:space="preserve" class="cls-18"><tspan x="-0.653" y="0">D</tspan><tspan class="cls-19">z</tspan><tspan class="cls-3">1</tspan></text>
+    <text transform="matrix(0.999 0 0 1 301.801 91.926)" x="-0.879" y="0" xml:space="preserve" class="cls-16"><tspan x="-0.879" y="0">B</tspan><tspan class="cls-6">Z</tspan><tspan class="cls-5">X</tspan><tspan class="cls-3">84</tspan><tspan>C</tspan><tspan class="cls-3">12</tspan><tspan class="cls-6">L</tspan></text>
+    <line x1="320.423" y1="82.572" x2="320.423" y2="88.577" class="cls-1"/>
+    <line x1="320.423" y1="80.32" x2="320.423" y2="74.315" class="cls-1"/>
+    <line x1="316.673" y1="80.32" x2="324.173" y2="80.32" class="cls-1"/>
+    <line x1="316.673" y1="82.572" x2="324.173" y2="82.572" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 321.923 79.165)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">C</tspan><tspan x="5.255" y="0" class="cls-3">2</tspan></text>
+    <text transform="matrix(0.999 0 0 1 321.923 90.425)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">100</tspan><tspan x="11.26" y="0" class="cls-15">µ</tspan></text>
+    <line x1="300.923" y1="608.782" x2="302.423" y2="608.782" class="cls-1"/>
+    <line x1="298.673" y1="612.535" x2="300.923" y2="608.782" class="cls-1"/>
+    <line x1="294.923" y1="605.029" x2="298.673" y2="612.535" class="cls-1"/>
+    <line x1="291.923" y1="612.535" x2="294.923" y2="605.029" class="cls-1"/>
+    <line x1="288.173" y1="605.029" x2="291.923" y2="612.535" class="cls-1"/>
+    <polyline points="284.423,608.782 285.923,608.782 288.173,605.029" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 293.749 603.123)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">R</tspan><tspan class="cls-6">T</tspan><tspan class="cls-3">1</tspan></text>
+    <text transform="matrix(0.999 0 0 1 293.749 620.388)" x="-0.326" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.326" y="0">1</tspan><tspan class="cls-8">.</tspan><tspan>2k</tspan></text>
+    <line x1="336.923" y1="608.782" x2="338.423" y2="608.782" class="cls-1"/>
+    <line x1="334.673" y1="612.535" x2="336.923" y2="608.782" class="cls-1"/>
+    <line x1="331.673" y1="605.029" x2="334.673" y2="612.535" class="cls-1"/>
+    <line x1="327.923" y1="612.535" x2="331.673" y2="605.029" class="cls-1"/>
+    <line x1="324.173" y1="605.029" x2="327.923" y2="612.535" class="cls-1"/>
+    <polyline points="320.423,608.782 321.923,608.782 324.173,605.029" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 329.749 603.123)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">R</tspan><tspan class="cls-6">T</tspan><tspan class="cls-3">2</tspan></text>
+    <text transform="matrix(0.999 0 0 1 329.749 620.388)" x="-0.326" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.326" y="0">180</tspan></text>
+    <line x1="361.673" y1="608.782" x2="363.923" y2="608.782" class="cls-1"/>
+    <line x1="360.173" y1="612.535" x2="361.673" y2="608.782" class="cls-1"/>
+    <line x1="356.423" y1="605.029" x2="360.173" y2="612.535" class="cls-1"/>
+    <line x1="352.673" y1="612.535" x2="356.423" y2="605.029" class="cls-1"/>
+    <line x1="349.673" y1="605.029" x2="352.673" y2="612.535" class="cls-1"/>
+    <polyline points="345.923,608.782 347.423,608.782 349.673,605.029" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 355.249 603.123)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">R</tspan><tspan class="cls-6">T</tspan><tspan class="cls-3">3</tspan></text>
+    <text transform="matrix(0.999 0 0 1 355.249 620.388)" x="-0.326" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.326" y="0">91</tspan></text>
+    <line x1="383.423" y1="608.782" x2="385.673" y2="608.782" class="cls-1"/>
+    <line x1="381.923" y1="612.535" x2="383.423" y2="608.782" class="cls-1"/>
+    <line x1="378.173" y1="605.029" x2="381.923" y2="612.535" class="cls-1"/>
+    <line x1="374.423" y1="612.535" x2="378.173" y2="605.029" class="cls-1"/>
+    <line x1="370.673" y1="605.029" x2="374.423" y2="612.535" class="cls-1"/>
+    <polyline points="367.673,608.782 369.173,608.782 370.673,605.029" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 376.999 603.123)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">R</tspan><tspan class="cls-6">T</tspan><tspan class="cls-3">4</tspan></text>
+    <text transform="matrix(0.999 0 0 1 376.999 620.388)" x="-0.326" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.326" y="0">91</tspan></text>
+    <line x1="416.423" y1="608.782" x2="417.923" y2="608.782" class="cls-1"/>
+    <line x1="414.173" y1="612.535" x2="416.423" y2="608.782" class="cls-1"/>
+    <line x1="410.423" y1="605.029" x2="414.173" y2="612.535" class="cls-1"/>
+    <line x1="407.423" y1="612.535" x2="410.423" y2="605.029" class="cls-1"/>
+    <line x1="403.673" y1="605.029" x2="407.423" y2="612.535" class="cls-1"/>
+    <polyline points="399.923,608.782 401.423,608.782 403.673,605.029" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 409.249 603.123)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">R</tspan><tspan class="cls-6">T</tspan><tspan class="cls-3">5</tspan></text>
+    <text transform="matrix(0.999 0 0 1 409.249 620.388)" x="-0.326" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.326" y="0">180</tspan></text>
+    <line x1="448.673" y1="608.782" x2="450.173" y2="608.782" class="cls-1"/>
+    <line x1="447.173" y1="612.535" x2="448.673" y2="608.782" class="cls-1"/>
+    <line x1="443.423" y1="605.029" x2="447.173" y2="612.535" class="cls-1"/>
+    <line x1="439.673" y1="612.535" x2="443.423" y2="605.029" class="cls-1"/>
+    <line x1="435.923" y1="605.029" x2="439.673" y2="612.535" class="cls-1"/>
+    <polyline points="432.173,608.782 434.423,608.782 435.923,605.029" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 441.499 603.123)" x="-0.326" y="0" xml:space="preserve" class="cls-10"><tspan x="-0.326" y="0">R</tspan><tspan class="cls-6">T</tspan><tspan class="cls-3">6</tspan></text>
+    <text transform="matrix(0.999 0 0 1 441.499 620.388)" x="-0.326" y="0" xml:space="preserve" class="cls-12"><tspan x="-0.326" y="0">1</tspan><tspan class="cls-8">.</tspan><tspan>2k</tspan></text>
+    <line x1="306.173" y1="631.302" x2="306.173" y2="637.307" class="cls-1"/>
+    <line x1="306.173" y1="629.801" x2="306.173" y2="623.045" class="cls-1"/>
+    <line x1="302.423" y1="629.801" x2="309.923" y2="629.801" class="cls-1"/>
+    <line x1="302.423" y1="631.302" x2="309.923" y2="631.302" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 307.673 628.645)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">C</tspan><tspan x="5.255" y="0" class="cls-3">3</tspan></text>
+    <text transform="matrix(0.999 0 0 1 307.673 639.154)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">10</tspan><tspan x="7.507" y="0" class="cls-15">µ</tspan></text>
+    <line x1="342.173" y1="631.302" x2="342.173" y2="637.307" class="cls-1"/>
+    <line x1="342.173" y1="629.801" x2="342.173" y2="623.045" class="cls-1"/>
+    <line x1="338.423" y1="629.801" x2="345.923" y2="629.801" class="cls-1"/>
+    <line x1="338.423" y1="631.302" x2="345.923" y2="631.302" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 343.673 628.645)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">C</tspan><tspan x="5.255" y="0" class="cls-3">6</tspan></text>
+    <text transform="matrix(0.999 0 0 1 343.673 639.154)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">10</tspan><tspan x="7.507" y="0" class="cls-15">µ</tspan></text>
+    <line x1="392.423" y1="631.302" x2="392.423" y2="637.307" class="cls-1"/>
+    <line x1="392.423" y1="629.801" x2="392.423" y2="623.045" class="cls-1"/>
+    <line x1="389.423" y1="629.801" x2="396.173" y2="629.801" class="cls-1"/>
+    <line x1="389.423" y1="631.302" x2="396.173" y2="631.302" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 394.673 628.645)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">C</tspan><tspan x="5.255" y="0" class="cls-3">7</tspan></text>
+    <text transform="matrix(0.999 0 0 1 394.673 639.154)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">10</tspan><tspan x="7.507" y="0" class="cls-15">µ</tspan></text>
+    <line x1="421.673" y1="631.302" x2="421.673" y2="637.307" class="cls-1"/>
+    <line x1="421.673" y1="629.801" x2="421.673" y2="623.045" class="cls-1"/>
+    <line x1="417.923" y1="629.801" x2="425.423" y2="629.801" class="cls-1"/>
+    <line x1="417.923" y1="631.302" x2="425.423" y2="631.302" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 423.173 628.645)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">C</tspan><tspan x="5.255" y="0" class="cls-3">8</tspan></text>
+    <text transform="matrix(0.999 0 0 1 423.173 639.154)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">10</tspan><tspan x="7.507" y="0" class="cls-15">µ</tspan></text>
+    <line x1="363.923" y1="667.333" x2="363.923" y2="674.089" class="cls-1"/>
+    <line x1="363.923" y1="665.832" x2="363.923" y2="659.076" class="cls-1"/>
+    <line x1="360.173" y1="665.832" x2="367.673" y2="665.832" class="cls-1"/>
+    <line x1="360.173" y1="667.333" x2="367.673" y2="667.333" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 365.423 664.677)" x="0" y="0" xml:space="preserve" class="cls-13"><tspan x="0" y="0">C</tspan><tspan x="5.255" y="0" class="cls-3">9</tspan></text>
+    <text transform="matrix(0.999 0 0 1 365.423 675.186)" x="0" y="0" xml:space="preserve" class="cls-14"><tspan x="0" y="0">10</tspan><tspan x="7.507" y="0" class="cls-15">µ</tspan></text>
+    <polyline points="57.923,330.289 70.673,330.289 63.923,337.045 57.923,330.289" class="cls-1"/>
+    <polyline points="573.923,561.491 586.673,561.491 580.673,568.247 573.923,561.491" class="cls-1"/>
+    <polyline points="663.923,561.491 677.423,561.491 670.673,568.247 663.923,561.491" class="cls-1"/>
+    <polyline points="765.173,561.491 777.923,561.491 771.923,568.247 765.173,561.491" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 39.825 243.558)" x="-0.653" y="0" xml:space="preserve" class="cls-26"><tspan x="-0.653" y="0">T</tspan><tspan class="cls-25">P</tspan><tspan class="cls-3">1</tspan></text>
+    <text transform="matrix(0 -1.001 1 0 167.769 229.701)" x="0" y="0" xml:space="preserve" class="cls-27"><tspan x="0" y="0">T</tspan><tspan x="4.5" y="0" class="cls-28">P</tspan><tspan x="9" y="0" class="cls-29">2</tspan></text>
+    <text transform="matrix(0.999 0 0 1 230.423 489.023)" x="0" y="0" xml:space="preserve" class="cls-22"><tspan x="0" y="0">T</tspan><tspan x="4.504" y="0" class="cls-25">P</tspan><tspan x="9.008" y="0" class="cls-3">3</tspan></text>
+    <text transform="matrix(0 -1.001 1 0 482.019 449.643)" x="0" y="0" xml:space="preserve" class="cls-27"><tspan x="0" y="0">T</tspan><tspan x="4.5" y="0" class="cls-28">P</tspan><tspan x="9" y="0" class="cls-29">4</tspan></text>
+    <text transform="matrix(0 -1.001 1 0 824.769 503.69)" x="0" y="0" xml:space="preserve" class="cls-27"><tspan x="0" y="0">T</tspan><tspan x="4.5" y="0" class="cls-28">P</tspan><tspan x="9" y="0" class="cls-29">5</tspan></text>
+    <text transform="matrix(0 -1.001 1 0 265.269 229.701)" x="0" y="0" xml:space="preserve" class="cls-30"><tspan x="0" y="0">Q</tspan><tspan x="5.25" y="0" class="cls-29">1_b</tspan><tspan x="16.5" y="0" class="cls-31">a</tspan><tspan x="19.5" y="0" class="cls-32">s</tspan><tspan x="22.5" y="0" class="cls-31">e</tspan></text>
+    <text transform="matrix(0.999 0 0 1 334.673 257.821)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">Q</tspan><tspan x="5.255" y="0" class="cls-3">1_</tspan><tspan x="12.761" y="0" class="cls-19">e</tspan><tspan x="15.764" y="0" class="cls-9">m</tspan><tspan x="21.769" y="0" class="cls-11">itt</tspan><tspan x="28.525" y="0" class="cls-19">e</tspan><tspan x="31.528" y="0" class="cls-7">r</tspan></text>
+    <text transform="matrix(0.999 0 0 1 334.673 243.558)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">Q</tspan><tspan x="5.255" y="0" class="cls-3">1_</tspan><tspan x="12.761" y="0" class="cls-19">c</tspan><tspan x="15.764" y="0" class="cls-3">o</tspan><tspan x="19.517" y="0" class="cls-11">ll</tspan><tspan x="24.021" y="0" class="cls-19">ec</tspan><tspan x="30.026" y="0" class="cls-11">t</tspan><tspan x="32.278" y="0" class="cls-3">o</tspan><tspan x="36.032" y="0" class="cls-7">r</tspan></text>
+    <text transform="matrix(0 -1.001 1 0 146.019 439.134)" x="0" y="0" xml:space="preserve" class="cls-30"><tspan x="0" y="0">Q</tspan><tspan x="5.25" y="0" class="cls-29">2_b</tspan><tspan x="16.5" y="0" class="cls-31">a</tspan><tspan x="19.5" y="0" class="cls-32">s</tspan><tspan x="22.5" y="0" class="cls-31">e</tspan></text>
+    <text transform="matrix(0.999 0 0 1 194.423 442.482)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">Q</tspan><tspan x="5.255" y="0" class="cls-3">2_</tspan><tspan x="12.761" y="0" class="cls-19">c</tspan><tspan x="15.764" y="0" class="cls-3">o</tspan><tspan x="19.517" y="0" class="cls-11">ll</tspan><tspan x="24.021" y="0" class="cls-19">ec</tspan><tspan x="30.026" y="0" class="cls-11">t</tspan><tspan x="32.278" y="0" class="cls-3">o</tspan><tspan x="36.032" y="0" class="cls-7">r</tspan></text>
+    <text transform="matrix(0.999 0 0 1 176.423 482.267)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">Q</tspan><tspan x="5.255" y="0" class="cls-3">2_</tspan><tspan x="12.761" y="0" class="cls-19">e</tspan><tspan x="15.764" y="0" class="cls-9">m</tspan><tspan x="21.769" y="0" class="cls-11">itt</tspan><tspan x="28.525" y="0" class="cls-19">e</tspan><tspan x="31.528" y="0" class="cls-7">r</tspan></text>
+    <text transform="matrix(0 -1.001 1 0 637.269 489.428)" x="0" y="0" xml:space="preserve" class="cls-30"><tspan x="0" y="0">Q</tspan><tspan x="5.25" y="0" class="cls-29">3_b</tspan><tspan x="16.5" y="0" class="cls-31">a</tspan><tspan x="19.5" y="0" class="cls-32">s</tspan><tspan x="22.5" y="0" class="cls-31">e</tspan></text>
+    <text transform="matrix(0.999 0 0 1 706.673 474.761)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">Q</tspan><tspan x="5.255" y="0" class="cls-3">3_</tspan><tspan x="12.761" y="0" class="cls-19">c</tspan><tspan x="15.764" y="0" class="cls-3">o</tspan><tspan x="19.517" y="0" class="cls-11">ll</tspan><tspan x="24.021" y="0" class="cls-19">ec</tspan><tspan x="30.026" y="0" class="cls-11">t</tspan><tspan x="32.278" y="0" class="cls-3">o</tspan><tspan x="36.032" y="0" class="cls-7">r</tspan></text>
+    <text transform="matrix(0.999 0 0 1 645.855 525.055)" x="-0.682" y="0" xml:space="preserve" class="cls-18"><tspan x="-0.682" y="0">Q</tspan><tspan class="cls-3">3_</tspan><tspan class="cls-19">e</tspan><tspan class="cls-9">m</tspan><tspan class="cls-11">itt</tspan><tspan class="cls-19">e</tspan><tspan class="cls-7">r</tspan></text>
+    <polyline points="144.173,63.055 157.673,63.055 150.923,69.811 144.173,63.055" class="cls-1"/>
+    <polyline points="213.173,102.84 225.923,102.84 219.173,109.596 213.173,102.84" class="cls-1"/>
+    <polyline points="295.673,106.593 309.173,106.593 302.423,113.349 295.673,106.593" class="cls-1"/>
+    <polyline points="313.673,106.593 327.173,106.593 320.423,113.349 313.673,106.593" class="cls-1"/>
+    <text transform="matrix(0 -1.001 1 0 352.269 45.039)" x="0" y="0" xml:space="preserve" class="cls-33"><tspan x="0" y="0">+</tspan><tspan x="4.5" y="0" class="cls-29">12</tspan><tspan x="12" y="0" class="cls-34">V</tspan><tspan x="17.25" y="0" class="cls-7">r</tspan><tspan x="19.5" y="0" class="cls-31">a</tspan><tspan x="22.5" y="0" class="cls-11">il</tspan></text>
+    <polyline points="104.423,561.491 117.923,561.491 111.173,568.247 104.423,561.491" class="cls-1"/>
+    <polyline points="158.423,561.491 171.923,561.491 165.173,568.247 158.423,561.491" class="cls-1"/>
+    <polyline points="450.923,626.798 464.423,626.798 457.673,633.554 450.923,626.798" class="cls-1"/>
+    <polyline points="288.923,330.289 301.673,330.289 294.923,337.045 288.923,330.289" class="cls-1"/>
+    <polyline points="299.423,644.814 312.923,644.814 306.173,651.57 299.423,644.814" class="cls-1"/>
+    <polyline points="335.423,644.814 348.923,644.814 342.173,651.57 335.423,644.814" class="cls-1"/>
+    <polyline points="386.423,644.814 399.173,644.814 392.423,651.57 386.423,644.814" class="cls-1"/>
+    <polyline points="414.923,644.814 428.423,644.814 421.673,651.57 414.923,644.814" class="cls-1"/>
+    <polyline points="357.173,680.845 370.673,680.845 363.923,687.601 357.173,680.845" class="cls-1"/>
+    <text transform="matrix(0.999 0 0 1 735.173 600.871)" x="0" y="0" xml:space="preserve" class="cls-23"><tspan x="0" y="0">.</tspan><tspan x="2.252" y="0" class="cls-11">t</tspan><tspan x="4.504" y="0" class="cls-7">r</tspan><tspan x="6.756" y="0" class="cls-19">a</tspan><tspan x="9.759" y="0" class="cls-3">n</tspan><tspan x="13.512" y="0"> </tspan><tspan x="15.764" y="0" class="cls-3">0</tspan><tspan x="19.517" y="0"> </tspan><tspan x="21.769" y="0" class="cls-3">500</tspan><tspan x="33.029" y="0" class="cls-9">m</tspan><tspan x="39.034" y="0"> </tspan><tspan x="41.286" y="0" class="cls-3">490</tspan><tspan x="52.546" y="0" class="cls-9">m</tspan><tspan x="58.551" y="0"> </tspan><tspan x="60.803" y="0" class="cls-3">u</tspan><tspan x="64.556" y="0" class="cls-11">i</tspan><tspan x="66.808" y="0" class="cls-19">c</tspan></text>
+    <text transform="matrix(0.999 0 0 1 100.673 10.855)" x="0" y="0" xml:space="preserve" class="cls-2"><tspan x="0" y="0">K</tspan><tspan x="5.255" y="0" class="cls-3">1</tspan><tspan x="9.008" y="0" class="cls-8"> </tspan><tspan x="11.26" y="0" class="cls-6">L</tspan><tspan x="15.764" y="0" class="cls-3">1</tspan><tspan x="19.517" y="0" class="cls-8"> </tspan><tspan x="21.769" y="0" class="cls-6">L</tspan><tspan x="26.273" y="0" class="cls-3">2</tspan><tspan x="30.026" y="0" class="cls-8"> </tspan><tspan x="32.278" y="0" class="cls-6">L</tspan><tspan x="36.782" y="0" class="cls-3">3</tspan><tspan x="40.535" y="0" class="cls-8"> </tspan><tspan x="42.787" y="0" class="cls-3">1</tspan></text>
+    <line x1="100.673" y1="16.514" x2="13.673" y2="16.514" class="cls-1"/>
+    <line x1="179.423" y1="16.514" x2="132.923" y2="16.514" class="cls-1"/>
+    <line x1="208.673" y1="16.514" x2="194.423" y2="16.514" class="cls-1"/>
+    <line x1="132.923" y1="23.27" x2="132.923" y2="16.514" class="cls-1"/>
+    <line x1="100.673" y1="48.793" x2="100.673" y2="16.514" class="cls-1"/>
+    <line x1="13.673" y1="52.546" x2="13.673" y2="16.514" class="cls-1"/>
+    <line x1="132.923" y1="52.546" x2="132.923" y2="41.286" class="cls-1"/>
+    <line x1="150.923" y1="52.546" x2="132.923" y2="52.546" class="cls-1"/>
+    <line x1="208.673" y1="56.299" x2="208.673" y2="16.514" class="cls-1"/>
+    <line x1="219.173" y1="56.299" x2="208.673" y2="56.299" class="cls-1"/>
+    <line x1="230.423" y1="56.299" x2="219.173" y2="56.299" class="cls-1"/>
+    <line x1="302.423" y1="56.299" x2="248.423" y2="56.299" class="cls-1"/>
+    <line x1="320.423" y1="56.299" x2="302.423" y2="56.299" class="cls-1"/>
+    <line x1="349.673" y1="56.299" x2="349.673" y2="45.039" class="cls-1"/>
+    <line x1="349.673" y1="56.299" x2="320.423" y2="56.299" class="cls-1"/>
+    <line x1="150.923" y1="63.055" x2="150.923" y2="52.546" class="cls-1"/>
+    <line x1="132.923" y1="74.315" x2="132.923" y2="52.546" class="cls-1"/>
+    <line x1="219.173" y1="74.315" x2="219.173" y2="56.299" class="cls-1"/>
+    <line x1="302.423" y1="74.315" x2="302.423" y2="56.299" class="cls-1"/>
+    <line x1="320.423" y1="74.315" x2="320.423" y2="56.299" class="cls-1"/>
+    <line x1="13.673" y1="96.084" x2="13.673" y2="70.562" class="cls-1"/>
+    <line x1="100.673" y1="96.084" x2="100.673" y2="66.808" class="cls-1"/>
+    <line x1="100.673" y1="96.084" x2="13.673" y2="96.084" class="cls-1"/>
+    <line x1="132.923" y1="96.084" x2="132.923" y2="92.331" class="cls-1"/>
+    <line x1="179.423" y1="96.084" x2="132.923" y2="96.084" class="cls-1"/>
+    <line x1="208.673" y1="96.084" x2="208.673" y2="56.299" class="cls-1"/>
+    <line x1="208.673" y1="96.084" x2="194.423" y2="96.084" class="cls-1"/>
+    <line x1="219.173" y1="102.84" x2="219.173" y2="88.577" class="cls-1"/>
+    <line x1="302.423" y1="106.593" x2="302.423" y2="88.577" class="cls-1"/>
+    <line x1="320.423" y1="106.593" x2="320.423" y2="88.577" class="cls-1"/>
+    <line x1="237.173" y1="138.871" x2="13.673" y2="138.871" class="cls-1"/>
+    <line x1="294.923" y1="138.871" x2="237.173" y2="138.871" class="cls-1"/>
+    <line x1="349.673" y1="138.871" x2="349.673" y2="56.299" class="cls-1"/>
+    <line x1="349.673" y1="138.871" x2="294.923" y2="138.871" class="cls-1"/>
+    <line x1="414.173" y1="138.871" x2="349.673" y2="138.871" class="cls-1"/>
+    <line x1="670.673" y1="138.871" x2="414.173" y2="138.871" class="cls-1"/>
+    <line x1="237.173" y1="200.425" x2="237.173" y2="138.871" class="cls-1"/>
+    <line x1="294.923" y1="200.425" x2="294.923" y2="138.871" class="cls-1"/>
+    <line x1="294.923" y1="222.194" x2="294.923" y2="218.441" class="cls-1"/>
+    <line x1="309.923" y1="222.194" x2="294.923" y2="222.194" class="cls-1"/>
+    <line x1="327.923" y1="222.194" x2="309.923" y2="222.194" class="cls-1"/>
+    <line x1="381.923" y1="222.194" x2="342.173" y2="222.194" class="cls-1"/>
+    <line x1="294.923" y1="229.701" x2="294.923" y2="222.194" class="cls-1"/>
+    <line x1="63.923" y1="240.21" x2="39.173" y2="240.21" class="cls-1"/>
+    <line x1="100.673" y1="240.21" x2="63.923" y2="240.21" class="cls-1"/>
+    <line x1="165.173" y1="240.21" x2="165.173" y2="229.701" class="cls-1"/>
+    <line x1="165.173" y1="240.21" x2="118.673" y2="240.21" class="cls-1"/>
+    <line x1="201.173" y1="240.21" x2="165.173" y2="240.21" class="cls-1"/>
+    <line x1="237.173" y1="240.21" x2="237.173" y2="218.441" class="cls-1"/>
+    <line x1="237.173" y1="240.21" x2="216.173" y2="240.21" class="cls-1"/>
+    <line x1="262.673" y1="240.21" x2="262.673" y2="229.701" class="cls-1"/>
+    <line x1="262.673" y1="240.21" x2="237.173" y2="240.21" class="cls-1"/>
+    <line x1="280.673" y1="240.21" x2="262.673" y2="240.21" class="cls-1"/>
+    <line x1="309.923" y1="240.21" x2="309.923" y2="222.194" class="cls-1"/>
+    <line x1="334.673" y1="240.21" x2="309.923" y2="240.21" class="cls-1"/>
+    <line x1="294.923" y1="254.472" x2="294.923" y2="251.47" class="cls-1"/>
+    <line x1="334.673" y1="254.472" x2="294.923" y2="254.472" class="cls-1"/>
+    <line x1="294.923" y1="261.979" x2="294.923" y2="254.472" class="cls-1"/>
+    <line x1="63.923" y1="272.488" x2="63.923" y2="240.21" class="cls-1"/>
+    <line x1="237.173" y1="272.488" x2="237.173" y2="240.21" class="cls-1"/>
+    <line x1="165.173" y1="276.241" x2="165.173" y2="240.21" class="cls-1"/>
+    <line x1="294.923" y1="287.501" x2="294.923" y2="279.995" class="cls-1"/>
+    <line x1="338.423" y1="287.501" x2="294.923" y2="287.501" class="cls-1"/>
+    <line x1="294.923" y1="294.257" x2="294.923" y2="287.501" class="cls-1"/>
+    <line x1="338.423" y1="294.257" x2="338.423" y2="287.501" class="cls-1"/>
+    <line x1="63.923" y1="298.01" x2="63.923" y2="290.504" class="cls-1"/>
+    <line x1="63.923" y1="319.78" x2="63.923" y2="316.026" class="cls-1"/>
+    <line x1="165.173" y1="319.78" x2="165.173" y2="290.504" class="cls-1"/>
+    <line x1="165.173" y1="319.78" x2="63.923" y2="319.78" class="cls-1"/>
+    <line x1="237.173" y1="319.78" x2="237.173" y2="290.504" class="cls-1"/>
+    <line x1="294.923" y1="319.78" x2="294.923" y2="312.273" class="cls-1"/>
+    <line x1="294.923" y1="319.78" x2="237.173" y2="319.78" class="cls-1"/>
+    <line x1="338.423" y1="319.78" x2="338.423" y2="309.27" class="cls-1"/>
+    <line x1="338.423" y1="319.78" x2="294.923" y2="319.78" class="cls-1"/>
+    <line x1="63.923" y1="330.289" x2="63.923" y2="319.78" class="cls-1"/>
+    <line x1="294.923" y1="330.289" x2="294.923" y2="319.78" class="cls-1"/>
+    <line x1="381.923" y1="345.302" x2="381.923" y2="222.194" class="cls-1"/>
+    <line x1="381.923" y1="345.302" x2="82.673" y2="345.302" class="cls-1"/>
+    <line x1="165.173" y1="377.58" x2="111.173" y2="377.58" class="cls-1"/>
+    <line x1="414.173" y1="377.58" x2="414.173" y2="138.871" class="cls-1"/>
+    <line x1="414.173" y1="377.58" x2="165.173" y2="377.58" class="cls-1"/>
+    <line x1="670.673" y1="399.349" x2="670.673" y2="138.871" class="cls-1"/>
+    <line x1="670.673" y1="399.349" x2="580.673" y2="399.349" class="cls-1"/>
+    <line x1="111.173" y1="424.871" x2="111.173" y2="377.58" class="cls-1"/>
+    <line x1="165.173" y1="439.134" x2="165.173" y2="377.58" class="cls-1"/>
+    <line x1="194.423" y1="439.134" x2="165.173" y2="439.134" class="cls-1"/>
+    <line x1="165.173" y1="449.643" x2="165.173" y2="439.134" class="cls-1"/>
+    <line x1="580.673" y1="449.643" x2="580.673" y2="399.349" class="cls-1"/>
+    <line x1="82.673" y1="460.903" x2="82.673" y2="345.302" class="cls-1"/>
+    <line x1="111.173" y1="460.903" x2="111.173" y2="442.887" class="cls-1"/>
+    <line x1="111.173" y1="460.903" x2="82.673" y2="460.903" class="cls-1"/>
+    <line x1="143.423" y1="460.903" x2="143.423" y2="439.134" class="cls-1"/>
+    <line x1="143.423" y1="460.903" x2="111.173" y2="460.903" class="cls-1"/>
+    <line x1="150.923" y1="460.903" x2="143.423" y2="460.903" class="cls-1"/>
+    <line x1="226.673" y1="460.903" x2="216.173" y2="460.903" class="cls-1"/>
+    <line x1="258.923" y1="460.903" x2="240.923" y2="460.903" class="cls-1"/>
+    <line x1="306.173" y1="460.903" x2="276.923" y2="460.903" class="cls-1"/>
+    <line x1="342.173" y1="460.903" x2="306.173" y2="460.903" class="cls-1"/>
+    <line x1="392.423" y1="460.903" x2="342.173" y2="460.903" class="cls-1"/>
+    <line x1="421.673" y1="460.903" x2="392.423" y2="460.903" class="cls-1"/>
+    <line x1="468.173" y1="460.903" x2="421.673" y2="460.903" class="cls-1"/>
+    <line x1="479.423" y1="460.903" x2="479.423" y2="449.643" class="cls-1"/>
+    <line x1="479.423" y1="460.903" x2="468.173" y2="460.903" class="cls-1"/>
+    <line x1="670.673" y1="471.412" x2="670.673" y2="399.349" class="cls-1"/>
+    <line x1="706.673" y1="471.412" x2="670.673" y2="471.412" class="cls-1"/>
+    <line x1="165.173" y1="478.919" x2="165.173" y2="471.412" class="cls-1"/>
+    <line x1="176.423" y1="478.919" x2="165.173" y2="478.919" class="cls-1"/>
+    <line x1="165.173" y1="485.675" x2="165.173" y2="478.919" class="cls-1"/>
+    <line x1="216.173" y1="485.675" x2="216.173" y2="460.903" class="cls-1"/>
+    <line x1="216.173" y1="485.675" x2="165.173" y2="485.675" class="cls-1"/>
+    <line x1="230.423" y1="485.675" x2="216.173" y2="485.675" class="cls-1"/>
+    <line x1="670.673" y1="489.428" x2="670.673" y2="471.412" class="cls-1"/>
+    <line x1="111.173" y1="493.181" x2="111.173" y2="460.903" class="cls-1"/>
+    <line x1="306.173" y1="493.181" x2="306.173" y2="460.903" class="cls-1"/>
+    <line x1="165.173" y1="496.934" x2="165.173" y2="485.675" class="cls-1"/>
+    <line x1="342.173" y1="496.934" x2="342.173" y2="460.903" class="cls-1"/>
+    <line x1="392.423" y1="496.934" x2="392.423" y2="460.903" class="cls-1"/>
+    <line x1="421.673" y1="496.934" x2="421.673" y2="460.903" class="cls-1"/>
+    <line x1="468.173" y1="500.688" x2="468.173" y2="460.903" class="cls-1"/>
+    <line x1="483.173" y1="500.688" x2="468.173" y2="500.688" class="cls-1"/>
+    <line x1="580.673" y1="500.688" x2="580.673" y2="467.659" class="cls-1"/>
+    <line x1="580.673" y1="500.688" x2="497.423" y2="500.688" class="cls-1"/>
+    <line x1="634.673" y1="500.688" x2="634.673" y2="489.428" class="cls-1"/>
+    <line x1="634.673" y1="500.688" x2="580.673" y2="500.688" class="cls-1"/>
+    <line x1="656.423" y1="500.688" x2="634.673" y2="500.688" class="cls-1"/>
+    <line x1="580.673" y1="518.703" x2="580.673" y2="500.688" class="cls-1"/>
+    <line x1="670.673" y1="518.703" x2="670.673" y2="511.197" class="cls-1"/>
+    <line x1="724.673" y1="518.703" x2="670.673" y2="518.703" class="cls-1"/>
+    <line x1="771.923" y1="518.703" x2="738.923" y2="518.703" class="cls-1"/>
+    <line x1="822.173" y1="518.703" x2="822.173" y2="503.69" class="cls-1"/>
+    <line x1="822.173" y1="518.703" x2="771.923" y2="518.703" class="cls-1"/>
+    <line x1="670.673" y1="521.706" x2="670.673" y2="518.703" class="cls-1"/>
+    <line x1="670.673" y1="521.706" x2="645.173" y2="521.706" class="cls-1"/>
+    <line x1="468.173" y1="525.459" x2="468.173" y2="500.688" class="cls-1"/>
+    <line x1="670.673" y1="529.213" x2="670.673" y2="521.706" class="cls-1"/>
+    <line x1="771.923" y1="529.213" x2="771.923" y2="518.703" class="cls-1"/>
+    <line x1="306.173" y1="539.722" x2="306.173" y2="511.197" class="cls-1"/>
+    <line x1="342.173" y1="539.722" x2="342.173" y2="514.95" class="cls-1"/>
+    <line x1="392.423" y1="539.722" x2="392.423" y2="514.95" class="cls-1"/>
+    <line x1="421.673" y1="539.722" x2="421.673" y2="514.95" class="cls-1"/>
+    <line x1="111.173" y1="561.491" x2="111.173" y2="511.197" class="cls-1"/>
+    <line x1="165.173" y1="561.491" x2="165.173" y2="514.95" class="cls-1"/>
+    <line x1="580.673" y1="561.491" x2="580.673" y2="536.719" class="cls-1"/>
+    <line x1="670.673" y1="561.491" x2="670.673" y2="547.228" class="cls-1"/>
+    <line x1="771.923" y1="561.491" x2="771.923" y2="547.228" class="cls-1"/>
+    <line x1="13.673" y1="608.782" x2="13.673" y2="138.871" class="cls-1"/>
+    <line x1="284.423" y1="608.782" x2="13.673" y2="608.782" class="cls-1"/>
+    <line x1="306.173" y1="608.782" x2="306.173" y2="554.735" class="cls-1"/>
+    <line x1="306.173" y1="608.782" x2="302.423" y2="608.782" class="cls-1"/>
+    <line x1="320.423" y1="608.782" x2="306.173" y2="608.782" class="cls-1"/>
+    <line x1="342.173" y1="608.782" x2="342.173" y2="554.735" class="cls-1"/>
+    <line x1="342.173" y1="608.782" x2="338.423" y2="608.782" class="cls-1"/>
+    <line x1="345.923" y1="608.782" x2="342.173" y2="608.782" class="cls-1"/>
+    <line x1="367.673" y1="608.782" x2="363.923" y2="608.782" class="cls-1"/>
+    <line x1="392.423" y1="608.782" x2="392.423" y2="554.735" class="cls-1"/>
+    <line x1="392.423" y1="608.782" x2="385.673" y2="608.782" class="cls-1"/>
+    <line x1="399.923" y1="608.782" x2="392.423" y2="608.782" class="cls-1"/>
+    <line x1="421.673" y1="608.782" x2="421.673" y2="554.735" class="cls-1"/>
+    <line x1="421.673" y1="608.782" x2="417.923" y2="608.782" class="cls-1"/>
+    <line x1="432.173" y1="608.782" x2="421.673" y2="608.782" class="cls-1"/>
+    <line x1="457.673" y1="608.782" x2="450.173" y2="608.782" class="cls-1"/>
+    <line x1="306.173" y1="623.045" x2="306.173" y2="608.782" class="cls-1"/>
+    <line x1="342.173" y1="623.045" x2="342.173" y2="608.782" class="cls-1"/>
+    <line x1="392.423" y1="623.045" x2="392.423" y2="608.782" class="cls-1"/>
+    <line x1="421.673" y1="623.045" x2="421.673" y2="608.782" class="cls-1"/>
+    <line x1="457.673" y1="626.798" x2="457.673" y2="608.782" class="cls-1"/>
+    <line x1="306.173" y1="644.814" x2="306.173" y2="637.307" class="cls-1"/>
+    <line x1="342.173" y1="644.814" x2="342.173" y2="637.307" class="cls-1"/>
+    <line x1="392.423" y1="644.814" x2="392.423" y2="637.307" class="cls-1"/>
+    <line x1="421.673" y1="644.814" x2="421.673" y2="637.307" class="cls-1"/>
+    <line x1="363.923" y1="652.32" x2="363.923" y2="608.782" class="cls-1"/>
+    <line x1="468.173" y1="652.32" x2="468.173" y2="543.475" class="cls-1"/>
+    <line x1="468.173" y1="652.32" x2="363.923" y2="652.32" class="cls-1"/>
+    <line x1="363.923" y1="659.076" x2="363.923" y2="652.32" class="cls-1"/>
+    <line x1="363.923" y1="680.845" x2="363.923" y2="674.089" class="cls-1"/>
+    <rect x="63.173" y="239.459" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="63.173" y="319.029" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="110.423" y="460.152" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="132.173" y="51.795" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="142.673" y="460.152" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="164.423" y="239.459" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="164.423" y="376.829" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="164.423" y="438.383" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="164.423" y="478.168" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="164.423" y="484.924" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="207.923" y="55.549" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="215.423" y="484.924" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="218.423" y="55.549" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="236.423" y="138.121" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="236.423" y="239.459" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="261.923" y="239.459" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="294.173" y="138.121" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="294.173" y="221.444" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="294.173" y="253.722" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="294.173" y="286.751" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="294.173" y="319.029" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="301.673" y="55.549" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="305.423" y="460.152" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="305.423" y="608.031" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="309.173" y="221.444" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="319.673" y="55.549" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="341.423" y="460.152" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="341.423" y="608.031" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="348.923" y="55.549" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="348.923" y="138.121" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="363.173" y="608.031" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="363.173" y="651.57" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="391.673" y="460.152" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="391.673" y="608.031" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="413.423" y="138.121" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="420.923" y="460.152" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="420.923" y="608.031" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="467.423" y="460.152" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="467.423" y="499.937" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="579.923" y="499.937" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="633.923" y="499.937" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="669.923" y="398.598" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="669.923" y="470.661" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="669.923" y="517.953" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="669.923" y="520.955" width="2.25" height="2.252" class="cls-35"/>
+    <rect x="771.173" y="517.953" width="2.25" height="2.252" class="cls-35"/>
+  </g>
+</svg>

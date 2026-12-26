@@ -1,0 +1,252 @@
+\documentclass[10pt,border=3pt]{standalone}
+\usepackage{amsmath}
+\usepackage[siunitx]{circuitikz}
+\ctikzset{bipoles/length=1.0cm}
+% label helpers: text is placed inside $...$
+\newcommand{\nm}[3]{\node[font=\normalsize] at (#1,#2) {$#3$};}
+\newcommand{\vl}[3]{\node[font=\small] at (#1,#2) {$#3$};}
+\newcommand{\nmA}[4]{\node[font=\normalsize,anchor=#3] at (#1,#2) {$#4$};}
+\newcommand{\vlA}[4]{\node[font=\small,anchor=#3] at (#1,#2) {$#4$};}
+\newcommand{\nmR}[3]{\node[rotate=90,font=\normalsize,anchor=center] at (#1,#2) {$#3$};}
+\newcommand{\vlR}[3]{\node[rotate=90,font=\small,anchor=center] at (#1,#2) {$#3$};}
+\newcommand{\ft}[2]{\fill (#1,#2) circle (0.045);}
+\newcommand{\open}[2]{\node[circ] at (#1,#2) {};}
+\newcommand{\vdd}[3]{\node[circ] at (#1,#2) {}; \node[font=\small,#3] at (#1,#2) {$+12\,\mathrm{V}$};}
+\begin{document}
+\begin{circuitikz}[line width=0.55pt]
+
+% =====================================================================
+% POWER SUPPLY (top left)
+% =====================================================================
+% primary: V9 across L1
+\draw (0.8,16.7) to[V] (0.8,18.7);
+\draw (2.5,18.7) to[L] (2.5,16.7);
+\draw (0.8,18.7) -- (2.5,18.7);
+\draw (0.8,16.7) -- (2.5,16.7);
+\nmA{0.63}{17.7}{east}{V_9}
+\node[font=\small] at (1.5,16.3) {SINE(0 311.13 50)};
+\nmA{2.68}{18.25}{west}{L_1}
+\nmA{2.68}{17.85}{west}{100\,\mathrm{mH}}
+\node[font=\small] at (1.65,19.05) {$K_1\ L_1\ L_2\ L_3\ 1$};
+
+% secondary + centre tap
+\draw (4.7,18.9) to[L] (4.7,17.85) to[L] (4.7,16.8);
+\draw (4.7,17.85) -- (4.05,17.85) node[ground]{};
+\ft{4.7}{17.85}
+\nmA{4.88}{18.42}{west}{L_2}
+\nmA{4.88}{18.08}{west}{0.3\,\mathrm{mH}}
+\nmA{4.88}{17.35}{west}{L_3}
+\nmA{4.88}{17.02}{west}{0.3\,\mathrm{mH}}
+
+% rectifier diodes
+\draw (4.7,18.9) -- (6.3,18.9) to[D] (7.4,18.9) -- (7.9,18.9);
+\nm{6.85}{19.28}{D_5}
+\vl{6.85}{18.47}{\text{1N4007}}
+\draw (4.7,16.8) -- (6.3,16.8) to[D] (7.4,16.8) -- (7.9,16.8);
+\nm{6.85}{17.22}{D_6}
+\vl{6.85}{16.43}{\text{1N4007}}
+\draw (7.9,16.8) -- (7.9,18.9);
+\ft{7.9}{17.85}
+
+% filter and regulator row
+\draw (7.9,17.85) -- (8.3,17.85);
+\draw (8.3,17.85) to[C] (8.3,16.75) node[ground]{};
+\ft{8.3}{17.85}
+\nmR{8.86}{17.3}{C_1}
+\vlR{9.18}{17.3}{470\,\mu\mathrm{F}}
+\draw (8.3,17.85) to[R] (9.55,17.85);
+\nm{8.95}{18.42}{R_{S1}}
+\vl{8.95}{18.12}{120\,\Omega}
+\draw (9.55,17.85) -- (12.2,17.85);
+\ft{9.7}{17.85}
+\draw (9.7,16.75) to[zD] (9.7,17.85);
+\node[ground] at (9.7,16.75) {};
+\nmA{9.98}{17.4}{west}{D_{Z1}}
+\nmA{9.98}{17.07}{west}{\text{BZX84C12L}}
+\draw (12.2,16.75) to[C] (12.2,17.85);
+\node[ground] at (12.2,16.75) {};
+\ft{12.2}{17.85}
+\nmR{12.76}{17.3}{C_2}
+\vlR{13.08}{17.3}{100\,\mu\mathrm{F}}
+\node[font=\small] at (12.2,18.2) {$+12\,\mathrm{V}$};
+
+% =====================================================================
+% OUTPUT STAGE Q3 (top right)
+% =====================================================================
+\draw (11.6,11.15) -- (11.6,15.3) -- (11.85,15.3) to[C] (12.85,15.3) -- (14.05,15.3);
+\nm{12.2}{15.8}{C_{10}}
+\vl{12.2}{14.76}{10\,\mu\mathrm{F}}
+\draw (14.05,15.3) to[R] (14.05,16.5) -- (14.05,16.8);
+\vdd{14.05}{16.8}{above}
+\ft{14.05}{15.3}
+\nmA{13.9}{16.27}{east}{R_{B5}}
+\nmA{13.9}{15.95}{east}{100\,\mathrm{k}\Omega}
+\draw (14.05,15.3) to[R] (14.05,13.85) node[ground]{};
+\nmA{13.9}{14.98}{east}{R_{B6}}
+\nmA{13.9}{14.66}{east}{100\,\mathrm{k}\Omega}
+\draw (14.05,15.3) -- (14.35,15.3) node[npn, anchor=B] (Q3) {};
+\nmA{15.17}{16.2}{west}{Q_3}
+\vlA{15.17}{15.88}{west}{\text{2N2222}}
+\draw (Q3.C) -- (15.0,16.8);
+\vdd{15.0}{16.8}{right}
+\draw (Q3.E) -- (15.0,14.8);
+\ft{15.0}{14.8}
+\draw (15.0,14.8) to[R] (15.0,13.8) node[ground]{};
+\nmA{14.85}{14.35}{east}{R_{E4}}
+\nmA{14.85}{14.05}{east}{1.8\,\mathrm{k}\Omega}
+\draw (15.0,14.8) -- (15.4,14.8) to[C] (16.45,14.8) -- (16.85,14.8);
+\nm{15.93}{15.32}{C_{out}}
+\vl{15.93}{14.25}{10\,\mu\mathrm{F}}
+\open{16.85}{14.8}
+\nmA{16.85}{15.08}{center}{\text{TP5}}
+\draw (16.85,14.8) to[R] (16.85,13.8) node[ground]{};
+\nmA{17.03}{14.52}{west}{R_{Load}}
+\nmA{17.03}{14.22}{west}{10\,\mathrm{k}\Omega}
+
+% =====================================================================
+% SQUARE SOURCE + INTEGRATOR
+% =====================================================================
+\draw (0.8,11.2) to[V] (0.8,10.3) to[V] (0.8,9.45) node[ground]{};
+\nmA{0.5}{10.9}{east}{V_1}
+\nmA{0.5}{9.95}{east}{V_7}
+\nmA{1.12}{9.95}{west}{-5\,\mathrm{V}}
+\node[font=\scriptsize] at (1.1,11.04) {$+$};
+\node[font=\scriptsize] at (1.1,10.46) {$-$};
+\node[font=\scriptsize] at (1.1,10.17) {$+$};
+\node[font=\scriptsize] at (1.1,9.61) {$-$};
+\node[font=\small,anchor=north west] at (0.15,9.05) {PULSE(0 10 0 1n 1n .5m 1m)};
+\ft{0.8}{11.2}
+\nmA{0.65}{11.42}{east}{\text{TP1}}
+
+\draw (0.8,11.2) to[R] (2.1,11.2) -- (2.45,11.2);
+\nm{1.45}{11.47}{R_{int}}
+\vl{1.62}{10.94}{510\,\Omega}
+\ft{2.45}{11.2}
+\nm{2.45}{11.48}{\text{TP2}}
+\draw (2.45,11.2) to[C] (2.45,10.15) node[ground]{};
+\nmA{2.05}{10.57}{east}{C_{int}}
+\nmA{2.05}{10.27}{east}{10\,\mu\mathrm{F}}
+\draw (2.45,11.2) -- (2.7,11.2) to[C] (3.6,11.2) -- (3.95,11.2);
+\nm{3.15}{11.67}{C_4}
+\vl{3.15}{10.73}{10\,\mu\mathrm{F}}
+
+% =====================================================================
+% Q1 COMMON-EMITTER STAGE
+% =====================================================================
+\draw (3.95,11.2) to[R] (3.95,12.55) -- (3.95,12.8);
+\vdd{3.95}{12.8}{above}
+\ft{3.95}{11.2}
+\nmA{3.68}{12.35}{east}{R_{B1}}
+\nmA{3.68}{12.03}{east}{47\,\mathrm{k}\Omega}
+\draw (3.95,11.2) to[R] (3.95,10.05) node[ground]{};
+\nmA{3.65}{10.35}{east}{R_{B2}}
+\nmA{3.65}{10.03}{east}{9.1\,\mathrm{k}\Omega}
+\draw (3.95,11.2) -- (4.3,11.2) node[npn, anchor=B] (Q1) {};
+\draw (Q1.C) to[R] (4.95,12.85) -- (4.95,13.05);
+\vdd{4.95}{13.05}{right}
+\ft{4.95}{11.65}
+\nmA{4.78}{12.65}{east}{R_{C1}}
+\nmA{4.78}{12.33}{east}{2.7\,\mathrm{k}\Omega}
+\draw (Q1.E) to[R] (4.95,9.9);
+\ft{4.95}{9.9}
+\nmA{5.12}{10.45}{west}{R_{E1}}
+\nmA{5.12}{10.12}{west}{150\,\Omega}
+\draw (4.95,9.9) to[R] (4.95,9.0) node[ground]{};
+\nmA{4.82}{9.55}{east}{R_{E2}}
+\nmA{4.82}{9.23}{east}{430\,\Omega}
+\draw (4.95,9.9) -- (5.35,9.9) to[C] (5.35,9.0) node[ground]{};
+\nmA{5.75}{9.55}{west}{C_E}
+\nmA{5.75}{9.23}{west}{100\,\mu\mathrm{F}}
+
+% =====================================================================
+% Q2 FOLLOWER
+% =====================================================================
+\draw (Q1.C) -- (5.4,11.65) to[C] (6.4,11.65) -- (7.3,11.65);
+\nm{5.5}{12.5}{Q_1}
+\vl{5.5}{12.2}{\text{2N2222}}
+\nm{5.7}{11.12}{C_5}
+\vl{5.7}{10.82}{10\,\mu\mathrm{F}}
+\draw (7.3,11.65) to[R] (7.3,12.55) -- (7.3,12.8);
+\vdd{7.3}{12.8}{above}
+\ft{7.3}{11.65}
+\nmA{7.17}{12.68}{east}{R_{B3}}
+\nmA{7.17}{12.38}{east}{16\,\mathrm{k}\Omega}
+\draw (7.3,11.65) to[R] (7.3,9.9) node[ground]{};
+\nmA{7.17}{11.05}{east}{R_{B4}}
+\nmA{7.17}{10.73}{east}{22\,\mathrm{k}\Omega}
+\draw (7.3,11.65) -- (7.65,11.65) node[npn, anchor=B] (Q2) {};
+\nmA{8.5}{12.4}{west}{Q_2}
+\vlA{8.5}{12.08}{west}{\text{2N2222}}
+\draw (Q2.C) -- (8.3,12.9);
+\vdd{8.3}{12.9}{right}
+\draw (Q2.E) to[R] (8.3,9.8) node[ground]{};
+\ft{8.3}{11.15}
+\nmA{8.13}{10.6}{east}{R_{E3}}
+\nmA{8.13}{10.28}{east}{2\,\mathrm{k}\Omega}
+\nm{8.55}{11.42}{\text{TP3}}
+\draw (8.3,11.15) -- (8.95,11.15) to[C] (9.95,11.15) -- (10.15,11.15) to[R] (11.15,11.15) -- (11.6,11.15);
+\nm{9.45}{11.62}{C_{sh}}
+\vl{9.45}{10.65}{10\,\mu\mathrm{F}}
+\nm{10.65}{11.43}{R_{18}}
+\vl{10.65}{10.92}{2.2\,\mathrm{k}\Omega}
+
+% =====================================================================
+% SHAPER BUS AND BRANCHES
+% =====================================================================
+\draw (11.6,11.15) -- (17.6,11.15);
+\ft{11.6}{11.15}
+\node[font=\small] at (14.8,11.45) {TP4 (node $X$)};
+% R12 + D3 branch (tap after RT1)
+\draw (12.0,11.15) to[R] (12.0,10.15) to[D] (12.0,8.85) -- (12.0,3.4);
+\ft{12.0}{11.15}
+\nmR{11.72}{10.55}{R_{12}}
+\vlR{12.28}{10.55}{910\,\Omega}
+\nmR{11.72}{9.5}{D_3}
+\vlR{12.28}{9.5}{\text{1N4148}}
+% R10 + D2 branch (tap after RT2)
+\draw (13.4,11.15) to[R] (13.4,10.15) to[D] (13.4,8.85) -- (13.4,3.4);
+\ft{13.4}{11.15}
+\nmR{13.12}{10.55}{R_{10}}
+\vlR{13.68}{10.55}{6.2\,\mathrm{k}\Omega}
+\nmR{13.12}{9.5}{D_2}
+\vlR{13.68}{9.5}{\text{1N4148}}
+% Rref branch (centre tap)
+\draw (14.8,11.15) to[R] (14.8,10.15) -- (14.8,3.4);
+\ft{14.8}{11.15}
+\nmR{14.52}{10.55}{R_{ref}}
+\vlR{15.08}{10.55}{100\,\mathrm{k}\Omega}
+% D1 + R11 branch (tap node 16.2)
+\draw (16.2,3.4) -- (16.2,8.85) to[D] (16.2,10.15) to[R] (16.2,11.15);
+\ft{16.2}{11.15}
+\nmR{15.92}{9.5}{D_1}
+\vlR{16.48}{9.5}{\text{1N4148}}
+\nmR{15.92}{10.55}{R_{11}}
+\vlR{16.48}{10.55}{6.2\,\mathrm{k}\Omega}
+% D4 + R13 branch (tap node 17.6)
+\draw (17.6,3.4) -- (17.6,8.85) to[D] (17.6,10.15) to[R] (17.6,11.15);
+\ft{17.6}{11.15}
+\nmR{17.32}{9.5}{D_4}
+\vlR{17.88}{9.5}{\text{1N4148}}
+\nmR{17.32}{10.55}{R_{13}}
+\vlR{17.88}{10.55}{910\,\Omega}
+
+% =====================================================================
+% BIAS LADDER
+% =====================================================================
+\draw (10.6,3.4) to[R] (12.0,3.4) to[R] (13.4,3.4) to[R] (14.8,3.4) to[R] (16.2,3.4) to[R] (17.6,3.4) to[R] (19.0,3.4) node[ground]{};
+\ft{10.6}{3.4}
+\node[font=\small,anchor=east] at (10.42,3.4) {$+12\,\mathrm{V}$};
+\foreach \x/\n/\v in {11.3/R_{T1}/1.2\,\mathrm{k}\Omega, 12.7/R_{T2}/180\,\Omega, 14.1/R_{T3}/91\,\Omega, 15.5/R_{T4}/91\,\Omega, 16.9/R_{T5}/180\,\Omega, 18.3/R_{T6}/1.2\,\mathrm{k}\Omega}{
+  \node[font=\normalsize] at (\x,4.02) {$\n$};
+  \node[font=\small] at (\x,3.7) {$\v$};
+}
+\foreach \x/\c in {12.0/C_3, 13.4/C_6, 14.8/C_9, 16.2/C_7, 17.6/C_8}{
+  \draw (\x,3.4) to[C] (\x,2.4) node[ground]{};
+  \ft{\x}{3.4}
+  \node[font=\normalsize] at (\x,1.7) {$\c$};
+  \node[font=\small] at (\x,1.38) {$10\,\mu\mathrm{F}$};
+}
+
+\node[font=\small,anchor=west] at (0.25,1.35) {\texttt{.tran 0 500m 490m uic}};
+\end{circuitikz}
+\end{document}

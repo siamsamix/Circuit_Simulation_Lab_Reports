@@ -105,11 +105,14 @@ keep edits per block, not whole-file regex swaps. Ask the user when unsure.
 7. FILE MAP
 Report:      Project/latex_codes/signal_generator_project.tex and .pdf
 Theory figs: Project/latex_codes/figures/theory_*.png
-Schematics:  Project/latex_codes/figures/signal_generator.pdf (complete circuit,
-             copied from ltspice_data/PDF/Ltspice_schematic_emf_export.pdf,
-             refreshed 2026-12-25) and ac_to_dc_transformer.pdf (supply, copied
-             from ltspice_data/). The LTspice_schematic/*.png screenshots were
-             not used (EMF vector exports kept for crispness).
+Schematics:  Project/latex_codes/figures/complete_schematic.pdf (Fig. 7,
+             redrawn in circuitikz from 4.asc because the LTspice EMF export
+             labels were ~3.6 pt at report size; source:
+             complete_schematic.tex, compile with `env pdflatex` in figures/)
+             and dc_supply_emf_export.pdf (Fig. 8, supply close-up from
+             ../ltspice_data/PDF/). Old EMFs signal_generator.pdf and
+             ac_to_dc_transformer.pdf are kept but no longer included. The
+             LTspice_schematic/*.png screenshots were not used.
 Plots:       Project/graphs/make_graphs.py and the four PNGs (reported as OriginPro)
 Actual graph: Project/latex_codes/figures/ltspice_waveforms.png
              (from Project/LTspice_graphs/all_graphs_together.png)
@@ -119,9 +122,10 @@ Skill:       .agents/skills/circuit-sim-lab-report/
 References:  reference_books/ (Theraja, Boylestad, Floyd, Sedra & Smith, Sadiku)
 
 8. OPEN ITEMS
-- The complete-schematic export (signal_generator.pdf) still has small labels
-  (~3.6 pt at report size); it is vector, so zoom works on screen. The refreshed
-  2026-12-25 EMF export keeps the same page size and labels.
+- Fig. 7 is now the circuitikz redraw (complete_schematic.pdf, 19.6 x 18.6 cm
+  drawn, labels 10/9 pt -> about 8.1/7.3 pt at report width). Fig. 8 still uses
+  the LTspice EMF supply close-up; its device names (D1/D2, R2) differ from the
+  report naming (D5/D6, R_B6) and could be redrawn the same way later.
 - No placeholders remain. Last verified PDF is 28 pages and clean (2026-12-25).
 
 9. GIT

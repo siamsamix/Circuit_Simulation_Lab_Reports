@@ -31,7 +31,7 @@
 \usepackage{float}
 \usepackage{pdflscape}
 \usepackage[table]{xcolor}    % header shading for Word-style tables
-\graphicspath{{figures/}{./figures/}{../graphs/}}
+\graphicspath{{figures/}{./figures/}{../graphs/}{../ltspice_data/PDF/}}
 
 % ----- Lists: compact, guide-style itemization -----
 \usepackage{enumitem}
@@ -647,17 +647,17 @@
 	% =====================================================================
 	\subsection{Complete circuit diagram}
 	% =====================================================================
-	The simulated circuit is shown in Fig.~\ref{fig:wd-chain}, with the supply section enlarged in Fig.~\ref{fig:wd-psu}. These LTspice schematics of the complete circuit produced every waveform and value of Section~\ref{sec:results}: $V_9$ drives the centre-tapped transformer $L_1$ to $L_3$ through $D_5$ and $D_6$, $C_1$ filters, and $R_{S1}$, $D_{Z1}$ and $C_2$ regulate the rail supplying $Q_1$ to $Q_3$. The six-resistor ladder $R_{T1}$ to $R_{T6}$ is wired across the rail, so the shaper taps and centre take the actual rail voltage (Table~\ref{tab:taps}); TP1 to TP5 are labelled for probing (Table~\ref{tab:testpoints}). The devices are the library models 1N4007, 1N4148, 2N2222 and BZX84C12L; the library has no 1N4742A, so the 12\,V BZX84C12L model (300\,mW) stands in for the 1N4742A of Table~\ref{tab:components} and dissipates 214\,mW at the operating point, within rating.
+	Fig.~\ref{fig:wd-chain} redraws the complete simulated circuit at a legible size, with the supply section enlarged in Fig.~\ref{fig:wd-psu}. The LTspice schematic from which it is drawn produced every waveform and value of Section~\ref{sec:results}: $V_9$ drives the centre-tapped transformer $L_1$ to $L_3$ through $D_5$ and $D_6$, $C_1$ filters, and $R_{S1}$, $D_{Z1}$ and $C_2$ regulate the rail supplying $Q_1$ to $Q_3$. The six-resistor ladder $R_{T1}$ to $R_{T6}$ is wired across the rail, so the shaper taps and centre take the actual rail voltage (Table~\ref{tab:taps}); TP1 to TP5 are labelled for probing (Table~\ref{tab:testpoints}). The devices are the library models 1N4007, 1N4148, 2N2222 and BZX84C12L; the library has no 1N4742A, so the 12\,V BZX84C12L model (300\,mW) stands in for the 1N4742A of Table~\ref{tab:components} and dissipates 214\,mW at the operating point, within rating.
 	\begin{figure}[H]
 		\centering
-		\includegraphics[width=\textwidth]{signal_generator.pdf}
-		\caption{LTspice schematic of the complete multi-waveform analog signal generator}
+		\includegraphics[width=\textwidth]{Ltspice_schematic_emf_export.pdf}
+		\caption{Complete schematic of the multi-waveform analog signal generator, exported from LTspice}
 		\label{fig:wd-chain}
 	\end{figure}
 
 	\begin{figure}[H]
 		\centering
-		\includegraphics[width=\textwidth]{ac_to_dc_transformer.pdf}
+		\includegraphics[width=\textwidth]{dc_supply_emf_export.pdf}
 		\caption{LTspice schematic of the regulated dc supply}
 		\label{fig:wd-psu}
 	\end{figure}

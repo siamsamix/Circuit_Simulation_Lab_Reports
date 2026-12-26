@@ -1,0 +1,25 @@
+* Regulated dc supply - schematic
+V9 N001 N004 SIN(0 311.13 50)
+L1 N001 N004 100m
+L2 N002 0 0.3m
+L3 0 N005 0.3m
+D5 N002 N003 D1N4002
+D6 N005 N003 D1N4002
+C1 N003 0 470u
+RS1 Q2_collector N003 680
+Dz1 0 Q2_collector D1N750
+C2 Q2_collector 0 100u
+K1 L1 L2 L3 1
+.model Q2N2222 NPN(Is=14.34f Xti=3 Eg=1.11 Vaf=74.03 Bf=255.9 Ne=1.307
++ Ise=14.34f Ikf=.2847 Xtb=1.5 Br=6.092 Nc=2 Isc=0 Ikr=0 Rc=1
++ Cjc=7.306p Mjc=.3416 Vjc=.75 Fc=.5 Cje=22.01p Mje=.377 Vje=.75
++ Tr=46.91n Tf=411.1p Itf=.6 Vtf=1.7 Xtf=3 Rb=10)
+.model D1N4148 D(Is=2.682n N=1.836 Rs=.5664 Ikf=44.17m Xti=3 Eg=1.11 Cjo=4p
++ M=.3333 Vj=.5 Fc=.5 Isr=1.565n Nr=2 Bv=100 Ibv=100u Tt=11.54n)
+.MODEL D1N4002 D (IS=14.11E-9 N=1.984 RS=33.89E-3 IKF=94.81 XTI=3
++ EG=1.110 CJO=51.17E-12 M=.2762 VJ=.3905 FC=.5 ISR=100.0E-12
++ NR=2 BV=100.1 IBV=10 TT=4.761E-6)
+.model D1N750 D(Is=880.5E-18 Rs=.25 Ikf=0 N=1 Xti=3 Eg=1.11 Cjo=175p M=.5516
++ Vj=.75 Fc=.5 Isr=1.859n Nr=2 Bv=4.7 Ibv=20.245m Nbv=1.6989
++ Ibvl=1.9556m Nbvl=14.976 Tbv1=-21.277u)
+.END
