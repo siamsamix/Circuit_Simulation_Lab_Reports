@@ -1,0 +1,987 @@
+% circuit-sim-lab-report — project report
+% Course 0714-EEE-2102, Circuit Simulation Laboratory
+% Project — Multi-Waveform Analog Signal Generator (alternative: NE555 source)
+%
+% Compile (twice, from latex_codes/):
+%   env pdflatex -interaction=nonstopmode signal_generator_project.tex
+
+\documentclass[12pt,a4paper]{article}
+
+% ----- Page geometry: A4, 1 inch margins all sides -----
+\usepackage[margin=1in]{geometry}
+
+% ----- Times New Roman (text + math) -----
+\usepackage{newtxtext,newtxmath}
+
+% ----- Spacing: 1.5 line spacing, 6 pt paragraph spacing -----
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{parskip}          % paragraph gaps instead of indents
+\setlength{\parskip}{6pt plus 1pt}
+
+% ----- Math, SI units -----
+\usepackage{amsmath}
+\usepackage{siunitx}
+
+% ----- Graphics, tables, captions, floats -----
+\usepackage{graphicx}
+\usepackage{tabularx,array}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage[table]{xcolor}    % header shading for Word-style tables
+\graphicspath{{figures_alt_555/}{./figures_alt_555/}{../graphs_alt_555/}{../ltspice_data/PDF/}}
+
+% ----- Lists: compact, guide-style itemization -----
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=2em}
+\setlist[itemize]{label=\textbullet}
+
+% ----- Front matter and PDF output -----
+\usepackage{pdfpages}
+\usepackage[hidelinks]{hyperref}
+
+% ----- Headings: bold, left-aligned, 14/15 pt -----
+\usepackage{titlesec}
+\titleformat{\section}
+{\normalfont\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}
+{\normalfont\large\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{*3}{*2}
+\titlespacing*{\subsection}{0pt}{*2.5}{*1.5}
+
+% ----- Captions: centered, 11 pt, figures below / tables above -----
+\captionsetup{font=small, labelfont=bf, justification=centering}
+\captionsetup[table]{position=above, skip=4pt, labelfont=normalfont}
+\captionsetup[figure]{position=below, skip=4pt, labelfont=normalfont}
+
+% ----- Footnote labels follow the reference list ([1], [2], ...) -----
+\renewcommand{\thefootnote}{[\arabic{footnote}]}
+\makeatletter
+\renewcommand\@makefntext[1]{%
+	\parindent 1em\noindent
+	\hb@xt@2em{\hss\@makefnmark}\hspace{0.3em}#1}
+\makeatother
+
+% ----- Page number: bottom-center -----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% ----- Project number: sections then number 1.1-1.10 -----
+\newcommand{\expnumber}{1}
+\renewcommand{\thesection}{\expnumber.\arabic{section}}
+% the "1.10" entry needs more room than article's 1.5 em
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{2.1em}}
+\makeatother
+
+\begin{document}
+
+	% =====================================================================
+	% FRONT MATTER: cover page
+	% =====================================================================
+	\includepdf[pages=1,pagecommand={\thispagestyle{empty}}]{../Cover Page of Project Report.pdf}
+
+	% ----- contents page: not numbered, body restarts at page 1 -----
+	\pagenumbering{gobble}
+	\begingroup
+	\singlespacing
+	\small
+	\tableofcontents
+	\endgroup
+	\newpage
+	\pagenumbering{arabic}
+
+	% =====================================================================
+	% HEADER BLOCK
+	% =====================================================================
+	\begin{center}
+		{\large\bfseries Project Report}\\[4pt]
+		{\large\bfseries Project Name: Multi-Waveform Analog Signal Generator}\\[4pt]
+		{\large\bfseries Alternative Design: NE555 Astable Oscillator}\\[4pt]
+		{\large\bfseries Course No. 0714-EEE-2102: Circuit Simulation Laboratory}
+	\end{center}
+	\vspace{6pt}
+
+	% =====================================================================
+	\section{Objectives}
+	% =====================================================================
+	The purposes of this project are-
+	\begin{enumerate}[label=\arabic*.]
+		\item To design a multi-waveform analog signal generator in which an NE555 timer connected as an astable multivibrator supplies the square wave, and to convert that square wave into a triangle and then into a sine wave of the same frequency.
+		\item To design a regulated \SI{12}{\volt} dc supply from the \SI{220}{\volt}, \SI{50}{\hertz} mains using a centre-tapped transformer, a full-wave rectifier, a capacitor filter and a Zener regulator, and to bias the 555 timer and the signal-chain stages from that rail.
+		\item To simulate the complete generator in LTspice and to determine the 555 output frequency and duty cycle, the waveform at each test point, the dc operating points of the transistor stages and the harmonic content of the output.
+		\item To compare the simulated values with the design calculations through percentage-error analysis and to explain the differences, including the effect of the larger 555 output swing on the amplifier.
+		\item To combine the rectification, filtering, regulation, wave-shaping, oscillator and bipolar-transistor amplifier concepts of Exp.~01, 02 and 04 to 09 and 11 into one self-contained instrument that produces a sine wave without an external bench generator.
+	\end{enumerate}
+
+	% =====================================================================
+	\section{Introduction and working principle}
+	\label{sec:theory}
+	% =====================================================================
+	A function generator produces its sine output from an internal square-wave oscillator by reshaping the wave in successive stages. Fig.~\ref{fig:theory-block} shows the arrangement given in Theraja: an integrator turns the square wave into a triangle, and a shaping network rounds the triangle into a sine that an output stage delivers to the load \cite{ref:theraja}. In this alternative version of the project the oscillator block is an NE555 timer connected as an astable multivibrator, so the instrument needs no external bench generator. The \SI{220}{\volt} mains is first converted into a regulated \SI{12}{\volt} rail. The 555 timer produces a square wave of about \SI{716}{\hertz} from that rail; the wave is then integrated into a triangle by a passive RC network, amplified by a common-emitter stage, buffered by an emitter follower, shaped into a sine wave by a diode-resistor network, and delivered to the load through a second emitter follower. The supply follows Exp.~04, 05 and 11, the oscillator uses the 555 timer of Floyd's oscillator chapter, the integrator follows Exp.~01, the shaper Exp.~06 and 07, and the transistor stages Exp.~08 and 09.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.80\textwidth]{theory_block.png}
+		\caption{Block diagram of a function generator\protect\footnotemark[1]: an oscillator, here the NE555 astable, feeds an integrator and a shaping network, and an output stage drives the load.}
+		\label{fig:theory-block}
+	\end{figure}
+	\footnotetext[1]{B. L. Theraja and A. K. Theraja, \textit{A Textbook of Electrical Technology}, vol.~IV: \textit{Electronic Devices and Circuits}, 25th rev.\ ed.\ (New Delhi, India: S. Chand \& Company, 2005), p.~2726, Fig.~73.52.}
+
+	% ---------------------------------------------------------------------
+	\subsection{Power supply: rectification, filtering and regulation}
+	\label{subsec:theory-psu}
+	% ---------------------------------------------------------------------
+	A centre-tapped transformer with two \SI{12}{\volt} rms half-windings feeds two diodes that conduct on alternate half-cycles, so that the load receives a full-wave rectified voltage whose peak is
+	\begin{equation}
+		V_m=\sqrt{2}\,V_{\mathrm{rms}}=\sqrt{2}\,(12)=\SI{16.97}{\volt},
+		\label{eq:vm}
+	\end{equation}
+	and whose ripple frequency is twice the mains frequency, $2f=\SI{100}{\hertz}$. The filter capacitor $C_1$ charges to the peak and discharges into the load between peaks; for a nearly constant discharge current $I_L$ the peak-to-peak ripple is
+	\begin{equation}
+		V_{r(pp)}=\frac{I_L}{2fC_1},
+		\label{eq:vrpp}
+	\end{equation}
+	the average output voltage is
+	\begin{equation}
+		V_{\mathrm{dc}}=V_m-V_D-\frac{V_{r(pp)}}{2},
+		\label{eq:vdc}
+	\end{equation}
+	with $V_D$ the conducting diode drop, and the ripple factor $r=V_{r(\mathrm{rms})}/V_{\mathrm{dc}}$ is
+	\begin{equation}
+		r=\frac{V_{r(\mathrm{rms})}}{V_{\mathrm{dc}}}=\frac{V_{r(pp)}}{2\sqrt{3}\,V_{\mathrm{dc}}} .
+		\label{eq:rfactor}
+	\end{equation}
+	The Zener diode of Fig.~\ref{fig:theory-zener} then holds the rail at $V_Z=\SI{12}{\volt}$ as long as it remains in reverse breakdown. With the series resistor $R_S$, the Zener current for an output current $I_L$ is
+	\begin{equation}
+		I_Z=\frac{V_{\mathrm{in}}-V_Z}{R_S}-I_L,
+		\qquad P_Z=V_ZI_Z,
+		\label{eq:iz}
+	\end{equation}
+	so $R_S$ must keep $I_Z$ above its minimum at lowest input and heaviest load, yet keep $P_Z$ within rating at no load:
+	\begin{equation}
+		R_S\le\frac{V_{\mathrm{in(min)}}-V_Z}{I_{L(\mathrm{max})}+I_{Z(\mathrm{min})}} .
+		\label{eq:rs}
+	\end{equation}
+	The Zener attenuates the input ripple by $r_z/(R_S+r_z)$, with $r_z$ its dynamic resistance, so the rail ripple is far smaller than the ripple across $C_1$ \cite{ref:floyd}.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.92\textwidth]{theory_rectifier.png}
+		\caption{Centre-tap full-wave rectifier with the waveforms at the secondary, at the rectifier output and across the filter capacitor\protect\footnotemark[2].}
+		\label{fig:theory-rectifier}
+	\end{figure}
+	\footnotetext[2]{T. L. Floyd, \textit{Electronic Devices}, conventional current version, 10th ed., Global Edition (Harlow, U.K.: Pearson, 2018), p.~65, Fig.~2-33.}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.72\textwidth]{theory_zener.png}
+		\caption{Zener voltage regulator\protect\footnotemark[2]: the series resistor absorbs the difference between the filtered input and the regulated output, and the Zener carries the excess current.}
+		\label{fig:theory-zener}
+	\end{figure}
+	\footnotetext[2]{T. L. Floyd, \textit{Electronic Devices}, conventional current version, 10th ed., Global Edition (Harlow, U.K.: Pearson, 2018), p.~130, Fig.~3-11.}
+
+	% ---------------------------------------------------------------------
+	\subsection{The 555 astable oscillator}
+	\label{subsec:theory-555}
+	% ---------------------------------------------------------------------
+	The NE555 timer is connected as an astable multivibrator in Fig.~\ref{fig:theory-555-astable}, with the threshold input (pin 6) and the trigger input (pin 2) tied together across the timing capacitor $C_{ext}$, and the discharge pin (pin 7) at the junction of $R_1$ and $R_2$. The reset input (pin 4) is tied to $+V_{CC}$ so that the timer runs continuously, and pin 5 (CONT) is left open because its \SI{0.01}{\micro\farad} decoupling capacitor is optional \cite{ref:floyd}. Inside the timer a three-resistor divider sets the upper comparator reference to $2V_{CC}/3$ and the lower comparator reference to $V_{CC}/3$; the two comparators set and reset an internal flip-flop that drives the output buffer and the discharge transistor, as shown in Fig.~\ref{fig:theory-555-waveforms}.
+
+	When the power is applied, $C_{ext}$ is initially uncharged and the trigger input is below $V_{CC}/3$, so the lower comparator sets the flip-flop, the output goes high and the discharge transistor is off. The capacitor then charges through $R_1+R_2$ towards $+V_{CC}$. When its voltage reaches the upper threshold $2V_{CC}/3$, the upper comparator resets the flip-flop, the output goes low and the discharge transistor turns on, so $C_{ext}$ discharges through $R_2$ alone. When the capacitor voltage falls back to $V_{CC}/3$, the lower comparator sets the flip-flop again and the charging cycle repeats. The charging and discharging times are therefore
+	\begin{equation}
+		t_H=\ln 2\,(R_1+R_2)C_{ext}\approx0.694(R_1+R_2)C_{ext},
+		\qquad
+		t_L=\ln 2\,R_2C_{ext}\approx0.694R_2C_{ext},
+		\label{eq:555-times}
+	\end{equation}
+	so that the free-running frequency and the duty cycle are
+	\begin{equation}
+		f=\frac{1}{t_H+t_L}\approx\frac{1.44}{(R_1+2R_2)C_{ext}},
+		\qquad
+		D=\frac{t_H}{t_H+t_L}100\,\%=\frac{R_1+R_2}{R_1+2R_2}100\,\%.
+		\label{eq:555-fd}
+	\end{equation}
+	The output at pin 3 is high while $C_{ext}$ charges and low while it discharges. Since $C_{ext}$ charges through $R_1+R_2$ but discharges only through $R_2$, the low time is always shorter than the high time; when $R_2\gg R_1$, as in this design, the two times become nearly equal and the duty cycle approaches its minimum of 50\,\%. The output is a rectangular wave that swings between near ground and near $+V_{CC}$, with a dc average of about $V_{CC}/2$; it is this wave that replaces the external laboratory square-wave source of the original design.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.52\textwidth]{theory_555_astable.png}
+		\caption{The 555 timer connected as an astable multivibrator\protect\footnotemark[2]: $R_1$, $R_2$ and $C_{ext}$ set the frequency and duty cycle, the threshold and trigger inputs are joined at $C_{ext}$, and the reset input is tied to $+V_{CC}$.}
+		\label{fig:theory-555-astable}
+	\end{figure}
+	\footnotetext[2]{T. L. Floyd, \textit{Electronic Devices}, conventional current version, 10th ed., Global Edition (Harlow, U.K.: Pearson, 2018), p.~839, Fig.~16-37.}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.86\textwidth]{theory_555_waveforms.png}
+		\caption{Operation of the 555 timer in the astable mode\protect\footnotemark[2]: $C_{ext}$ charges through $R_1+R_2$ from $V_{CC}/3$ to $2V_{CC}/3$ and discharges through $R_2$ back to $V_{CC}/3$, producing a rectangular output at pin 3.}
+		\label{fig:theory-555-waveforms}
+	\end{figure}
+	\footnotetext[2]{T. L. Floyd, \textit{Electronic Devices}, conventional current version, 10th ed., Global Edition (Harlow, U.K.: Pearson, 2018), p.~840, Fig.~16-38.}
+
+	% ---------------------------------------------------------------------
+	\subsection{Square-to-triangle conversion by RC integration}
+	% ---------------------------------------------------------------------
+	If a square wave of amplitude $A$ (half its peak-to-peak swing) is applied to a series RC circuit whose time constant is much larger than the half-period, $RC\gg T/2$, the capacitor charges almost linearly and the circuit performs the integral of the input. The 555 output swings between about \SI{0}{\volt} and \SI{12}{\volt} about a mean of \SI{6}{\volt}; $C_4$ blocks that dc mean before $Q_1$, while $C_{int}$ integrates the ac square component, so $A$ is one half of the output peak-to-peak swing:
+	\begin{equation}
+		v_C(t)=\frac{1}{RC}\int v_{\mathrm{in}}(t)\,dt .
+		\label{eq:int-vc}
+	\end{equation}
+	The square wave is thus converted into a triangle of peak-to-peak value
+	\begin{equation}
+		V_{pp}=\frac{A\,T}{2RC},
+		\label{eq:int-vpp}
+	\end{equation}
+	, so the amplitude is inversely proportional to frequency. The charging is exponential rather than linear \cite{ref:boylestad}; its curvature, as a fraction of amplitude, is
+	\begin{equation}
+		\delta\approx\frac{(V_{th}+V_p)\left(T/2\tau\right)^2}{8\,V_{pp}},
+		\label{eq:int-nl}
+	\end{equation}
+	where $\tau=(R\parallel R_{\mathrm{in}})C$ and $V_{th}=A\,R_{\mathrm{in}}/(R+R_{\mathrm{in}})$ allow for the following stage loading the integrator \cite{ref:sedra}. The symmetric triangle contains only odd harmonics,
+	\begin{equation}
+		v(t)=\frac{8A}{\pi^2}\sum_{n\ \mathrm{odd}}\frac{1}{n^2}\sin(n\omega t),
+		\label{eq:tri-series}
+	\end{equation}
+	so the $n$th harmonic is $1/n^2$ of the fundamental. This series is the reference for the distortion measured in Section~\ref{sec:results}.
+
+
+
+	% ---------------------------------------------------------------------
+	\subsection{Common-emitter amplifier}
+	% ---------------------------------------------------------------------
+	The common-emitter stage provides the gain and inverts the signal. With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
+	\begin{equation}
+		V_{TH}=V_{CC}\frac{R_{B2}}{R_{B1}+R_{B2}},
+		\qquad
+		R_{TH}=R_{B1}\parallel R_{B2},
+		\label{eq:vth}
+	\end{equation}
+	from which the emitter current of the quiescent point follows as
+	\begin{equation}
+		I_E=\frac{V_{TH}-V_{BE}}{R_E+R_{TH}/(\beta+1)} .
+		\label{eq:ie}
+	\end{equation}
+	The small-signal emitter resistance is
+	\begin{equation}
+		r_e=\frac{V_T}{I_E},\qquad V_T\approx\SI{25}{\milli\volt},
+		\label{eq:re}
+	\end{equation}
+	and the mid-band gain, set by the collector resistance in parallel with the next stage input and by the unbypassed emitter part, is
+	\begin{equation}
+		A_v=-\frac{R_{C1}\parallel Z_{in,next}}{r_e+R_{E1}} .
+		\label{eq:av}
+	\end{equation}
+	The input resistance is
+	\begin{equation}
+		Z_{in}=R_{B1}\parallel R_{B2}\parallel \beta\left(r_e+R_{E1}\right),
+		\label{eq:zin}
+	\end{equation}
+	Splitting the emitter resistor into unbypassed $R_{E1}$ and bypassed $R_{E2}$ fixes the gain nearly independently of $\beta$ while keeping the bias stable \cite{ref:floyd}.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.86\textwidth]{theory_ce.png}
+		\caption{Common-emitter amplifier with voltage-divider bias, together with its input and output waveforms\protect\footnotemark[2]. The output is larger than the input and inverted.}
+		\label{fig:theory-ce}
+	\end{figure}
+	\footnotetext[2]{T. L. Floyd, \textit{Electronic Devices}, conventional current version, 10th ed., Global Edition (Harlow, U.K.: Pearson, 2018), p.~281, Fig.~6-8.}
+
+	% ---------------------------------------------------------------------
+	\subsection{Emitter follower}
+	% ---------------------------------------------------------------------
+	The emitter follower (gain $\approx 1$, high input and low output resistance) isolates one stage from the next. With ac load $r_{ac}$ at the emitter,
+	\begin{equation}
+		A_v=\frac{r_{ac}}{r_e+r_{ac}}\approx 1,
+		\label{eq:av-f}
+	\end{equation}
+	\begin{equation}
+		Z_{out}\approx r_e+\frac{R_{\mathrm{source}}}{\beta},
+		\label{eq:zout}
+	\end{equation}
+	while the input resistance follows Eq.~\eqref{eq:zin} with $r_{ac}$ in place of the emitter resistor. One follower after the amplifier and another after the shaper therefore deliver the received amplitude unchanged to the next stage \cite{ref:floyd}.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.84\textwidth]{theory_follower.png}
+		\caption{Emitter follower\protect\footnotemark[2]: the output at the emitter follows the input with a gain close to one and without inversion.}
+		\label{fig:theory-follower}
+	\end{figure}
+	\footnotetext[2]{T. L. Floyd, \textit{Electronic Devices}, conventional current version, 10th ed., Global Edition (Harlow, U.K.: Pearson, 2018), p.~294, Fig.~6-25.}
+
+	% ---------------------------------------------------------------------
+	\subsection{Diode shaper: triangle to sine}
+	\label{subsec:theory-shaper}
+	% ---------------------------------------------------------------------
+	Rounding the triangle tip in steps approximates a piecewise-linear sine. Dividing the quarter cycle at $30^\circ$ and $60^\circ$, the three segments must rise by $0.500V_o$, $0.366V_o$ and $0.134V_o$, i.e. in relative slopes 1.000, 0.732 and 0.268. A series resistor $R_{SH}$ feeds node $X$, loaded by shunt branches ($R_p$ in series with a diode to a dc tap, Fig.~\ref{fig:theory-shaper}, the multi-level clipper of Exp.~06 extended to two break points per side). Each branch that turns on, one diode drop beyond its tap, lowers the slope:
+	\begin{equation}
+		m=\frac{R_p}{R_{SH}+R_p},
+		\label{eq:slope}
+	\end{equation}
+	so that, for the three segments,
+	\begin{equation}
+		R_{P1}=\frac{m_2}{1-m_2}R_{SH},
+		\qquad
+		\frac{1}{R_{P2}}=\frac{1}{m_3R_{SH}/(1-m_3)}-\frac{1}{R_{P1}} .
+		\label{eq:rp}
+	\end{equation}
+	The taps are the break points reduced by one diode drop and mirrored about the centre, generated by a resistor ladder from the same rail. The slopes, not the taps alone, determine the shape; the diodes conduct only near the peaks.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.80\textwidth]{theory_shaper.png}
+		\caption{Diode-resistor loading network for the sine shaper, with the threshold equations of each segment\protect\footnotemark[1]. Each diode branch conducts when the node voltage passes its tap by one diode drop.}
+		\label{fig:theory-shaper}
+	\end{figure}
+	\footnotetext[1]{B. L. Theraja and A. K. Theraja, \textit{A Textbook of Electrical Technology}, vol.~IV: \textit{Electronic Devices and Circuits}, 25th rev.\ ed.\ (New Delhi, India: S. Chand \& Company, 2005), p.~2727, Fig.~73.53.}
+
+	% ---------------------------------------------------------------------
+	\subsection{Output stage and dc restoration}
+	% ---------------------------------------------------------------------
+	The output follower delivers the shaped wave to the load; $C_{out}$ blocks the shaper dc level, centring the output on zero. Optionally a diode to ground clamps the negative peak near $-V_D$ (Exp.~07), which works because
+	\begin{equation}
+		R_{Load}C_{out}\gg T .
+		\label{eq:clamp}
+	\end{equation}
+	The stage is the emitter follower of Fig.~\ref{fig:theory-follower} again, biased at about \SI{4.2}{\volt}, with the shaped wave coupled into its base \cite{ref:floyd}.
+
+	% =====================================================================
+	\section{Circuit analysis and theoretical calculations}
+	\label{sec:design}
+	% =====================================================================
+	The design targets are listed in Table~\ref{tab:targets}. The 555 oscillator and the supply were designed first, then the signal chain one stage at a time, and the values selected here are used in the calculations of Section~\ref{sec:calc}.
+
+	\begin{table}[H]
+		\centering
+		\caption{Design targets of the generator}
+		\label{tab:targets}
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabularx}{\textwidth}{|l|X|l|}
+			\hline
+			\rowcolor{black!12}\textbf{Item} & \textbf{Target} & \textbf{Based on} \\
+			\hline
+			dc supply & \SI{220}{\volt} ac to \SI{12}{\volt} regulated, ripple below \SI{60}{\milli\volt} peak to peak, about \SI{26}{\milli\ampere} maximum with the 555 timer & Exp.~11, 04, 05 \\
+			\hline
+			Square wave (555 astable) & about \SI{716}{\hertz}, \SI{12}{\volt} peak to peak, 50\,\% duty & 555 timer \\
+			\hline
+			Triangle wave & linear to about 1--2\,\%, about \SI{0.8}{\volt} peak to peak at TP2 & Exp.~01 \\
+			\hline
+			Sine wave & about \SI{4}{\volt} peak to peak about a \SI{6}{\volt} level, low distortion & Exp.~06 ($V_D$ from Exp.~02) \\
+			\hline
+			Amplification and buffering & $Q_1$ gain of about $-12.6$, two emitter followers & Exp.~08, 09 \\
+			\hline
+			dc restoration (optional) & negative clamp at the output & Exp.~07 \\
+			\hline
+		\end{tabularx}
+	\end{table}
+
+	\subsection{Power supply}
+	\label{subsec:design-psu}
+	The supply of the original design was sized for a \SI{12}{\milli\ampere} signal chain. In this version the NE555 timer adds about \SI{10}{\milli\ampere}, so the full load is about $I_{L(\mathrm{max})}=\SI{26}{\milli\ampere}$ and the current through $R_S$ is about \SI{33}{\milli\ampere}. From Eq.~\eqref{eq:vm} the peak secondary voltage of each half-winding is \SI{16.97}{\volt}, so $V_m-V_D=\SI{16.27}{\volt}$ and the peak inverse voltage of each diode is $2V_m=\SI{33.9}{\volt}$, which is met by a 1N4007. Allowing a design ripple of about \SI{1}{\volt}, Eq.~\eqref{eq:vrpp} gives
+	\begin{equation}
+		C_1\ge\frac{I_{\mathrm{tot}}}{2fV_r}=\frac{33\times10^{-3}}{2(50)(1)}\approx\SI{330}{\micro\farad},
+		\label{eq:c1}
+	\end{equation}
+	so the existing $C_1=\SI{470}{\micro\farad}$ is retained, which gives $V_{r(pp)}\approx\SI{0.70}{\volt}$. With $V_{\mathrm{dc}}\approx\SI{15.92}{\volt}$ and $V_{\mathrm{in(min)}}\approx\SI{15.57}{\volt}$, Eq.~\eqref{eq:rs} gives for \SI{26}{\milli\ampere} load and \SI{5}{\milli\ampere} minimum Zener current
+	\begin{equation}
+		R_S\le\frac{15.57-12}{26+5\ \mathrm{mA}}\approx\SI{115}{\ohm}.
+		\label{eq:rs-calc}
+	\end{equation}
+	The $R_S=\SI{120}{\ohm}$ resistor of the original supply is slightly above this limit, so the Zener margin is reduced; the simulation of Section~\ref{sec:results} shows that the rail still holds because the measured ripple across $C_1$ is smaller than the hand estimate and because $C_2=\SI{100}{\micro\farad}$ supplies the rapid 716\,Hz component of the load current. The 555 output drives the integrator directly, so its supply current is modulated at the signal frequency; this is why the Zener current is not constant even though the average load current is only \SI{26}{\milli\ampere}.
+
+	\subsection{Integrator}
+	The 555 output is a \SI{12}{\volt} square wave of period $T=\SI{1.396}{\milli\second}$; its mean of \SI{6}{\volt} is blocked by $C_4$ before $Q_1$, while the ac component is integrated. The values $R_{int}=\SI{510}{\ohm}$ and $C_{int}=\SI{10}{\micro\farad}$ of the original design are retained, giving $R_{int}C_{int}=\SI{5.1}{\milli\second}\approx3.7T$. With $A\approx\SI{6}{\volt}$ and $T=\SI{1.396}{\milli\second}$, Eq.~\eqref{eq:int-vpp} predicts $0.82\,\mathrm{V_{pp}}$ at TP2, larger than the $0.49\,\mathrm{V_{pp}}$ of the \SI{10}{\volt}/\SI{1}{\kilo\hertz} source because both the swing and the period are larger. The effective time constant including $Q_1$ loading is $4.64\,\mathrm{ms}$, but the loading cancels in Eq.~\eqref{eq:int-vpp} because the same divider sets both $V_{th}$ and $\tau$.
+
+	\subsection{Common-emitter amplifier ($Q_1$)}
+	An emitter current of about \SI{1.9}{\milli\ampere} places the collector at mid-rail: with $R_{C1}=\SI{2.7}{\kilo\ohm}$, $V_{C1}=12-1.9(2.7)\approx\SI{6.9}{\volt}$. The total emitter resistance is $\SI{580}{\ohm}$, split into $R_{E1}=\SI{150}{\ohm}$, which is left unbypassed because it sets the gain through Eq.~\eqref{eq:av}, and $R_{E2}=\SI{430}{\ohm}$, which is bypassed by $C_E=\SI{100}{\micro\farad}$ so that the dc bias remains stable without reducing the gain. The divider $R_{B1}=\SI{47}{\kilo\ohm}$ and $R_{B2}=\SI{9.1}{\kilo\ohm}$ sets the base at about \SI{1.8}{\volt}, high enough above the emitter to keep the bias insensitive to $\beta$. Coupling capacitors of \SI{10}{\micro\farad} at the input and output of the stage give cut-off frequencies of a few hertz, far below \SI{716}{\hertz}. The triangle at TP2 is now about \SI{0.82}{\volt} peak to peak, 65\,\% larger than in the original design, so $Q_1$ is driven beyond its small-signal range; the resulting clipping is estimated in Section~\ref{sec:calc}.
+
+	\subsection{Emitter follower ($Q_2$)}
+	The buffer is biased near the mid-point of the rail with $R_{B3}=\SI{16}{\kilo\ohm}$, $R_{B4}=\SI{22}{\kilo\ohm}$ and $R_{E3}=\SI{1}{\kilo\ohm}$. The smaller emitter resistor raises the bias current to about \SI{5.7}{\milli\ampere} and lowers the output resistance compared with the original \SI{2}{\kilo\ohm}, which lets the follower drive the larger triangle into the shaper. Its emitter voltage becomes the centre about which the shaper operates, and the low output impedance prevents the shaper from loading $Q_1$.
+
+	\subsection{Diode shaper and bias ladder}
+	\label{subsec:design-shaper}
+	With a target output of $V_o=\SI{2}{\volt}$ peak about the centre, the break points of Section~\ref{subsec:theory-shaper} fall at \SI{1.00}{\volt} and \SI{1.73}{\volt} above the centre, and the taps are these values reduced by one diode drop, that is at \SI{0.35}{\volt} and \SI{1.08}{\volt}, mirrored below the centre. With $R_{SH}=R_{18}=\SI{2.2}{\kilo\ohm}$, Eq.~\eqref{eq:rp} gives $R_{P1}=\SI{6.0}{\kilo\ohm}$ and $R_{P2}=\SI{925}{\ohm}$, for which the standard values \SI{6.2}{\kilo\ohm} and \SI{910}{\ohm} are selected; the resulting taps are at $6.00\pm0.37\,\mathrm{V}$ and $6.00\pm1.10\,\mathrm{V}$, that is 5.63, 6.37, 4.90 and \SI{7.10}{\volt}. The ladder $R_{T1}$ to $R_{T6}$ has a total resistance of \SI{2.94}{\kilo\ohm} and draws about \SI{4.08}{\milli\ampere} from the rail; each tap is bypassed to ground so that its impedance stays low at the signal frequency. The shaper is ac coupled by $C_{sh}=\SI{10}{\micro\farad}$, and node $X$ is tied to the \SI{6.00}{\volt} centre of the ladder through $R_{ref}=\SI{100}{\kilo\ohm}$, so the shaping does not depend on the exact dc level of $Q_2$. This coupling is needed because the emitter of $Q_2$ settles slightly away from \SI{6}{\volt} with the transistor model used, and a mismatch between the shaper centre and the tap centre makes the shaping asymmetric.
+
+	\subsection{Output stage ($Q_3$)}
+	The output follower is biased at about \SI{4.2}{\volt} with $R_{B5}=R_{B6}=\SI{100}{\kilo\ohm}$ and $R_{E4}=\SI{1.8}{\kilo\ohm}$. A \SI{10}{\micro\farad} capacitor couples the shaper into the stage and another couples the output to $R_{Load}=\SI{10}{\kilo\ohm}$, so that the output is centred on zero. The input resistance of the stage is about \SI{38}{\kilo\ohm}, which is high enough not to alter the shaper slopes. The optional clamp diode $D_7$ is left out of the main power-up design and is added only when a defined negative peak is required.
+
+	\subsection{Supply current budget}
+	The current drawn from the \SI{12}{\volt} rail by each block is listed in Table~\ref{tab:budget}. The 555 timer is the largest single load; the total is about \SI{24.6}{\milli\ampere}, within the \SI{27}{\milli\ampere} allowance used for this version.
+
+	\begin{table}[H]
+		\centering
+		\caption{Estimated supply current of the signal chain}
+		\label{tab:budget}
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabular}{|l|r|}
+			\hline
+			\rowcolor{black!12}\textbf{Block} & \textbf{Current} \\
+			\hline
+			555 timer $U_1$ (estimate) & 10.0\,mA \\
+			\hline
+			$Q_1$ ($I_C$ and divider) & $1.88+0.21\approx2.1$\,mA \\
+			\hline
+			$Q_2$ ($I_E$ and divider) & $5.72+0.32\approx6.0$\,mA \\
+			\hline
+			$Q_3$ ($I_E$ and divider) & $2.31+0.06\approx2.4$\,mA \\
+			\hline
+			Bias ladder & 4.1\,mA \\
+			\hline
+			\textbf{Total} & \textbf{$\approx$24.6\,mA (limit 27\,mA)} \\
+			\hline
+		\end{tabular}
+	\end{table}
+
+	\subsection{Theoretical calculations}
+	\label{sec:calc}
+	The given values are $V_{CC}=\SI{12}{\volt}$, $V_{BE}=\SI{0.7}{\volt}$, $V_D=\SI{0.7}{\volt}$ for the rectifier and \SI{0.65}{\volt} for the shaper diodes, $V_T=\SI{25}{\milli\volt}$ and $\beta=100$, together with the component values of Section~\ref{sec:design}. The 555 astable gives $f=\SI{716.42}{\hertz}$ and $T=\SI{1.3958}{\milli\second}$ from Eq.~\eqref{eq:555-fd} with $R_1=\SI{10}{\kilo\ohm}$, $R_2=\SI{1}{\mega\ohm}$ and $C_{ext}=\SI{1}{\nano\farad}$. The percentage error used throughout Section~\ref{sec:results} is
+	\begin{equation}
+		\%\,\mathrm{Error}=\left|\frac{\text{Theoretical value}-\text{Simulated value}}{\text{Theoretical value}}\right|\times100 .
+		\label{eq:perror}
+	\end{equation}
+
+	\subsubsection{555 astable oscillator}
+	From Eq.~\eqref{eq:555-fd},
+	\begin{equation}
+		f=\frac{1.44}{(10+2\times1000)\times10^{3}(1\times10^{-9})}=\frac{1.44}{2.01\times10^{-3}}=\SI{716.42}{\hertz},
+		\qquad
+		T=\frac{1}{f}=\SI{1.3958}{\milli\second},
+		\label{eq:calc-555f}
+	\end{equation}
+	and the two timing intervals are $t_H=0.694(1.01\times10^{6})(1\times10^{-9})=\SI{0.701}{\milli\second}$ and $t_L=0.694(1.0\times10^{6})(1\times10^{-9})=\SI{0.694}{\milli\second}$. The duty cycle is
+	\begin{equation}
+		D=\frac{10+1000}{10+2000}100\,\%=50.25\,\%.
+		\label{eq:calc-555d}
+	\end{equation}
+	The internal divider switches at $V_{CC}/3=\SI{4.00}{\volt}$ and $2V_{CC}/3=\SI{8.00}{\volt}$, so the timing capacitor of Fig.~\ref{fig:ra-555} is expected to ramp between these levels. The output of the ideal timer swings from \SI{0}{\volt} to \SI{12}{\volt}, i.e.\ $V_{pp}=2A=\SI{12.0}{\volt}$ with $A=\SI{6}{\volt}$.
+
+	\subsubsection{Power supply}
+	From Eq.~\eqref{eq:vm}, $V_m=16.97\,\mathrm{V}$ and the unfiltered peak is $V_m-V_D=16.27\,\mathrm{V}$, so $PIV=2V_m=33.9\,\mathrm{V}$. With $C_1=470\,\mu\mathrm{F}$ and $I_{\mathrm{tot}}\approx33\,\mathrm{mA}$, Eq.~\eqref{eq:vrpp} gives
+	\begin{equation}
+		V_{r(pp)}=\frac{33\times10^{-3}}{2(50)(470\times10^{-6})}=0.702\,\mathrm{V},
+		\qquad
+		V_{\mathrm{dc}}=16.27-\frac{0.702}{2}=15.92\,\mathrm{V},
+		\label{eq:calc-supply}
+	\end{equation}
+	so the lowest input to the regulator is $V_{\mathrm{in(min)}}=15.57\,\mathrm{V}$ and, from Eq.~\eqref{eq:rfactor},
+	\begin{equation}
+		r=\frac{0.702/(2\sqrt{3})}{15.92}=0.0127=1.27\,\%.
+		\label{eq:calc-r}
+	\end{equation}
+	The regulator is then checked against the conditions of Table~\ref{tab:zener}. The nominal load is now \SI{26}{\milli\ampere}, made up of the original chain and the 555 timer. At the worst low input the Zener current from the hand calculation is slightly below \SI{5}{\milli\ampere}; the simulation shows that $C_2$ supplies the 716\,Hz current peaks while the Zener current dips almost to zero, which is the main penalty of adding the timer to an unchanged supply. The ripple that reaches the rail is attenuated by the dynamic resistance of the Zener, $r_z\approx\SI{9}{\ohm}$, giving about $0.702\times9/(120+9)\approx\SI{49}{\milli\volt}$ peak to peak as a rough estimate; the simulated rail ripple is smaller because $C_2$ filters the high-frequency load component.
+
+	\begin{table}[H]
+		\centering
+		\caption{Zener operating conditions of the supply with the 555 timer}
+		\label{tab:zener}
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabular}{|l|c|c|l|}
+			\hline
+			\rowcolor{black!12}\textbf{Condition} & \textbf{$I_{R_S}$} & \textbf{$I_Z$} & \textbf{Result} \\
+			\hline
+			Nominal (15.92\,V, 26\,mA load) & 32.7\,mA & 6.7\,mA & $P_Z=80$\,mW \\
+			\hline
+			Worst low (15.57\,V, 26\,mA load) & 29.8\,mA & 3.8\,mA & below 5\,mA; $C_2$ supplies peaks \\
+			\hline
+			Worst high, no load (16.27\,V) & 35.6\,mA & 35.6\,mA & $P_Z=427$\,mW, below 1\,W \\
+			\hline
+		\end{tabular}
+	\end{table}
+
+	\subsubsection{Integrator}
+	With $R_{int}=\SI{510}{\ohm}$ and $R_{\mathrm{in}}=Z_{in1}=\SI{5.2}{\kilo\ohm}$,
+	\begin{align}
+		V_{th}&{}=6\frac{5200}{510+5200}=5.46\,\mathrm{V},\qquad R_{th}=510\parallel5200=464\,\Omega,\notag\\
+		\tau&{}=R_{th}C_{int}=4.64\,\mathrm{ms},
+		\label{eq:calc-int}
+	\end{align}
+	and Eq.~\eqref{eq:int-vpp} gives
+	\begin{equation}
+		V_{pp}=\frac{V_{th}T}{2\tau}=\frac{5.46(1.3958)}{2(4.64)}=0.821\,\mathrm{V_{pp}},
+		\label{eq:calc-intvpp}
+	\end{equation}
+	because the loading cancels in $V_{th}/\tau=A/(R_{int}C_{int})$. The non-linearity of this triangle follows from Eq.~\eqref{eq:int-nl} with $V_p$ the peak triangle voltage:
+	\begin{equation}
+		\delta\approx\frac{(5.46+0.41)\left(1.3958/(2\times4.64)\right)^2}{8(0.821)}\approx2.0\,\% .
+		\label{eq:calc-intnl}
+	\end{equation}
+	The amplitude is proportional to $T$ of the 555 source and to $A$; for the fixed 555 setting it is $0.82\,\mathrm{V_{pp}}$, larger than the original $0.49\,\mathrm{V_{pp}}$ and the cause of the overdrive discussed below.
+
+	\subsubsection{Common-emitter amplifier ($Q_1$)}
+	From Eq.~\eqref{eq:vth},
+	\begin{equation}
+		V_{TH}=12\frac{9.1}{56.1}=1.95\,\mathrm{V},
+		\qquad
+		R_{TH}=47\parallel9.1=7.62\,\mathrm{k}\Omega,
+		\label{eq:calc-vth1}
+	\end{equation}
+	and Eq.~\eqref{eq:ie} gives
+	\begin{equation}
+		I_E=\frac{1.95-0.7}{580+7.62\times10^{3}/101}=\frac{1.246}{580+75.5}=1.90\,\mathrm{mA},
+		\label{eq:calc-ie1}
+	\end{equation}
+	so that
+	\begin{equation}
+		V_E=1.10\,\mathrm{V},\quad V_B=1.80\,\mathrm{V},\quad V_C=12-1.88(2.7)=6.92\,\mathrm{V}.
+		\label{eq:calc-q1dc}
+	\end{equation}
+	With $r_e=25\,\mathrm{mV}/1.90\,\mathrm{mA}=13.1\,\Omega$ from Eq.~\eqref{eq:re}, the input resistance of the stage is
+	\begin{equation}
+		Z_{in1}=R_{B1}\parallel R_{B2}\parallel\beta(r_e+R_{E1})=7.62\parallel16.3=5.2\,\mathrm{k}\Omega,
+		\label{eq:calc-zin1}
+	\end{equation}
+	which is the value used for the integrator, and the gain follows from Eq.~\eqref{eq:av} with $Z_{in2}\approx8.5\,\mathrm{k}\Omega$:
+	\begin{equation}
+		A_{v1}=-\frac{2.7\parallel8.5}{0.1631}=-\frac{2.05\times10^{3}}{163.1}\approx-12.6 .
+		\label{eq:calc-av1}
+	\end{equation}
+	The small-signal calculation would convert the $0.821\,\mathrm{V_{pp}}$ triangle into $10.2\,\mathrm{V_{pp}}$ at the collector, that is $\pm5.1\,\mathrm{V}$ about the quiescent \SI{6.92}{\volt}. The positive peak would reach \SI{12}{\volt}, so the stage is no longer a small-signal amplifier: the available collector swing before cutoff is $I_Cr_{ac}=1.88(2.05)=\SI{3.86}{\volt}$, giving a ceiling $V_{C(\mathrm{max})}=6.92+3.86=\SI{10.78}{\volt}$, while at the negative peak the base reaches $1.80+0.41=\SI{2.21}{\volt}$, the emitter \SI{1.51}{\volt}, and with $V_{CE(\mathrm{sat})}\approx\SI{0.2}{\volt}$ the collector floor is about \SI{1.71}{\volt}. The saturation-limited swing is therefore
+	\begin{equation}
+		V_{pp,C}\approx10.78-1.71=\SI{9.06}{\volt},
+		\qquad
+		V_{pp3}\approx0.99(9.06)=\SI{8.97}{\volt},
+		\label{eq:calc-q1clip}
+	\end{equation}
+	where the factor 0.99 is the follower gain of $Q_2$. The coupling capacitors give cut-off frequencies of about \SI{3}{\hertz} ($C_4$), \SI{1.4}{\hertz} ($C_5$) and \SI{10}{\hertz} ($C_E$), all far below \SI{716}{\hertz}.
+
+	\subsubsection{Emitter follower ($Q_2$)}
+	From Eq.~\eqref{eq:vth} and Eq.~\eqref{eq:ie},
+	\begin{align}
+		V_{TH}&{}=12\frac{22}{38}=6.95\,\mathrm{V},\qquad R_{TH}=16\parallel22=9.26\,\mathrm{k}\Omega,\notag\\
+		I_E&{}=\frac{6.95-0.7}{1000+9260/101}=5.72\,\mathrm{mA},
+		\label{eq:calc-q2}
+	\end{align}
+	so $V_E=5.72\,\mathrm{V}$ and $r_e=4.37\,\Omega$. With $r_{ac}\approx\SI{1}{\kilo\ohm}$ (the emitter resistor $R_{E3}$ in parallel with the shaper input), Eq.~\eqref{eq:av-f} gives $A_v\approx0.99$, and the follower delivers $0.99(9.06)=\SI{8.97}{\volt_{pp}}$ to TP3, as used in Eq.~\eqref{eq:calc-q1clip}. The input resistance from Eq.~\eqref{eq:zin} is $Z_{in2}=9.26\parallel\beta(4.37+1000)\approx8.5\,\mathrm{k}\Omega$, and from Eq.~\eqref{eq:zout}
+	\begin{equation}
+		Z_{out}\approx4.4+\frac{2.05\times10^{3}}{100}\approx25\,\Omega\ll R_{18}=2.2\,\mathrm{k}\Omega,
+		\label{eq:calc-zout2}
+	\end{equation}
+	so the shaper does not load the amplifier.
+
+	\subsubsection{Diode shaper}
+	With the segment slopes of Section~\ref{subsec:theory-shaper} and $V_o=\SI{2}{\volt}$, the break points are at \SI{1.00}{\volt} and \SI{1.73}{\volt} above the centre. Since a branch turns on when $V_X$ exceeds its tap by one diode drop, the taps are \SI{0.35}{\volt} and \SI{1.08}{\volt} above the centre, mirrored below it. With $R_{18}=R_{SH}=\SI{2.2}{\kilo\ohm}$, Eq.~\eqref{eq:rp} gives
+	\begin{align}
+		R_{P1}&{}=\frac{0.732}{0.268}(2.2\times10^{3})=6.0\times10^{3}\approx6.2\,\mathrm{k}\Omega,\notag\\
+		\frac{1}{R_{P2}}&{}=\frac{1}{0.366(2.2\times10^{3})}-\frac{1}{6.2\times10^{3}},
+		\label{eq:calc-rp}
+	\end{align}
+	so $R_{P2}\approx925\,\Omega$, for which \SI{910}{\ohm} is used. The ladder $1.2\,\mathrm{k}+180+91+91+180\,\Omega+1.2\,\mathrm{k}=2.94\,\mathrm{k}\Omega$ carries $I=12/2.94\,\mathrm{k}=\SI{4.08}{\milli\ampere}$ and provides the taps 4.90, 5.63, 6.37 and \SI{7.10}{\volt}, with an explicit centre node at \SI{6.00}{\volt} obtained by splitting the middle resistor of the ladder in two. Including the loading of $Q_3$ ($Z_{in3}=37.7\,\mathrm{k}\Omega$) and the output resistance of $Q_2$, the slopes and the break points become those of Table~\ref{tab:slopes}. For a triangle of peak $V_{\mathrm{in,pk}}=8.97/2=\SI{4.485}{\volt}$ at TP3, the loaded transfer characteristic leaves segment 1 at $V_X=1.00\,\mathrm{V}$ (input \SI{1.059}{\volt}), leaves segment 2 at $V_X=1.73\,\mathrm{V}$ (input \SI{2.095}{\volt}), and then follows segment 3 to
+	\begin{equation}
+		V_{X,\mathrm{pk}}=1.73+0.259(4.485-2.095)=\SI{2.349}{\volt},
+		\qquad
+		V_{pp4}=2(2.349)=\SI{4.70}{\volt}.
+		\label{eq:calc-shaper-alt}
+	\end{equation}
+	Applied to this symmetric triangle, the piecewise characteristic leaves third to ninth harmonics of 5.44, 1.64, 1.72 and 0.68\,\%, a residual distortion of 5.98\,\%. The distortion is larger than the 1.08\,\% of the original \SI{2}{\volt} design because the larger triangle drives the shaper further into its last segment.
+
+	\begin{table}[H]
+		\centering
+		\caption{Loaded slope of the shaper transfer characteristic}
+		\label{tab:slopes}
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabular}{|l|c|c|c|}
+			\hline
+			\rowcolor{black!12}\textbf{Segment} & \textbf{Slope $V_X/V_{\mathrm{in}}$} & \textbf{Relative to segment 1} & \textbf{Target} \\
+			\hline
+			1 (no diode conducting) & 0.944 & 1.000 & 1.000 \\
+			\hline
+			2 (first branch conducting) & 0.705 & 0.747 & 0.732 \\
+			\hline
+			3 (both branches conducting) & 0.259 & 0.274 & 0.268 \\
+			\hline
+		\end{tabular}
+	\end{table}
+
+	\subsubsection{Output stage ($Q_3$)}
+	The bias divider presents $V_{TH}=\SI{6}{\volt}$ through $R_{TH}=\SI{50}{\kilo\ohm}$, so
+	\begin{align}
+		I_E&{}=\frac{6.0-0.7}{1800+50000/101}=2.31\,\mathrm{mA},\qquad V_E=4.16\,\mathrm{V},\notag\\
+		V_{CE}&{}=12-4.16=7.84\,\mathrm{V}.
+		\label{eq:calc-q3}
+	\end{align}
+	With $r_e=10.8\,\Omega$ and $r_{ac}=1.8\parallel10=1.525\,\mathrm{k}\Omega$, the input resistance is $Z_{in3}=50\parallel\beta(r_e+r_{ac})=50\parallel153.6=37.7\,\mathrm{k}\Omega$, the gain is $A_v\approx0.99$ and the output resistance is about \SI{31}{\ohm}. The output is therefore
+	\begin{equation}
+		V_{pp5}=2(0.99)(2.349)=4.65\,\mathrm{V_{pp}},
+		\label{eq:calc-vout-alt}
+	\end{equation}
+	and the output coupling capacitor gives a cut-off frequency of $1/(2\pi\cdot10\,\mathrm{k}\cdot10\,\mu)=\SI{1.6}{\hertz}$. For the optional clamp, $R_{Load}C_{out}=\SI{100}{\milli\second}\gg T$, so Eq.~\eqref{eq:clamp} is satisfied and the diode holds the negative peak at about \SI{-0.7}{\volt}, the sine then running from about $-0.7$ to $+4.0\,\mathrm{V}$.
+
+	% =====================================================================
+	\section{Circuit diagram and component specifications}
+	% =====================================================================
+	\begin{longtable}{|c|l|l|c|}
+		\caption{Components, instruments and software used}
+		\label{tab:components}\\
+		\hline
+		\rowcolor{black!12}\textbf{Sl. No.} & \textbf{Component/Instrument} & \textbf{Specification/Value} & \textbf{Quantity} \\
+		\hline
+		\endfirsthead
+		\hline
+		\rowcolor{black!12}\textbf{Sl. No.} & \textbf{Component/Instrument} & \textbf{Specification/Value} & \textbf{Quantity} \\
+		\hline
+		\endhead
+		\hline
+		\endlastfoot
+		1 & Transformer & 220\,V : 12-0-12\,V, 50\,Hz, centre tapped & 1 \\
+		\hline
+		2 & Rectifier diode & 1N4007 & 2 \\
+		\hline
+		3 & Zener diode & 12\,V (MMBZ12VALY) & 1 \\
+		\hline
+		4 & Capacitor $C_1$ & \SI{470}{\micro\farad}, 25\,V & 1 \\
+		\hline
+		5 & Capacitor $C_2$ & \SI{100}{\micro\farad} & 1 \\
+		\hline
+		6 & Resistor $R_S$ & \SI{120}{\ohm}, 0.5\,W & 1 \\
+		\hline
+		7 & Timer IC $U_1$ & NE555 & 1 \\
+		\hline
+		8 & Resistor $R_1$ (555) & \SI{10}{\kilo\ohm} & 1 \\
+		\hline
+		9 & Resistor $R_2$ (555) & \SI{1}{\mega\ohm} & 1 \\
+		\hline
+		10 & Capacitor $C_{11}$ & \SI{1}{\nano\farad} & 1 \\
+		\hline
+		11 & Resistor $R_{int}$ & \SI{510}{\ohm} & 1 \\
+		\hline
+		12 & Capacitor $C_{int}$ & \SI{10}{\micro\farad} & 1 \\
+		\hline
+		13 & Transistor $Q_1,Q_2,Q_3$ & 2N2222 & 3 \\
+		\hline
+		14 & Resistor $R_{B1}$, $R_{B2}$ & \SI{47}{\kilo\ohm}, \SI{9.1}{\kilo\ohm} & 1 each \\
+		\hline
+		15 & Resistor $R_{C1}$ & \SI{2.7}{\kilo\ohm} & 1 \\
+		\hline
+		16 & Resistor $R_{E1}$, $R_{E2}$ & \SI{150}{\ohm}, \SI{430}{\ohm} & 1 each \\
+		\hline
+		17 & Capacitor $C_E$ & \SI{100}{\micro\farad} & 1 \\
+		\hline
+		18 & Capacitor $C_4$, $C_5$ & \SI{10}{\micro\farad} & 2 \\
+		\hline
+		19 & Resistor $R_{B3}$, $R_{B4}$ & \SI{16}{\kilo\ohm}, \SI{22}{\kilo\ohm} & 1 each \\
+		\hline
+		20 & Resistor $R_{E3}$ & \SI{1}{\kilo\ohm} & 1 \\
+		\hline
+		21 & Resistor $R_{SH}$ ($R_{18}$) & \SI{2.2}{\kilo\ohm} & 1 \\
+		\hline
+		22 & Resistor $R_{P1}$ & \SI{6.2}{\kilo\ohm} & 2 \\
+		\hline
+		23 & Resistor $R_{P2}$ & \SI{910}{\ohm} & 2 \\
+		\hline
+		24 & Diode $D_1$--$D_4$ & 1N4148 & 4 \\
+		\hline
+		25 & Capacitor $C_{sh}$ & \SI{10}{\micro\farad} & 1 \\
+		\hline
+		26 & Resistor $R_{ref}$ & \SI{100}{\kilo\ohm} & 1 \\
+		\hline
+		27 & Resistor $R_{T1}$, $R_{T6}$ & \SI{1.2}{\kilo\ohm} & 2 \\
+		\hline
+		28 & Resistor $R_{T2}$, $R_{T5}$ & \SI{180}{\ohm} & 2 \\
+		\hline
+		29 & Resistor $R_{T3}$, $R_{T4}$ & \SI{91}{\ohm} & 2 \\
+		\hline
+		30 & Capacitor, tap bypass & \SI{10}{\micro\farad} & 5 \\
+		\hline
+		31 & Capacitor $C_{10}$ & \SI{10}{\micro\farad} & 1 \\
+		\hline
+		32 & Resistor $R_{B5}$, $R_{B6}$ & \SI{100}{\kilo\ohm} & 2 \\
+		\hline
+		33 & Resistor $R_{E4}$ & \SI{1.8}{\kilo\ohm} & 1 \\
+		\hline
+		34 & Capacitor $C_{out}$ & \SI{10}{\micro\farad} & 1 \\
+		\hline
+		35 & Resistor $R_{Load}$ & \SI{10}{\kilo\ohm} & 1 \\
+		\hline
+		36 & Diode $D_7$ (optional) & 1N4148 & 1 \\
+		\hline
+		37 & Simulation software & LTspice & 1 \\
+		\hline
+		38 & Oscilloscope & 4-channel (virtual) & 1 \\
+		\hline
+		39 & Plotting software & OriginPro & 1 \\
+		\hline
+	\end{longtable}
+
+	% =====================================================================
+	\subsection{Simulation procedure}
+	% =====================================================================
+	The generator was built and verified one stage at a time in LTspice \cite{ref:ltspice}, and the next stage was connected only after the previous one met its expected values. The procedure is as follows.
+
+	\begin{enumerate}[label=\arabic*., leftmargin=2.2em, itemsep=0.35em]
+		\item \textbf{Draw the schematic.} Create a new schematic and place the components listed in Table~\ref{tab:components}, entering the value of each from the same table. Connect the circuit reference node to ground and label the measurement nodes TP1 to TP5 so that they can be probed by name.
+		\item \textbf{Build the 555 astable.} Place $U_1$ (NE555) with $R_1=\SI{10}{\kilo\ohm}$ from $+12\,\mathrm{V}$ to pin 7, $R_2=\SI{1}{\mega\ohm}$ from pin 7 to pins 6 and 2, and $C_{11}=\SI{1}{\nano\farad}$ from pins 6 and 2 to ground; tie pin 4 (RESET) to $+12\,\mathrm{V}$ and leave pin 5 open. Run \texttt{.tran 0 50m 45m uic} and confirm that the timing capacitor ramps between about \SI{4}{\volt} and \SI{8}{\volt}, and that TP1 is a square wave of about \SI{716}{\hertz} and 50\,\% duty.
+		\item \textbf{Simulate the power supply.} Assemble the transformer, the two rectifier diodes, $C_1$, $R_S$, the Zener and $C_2$ as in Figs.~\ref{fig:theory-rectifier} and \ref{fig:theory-zener} and run a transient analysis with \texttt{.tran 0 800m 750m uic}. Confirm that the rail settles at \SI{12}{\volt} and record the rail voltage, the voltage across $C_1$ and the Zener current.
+		\item \textbf{Simulate the integrator.} Connect the 555 output at TP1 to the series RC integrator through $R_{int}$ and $C_{int}$, with $C_4$ to the next stage, and run \texttt{.tran 0 50m 45m uic}. Confirm that TP2 is a triangle of about $0.81\,\mathrm{V_{pp}}$ centred near \SI{6}{\volt}.
+		\item \textbf{Simulate $Q_1$.} Add the common-emitter stage (Fig.~\ref{fig:theory-ce}) with the \SI{12}{\volt} rail as its supply. Read the base, emitter and collector voltages and the collector current in the steady state, and check the gain and the available collector swing before connecting the next stage.
+		\item \textbf{Simulate $Q_2$ and the shaper.} Add the emitter follower with $R_{E3}=\SI{1}{\kilo\ohm}$, then the bias ladder and the shaper of Fig.~\ref{fig:theory-shaper}. Check the ladder taps first and then the waveform at node $X$ (TP4), which should be a rounded sine.
+		\item \textbf{Simulate the output stage.} Add $Q_3$ with its coupling capacitors and the \SI{10}{\kilo\ohm} load. Check that TP5 is a sine wave of about $4.5\,\mathrm{V_{pp}}$ and note its harmonics; add the optional clamp diode only if a clamped output is required.
+		\item \textbf{Run the complete circuit.} Connect all stages as in Fig.~\ref{fig:wd-chain} and run \texttt{.tran 0 500m 480m 10u uic}. The last \SI{20}{\milli\second} of the run is saved, which is two full periods of the \SI{100}{\hertz} supply ripple and about fourteen periods of the \SI{716}{\hertz} signal, so every reading comes from the settled state.
+		\item \textbf{Read the waveforms.} Display the nodes TP1 to TP5 together with the \texttt{Trace} menu, use the cursors to read the maximum, minimum and peak-to-peak value of each waveform, and read the dc levels as the average over a whole number of \SI{716.37}{\hertz} periods.
+		\item \textbf{Analyse the harmonics.} Perform an FFT of the triangle at TP3 and of the output at TP5 over twelve whole periods, with a fundamental of \SI{716.37}{\hertz}, and record the amplitude of the second to the ninth harmonic as a percentage of the fundamental. Compare the triangle with the ideal $1/n^2$ series of Eq.~\eqref{eq:tri-series}.
+		\item \textbf{Export and tabulate.} Export the waveform data as text, plot the graphs in OriginPro from the exported data, and tabulate the measured values against the calculated values of Section~\ref{sec:calc}, evaluating the percentage error with Eq.~\eqref{eq:perror}.
+	\end{enumerate}
+
+	% =====================================================================
+	\subsection{Complete circuit diagram}
+	% =====================================================================
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{complete_schematic_alt_555.pdf}
+		\caption{Complete schematic of the NE555-based multi-waveform analog signal generator, redrawn from the simulated circuit of Fig.~\ref{fig:wd-ltspice}}
+		\label{fig:wd-chain}
+	\end{figure}
+
+	Fig.~\ref{fig:wd-chain} redraws the complete simulated circuit at a legible size; Fig.~\ref{fig:wd-ltspice} shows the corresponding LTspice schematic. $V_9$ drives the centre-tapped transformer $L_1$ to $L_3$ through $D_5$ and $D_6$, $C_1$ filters, and $R_{S1}$, $D_{Z1}$ and $C_2$ regulate the rail supplying the 555 timer and $Q_1$ to $Q_3$. The timer $U_1$ with $R_1=\SI{10}{\kilo\ohm}$, $R_2=\SI{1}{\mega\ohm}$ and $C_{11}=\SI{1}{\nano\farad}$ generates the square wave at TP1, which drives the integrator directly; $C_4$ then removes the \SI{6}{\volt} dc level before $Q_1$. The six-resistor ladder $R_{T1}$ to $R_{T6}$ is wired across the rail, so the shaper taps and centre take the actual rail voltage (Table~\ref{tab:taps}); TP1 to TP5 are labelled for probing (Table~\ref{tab:testpoints}). The devices are the library models NE555, 1N4007, 1N4148, 2N2222 and MMBZ12VALY; the 12\,V MMBZ12VALY Zener model stands in for the 1N4742A of Table~\ref{tab:components} and dissipates 86\,mW at the operating point, well within rating.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{ltspice_schematic_alt_555.pdf}
+		\caption{LTspice schematic of the complete alternative circuit from which the waveforms of Section~\ref{sec:results} were simulated; $U_1$ is the NE555 timer and TP1 to TP5 are the probed nodes}
+		\label{fig:wd-ltspice}
+	\end{figure}
+
+	\begin{table}[H]
+		\centering
+		\caption{Test points of the complete circuit}
+		\label{tab:testpoints}
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabular}{|c|l|l|l|}
+			\hline
+			\rowcolor{black!12}\textbf{TP} & \textbf{Location} & \textbf{Waveform} & \textbf{Expected} \\
+			\hline
+			TP1 & 555 output & square & $\approx$11.9\,V$_{pp}$, 716\,Hz, about 6\,V mean \\
+			\hline
+			TP2 & integrator node & triangle & $\approx$0.81\,V$_{pp}$ about 6\,V \\
+			\hline
+			TP3 & $Q_2$ emitter & amplified triangle & $\approx$8.9\,V$_{pp}$ about 6\,V (inverted, clipped) \\
+			\hline
+			TP4 & shaper node $X$ & shaped sine & $\approx$4.6\,V$_{pp}$ about 6\,V \\
+			\hline
+			TP5 & final output & sine & $\approx$4.6\,V$_{pp}$ about 0\,V \\
+			\hline
+		\end{tabular}
+	\end{table}
+
+	% =====================================================================
+	\section{Simulation results and analysis}
+	\label{sec:results}
+	% =====================================================================
+	\subsection{Simulated waveforms}
+	All values in this section are read from the saved last \SI{20}{\milli\second} of the run, that is from the steady state. The supply averages use the whole \SI{20}{\milli\second}, which is two complete periods of the \SI{100}{\hertz} ripple, while the signal averages are taken over a whole number of \SI{716.37}{\hertz} periods; the plotted signal window is four periods. The time-domain results plotted in OriginPro from the exported LTspice waveform data are shown in Figs.~\ref{fig:ra-psu}, \ref{fig:ra-555} and \ref{fig:ra-tp}, while Fig.~\ref{fig:ra-ltspice} shows the traces as displayed directly in the LTspice waveform viewer.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{supply_waveforms_alt_555.png}
+		\caption{OriginPro graph from the exported LTspice data of the regulated dc supply over the two \SI{100}{\hertz} ripple periods of the saved record: (a) voltage across $C_1$, (b) the regulated rail and (c) the series-resistor and Zener currents, with the values used in Table~\ref{tab:compare} marked.}
+		\label{fig:ra-psu}
+	\end{figure}
+
+	Fig.~\ref{fig:ra-psu} shows the supply under the full load, which now includes the 555 timer. The voltage across $C_1$ averages \SI{15.984}{\volt} with \SI{0.619}{\volt} peak-to-peak ripple, and the rail averages \SI{12.013}{\volt} with \SI{16.5}{\milli\volt} peak-to-peak ripple. The series resistor carries \SI{33.09}{\milli\ampere} on average, of which the Zener takes \SI{7.19}{\milli\ampere} and the signal chain together with the timer \SI{25.90}{\milli\ampere}; the 555 alone accounts for about \SI{9.7}{\milli\ampere} of that current. The rail is only \SI{13}{\milli\volt} above nominal, so the MMBZ12VALY model holds the expected \SI{12}{\volt}, and the Zener dissipates \SI{86.4}{\milli\watt}, far below the \SI{1}{\watt} rating of the 1N4742A design part. The 555 output drives the integrator directly, so the load current contains a strong \SI{716}{\hertz} component: this appears as a \SI{716}{\hertz} ripple superimposed on the rail in Fig.~\ref{fig:ra-psu}(b), and the Zener current of Fig.~\ref{fig:ra-psu}(c) rises to nearly \SI{19}{\milli\ampere} and falls almost to zero during each signal cycle. The \SI{100}{\micro\farad} capacitor $C_2$ supplies those current peaks; the average Zener current is still safely positive and the rail ripple remains small. The measured ripple across $C_1$ is below the \SI{0.702}{\volt} of Eq.~\eqref{eq:calc-supply} because the capacitor is recharged during the conduction interval of the diodes rather than discharging for a full half-period.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{oscillator_waveforms_alt_555.png}
+		\caption{OriginPro graph from the exported LTspice data of the 555 astable over four periods: (a) timing-capacitor voltage $V(\mathrm{n006})$ with the two thresholds and the period and frequency marked, and (b) output at TP1 with the high and low intervals, duty cycle and peak values marked.}
+		\label{fig:ra-555}
+	\end{figure}
+
+	Fig.~\ref{fig:ra-555} shows the operation of the 555 timer. Its timing capacitor ramps between \SI{4.004}{\volt} and \SI{8.012}{\volt}, that is between one-third and two-thirds of the \SI{12.013}{\volt} rail, as required by the internal divider. The measured period is \SI{1.3959}{\milli\second}, giving $f=\SI{716.37}{\hertz}$, with $t_H=\SI{0.7027}{\milli\second}$ and $t_L=\SI{0.6932}{\milli\second}$; the resulting duty cycle is \SI{50.35}{\%}. The output at TP1 is a clean square wave between \SI{0.066}{\volt} and \SI{11.951}{\volt}, that is \SI{11.886}{\volt_{pp}} about a mean of \SI{6.046}{\volt}. The high level is slightly below the rail because of the output stage of the timer, and the low level is close to ground. The frequency and duty cycle agree with Eq.~\eqref{eq:555-fd} to better than \SI{0.2}{\%}, so the $R_1$, $R_2$ and $C_{11}$ values set the oscillator as designed.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{test_point_waveforms_alt_555.png}
+		\caption{OriginPro graph from the exported LTspice data of the waveforms at the five test points of the complete generator over four \SI{716.37}{\hertz} periods: 555 square wave, triangle, amplified triangle, shaped wave and output sine, with the peak-to-peak values used in Table~\ref{tab:compare} marked.}
+		\label{fig:ra-tp}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{ltspice_waveforms_alt_555.png}
+		\caption{Waveforms displayed together in the LTspice waveform viewer at the end of the complete-circuit run (last \SI{20}{\milli\second}): $V(\mathrm{tp1})$ square, $V(\mathrm{q2\_collector})$ regulated rail, $V(\mathrm{tp2})$ triangle, $V(\mathrm{q2\_emitter})$ amplified triangle at TP3 and $V(\mathrm{tp4})$ shaped wave.}
+		\label{fig:ra-ltspice}
+	\end{figure}
+
+	Down the signal chain the waveforms have the expected shapes (Fig.~\ref{fig:ra-tp}). TP1 is the \SI{11.886}{\volt_{pp}} 555 square wave, whose mean of \SI{6.046}{\volt} is passed by $R_{int}$ to TP2; TP2 is a triangle of \SI{0.811}{\volt_{pp}} about the same mean, and its small curvature is consistent with the non-linearity predicted by Eq.~\eqref{eq:int-nl}. TP3 is the amplified triangle, \SI{8.889}{\volt_{pp}} about \SI{6.014}{\volt} and inverted; its troughs are slightly flattened because the collector waveform is clipped by saturation at its negative peaks and by cutoff at its positive peaks, which is the large-signal effect analysed in Section~\ref{sec:calc}. TP4 is the shaped wave of \SI{4.619}{\volt_{pp}} about \SI{6.019}{\volt}, with the rounded peaks of a sine, and TP5 is the ac-coupled output of \SI{4.587}{\volt_{pp}} centred on zero (mean \SI{-0.005}{\volt}). The coupling capacitors therefore block the \SI{6}{\volt} dc level completely at the output. The same five waves appear together in the LTspice viewer in Fig.~\ref{fig:ra-ltspice}, where the trace $V(\mathrm{q2\_emitter})$ is TP3 and the flat blue trace is the regulated rail at $V(\mathrm{q2\_collector})$.
+
+	\subsection{Calculated and simulated values}
+	The quantities measured from the simulated waveforms are compared with the calculated values of Section~\ref{sec:calc} in Table~\ref{tab:compare}, and the five tap voltages of the bias ladder in the complete circuit are compared in Table~\ref{tab:taps}, scaled by the actual rail voltage.
+
+	\begingroup
+	\footnotesize
+	\renewcommand{\arraystretch}{1.7}
+	\setlength{\extrarowheight}{4pt}
+	\setlength{\tabcolsep}{8pt}
+	\begin{longtable}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{5.8cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{1.7cm}|}
+		\caption{Calculated and simulated values of the complete circuit}
+		\label{tab:compare}\\
+		\hline
+		\rowcolor{black!12}\textbf{Quantity} & \textbf{Theoretical Value} & \textbf{Simulated} & \textbf{\% Error} \\
+		\hline
+		\endfirsthead
+		\hline
+		\rowcolor{black!12}\textbf{Quantity} & \textbf{Theoretical Value} & \textbf{Simulated} & \textbf{\% Error} \\
+		\hline
+		\endhead
+		\hline
+		\endlastfoot
+		Supply rail, $V_{\mathrm{rail}}$ & $\begin{aligned}V_{\mathrm{rail}}&{}=V_Z\\&{}=12.00\ \mathrm{V}\end{aligned}$ & \SI{12.013}{\volt} & 0.11 \\
+		\hline
+		Filter output, $V_{C1}$ & $\begin{aligned}V_{C1}&{}=V_m-V_D-\frac{V_r}{2}\\&{}=16.27-0.35=15.92\ \mathrm{V}\end{aligned}$ & \SI{15.984}{\volt} & 0.40 \\
+		\hline
+		Ripple across $C_1$, $V_r$ & $\begin{aligned}V_r&{}=\frac{I_{\mathrm{tot}}}{2fC_1}\\&{}=\frac{33\times10^{-3}}{100(470\times10^{-6})}=0.702\ \mathrm{V}\end{aligned}$ & \SI{0.619}{\volt} & 11.82 \\
+		\hline
+		555 frequency, $f$ & $\begin{aligned}f&{}=\frac{1.44}{(R_1+2R_2)C_{11}}\\&{}=\frac{1.44}{2.01\times10^{-3}}=716.42\ \mathrm{Hz}\end{aligned}$ & \SI{716.37}{\hertz} & 0.01 \\
+		\hline
+		555 duty cycle, $D$ & $\begin{aligned}D&{}=\frac{R_1+R_2}{R_1+2R_2}100\,\%\\&{}=\frac{1.01}{2.01}100=50.25\,\%\end{aligned}$ & 50.35\,\% & 0.20 \\
+		\hline
+		555 lower threshold & $\begin{aligned}V_{TL}&{}=\frac{V_{CC}}{3}\\&{}=\frac{12.00}{3}=4.00\ \mathrm{V}\end{aligned}$ & \SI{4.004}{\volt} & 0.10 \\
+		\hline
+		555 upper threshold & $\begin{aligned}V_{TH}&{}=\frac{2V_{CC}}{3}\\&{}=\frac{2(12.00)}{3}=8.00\ \mathrm{V}\end{aligned}$ & \SI{8.012}{\volt} & 0.15 \\
+		\hline
+		Square wave at TP1, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=2A\\&{}=2(6.00)=12.00\ \mathrm{V}\end{aligned}$ & \SI{11.886}{\volt} & 0.95 \\
+		\hline
+		Triangle at TP2, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=\frac{A\,T}{2R_{int}C_{int}}\\&{}=\frac{6(1.3958)}{2(5.1)}=0.821\ \mathrm{V}\end{aligned}$ & \SI{0.811}{\volt} & 1.22 \\
+		\hline
+		Amplified triangle at TP3, $V_{pp}$ (clipping-limited) & $\begin{aligned}V_{pp}&{}=0.99\left(V_{C(\mathrm{max})}-V_{C(\mathrm{min})}\right)\\&{}=0.99(10.78-1.71)=8.97\ \mathrm{V}\end{aligned}$ & \SI{8.889}{\volt} & 0.90 \\
+		\hline
+		Shaped wave at TP4, $V_{pp}$ & $\begin{aligned}V_{X,\mathrm{pk}}&{}=1.73+0.259(4.485-2.095)\\&{}=2.349\ \mathrm{V}\\ V_{pp}&{}=2(2.349)=4.70\ \mathrm{V}\end{aligned}$ & \SI{4.619}{\volt} & 1.72 \\
+		\hline
+		Output at TP5, $V_{pp}$ & $\begin{aligned}V_{pp}&{}=2A_{v3}V_{X,\mathrm{pk}}\\&{}=2(0.99)(2.349)=4.65\ \mathrm{V}\end{aligned}$ & \SI{4.587}{\volt} & 1.37 \\
+		\hline
+		$Q_1$ base voltage $V_{B1}$ & $\begin{aligned}V_{B1}&{}=V_{TH}-I_BR_{TH}\\&{}=1.95-0.15=1.80\ \mathrm{V}\end{aligned}$ & \SI{1.860}{\volt} & 3.33 \\
+		\hline
+		$Q_1$ emitter voltage $V_{E1}$ & $\begin{aligned}V_{E1}&{}=V_{B1}-V_{BE}\\&{}=1.80-0.70=1.10\ \mathrm{V}\end{aligned}$ & \SI{1.198}{\volt} & 8.91 \\
+		\hline
+		$Q_1$ collector voltage $V_{C,Q1}$ & $\begin{aligned}V_{C,Q1}&{}=V_{CC}-I_CR_{C1}\\&{}=12.00-1.88(2.7)=6.92\ \mathrm{V}\end{aligned}$ & \SI{6.459}{\volt} & 6.66 \\
+		\hline
+		$Q_1$ collector current $I_{C1}$ & $\begin{aligned}I_{C1}&{}=\alpha I_E\\&{}=0.99(1.90)=1.88\ \mathrm{mA}\end{aligned}$ & \SI{2.054}{\milli\ampere} & 9.26 \\
+		\hline
+		$Q_2$ emitter voltage $V_{E2}$ & $\begin{aligned}V_{E2}&{}=I_ER_{E3}\\&{}=5.72(1)=5.72\ \mathrm{V}\end{aligned}$ & \SI{6.014}{\volt} & 5.14 \\
+		\hline
+		$Q_2$ emitter current $I_{E2}$ & $\begin{aligned}I_{E2}&{}=\frac{V_{TH}-V_{BE}}{R_{E3}+R_{TH}/(\beta+1)}\\&{}=\frac{6.25}{1000+91.7}=5.72\ \mathrm{mA}\end{aligned}$ & \SI{6.008}{\milli\ampere} & 5.03 \\
+		\hline
+		$Q_3$ emitter voltage $V_{E3}$ & $\begin{aligned}V_{E3}&{}=I_ER_{E4}\\&{}=2.31(1.8)=4.16\ \mathrm{V}\end{aligned}$ & \SI{5.073}{\volt} & 21.95 \\
+		\hline
+		$Q_3$ emitter current $I_{E3}$ & $\begin{aligned}I_{E3}&{}=\frac{6.00-0.70}{1800+50\,000/101}\\&{}=\frac{5.30}{2295}=2.31\ \mathrm{mA}\end{aligned}$ & \SI{2.818}{\milli\ampere} & 21.99 \\
+		\hline
+		Rail current of chain, ladder and 555 & $\begin{aligned}I_{CC}&{}=10.0+2.1+6.0+2.4+4.1\\&{}=24.6\ \mathrm{mA}\end{aligned}$ & \SI{25.90}{\milli\ampere} & 5.28 \\
+		\hline
+		Distortion of the triangle at TP3, 2nd to 9th & $\begin{aligned}\mathrm{THD}&{}=\sqrt{h_3^2+h_5^2+h_7^2+h_9^2}\\&{}=\sqrt{11.11^2+4.00^2+2.04^2+1.23^2}\\&{}=12.05\,\%\end{aligned}$ & 10.37\,\% & 13.94 \\
+		\hline
+		Distortion of the output at TP5, 3rd to 9th & $\begin{aligned}\mathrm{THD}&{}=\sqrt{h_3^2+h_5^2+h_7^2+h_9^2}\\&{}=\sqrt{5.44^2+1.64^2+1.72^2+0.68^2}\\&{}=5.98\,\%\end{aligned}$ & 7.22\,\% & 20.74 \\
+		\hline
+	\end{longtable}
+	\endgroup
+
+	\begin{table}[H]
+		\centering
+		\caption{Calculated and simulated tap voltages of the bias ladder}
+		\label{tab:taps}
+		{\footnotesize
+		\renewcommand{\arraystretch}{1.7}
+		\setlength{\extrarowheight}{4pt}
+		\setlength{\tabcolsep}{5pt}
+		\begin{tabular}{|p{3.8cm}|p{5.6cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{1.5cm}|}
+			\hline
+			\rowcolor{black!12}\textbf{Tap} & \textbf{Theoretical Value} & \textbf{Simulated} & \textbf{\% Error} \\
+			\hline
+			Upper tap, $R_{T1}$--$R_{T2}$ & $\begin{aligned}V&{}=12.013(R_{T2}+\dots+R_{T6})/\Sigma R\\&{}=12.013(1.742)/2.942=7.113\ \mathrm{V}\end{aligned}$ & \SI{7.134}{\volt} & 0.30 \\
+			\hline
+			Second tap, $R_{T2}$--$R_{T3}$ & $\begin{aligned}V&{}=12.013(1.562)/2.942\\&{}=6.378\ \mathrm{V}\end{aligned}$ & \SI{6.383}{\volt} & 0.08 \\
+			\hline
+			Centre, $R_{T3}$--$R_{T4}$ & $\begin{aligned}V&{}=12.013(1.471)/2.942\\&{}=6.007\ \mathrm{V}\end{aligned}$ & \SI{5.998}{\volt} & 0.15 \\
+			\hline
+			Fourth tap, $R_{T4}$--$R_{T5}$ & $\begin{aligned}V&{}=12.013(1.380)/2.942\\&{}=5.635\ \mathrm{V}\end{aligned}$ & \SI{5.613}{\volt} & 0.40 \\
+			\hline
+			Lower tap, $R_{T5}$--$R_{T6}$ & $\begin{aligned}V&{}=12.013(1.200)/2.942\\&{}=4.900\ \mathrm{V}\end{aligned}$ & \SI{4.862}{\volt} & 0.79 \\
+			\hline
+			Ladder current & $\begin{aligned}I&{}=V_{CC}/\Sigma R\\&{}=12.013/2.942=4.083\ \mathrm{mA}\end{aligned}$ & \SI{4.066}{\milli\ampere} & 0.43 \\
+			\hline
+		\end{tabular}}
+	\end{table}
+
+	The 555 oscillator and the amplitude of the signal chain agree closely with the design. The frequency is within \SI{0.01}{\%}, the duty cycle within \SI{0.2}{\%} and both thresholds within \SI{0.15}{\%} (Table~\ref{tab:compare}). The triangle at TP2 is within \SI{1.2}{\%} of Eq.~\eqref{eq:calc-intvpp}, and the shaped wave and output are within \SI{1.8}{\%}, so the integrator, shaper and output follower behave as calculated once the clipped drive from $Q_1$ is used. For TP3 the small-signal gain of $-12.6$ would have predicted \SI{10.2}{\volt_{pp}}, which the stage cannot deliver: $Q_1$ enters saturation at the negative peaks and cuts off at the positive peaks, and the clipping-limited estimate of Eq.~\eqref{eq:calc-q1clip} gives \SI{8.97}{\volt}, against \SI{8.89}{\volt} measured. The small residual difference is the expected large-signal distortion of the transistor.
+
+	The dc quantities of the transistor stages show the same pattern as in the original design, with errors reaching \SI{22}{\%} for $Q_3$ and about \SI{9}{\%} for $Q_1$. They share one cause: the 2N2222 model has a current gain of about 175 to 210 at these operating currents, roughly twice the $\beta=100$ assumed. The bias dividers are therefore loaded less than the hand calculation expects, so the base and emitter voltages rise. $Q_3$ has the largest error because its divider resistance is \SI{100}{\kilo\ohm} and its emitter resistor is only \SI{1.8}{\kilo\ohm}, so the emitter current is very sensitive to $\beta$; the large ac drive through $C_{10}$ also shifts its average base current. $Q_2$ is within \SI{5}{\%} because its \SI{1}{\kilo\ohm} emitter resistor sets the current more firmly. The rail current of \SI{25.90}{\milli\ampere} exceeds the \SI{24.6}{\milli\ampere} estimate of Table~\ref{tab:budget} by \SI{5.3}{\%} and remains below the \SI{27}{\milli\ampere} allowance; the average Zener current of \SI{7.2}{\milli\ampere} is positive, although the near-zero dips of Fig.~\ref{fig:ra-psu}(c) show that the margin is small.
+
+	\subsection{Harmonic distortion}
+	The measured harmonic amplitudes of the triangle and of the output are listed in Table~\ref{tab:harmonics}, and their spectra are shown in Fig.~\ref{fig:ra-fft}.
+
+	\begin{table}[H]
+		\centering
+		\caption{Measured harmonic amplitudes as a percentage of the fundamental}
+		\label{tab:harmonics}
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabular}{|c|c|c|c|}
+			\hline
+			\rowcolor{black!12}\textbf{Harmonic} & \textbf{Ideal triangle ($1/n^2$)} & \textbf{Triangle at TP3} & \textbf{Output at TP5} \\
+			\hline
+			2nd & 0.00 & 4.56 & 3.58 \\
+			\hline
+			3rd & 11.11 & 8.61 & 6.71 \\
+			\hline
+			4th & 0.00 & 1.82 & 0.17 \\
+			\hline
+			5th & 4.00 & 2.58 & 2.51 \\
+			\hline
+			6th & 0.00 & 0.85 & 0.50 \\
+			\hline
+			7th & 2.04 & 1.17 & 0.89 \\
+			\hline
+			8th & 0.00 & 0.41 & 0.23 \\
+			\hline
+			9th & 1.23 & 0.63 & 0.19 \\
+			\hline
+			Total (2nd to 9th) & 12.05 & 10.37 & 8.08 \\
+			\hline
+		\end{tabular}
+	\end{table}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.86\textwidth]{output_spectrum_alt_555.png}
+		\caption{OriginPro graph from the exported LTspice data: harmonic amplitudes of the triangle at TP3 and of the output at TP5, obtained from an FFT of twelve \SI{716.37}{\hertz} periods, with the values of Table~\ref{tab:harmonics} marked.}
+		\label{fig:ra-fft}
+	\end{figure}
+
+	The triangle at TP3 still shows the expected odd-harmonic series, but it is less ideal than in the original design: the third, fifth, seventh and ninth harmonics are 8.61, 2.58, 1.17 and 0.63\,\% against the ideal 11.11, 4.00, 2.04 and 1.23\,\%, while a 4.56\,\% second harmonic has appeared because $Q_1$ is driven into its exponential and saturation regions and the 555 duty cycle is not exactly 50\,\%. The total of 10.37\,\% is therefore lower than the ideal 12.05\,\% even though the wave is more distorted in shape: clipping compresses the peaks and redistributes energy into the even and higher harmonics. After the shaper the third harmonic falls from 8.61\,\% to 6.71\,\%, the fifth from 2.58\,\% to 2.51\,\% and the odd-harmonic total from 9.09\,\% to 7.22\,\%, so the shaper still performs its function, but the reduction is much smaller than the 10.70\,\% to 1.19\,\% of the original \SI{10}{\volt}/\SI{1}{\kilo\hertz} design. The output total is 8.08\,\%, shared between the 6.71\,\% third harmonic, the 3.58\,\% second harmonic inherited from the overdriven amplifier and the 2.51\,\% fifth harmonic. The reason is the larger triangle: its \SI{0.82}{\volt_{pp}} drive takes $Q_1$ well beyond the small-signal range and also pushes the shaper past its \SI{2}{\volt} design point. Increasing $R_{int}$ to about \SI{850}{\ohm} (or increasing $C_{int}$ to about \SI{17}{\micro\farad}) would reduce the triangle to the original \SI{0.49}{\volt_{pp}} and restore the low distortion of the original chain.
+
+	% =====================================================================
+	\section{Discussion and conclusion}
+	% =====================================================================
+	The 555-timer version of the generator worked as a self-contained instrument. The astable oscillator ran at \SI{716.37}{\hertz} with a duty cycle of \SI{50.35}{\%} and switched its timing capacitor between \SI{4.004}{\volt} and \SI{8.012}{\volt}, matching the $V_{CC}/3$ and $2V_{CC}/3$ thresholds of the timer; its output was a \SI{11.886}{\volt_{pp}} square wave about \SI{6.046}{\volt}. The regulated supply held the rail at \SI{12.013}{\volt} with \SI{16.5}{\milli\volt} ripple while delivering \SI{33.09}{\milli\ampere} through the series resistor, of which the Zener took \SI{7.19}{\milli\ampere} and dissipated \SI{86.4}{\milli\watt}. The integrator converted the square wave into a \SI{0.811}{\volt_{pp}} triangle, the amplifier and follower raised it to \SI{8.889}{\volt_{pp}}, the shaper produced a \SI{4.619}{\volt_{pp}} shaped wave and the output follower delivered a \SI{4.587}{\volt_{pp}} sine centred on zero. The five ladder taps follow the divider scaled by the actual rail voltage, and the frequency, duty cycle, triangle, shaper and output amplitudes agree with their calculations to within about \SI{2}{\%}.
+
+	The remaining differences are traceable to the 555 source and to the transistor model rather than to the chain topology. The 555 output is \SI{11.886}{\volt_{pp}} at \SI{716}{\hertz} rather than the \SI{10}{\volt_{pp}} at \SI{1}{\kilo\hertz} of the bench source, so the triangle at TP2 grows to \SI{0.82}{\volt_{pp}} and drives $Q_1$ out of its small-signal range: the linear gain of $-12.6$ would require \SI{10.2}{\volt_{pp}} at the collector, but saturation and cutoff limit the swing to \SI{8.89}{\volt_{pp}}, which the clipping estimate of \SI{8.97}{\volt_{pp}} reproduces. The same overdrive limits the shaper: the triangle already carries a \SI{4.56}{\%} second harmonic and the output distortion is \SI{8.08}{\%} instead of the \SI{1.94}{\%} of the original design. The dc levels of the transistor stages differ by up to \SI{22}{\%} at $Q_3$ because the 2N2222 model has a current gain of about 175 to 210 instead of the assumed 100, so the bias dividers are loaded less and the operating currents rise. The supply also works closer to its limit: the average Zener current is \SI{7.2}{\milli\ampere}, but the \SI{716}{\hertz} load component makes it dip almost to zero, so reducing $R_S$ to \SI{100}{\ohm} or increasing $C_2$ would give a safer margin. Increasing $R_{int}$ to about \SI{850}{\ohm} (or $C_{int}$ to about \SI{17}{\micro\farad}) would bring the triangle back to \SI{0.49}{\volt_{pp}} and recover the low distortion of the original design.
+
+	\subsection{Conclusion}
+	A complete multi-waveform analog signal generator was designed and simulated in LTspice using an NE555 astable oscillator as the square-wave source in place of the external bench generator. Starting from the \SI{12}{\volt} rail, the timer produced a \SI{716.37}{\hertz} square wave; the passive RC integrator, common-emitter amplifier, emitter follower, diode shaper and output follower then produced a triangle and a sine wave with amplitudes within about \SI{2}{\%} of the hand calculations, while the supply regulated the rail to \SI{12.013}{\volt} with \SI{16.5}{\milli\volt} ripple. The investigation shows the practical trade-off of the 555 source: it makes the instrument self-contained at the cost of about \SI{10}{\milli\ampere} of extra supply current, a much heavier dynamic load on the Zener regulator, and a larger triangle that overdrives $Q_1$ and raises the output distortion to \SI{8.08}{\%}. Future work should increase $R_{int}$ to about \SI{850}{\ohm} (or $C_{int}$ to about \SI{17}{\micro\farad}) to restore the \SI{0.49}{\volt_{pp}} triangle and low distortion, and reduce $R_S$ to about \SI{100}{\ohm} or enlarge $C_2$ to keep the Zener comfortably in regulation over the whole signal cycle.
+
+	% =====================================================================
+	\section{Reference}
+	% =====================================================================
+	\renewcommand{\refname}{} % suppress duplicate heading; \section{Reference} above serves
+	\begin{thebibliography}{9}
+		\bibitem{ref:theraja} B. L. Theraja and A. K. Theraja,
+		\textit{A Textbook of Electrical Technology}, vol.~IV:
+		\textit{Electronic Devices and Circuits}, 25th rev.\ ed.
+		New Delhi, India: S. Chand \& Company, 2005.
+		\bibitem{ref:floyd} T. L. Floyd,
+		\textit{Electronic Devices}, conventional current version, 10th ed., Global Edition.
+		Harlow, U.K.: Pearson, 2018.
+		\bibitem{ref:boylestad} R. L. Boylestad,
+		\textit{Introductory Circuit Analysis}, 11th ed.
+		Upper Saddle River, NJ, USA: Pearson Prentice Hall, 2007.
+		\bibitem{ref:sedra} A. S. Sedra and K. C. Smith,
+		\textit{Microelectronic Circuits}, 7th ed.
+		New York, NY, USA: Oxford University Press, 2015.
+		\bibitem{ref:ltspice} Analog Devices,
+		\textit{LTspice XVII Simulator and Waveform Viewer}, ver.~26.
+		Norwood, MA, USA: Analog Devices, 2026.
+		[Online]. Available: https://www.analog.com/ltspice. [Accessed: 8 Nov. 2026].
+	\end{thebibliography}
+
+\end{document}
