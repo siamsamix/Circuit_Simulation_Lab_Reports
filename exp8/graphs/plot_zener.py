@@ -209,8 +209,8 @@ def main():
     m = (v >= xlo) & (v <= xhi) & (i >= ylo) & (i <= yhi)
     draw_trace(ax, v[m], i[m], frame)
     draw_page(fig, ax, frame, NOTE, (0.70, 0.66), "I(D1)", r"$V_D$ (V)",
-              "Current (A)",
-              os.path.join(a.out, "zener_iv_full.png"), a.dpi)
+              "Current (mA)",
+              os.path.join(a.out, "zener_iv_full.svg"), a.dpi)
 
     # ------------------------------------------------------------- forward
     xlo, xhi, ylo, yhi = 0.55, 0.90, 0.0, 60e-3
@@ -229,15 +229,13 @@ def main():
                dx=-9, dy=-10, ha="right", va="top")
     mark_point(ax, frame, FWD_B[0], FWD_B[1], "", fsize,
                dx=-9, dy=10, ha="right", va="bottom")
-    mark_simple(ax, FWD_5MA[0], FWD_5MA[1],
-                f"({FWD_5MA[0]:.4f} V, {FWD_5MA[1] * 1e3:.4g} mA)", fsize,
+    mark_point(ax, frame, FWD_5MA[0], FWD_5MA[1], "", fsize,
                 dx=8, dy=-14, ha="left", va="top")
-    mark_simple(ax, FWD_55MA[0], FWD_55MA[1],
-                f"({FWD_55MA[0]:.4f} V, {FWD_55MA[1] * 1e3:.4g} mA)", fsize,
+    mark_point(ax, frame, FWD_55MA[0], FWD_55MA[1],"", fsize,
                 dx=-8, dy=-10, ha="right", va="top")
     draw_page(fig, ax, frame, NOTE, (0.18, 0.80), "I(D1)", r"$V_D$ (V)",
-              "Current (A)",
-              os.path.join(a.out, "zener_forward_zoom.png"), a.dpi)
+              "Current (mA)",
+              os.path.join(a.out, "zener_forward_zoom.svg"), a.dpi)
 
     # ------------------------------------------------------------- reverse
     xlo, xhi, ylo, yhi = -4.80, -4.55, -64e-3, 0.0
@@ -259,8 +257,8 @@ def main():
     mark_point(ax, frame, SWEEP_END[0], SWEEP_END[1], "End of sweep", fsize,
                dx=10, dy=-8, ha="left", va="top")
     draw_page(fig, ax, frame, NOTE, (0.16, 0.80), "I(D1)", r"$V_D$ (V)",
-              "Current (A)",
-              os.path.join(a.out, "zener_reverse_zoom.png"), a.dpi)
+              "Current (mA)",
+              os.path.join(a.out, "zener_reverse_zoom.svg"), a.dpi)
 
     # ------------------------------------------- Part-2 source-voltage sweep
     reg_src = os.path.join(os.path.dirname(__file__), "..", "netlist",
@@ -297,11 +295,11 @@ def main():
             "operating": (14, -44, "left", "top"),
             "high_line": (-8, -14, "right", "top")}.items():
         x0, y0 = src_pts[name]
-        mark_simple(ax, x0, y0, f"({x0:g} V, {y0:.4f} V)", fsize,
+        mark_point(ax, frame, x0, y0, "", fsize,
                     dx=dx, dy=dy, ha=ha, va=va)
     draw_page(fig, ax, frame, "Voltage across load resistor", (0.23, 0.86),
               "V(2)", r"$V_1$ (V)", "Voltage (V)",
-              os.path.join(a.out, "zener_reg_source.png"), a.dpi)
+              os.path.join(a.out, "zener_reg_source.svg"), a.dpi)
 
     # ------------------------------------------- Part-2 load-resistance sweep
     reg_load = os.path.join(os.path.dirname(__file__), "..", "netlist",
@@ -336,11 +334,11 @@ def main():
             "nominal": (10, 15, "left", "bottom"),
             "light": (-8, 12, "right", "bottom")}.items():
         x0, y0 = load_pts[name]
-        mark_simple(ax, x0, y0, f"({x0:g} $\\Omega$, {y0:.4f} V)", fsize,
+        mark_point(ax, frame, x0, y0, "", fsize,
                     dx=dx, dy=dy, ha=ha, va=va)
     draw_page(fig, ax, frame, "Voltage across load resistor", (0.62, 0.40),
               "V(2)", r"$R_L$ ($\Omega$)", "Voltage (V)",
-              os.path.join(a.out, "zener_reg_load.png"), a.dpi)
+              os.path.join(a.out, "zener_reg_load.svg"), a.dpi)
 
     # ------------------------------------------------------------ results
     res = {

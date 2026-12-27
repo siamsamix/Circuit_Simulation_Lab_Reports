@@ -472,24 +472,6 @@ SPICE export used for the analysis.
   \label{fig:circuit}
 \end{figure}
 
-For Part-2, the regulator circuit is shown in Fig.~\ref{fig:regcircuit}.
-The DC source $V_1$, set to \SI{15}{\volt}, drives the series resistor
-$R_1 = \SI{1}{\kilo\ohm}$. The Zener diode $D_1$, model \texttt{DZ} with
-$BV=\SI{5.6}{\volt}$, $IS=10^{-14}$ A, and $IBV=\SI{5}{\milli\ampere}$,
-is connected with its cathode at output node 2 and its anode at earth
-ground. The load resistor $R_L = \SI{1}{\kilo\ohm}$ is connected from
-node 2 to earth ground, and the regulated output voltage is
-\texttt{V(2)}.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.62\textwidth]{zener_regulator.png}
-  \caption{PSpice regulator circuit for Part-2 with $V_1 = \SI{15}{\volt}$,
-    $R_1 = \SI{1}{\kilo\ohm}$, Zener diode $D_1$ (model \texttt{DZ}) and
-    load resistor $R_L = \SI{1}{\kilo\ohm}$.}
-  \label{fig:regcircuit}
-\end{figure}
-
 The two PSpice netlists used for the Part-2 sweeps are given in
 Listings~\ref{lst:reg-source} and~\ref{lst:reg-load}.
 
@@ -506,6 +488,8 @@ RL    2      0      1K
 .END
 \end{lstlisting}
 
+\newpage
+
 \begin{lstlisting}[label={lst:reg-load},
   caption={PSpice netlist for the load-resistance sweep of the Part-2 Zener regulator.}]
 * Zener diode voltage regulator, change of load current
@@ -520,7 +504,6 @@ RL    2      0      {RL_VALUE}
 .END
 \end{lstlisting}
 
-\newpage
 % =====================================================================
 \section{Calculation}
 Only theoretical calculations are given in this section. For Part-1 the
@@ -578,6 +561,7 @@ and at $V_1=\SI{15}{\volt}$ and $R_L=\SI{100}{\ohm}$:
 \end{equation}
 
 % =====================================================================
+
 \section{Result Analysis}\label{sec:results}
 \subsection{Complete Characteristic}
 

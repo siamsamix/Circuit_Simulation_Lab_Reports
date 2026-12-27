@@ -583,11 +583,7 @@ The PSpice netlist used for the frequency-response run is given in
 Listing~\ref{lst:ideal}.
 
 \begin{lstlisting}[label={lst:ideal},
-  caption={Netlist of the frequency-response run. The
-    \texttt{QAC} card carries the Early voltage, the base-emitter
-    capacitance and $C_{JC}=\SI{300}{\pico\farad}$, the collector-base
-    feedback capacitance; the operating point and the transient use the
-    \texttt{Q2N3904} card with the datasheet parasitics.}]
+  caption={Netlist of the frequency-response run.}]
 * CE amplifier - frequency response - ac
 VCC  1 0 DC 12
 RC   1 2 1k
@@ -682,6 +678,7 @@ $0.8$\,\% difference between them is the $R_E/\beta = \SI{4.67}{\ohm}$ that
 the simple form drops, and the exact value is the one the simulator
 reproduces.
 
+\newpage
 % =====================================================================
 \section{Result Analysis}
 % =====================================================================
