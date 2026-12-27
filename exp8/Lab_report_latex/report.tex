@@ -96,9 +96,7 @@
 % submitted report. \includepdf resets the page counter, so the body
 % starts at page 1 of its own numbering.
 % =====================================================================
-\includepdf[pages={1}]{../Cover.pdf}
-\includepdf[pages={1}]{../Cover_2.pdf}
-\includepdf[pages={1}]{../Cover_3.pdf}
+\includepdf[pages={1,2,3}]{../Cover.pdf}
 \setcounter{page}{1}
 
 % =====================================================================
@@ -674,7 +672,7 @@ collected in Table~\ref{tab:parameters}.
     Static forward resistance $R_F$ &
       $\begin{aligned}
         R_F &= \frac{V_F}{I_F} \\
-        	&= 0.7729834/0.009017017 \\
+        	&= \frac{0.7729834}{0.009017017} \\
             &= \SI{85.725}{\ohm}
       \end{aligned}$ \\
     \hline
