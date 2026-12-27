@@ -536,8 +536,7 @@ complete set of designed values is listed in Table~\ref{tab:components}.
         $R_C = \SI{1}{\kilo\ohm}$, $R_E = \SI{560}{\ohm}$,
         $R_L = \SI{10}{\kilo\ohm}$, $C_1 = \SI{1}{\micro\farad}$ and
         $C_2 = \SI{0.82}{\micro\farad}$.
-  \item Use the \texttt{Q2N3904} NPN transistor with the model card of
-        Listing~\ref{lst:q2n3904} ($B_F = 416.4$), and connect its emitter,
+  \item Use the \texttt{Q2N3904} NPN transistor and connect its emitter,
         base and collector to the bias network.
   \item Set the input source to a \SI{2}{\milli\volt} peak sinusoid at
         \SI{2}{\kilo\hertz} and enable a DC operating-point analysis
@@ -566,7 +565,7 @@ complete set of designed values is listed in Table~\ref{tab:components}.
     on to the \SI{12}{\volt} supply; the same supply node feeds $R_C$,
     whose far end is the collector, and $C_2$ couples that collector to
     the \SI{10}{\kilo\ohm} load. $R_E$ is unbypassed, and $Q_1$ is the
-    \texttt{Q2N3904} NPN transistor of Listing~\ref{lst:q2n3904}.}
+    \texttt{Q2N3904} NPN transistor.}
   \label{fig:schematic}
 \end{figure}
 
