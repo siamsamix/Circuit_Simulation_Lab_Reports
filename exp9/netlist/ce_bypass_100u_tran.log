@@ -16,27 +16,27 @@ Initial Transient Solution
 Node                                   Voltage
 ----                                   -------
 1                                           12
-2                                      6.30297
-3                                      3.91586
-4                                       3.2161
+2                                      6.23241
+3                                      3.96213
+4                                       3.2498
 5                                            0
 6                                            0
 vin#branch                                   0
-vcc#branch                         -0.00631889
+vcc#branch                         -0.00638589
 
 
 No. of Data Rows : 40008
 
-Total analysis time (seconds) = 0.139627
+Total analysis time (seconds) = 0.144224
 
-Total elapsed time (seconds) = 0.141 
+Total elapsed time (seconds) = 0.147 
 
-Total DRAM available = 7868.199 MB.
-DRAM currently available =  314.406 MB.
+Total DRAM available = 7865.676 MB.
+DRAM currently available = 2480.324 MB.
 Maximum ngspice program size =   21.324 MB.
-Current ngspice program size =   12.609 MB.
+Current ngspice program size =   11.863 MB.
 
-Shared ngspice pages =   10.766 MB.
+Shared ngspice pages =   10.016 MB.
 Text (code) pages =    6.469 MB.
 Stack = 0 bytes.
 Library pages =    1.918 MB.

@@ -381,7 +381,7 @@ and uses the DZ Zener model.
       \SI{20}{\volt} in \SI{0.01}{\volt} steps or held at \SI{15}{\volt}
       (Part-2) & 1 \\
     \hline
-    6 & Earth ground & 0 V (EGND) & 1 \\
+    6 & Earth ground & 0 V (GND\_EARTH) & 1 \\
     \hline
     7 & Simulation software & PSpice Schematics 9.1 and PSpice A/D
       Student & 1 \\
@@ -425,36 +425,9 @@ and uses the DZ Zener model.
         the Y-axis range to \SI{-60}{\milli\ampere} to
         \SI{0}{\milli\ampere}, and record the breakdown point together
         with two points on the breakdown slope.
-  \item Export the Probe data to a text file and read the same cursor
-        points from the export, so that the resistances and the power are
-        computed from the recorded data rather than from the screen.
 \end{enumerate}
 
-\subsection{Part-2: Zener Diode Voltage Regulator}
-\begin{enumerate}[label=(\arabic*)]
-  \item In PSpice Schematics, place the DC voltage source $V_1$, the
-        resistor $R_1$, the Zener diode $D_1$, the load resistor $R_L$,
-        and an earth ground (EGND). Wire the circuit as shown in
-        Fig.~\ref{fig:regcircuit}: $V_1$ from node 1 to earth ground,
-        $R_1$ from node 1 to node 2, the cathode of $D_1$ at node 2 and
-        its anode at earth ground, and $R_L$ from node 2 to earth ground.
-  \item Set $V_1 = \SI{15}{\volt}$, $R_1 = R_L = \SI{1}{\kilo\ohm}$,
-        and assign $D_1$ the model \texttt{DZ} defined by
-        \texttt{.MODEL DZ D(IS=1E-14 BV=5.6 IBV=5mA)}.
-  \item Open Analysis $\rightarrow$ Setup, choose DC Sweep and Voltage
-        Source, and enter \texttt{V1} as the source name, \SI{0}{\volt}
-        as the start value, \SI{20}{\volt} as the end value, and
-        \SI{0.01}{\volt} as the increment. Run the simulation and plot
-        \texttt{V(2)} against \texttt{V1}.
-  \item For the load sweep, keep $V_1$ at \SI{15}{\volt} DC, define
-        $R_L$ by the parameter \texttt{RL\_VALUE=1K}, and sweep
-        \texttt{RL\_VALUE} from 100 to 10k in steps of 100. Run the
-        simulation and plot \texttt{V(2)} against \texttt{RL\_VALUE}.
-  \item Export both sweep tables and read the knee and operating points
-        used in Section~8.7 from the exported rows.
-\end{enumerate}
-
-% =====================================================================
+\newpage
 \section{Working Diagram}
 The simulated circuit for Part-1 is shown in Fig.~\ref{fig:circuit}. The DC
 source $V_1$ feeds the \SI{1}{\kilo\ohm} current-limiting resistor $R_1$,

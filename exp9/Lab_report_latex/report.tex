@@ -497,7 +497,7 @@ complete set of designed values is listed in Table~\ref{tab:components}.
     \textbf{Sl. No.} & \textbf{Component/Instrument} &
     \textbf{Specification/Value} & \textbf{Quantity} \\
     \hline
-    1 & NPN transistor & $Q_1$, $\beta = 120$ (Gummel-Poon model) & 1 \\
+    1 & NPN transistor & Q2N3904 & 1 \\
     \hline
     2 & Resistor & $R_1 = \SI{13}{\kilo\ohm}$ & 1 \\
     \hline
@@ -536,9 +536,9 @@ complete set of designed values is listed in Table~\ref{tab:components}.
         $R_C = \SI{1}{\kilo\ohm}$, $R_E = \SI{560}{\ohm}$,
         $R_L = \SI{10}{\kilo\ohm}$, $C_1 = \SI{1}{\micro\farad}$ and
         $C_2 = \SI{0.82}{\micro\farad}$.
-  \item Assign the \texttt{Q2N3904} model a forward current gain
-        $\beta = 120$ and connect its emitter, base and collector to the
-        corresponding nodes of the bias network.
+  \item Use the \texttt{Q2N3904} NPN transistor with the model card of
+        Listing~\ref{lst:q2n3904} ($B_F = 416.4$), and connect its emitter,
+        base and collector to the bias network.
   \item Set the input source to a \SI{2}{\milli\volt} peak sinusoid at
         \SI{2}{\kilo\hertz} and enable a DC operating-point analysis
         (\texttt{.OP}).
@@ -575,7 +575,7 @@ complete set of designed values is listed in Table~\ref{tab:components}.
     on to the \SI{12}{\volt} supply; the same supply node feeds $R_C$,
     whose far end is the collector, and $C_2$ couples that collector to
     the \SI{10}{\kilo\ohm} load. $R_E$ is unbypassed, and $Q_1$ is the
-    \texttt{Q2N3904} model with $\beta = 120$.}
+    \texttt{Q2N3904} NPN transistor of Listing~\ref{lst:q2n3904}.}
   \label{fig:schematic}
 \end{figure}
 
@@ -599,6 +599,19 @@ RLOAD 6 0 10k
 .AC DEC 50 10 100Meg
 .PROBE
 .END
+\end{lstlisting}
+
+The operating-point and transient runs use the full \texttt{Q2N3904}
+model card of Listing~\ref{lst:q2n3904}; the frequency-response run uses
+the simplified card of Listing~\ref{lst:ideal}, which keeps the junction
+capacitances and the Early voltage.
+
+\begin{lstlisting}[label={lst:q2n3904},
+  caption={Q2N3904 model card used for the operating-point and transient runs.}]
+.MODEL Q2N3904 NPN(IS=6.734F XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259
++ ISE=6.734F IKF=66.78M XTB=1.5 BR=.7371 NC=2 ISC=0 IKR=0 RC=1
++ CJC=3.638P MJC=.3085 VJC=.75 FC=.5 CJE=4.493P MJE=.2593 VJE=.75
++ TR=239.5N TF=301.2P ITF=.4 VTF=4 XTF=2 RB=10)
 \end{lstlisting}
 
 % =====================================================================
@@ -698,11 +711,15 @@ the sweep are collected separately in Table~\ref{tab:cutoffs}.
 
 \subsection{DC operating point}
 
-The operating point obtained from the PSpice bias-point analysis is
-compared with the theoretical calculation in Table~\ref{tab:qpoint}.
-All terminal voltages and currents agree to within a few percent except
-$V_{CE}$, whose percentage error is larger because it is the small
-difference of two much larger voltages.
+The operating point obtained from the PSpice bias-point analysis with the
+\texttt{Q2N3904} model is compared with the theoretical calculation in
+Table~\ref{tab:qpoint}. The base, emitter and collector voltages and the
+collector current agree to within about $1.5$\,\%, and $V_{CE}$ shows the
+largest voltage error because it is the small difference of two much
+larger voltages; the
+base current is about $27$\,\% below the calculated value because the
+\texttt{Q2N3904} model has a much larger current gain than the design
+value $\beta = 120$.
 
 \begin{table}[H]
   \centering
@@ -724,35 +741,35 @@ difference of two much larger voltages.
         V_B &= V_{BB}-I_BR_{BB} = 4.1212-0.2177\\
             &= \SI{3.904}{\volt}
       \end{aligned}$ &
-      \SI{3.916}{\volt} ($V(3)$) & $0.31$ \\
+      \SI{3.962}{\volt} ($V(3)$) & $1.49$ \\
     \hline
     $V_E$ &
       $\begin{aligned}
         V_E &= I_ER_E = 5.8992\times0.560\\
             &= \SI{3.304}{\volt}
       \end{aligned}$ &
-      \SI{3.216}{\volt} ($V(4)$) & $2.66$ \\
+      \SI{3.250}{\volt} ($V(4)$) & $1.64$ \\
     \hline
     $V_C$ &
       $\begin{aligned}
         V_C &= V_{CC}-I_CR_C = 12-5.8504\times1\\
             &= \SI{6.150}{\volt}
       \end{aligned}$ &
-      \SI{6.303}{\volt} ($V(2)$) & $2.49$ \\
+      \SI{6.232}{\volt} ($V(2)$) & $1.34$ \\
     \hline
     $V_{CE}$ &
       $\begin{aligned}
         V_{CE} &= V_C-V_E = 6.1496-3.3036\\
                &= \SI{2.846}{\volt}
       \end{aligned}$ &
-      \SI{3.087}{\volt} ($V(2)-V(4)$) & $8.47$ \\
+      \SI{2.983}{\volt} ($V(2)-V(4)$) & $4.80$ \\
     \hline
     $I_C$ &
       $\begin{aligned}
         I_C &= \beta I_B = 120(48.75\,\mu\mathrm{A})\\
             &= \SI{5.850}{\milli\ampere}
       \end{aligned}$ &
-      \SI{5.697}{\milli\ampere} & $2.62$ \\
+      \SI{5.768}{\milli\ampere} & $1.41$ \\
     \hline
     $I_B$ &
       $\begin{aligned}
@@ -760,7 +777,7 @@ difference of two much larger voltages.
              = \frac{3.521}{72.22}\\
             &= \SI{48.75}{\micro\ampere}
       \end{aligned}$ &
-      \SI{46.00}{\micro\ampere} & $5.64$ \\
+      \SI{35.63}{\micro\ampere} & $26.91$ \\
     \hline
   \end{tabular}
 \end{table}
@@ -770,11 +787,12 @@ difference of two much larger voltages.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.92\linewidth]{ce_transient.png}
-  \caption{Simulated transient response at \SI{2}{\kilo\hertz} with the
-    input $v_{in}=V(5)$ (red diamonds) and the output $v_{out}=V(6)$
-    (blue circles) on a common millivolt axis; the output is inverted and
-    $1.59$ times larger than the input. The positive and negative peaks
-    used for the peak-to-peak readings are marked on both traces.}
+  \caption{Simulated transient response of the \texttt{Q2N3904} circuit at
+    \SI{2}{\kilo\hertz} with the input $v_{in}=V(5)$ (red diamonds) and the
+    output $v_{out}=V(6)$ (blue circles) on a common millivolt axis; the
+    output is inverted and $1.60$ times larger than the input. The positive
+    and negative peaks used for the peak-to-peak readings are marked on
+    both traces.}
   \label{fig:transient}
 \end{figure}
 
@@ -784,16 +802,18 @@ the \SI{40}{\milli\second} run. The output is a clean sinusoid at the
 same frequency, inverted with respect to the input (the correlation
 of the two traces is $-0.9996$), which confirms that the stage operates
 as an inverting amplifier. With a \SI{4.0}{\milli\volt} peak-to-peak
-input the output is \SI{6.38}{\milli\volt} peak-to-peak, so the gain read
+input the output is \SI{6.39}{\milli\volt} peak-to-peak, so the gain read
 directly from the two waveforms is
 \begin{equation}
-  |A_v| = \frac{6.3764\times10^{-3}}{4.0000\times10^{-3}} = 1.594 .
+  |A_v| = \frac{6.3885\times10^{-3}}{4.0000\times10^{-3}} = 1.597 .
 \end{equation}
 The output is drawn with circles and the input with diamonds, and the
 peaks used for the readings are marked with solid dots. Since
 \SI{2}{\kilo\hertz} is about forty-five times the lower corner measured in
-the sweep, this is the midband gain, and it agrees with the $1.5945$
-midband of the AC sweep. Table~\ref{tab:gain} compares the swept midband
+the sweep, this is the midband gain; it agrees with the exact theoretical
+gain $1.598$ to $0.06$\,\% and is within $0.2$\,\% of the $1.5945$
+midband of the AC sweep (which uses the simplified card of
+Listing~\ref{lst:ideal}). Table~\ref{tab:gain} compares the swept midband
 gain with the theoretical voltage gain.
 
 \begin{table}[H]
@@ -855,9 +875,9 @@ but flattens near \SI{0}{\decibel}, because $C_{bc}$ feeds the input
 forward through the collector and the load; at the \SI{10}{\mega\hertz}
 end of the axis it reads $1.039$ ($0.33$\,dB), and over the full sweep it
 reaches $1.005$ ($0.05$\,dB) at \SI{100}{\mega\hertz}. At
-\SI{2}{\kilo\hertz} the sweep reads $1.594$, in agreement with the
-transient value. Table~\ref{tab:cutoffs} lists the cutoff frequencies and
-bandwidth read from the sweep.
+\SI{2}{\kilo\hertz} the sweep reads $1.594$, within $0.2$\,\% of the
+$1.597$ transient value. Table~\ref{tab:cutoffs} lists the cutoff
+frequencies and bandwidth read from the sweep.
 
 \begin{table}[H]
   \centering
@@ -890,20 +910,22 @@ bandwidth read from the sweep.
 \section{Discussion}
 % =====================================================================
 The quiescent point follows the calculation because the divider holds the
-base almost fixed. The residual
-errors have one physical origin: the design assumed
-$V_{BE} = \SI{0.6}{\volt}$, while the model needs about \SI{0.7}{\volt} at
-this current, so the base and collector currents come out low and every
-terminal voltage shifts. $V_{CE}$ shows the largest percentage error
-because it is a difference of two voltages near \SI{6}{\volt} and
-\SI{3}{\volt}, so a small branch error is magnified.
+base almost fixed. The residual errors have two physical origins: the
+design assumed $V_{BE} = \SI{0.6}{\volt}$ while the \texttt{Q2N3904}
+model needs about \SI{0.71}{\volt} at this current, which shifts the
+terminal voltages, and the model has a much larger current gain than the
+design value $\beta = 120$ ($B_F = 416.4$), which makes the base current
+come out low. $V_{CE}$ shows the largest voltage percentage error because
+it is a difference of two voltages near \SI{6}{\volt} and \SI{3}{\volt},
+so a small branch error is magnified.
 
 With $R_E$ unbypassed the stage behaves as a transconductance set by the
 emitter resistor, so the gain is fixed by resistor values rather than by
 $\beta$. The textbook and exact forms differ only by the $R_E/\beta$ term,
 and the exact form reproduces the swept midband gain to $0.19$\,\%, while
-the transient run agrees with the sweep at \SI{2}{\kilo\hertz} to
-better than $0.01$\,\%. The measured $1.59$
+the transient run with the \texttt{Q2N3904} model reads $1.597$, within
+$0.2$\,\% of the sweep at \SI{2}{\kilo\hertz} and $0.06$\,\% of the exact
+theoretical value. The measured $1.60$
 falls below the
 design goal of 2 because the \SI{10}{\kilo\ohm} load shunts $R_C$ and
 $R_E$ was rounded up; both effects are visible in

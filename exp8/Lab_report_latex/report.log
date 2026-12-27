@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  27 DEC 2026 08:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  27 DEC 2026 11:02
 entering extended mode
  \write18 enabled.
  %&-line parsing enabled.
@@ -840,12 +840,12 @@ Package hyperref Info: Link coloring OFF on input line 92.
 \@outlinefile=\write3
 \openout3 = `report.out'.
 
-<../Cover.pdf, id=80, 597.53236pt x 845.05714pt>
+<../Cover.pdf, id=76, 597.53236pt x 845.05714pt>
 File: ../Cover.pdf Graphic file (type pdf)
 <use ../Cover.pdf>
 Package pdftex.def Info: ../Cover.pdf  used on input line 99.
 (pdftex.def)             Requested size: 597.5309pt x 845.05507pt.
-<../Cover.pdf, id=82, page=1, 597.53236pt x 845.05714pt>
+<../Cover.pdf, id=78, page=1, 597.53236pt x 845.05714pt>
 File: ../Cover.pdf Graphic file (type pdf)
 <use ../Cover.pdf, page 1>
 Package pdftex.def Info: ../Cover.pdf , page1 used on input line 99.
@@ -870,12 +870,12 @@ Package pdftex.def Info: ../Cover.pdf , page1 used on input line 99.
 
 
  <../Cover.pdf>]
-<../Cover_2.pdf, id=97, 597.53236pt x 845.05714pt>
+<../Cover_2.pdf, id=93, 597.53236pt x 845.05714pt>
 File: ../Cover_2.pdf Graphic file (type pdf)
 <use ../Cover_2.pdf>
 Package pdftex.def Info: ../Cover_2.pdf  used on input line 100.
 (pdftex.def)             Requested size: 597.5309pt x 845.05507pt.
-<../Cover_2.pdf, id=99, page=1, 597.53236pt x 845.05714pt>
+<../Cover_2.pdf, id=95, page=1, 597.53236pt x 845.05714pt>
 File: ../Cover_2.pdf Graphic file (type pdf)
 <use ../Cover_2.pdf, page 1>
 Package pdftex.def Info: ../Cover_2.pdf , page1 used on input line 100.
@@ -899,12 +899,12 @@ Package pdftex.def Info: ../Cover_2.pdf , page1 used on input line 100.
  [2
 
  <../Cover_2.pdf>]
-<../Cover_3.pdf, id=113, 597.53236pt x 845.05714pt>
+<../Cover_3.pdf, id=109, 597.53236pt x 845.05714pt>
 File: ../Cover_3.pdf Graphic file (type pdf)
 <use ../Cover_3.pdf>
 Package pdftex.def Info: ../Cover_3.pdf  used on input line 101.
 (pdftex.def)             Requested size: 597.5309pt x 845.05507pt.
-<../Cover_3.pdf, id=115, page=1, 597.53236pt x 845.05714pt>
+<../Cover_3.pdf, id=111, page=1, 597.53236pt x 845.05714pt>
 File: ../Cover_3.pdf Graphic file (type pdf)
 <use ../Cover_3.pdf, page 1>
 Package pdftex.def Info: ../Cover_3.pdf , page1 used on input line 101.
@@ -1020,7 +1020,7 @@ been already used, duplicate ignored
 l.169 \end{equation}
                      [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr
 /share/texmf-dist/fonts/enc/dvips/newtx/ntx-ot1-tlf.enc}]
-<../graphs/theory_zener_characteristic.png, id=147, 1114.1625pt x 483.8075pt>
+<../graphs/theory_zener_characteristic.png, id=143, 1114.1625pt x 483.8075pt>
 File: ../graphs/theory_zener_characteristic.png Graphic file (type png)
 <use ../graphs/theory_zener_characteristic.png>
 Package pdftex.def Info: ../graphs/theory_zener_characteristic.png  used on inp
@@ -1139,7 +1139,7 @@ been already used, duplicate ignored
                    \relax 
 l.220 
        [2 <../graphs/theory_zener_characteristic.png (PNG copy)>]
-<../graphs/theory_zener_reverse.png, id=156, 652.4375pt x 508.90125pt>
+<../graphs/theory_zener_reverse.png, id=152, 652.4375pt x 508.90125pt>
 File: ../graphs/theory_zener_reverse.png Graphic file (type png)
 <use ../graphs/theory_zener_reverse.png>
 Package pdftex.def Info: ../graphs/theory_zener_reverse.png  used on input line
@@ -1152,7 +1152,7 @@ been already used, duplicate ignored
                    \relax 
 l.264 \begin{equation}
                        [3 <../graphs/theory_zener_reverse.png (PNG copy)>]
-<../graphs/theory_zener_reg_input.png, id=169, 1375.1375pt x 983.675pt>
+<../graphs/theory_zener_reg_input.png, id=165, 1375.1375pt x 983.675pt>
 File: ../graphs/theory_zener_reg_input.png Graphic file (type png)
 <use ../graphs/theory_zener_reg_input.png>
 Package pdftex.def Info: ../graphs/theory_zener_reg_input.png  used on input li
@@ -1160,7 +1160,7 @@ ne 310.
 (pdftex.def)             Requested size: 380.49136pt x 272.17003pt.
 
 [4]
-<../graphs/theory_zener_reg_load.png, id=184, 1084.05pt x 356.33125pt>
+<../graphs/theory_zener_reg_load.png, id=179, 1084.05pt x 356.33125pt>
 File: ../graphs/theory_zener_reg_load.png Graphic file (type png)
 <use ../graphs/theory_zener_reg_load.png>
 Package pdftex.def Info: ../graphs/theory_zener_reg_load.png  used on input lin
@@ -1185,65 +1185,60 @@ File: ot1ntxtt.fd 2012/04/20 v3.1
 )
 LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
 (Font)              scaled to size 12.0pt on input line 405.
-
-
-LaTeX Warning: Reference `fig:regcircuit' on page 7 undefined on input line 438
-.
-
-[7]
-<../schematics/zener_dc_sweep.png, id=222, 516.0078pt x 311.9655pt>
+ [7]
+<../schematics/zener_dc_sweep.png, id=213, 516.0078pt x 311.9655pt>
 File: ../schematics/zener_dc_sweep.png Graphic file (type png)
 <use ../schematics/zener_dc_sweep.png>
 Package pdftex.def Info: ../schematics/zener_dc_sweep.png  used on input line 4
-69.
+42.
 (pdftex.def)             Requested size: 344.2531pt x 208.12564pt.
 Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on i
-nput line 479.
+nput line 452.
 LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
-(Font)              scaled to size 10.95pt on input line 479.
+(Font)              scaled to size 10.95pt on input line 452.
  [8 <../schematics/zener_dc_sweep.png>] [9]
-<../graphs/zener_iv_full.png, id=271, 994.46532pt x 425.33907pt>
+<../graphs/zener_iv_full.png, id=261, 994.46532pt x 425.33907pt>
 File: ../graphs/zener_iv_full.png Graphic file (type png)
 <use ../graphs/zener_iv_full.png>
-Package pdftex.def Info: ../graphs/zener_iv_full.png  used on input line 577.
+Package pdftex.def Info: ../graphs/zener_iv_full.png  used on input line 550.
 (pdftex.def)             Requested size: 452.9679pt x 193.73726pt.
  [10 <../graphs/zener_iv_full.png>]
-<../graphs/zener_forward_zoom.png, id=287, 994.46532pt x 425.33907pt>
+<../graphs/zener_forward_zoom.png, id=277, 994.46532pt x 425.33907pt>
 File: ../graphs/zener_forward_zoom.png Graphic file (type png)
 <use ../graphs/zener_forward_zoom.png>
 Package pdftex.def Info: ../graphs/zener_forward_zoom.png  used on input line 5
-98.
+71.
 (pdftex.def)             Requested size: 452.9679pt x 193.73726pt.
  [11 <../graphs/zener_forward_zoom.png>]
-<../graphs/zener_reverse_zoom.png, id=295, 994.46532pt x 425.33907pt>
+<../graphs/zener_reverse_zoom.png, id=284, 994.46532pt x 425.33907pt>
 File: ../graphs/zener_reverse_zoom.png Graphic file (type png)
 <use ../graphs/zener_reverse_zoom.png>
-Package pdftex.def Info: ../graphs/zener_reverse_zoom.png  used on input line 6
-19.
+Package pdftex.def Info: ../graphs/zener_reverse_zoom.png  used on input line 5
+92.
 (pdftex.def)             Requested size: 452.9679pt x 193.73726pt.
  [12 <../graphs/zener_reverse_zoom.png>]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 10.0pt on input line 708.
+(Font)              scaled to size 10.0pt on input line 681.
  [13] [14]
 
-LaTeX Warning: Reference `fig:regcircuit' on page 15 undefined on input line 76
-3.
+LaTeX Warning: Reference `fig:regcircuit' on page 15 undefined on input line 73
+6.
 
-<../graphs/zener_reg_source.png, id=325, 994.46532pt x 425.33907pt>
+<../graphs/zener_reg_source.png, id=315, 994.46532pt x 425.33907pt>
 File: ../graphs/zener_reg_source.png Graphic file (type png)
 <use ../graphs/zener_reg_source.png>
-Package pdftex.def Info: ../graphs/zener_reg_source.png  used on input line 785
+Package pdftex.def Info: ../graphs/zener_reg_source.png  used on input line 758
 .
 (pdftex.def)             Requested size: 452.9679pt x 193.73726pt.
-<../graphs/zener_reg_load.png, id=329, 994.46532pt x 425.33907pt>
+<../graphs/zener_reg_load.png, id=319, 994.46532pt x 425.33907pt>
 File: ../graphs/zener_reg_load.png Graphic file (type png)
 <use ../graphs/zener_reg_load.png>
-Package pdftex.def Info: ../graphs/zener_reg_load.png  used on input line 816.
+Package pdftex.def Info: ../graphs/zener_reg_load.png  used on input line 789.
 (pdftex.def)             Requested size: 452.9679pt x 193.73726pt.
 [15 <../graphs/zener_reg_source.png>] [16 <../graphs/zener_reg_load.png>]
 [17]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/it' will be
-(Font)              scaled to size 12.0pt on input line 939.
+(Font)              scaled to size 12.0pt on input line 912.
  [18] (./report.aux)
  ***********
 LaTeX2e <2025-11-01>
@@ -1254,16 +1249,16 @@ L3 programming layer <2020/03/25>
 LaTeX Warning: There were undefined references.
 
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: 6E21897F9FA8F8EA06DC8628278C08E5;3361.
+(rerunfilecheck)             Checksum: BFB79DD12EB2F318D79337AFF634F54B;3106.
  ) 
 Here is how much of TeX's memory you used:
- 23223 strings out of 469515
- 414838 string characters out of 5470806
- 798734 words of memory out of 5000000
- 51415 multiletter control sequences out of 15000+600000
+ 23215 strings out of 469515
+ 414766 string characters out of 5470806
+ 797734 words of memory out of 5000000
+ 51414 multiletter control sequences out of 15000+600000
  697001 words of font info for 180 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 74i,18n,117p,1195b,1258s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 74i,18n,117p,1195b,1236s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf-dist/fonts/type1/public/newtx/NewTXMI.pfb></usr/share/texmf
 -dist/fonts/type1/public/newtx/NewTXMI7.pfb></usr/share/texmf-dist/fonts/type1/
 public/newtx/txexs.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/txmiaX.p
@@ -1271,10 +1266,10 @@ fb></usr/share/texmf-dist/fonts/type1/public/newtx/txsys.pfb></usr/share/texmf-
 dist/fonts/type1/public/txfonts/txtt.pfb></usr/share/texmf-dist/fonts/type1/pub
 lic/newtx/ztmb.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmr.pfb></u
 sr/share/texmf-dist/fonts/type1/public/newtx/ztmri.pfb>
-Output written on report.pdf (21 pages, 1017684 bytes).
+Output written on report.pdf (21 pages, 1016197 bytes).
 PDF statistics:
- 431 PDF objects out of 1000 (max. 8388607)
- 346 compressed objects within 4 object streams
- 128 named destinations out of 1000 (max. 500000)
- 248 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 420 PDF objects out of 1000 (max. 8388607)
+ 335 compressed objects within 4 object streams
+ 121 named destinations out of 1000 (max. 500000)
+ 240 words of extra memory for PDF output out of 10000 (max. 10000000)
 

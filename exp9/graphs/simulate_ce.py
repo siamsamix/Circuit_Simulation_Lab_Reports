@@ -30,23 +30,24 @@ HERE = Path(__file__).resolve().parent
 NETLIST = HERE.parent / "netlist"
 
 # --------------------------------------------------------------------------- #
-# Two transistor cards are used, as the revised task requires:
+# Two transistor cards are used:
 #
-#   QNPN   Gummel-Poon card with the 2N3904 datasheet parasitics.  Carries the
-#          dc operating point and the transient run, where the junction
-#          capacitances and the base resistance do not matter.
-#   QAC    frequency-response card: Early voltage 100 V, CJE 500 pF,
-#          CJC 300 pF and TF 200 ps, with no parasitic base or collector
-#          resistance.  The base-collector feedback capacitance adds a
-#          right-half-plane feedthrough zero and a second high-frequency
-#          pole, so the swept response has both coupling corners and two
-#          high-frequency corners, with the gain flattening near 0 dB
-#          above the upper corner instead of falling to zero.
+#   Q2N3904  full Q2N3904 Gummel-Poon model (parameters in
+#            ../Q2N3904_model.txt). Carries the dc operating point and the
+#            transient run.
+#   QAC      frequency-response card: Early voltage 100 V, CJE 500 pF,
+#            CJC 300 pF and TF 200 ps, with no parasitic base or collector
+#            resistance.  The base-collector feedback capacitance adds a
+#            right-half-plane feedthrough zero and a second high-frequency
+#            pole, so the swept response has both coupling corners and two
+#            high-frequency corners, with the gain flattening near 0 dB
+#            above the upper corner instead of falling to zero.
 # --------------------------------------------------------------------------- #
 MODEL = """\
-.MODEL QNPN NPN(IS=1E-14 BF={bf} VAF=74.03 RB=10 RC=1
+.MODEL Q2N3904 NPN(IS=6.734F XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259
++ ISE=6.734F IKF=66.78M XTB=1.5 BR=.7371 NC=2 ISC=0 IKR=0 RC=1
 + CJC=3.638P MJC=.3085 VJC=.75 FC=.5 CJE=4.493P MJE=.2593 VJE=.75
-+ TR=239.5N TF=301.2P)"""
++ TR=239.5N TF=301.2P ITF=.4 VTF=4 XTF=2 RB=10)"""
 
 MODEL_AC = """\
 .MODEL QAC NPN(IS=1E-14 BF={bf} VAF=100 CJE=500P CJC=300P TF=200P)"""
@@ -96,9 +97,9 @@ def netlist_text(name, params, analysis):
         lines.append(f"CE 4 0 {p['ce']:g}")
     lines += [
         f"VIN 5 0 DC 0 AC 1 SIN(0 {p['amp']:g} {p['freq']:g})",
-        f"Q1 2 3 4 {'QAC' if ideal else 'QNPN'}",
+        f"Q1 2 3 4 {'QAC' if ideal else 'Q2N3904'}",
         f"RLOAD 6 0 {p['rload']:g}",
-        (MODEL_AC if ideal else MODEL).format(bf=f"{p['bf']:g}"),
+        (MODEL_AC.format(bf=f"{p['bf']:g}") if ideal else MODEL),
     ]
     if analysis == "op":
         lines.append(".OP")
