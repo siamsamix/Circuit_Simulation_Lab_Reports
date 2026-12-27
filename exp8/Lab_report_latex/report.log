@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  27 DEC 2026 12:30
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  27 DEC 2026 12:48
 entering extended mode
  \write18 enabled.
  %&-line parsing enabled.
@@ -1217,27 +1217,27 @@ Package pdftex.def Info: ../graphs/zener_reverse_zoom.png  used on input line 5
 (pdftex.def)             Requested size: 452.9679pt x 193.73726pt.
  [12 <../graphs/zener_reverse_zoom.png>]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 10.0pt on input line 671.
+(Font)              scaled to size 10.0pt on input line 669.
  [13] [14]
 
 LaTeX Warning: Reference `fig:regcircuit' on page 15 undefined on input line 72
-6.
+4.
 
 <../graphs/zener_reg_source.png, id=313, 994.46532pt x 425.33907pt>
 File: ../graphs/zener_reg_source.png Graphic file (type png)
 <use ../graphs/zener_reg_source.png>
-Package pdftex.def Info: ../graphs/zener_reg_source.png  used on input line 748
+Package pdftex.def Info: ../graphs/zener_reg_source.png  used on input line 746
 .
 (pdftex.def)             Requested size: 452.9679pt x 193.73726pt.
 <../graphs/zener_reg_load.png, id=317, 994.46532pt x 425.33907pt>
 File: ../graphs/zener_reg_load.png Graphic file (type png)
 <use ../graphs/zener_reg_load.png>
-Package pdftex.def Info: ../graphs/zener_reg_load.png  used on input line 779.
+Package pdftex.def Info: ../graphs/zener_reg_load.png  used on input line 777.
 (pdftex.def)             Requested size: 452.9679pt x 193.73726pt.
 [15 <../graphs/zener_reg_source.png>] [16 <../graphs/zener_reg_load.png>]
 [17]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/it' will be
-(Font)              scaled to size 12.0pt on input line 902.
+(Font)              scaled to size 12.0pt on input line 900.
  [18] (./report.aux)
  ***********
 LaTeX2e <2025-11-01>
@@ -1265,7 +1265,7 @@ fb></usr/share/texmf-dist/fonts/type1/public/newtx/txsys.pfb></usr/share/texmf-
 dist/fonts/type1/public/txfonts/txtt.pfb></usr/share/texmf-dist/fonts/type1/pub
 lic/newtx/ztmb.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmr.pfb></u
 sr/share/texmf-dist/fonts/type1/public/newtx/ztmri.pfb>
-Output written on report.pdf (21 pages, 1015607 bytes).
+Output written on report.pdf (21 pages, 1015553 bytes).
 PDF statistics:
  418 PDF objects out of 1000 (max. 8388607)
  333 compressed objects within 4 object streams
