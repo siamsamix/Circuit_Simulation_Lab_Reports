@@ -2,7 +2,7 @@
 Note: No compatibility mode selected!
 
 
-Circuit: * ce tuned amplifier - nominal tank rt = 2.2 kohm, c1 = 120 pf - op
+Circuit: * ce tuned amp - c1 = 0.25 nf, lt = 10 uh, rt = 0.01 ohm - op
 
 binary raw file "/mnt/G/Circuit Simulation Laboratory/exp10/netlist/tuned_nominal_op.raw"
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
@@ -12,16 +12,16 @@ No. of Data Columns : 10
 
 No. of Data Rows : 1
 
-Total analysis time (seconds) = 0.00013067
+Total analysis time (seconds) = 0.000131919
 
 Total elapsed time (seconds) = 0.002 
 
-Total DRAM available = 7868.203 MB.
-DRAM currently available = 1567.586 MB.
+Total DRAM available = 7865.684 MB.
+DRAM currently available = 1351.125 MB.
 Maximum ngspice program size =   21.320 MB.
-Current ngspice program size =   12.070 MB.
+Current ngspice program size =   12.352 MB.
 
-Shared ngspice pages =   10.223 MB.
+Shared ngspice pages =   10.504 MB.
 Text (code) pages =    6.469 MB.
 Stack = 0 bytes.
 Library pages =    1.914 MB.

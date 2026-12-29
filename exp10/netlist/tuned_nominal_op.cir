@@ -1,15 +1,14 @@
-* CE tuned amplifier - nominal tank Rt = 2.2 kOhm, C1 = 120 pF - op
+* CE tuned amp - C1 = 0.25 nF, Lt = 10 uH, Rt = 0.01 Ohm - op
 VCC 1 0 DC 12
 RB1 1 2 47k
 RB2 2 0 10k
-RC 3 4 10
-RT 4 1 2.2k
-L1 4 1 200u
-C1 4 1 120p
+C1 3 1 0.25n
+RT 1 4 0.01
+LT 4 3 10u
 CIN 5 2 1u
 COUT 3 6 10u
 RL 6 0 100k
-VS 5 0 DC 0 AC 0.5
+VS 5 0 DC 0 AC 1m
 Q1 3 2 7 0 Q2N2222
 RE 7 0 560
 CE 7 0 10u

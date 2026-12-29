@@ -4,57 +4,66 @@
 \providecommand\HyField@AuxAddToCoFields[2]{}
 \@writefile{toc}{\contentsline {section}{\numberline {10.1}Objective}{1}{section.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {10.2}Theory}{1}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.2.1}Parallel resonance and selectivity}{1}{subsection.2.1}\protected@file@percent }
-\newlabel{eq:admittance}{{1}{1}{Parallel resonance and selectivity}{equation.1}{}}
-\newlabel{eq:f0}{{2}{1}{Parallel resonance and selectivity}{equation.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.2.1}Parallel resonance with a lossy coil}{1}{subsection.2.1}\protected@file@percent }
+\newlabel{eq:admittance}{{1}{1}{Parallel resonance with a lossy coil}{equation.1}{}}
+\newlabel{eq:f0}{{2}{1}{Parallel resonance with a lossy coil}{equation.2}{}}
+\newlabel{eq:coilq}{{3}{1}{Parallel resonance with a lossy coil}{equation.3}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Ideal parallel resonant network, with the total tank impedance $Z_T$ and the voltage $V_C$ across the parallel branches\footnotemark [1]}}{2}{figure.caption.1}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
 \newlabel{fig:theory-parallel}{{1}{2}{Ideal parallel resonant network, with the total tank impedance $Z_T$ and the voltage $V_C$ across the parallel branches\protect \footnotemark [1]}{figure.caption.1}{}}
-\newlabel{eq:Q}{{3}{2}{Parallel resonance and selectivity}{equation.3}{}}
-\newlabel{eq:bw}{{4}{2}{Parallel resonance and selectivity}{equation.4}{}}
-\newlabel{eq:halfpower}{{5}{2}{Parallel resonance and selectivity}{equation.5}{}}
+\newlabel{eq:loadedq}{{4}{2}{Parallel resonance with a lossy coil}{equation.4}{}}
+\newlabel{eq:halfpower}{{5}{2}{Parallel resonance with a lossy coil}{equation.5}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Frequency response of a tuned amplifier, defining the center frequency $\omega _0$, the 3-dB bandwidth $B$ and the skirt selectivity $S$\footnotemark [2]}}{3}{figure.caption.2}\protected@file@percent }
 \newlabel{fig:theory-response}{{2}{3}{Frequency response of a tuned amplifier, defining the center frequency $\omega _0$, the 3-dB bandwidth $B$ and the skirt selectivity $S$\protect \footnotemark [2]}{figure.caption.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {10.2.2}Common-emitter tuned amplifier}{3}{subsection.2.2}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Tuned common-emitter amplifier with a parallel LC tank as the collector load and a capacitor-coupled load\footnotemark [3]}}{3}{figure.caption.3}\protected@file@percent }
 \newlabel{fig:theory-tuned}{{3}{3}{Tuned common-emitter amplifier with a parallel LC tank as the collector load and a capacitor-coupled load\protect \footnotemark [3]}{figure.caption.3}{}}
 \newlabel{eq:gainfreq}{{6}{4}{Common-emitter tuned amplifier}{equation.6}{}}
-\newlabel{eq:ZL}{{7}{4}{Common-emitter tuned amplifier}{equation.7}{}}
-\newlabel{eq:Av0}{{8}{4}{Common-emitter tuned amplifier}{equation.8}{}}
-\newlabel{eq:Req}{{9}{4}{Common-emitter tuned amplifier}{equation.9}{}}
-\newlabel{eq:cjc}{{10}{4}{Common-emitter tuned amplifier}{equation.10}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {10.3}List of Components}{5}{section.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Components, instruments and software used in the simulation}}{5}{table.caption.4}\protected@file@percent }
-\newlabel{tab:components}{{1}{5}{Components, instruments and software used in the simulation}{table.caption.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {10.4}Working Procedure}{5}{section.4}\protected@file@percent }
-\newlabel{lst:netlist}{{1}{6}{PSpice netlist of the common-emitter tuned amplifier used for the AC sweep. Replacing \texttt {.AC DEC 100 10k 1G} by \texttt {.OP} gives the operating-point run}{lstlisting.1}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}{\ignorespaces PSpice netlist of the common-emitter tuned amplifier used for the AC sweep. Replacing \texttt  {.AC DEC 100 10k 1G} by \texttt  {.OP} gives the operating-point run.}}{6}{lstlisting.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10.5}Working Diagram}{7}{section.5}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces PSpice schematic of the common-emitter L-C-R parallel tuned amplifier, drawn from the simulated netlist with the values of Table~\ref {tab:components}. The emitter resistor $R_e$ is bypassed by $C_e$; the collector drives the parallel tank $L_1 \parallel C_1 \parallel R_t$ through $R_c = \SI {10}{\ohm }$, and $C_{out}$ couples the collector to $R_L = \SI {100}{\kilo \ohm }$.}}{7}{figure.caption.5}\protected@file@percent }
-\newlabel{fig:schematic}{{4}{7}{PSpice schematic of the common-emitter L-C-R parallel tuned amplifier, drawn from the simulated netlist with the values of Table~\ref {tab:components}. The emitter resistor $R_e$ is bypassed by $C_e$; the collector drives the parallel tank $L_1 \parallel C_1 \parallel R_t$ through $R_c = \SI {10}{\ohm }$, and $C_{out}$ couples the collector to $R_L = \SI {100}{\kilo \ohm }$}{figure.caption.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {10.6}Calculation}{8}{section.6}\protected@file@percent }
-\newlabel{sec:calc}{{10.6}{8}{Calculation}{section.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.6.1}DC operating point}{8}{subsection.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.6.2}Small-signal parameters and resonant frequency}{8}{subsection.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.6.3}Loaded tank, quality factor and bandwidth}{9}{subsection.6.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.6.4}Voltage gain and peak output voltage}{10}{subsection.6.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10.7}Result Analysis}{10}{section.7}\protected@file@percent }
-\newlabel{eq:perror}{{37}{10}{Result Analysis}{equation.37}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.7.1}DC operating point}{10}{subsection.7.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Theoretical and simulated quiescent point, with the derivation of each theoretical value}}{11}{table.caption.6}\protected@file@percent }
-\newlabel{tab:qpoint}{{2}{11}{Theoretical and simulated quiescent point, with the derivation of each theoretical value}{table.caption.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.7.2}Frequency response}{11}{subsection.7.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Simulated output voltage $V(6)$ across $R_L$ against frequency for the nominal tuned amplifier. The peak, the two half-power points and the corresponding bandwidth and quality factor are marked.}}{11}{figure.caption.7}\protected@file@percent }
-\newlabel{fig:response}{{5}{11}{Simulated output voltage $V(6)$ across $R_L$ against frequency for the nominal tuned amplifier. The peak, the two half-power points and the corresponding bandwidth and quality factor are marked}{figure.caption.7}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Theoretical and simulated resonant frequency, peak output voltage and voltage gain, with the derivation of each theoretical value}}{12}{table.caption.8}\protected@file@percent }
-\newlabel{tab:resonance}{{3}{12}{Theoretical and simulated resonant frequency, peak output voltage and voltage gain, with the derivation of each theoretical value}{table.caption.8}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Theoretical and simulated quality factor, bandwidth and half-power frequencies, with the derivation of each theoretical value}}{13}{table.caption.9}\protected@file@percent }
-\newlabel{tab:selectivity}{{4}{13}{Theoretical and simulated quality factor, bandwidth and half-power frequencies, with the derivation of each theoretical value}{table.caption.9}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.7.3}Effect of tank parameters}{13}{subsection.7.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Simulated output voltage for three values of the tank damping resistor. The half-power points and the resulting bandwidths are marked; the resonant frequency remains \SI {1.000}{\mega \hertz }.}}{14}{figure.caption.10}\protected@file@percent }
-\newlabel{fig:rt-variation}{{6}{14}{Simulated output voltage for three values of the tank damping resistor. The half-power points and the resulting bandwidths are marked; the resonant frequency remains \SI {1.000}{\mega \hertz }}{figure.caption.10}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Simulated output voltage for three values of the tank capacitor. The peak frequency shifts from \SI {1.096}{\mega \hertz } to \SI {0.912}{\mega \hertz } while the peak amplitude remains nearly constant.}}{14}{figure.caption.11}\protected@file@percent }
-\newlabel{fig:c1-variation}{{7}{14}{Simulated output voltage for three values of the tank capacitor. The peak frequency shifts from \SI {1.096}{\mega \hertz } to \SI {0.912}{\mega \hertz } while the peak amplitude remains nearly constant}{figure.caption.11}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {10.8}Discussion}{14}{section.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10.9}Reference}{15}{section.9}\protected@file@percent }
-\gdef \@abspage@last{15}
+\newlabel{eq:Av0}{{7}{4}{Common-emitter tuned amplifier}{equation.7}{}}
+\newlabel{eq:cjc}{{8}{4}{Common-emitter tuned amplifier}{equation.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {10.3}Design}{4}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.3.1}Bias network}{4}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.3.2}Tank and coupling capacitors}{5}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.4}List of Components}{6}{section.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Components, instruments and software used in the simulation}}{6}{table.caption.4}\protected@file@percent }
+\newlabel{tab:components}{{1}{6}{Components, instruments and software used in the simulation}{table.caption.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {10.5}Working Procedure}{6}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.6}Working Diagram}{7}{section.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces PSpice schematic of the common-emitter BJT amplifier with a parallel tuned circuit, drawn from the simulated netlist with the values of Table~\ref {tab:components}. The emitter resistor $R_e$ is bypassed by $C_e$; the collector drives the parallel tank, $C_1$ in parallel with the series branch $R_t$--$L_t$, directly against $V_{CC}$, and $C_{out}$ couples the collector to $R_L = \SI {100}{\kilo \ohm }$.}}{7}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:schematic}{{4}{7}{PSpice schematic of the common-emitter BJT amplifier with a parallel tuned circuit, drawn from the simulated netlist with the values of Table~\ref {tab:components}. The emitter resistor $R_e$ is bypassed by $C_e$; the collector drives the parallel tank, $C_1$ in parallel with the series branch $R_t$--$L_t$, directly against $V_{CC}$, and $C_{out}$ couples the collector to $R_L = \SI {100}{\kilo \ohm }$}{figure.caption.5}{}}
+\newlabel{lst:netlist}{{1}{8}{PSpice netlist of the common-emitter tuned amplifier used for the AC sweep. Replacing \texttt {.AC DEC 4000 100k 100Meg} by \texttt {.OP} gives the operating-point run}{lstlisting.1}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}{\ignorespaces PSpice netlist of the common-emitter tuned amplifier used for the AC sweep. Replacing \texttt  {.AC DEC 4000 100k 100Meg} by \texttt  {.OP} gives the operating-point run.}}{8}{lstlisting.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.7}Calculation}{9}{section.7}\protected@file@percent }
+\newlabel{sec:calc}{{10.7}{9}{Calculation}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.7.1}DC operating point}{9}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.7.2}Small-signal parameters and resonant frequency}{9}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.7.3}Loaded tank, quality factor and bandwidth}{10}{subsection.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.7.4}Voltage gain and peak output voltage}{11}{subsection.7.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.8}Result Analysis}{11}{section.8}\protected@file@percent }
+\newlabel{eq:perror}{{38}{11}{Result Analysis}{equation.38}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.8.1}DC operating point}{11}{subsection.8.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Theoretical and simulated quiescent point, with the derivation of each theoretical value}}{12}{table.caption.6}\protected@file@percent }
+\newlabel{tab:qpoint}{{2}{12}{Theoretical and simulated quiescent point, with the derivation of each theoretical value}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.8.2}Frequency response and verification}{12}{subsection.8.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Simulated output voltage $V(6)$ across $R_L$ against frequency for the nominal tuned amplifier (sweep \SI {100}{\kilo \hertz } to \SI {100}{\mega \hertz }, 4000 points per decade, shown around the resonance). The peak, the two half-power points and the corresponding bandwidth and quality factor are marked.}}{12}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:response}{{5}{12}{Simulated output voltage $V(6)$ across $R_L$ against frequency for the nominal tuned amplifier (sweep \SI {100}{\kilo \hertz } to \SI {100}{\mega \hertz }, 4000 points per decade, shown around the resonance). The peak, the two half-power points and the corresponding bandwidth and quality factor are marked}{figure.caption.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Theoretical and simulated resonant frequency, voltage gain and peak output voltage, with the derivation of each theoretical value}}{13}{table.caption.8}\protected@file@percent }
+\newlabel{tab:resonance}{{3}{13}{Theoretical and simulated resonant frequency, voltage gain and peak output voltage, with the derivation of each theoretical value}{table.caption.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Theoretical and simulated quality factor, bandwidth and half-power frequencies, with the derivation of each theoretical value}}{14}{table.caption.9}\protected@file@percent }
+\newlabel{tab:selectivity}{{4}{14}{Theoretical and simulated quality factor, bandwidth and half-power frequencies, with the derivation of each theoretical value}{table.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.8.3}Effect of tank parameters}{14}{subsection.8.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Simulated output voltage for three values of the tank inductance ($L_t = \SI {5}{\micro \henry }$, \SI {10}{\micro \henry } and \SI {20}{\micro \henry }; $C_1 = \SI {0.25}{\nano \farad }$, $R_t = \SI {0.01}{\ohm }$). The peak, half-power points and the resulting bandwidth and quality factor are marked for each curve.}}{15}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:lt-variation}{{6}{15}{Simulated output voltage for three values of the tank inductance ($L_t = \SI {5}{\micro \henry }$, \SI {10}{\micro \henry } and \SI {20}{\micro \henry }; $C_1 = \SI {0.25}{\nano \farad }$, $R_t = \SI {0.01}{\ohm }$). The peak, half-power points and the resulting bandwidth and quality factor are marked for each curve}{figure.caption.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Effect of tank inductance on the simulated response ($C_1 = \SI {0.25}{\nano \farad }$, $R_t = \SI {0.01}{\ohm }$). Frequencies are in MHz.}}{15}{table.caption.11}\protected@file@percent }
+\newlabel{tab:lt}{{5}{15}{Effect of tank inductance on the simulated response ($C_1 = \SI {0.25}{\nano \farad }$, $R_t = \SI {0.01}{\ohm }$). Frequencies are in MHz}{table.caption.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Simulated output voltage for three values of the tank capacitor ($C_1 = \SI {0.1}{\nano \farad }$, \SI {0.25}{\nano \farad } and \SI {0.5}{\nano \farad }; $L_t = \SI {10}{\micro \henry }$, $R_t = \SI {0.01}{\ohm }$). The peak, half-power points and the resulting bandwidth and quality factor are marked for each curve.}}{16}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:c1-variation}{{7}{16}{Simulated output voltage for three values of the tank capacitor ($C_1 = \SI {0.1}{\nano \farad }$, \SI {0.25}{\nano \farad } and \SI {0.5}{\nano \farad }; $L_t = \SI {10}{\micro \henry }$, $R_t = \SI {0.01}{\ohm }$). The peak, half-power points and the resulting bandwidth and quality factor are marked for each curve}{figure.caption.12}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Effect of tank capacitance on the simulated response ($L_t = \SI {10}{\micro \henry }$, $R_t = \SI {0.01}{\ohm }$). Frequencies are in MHz.}}{16}{table.caption.13}\protected@file@percent }
+\newlabel{tab:c1}{{6}{16}{Effect of tank capacitance on the simulated response ($L_t = \SI {10}{\micro \henry }$, $R_t = \SI {0.01}{\ohm }$). Frequencies are in MHz}{table.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Simulated voltage gain in decibels for three values of the coil loss resistance ($R_t = \SI {0.01}{\ohm }$, \SI {10}{\ohm } and \SI {100}{\ohm }; $L_t = \SI {10}{\micro \henry }$, $C_1 = \SI {0.25}{\nano \farad }$). The peak, half-power points and the resulting gain, bandwidth and quality factor are marked for each curve.}}{17}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:rt-variation}{{8}{17}{Simulated voltage gain in decibels for three values of the coil loss resistance ($R_t = \SI {0.01}{\ohm }$, \SI {10}{\ohm } and \SI {100}{\ohm }; $L_t = \SI {10}{\micro \henry }$, $C_1 = \SI {0.25}{\nano \farad }$). The peak, half-power points and the resulting gain, bandwidth and quality factor are marked for each curve}{figure.caption.14}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Effect of coil loss resistance on the simulated response ($L_t = \SI {10}{\micro \henry }$, $C_1 = \SI {0.25}{\nano \farad }$). Frequencies are in MHz.}}{17}{table.caption.15}\protected@file@percent }
+\newlabel{tab:rt}{{7}{17}{Effect of coil loss resistance on the simulated response ($L_t = \SI {10}{\micro \henry }$, $C_1 = \SI {0.25}{\nano \farad }$). Frequencies are in MHz}{table.caption.15}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {10.9}Discussion}{18}{section.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.10}Reference}{18}{section.10}\protected@file@percent }
+\gdef \@abspage@last{19}

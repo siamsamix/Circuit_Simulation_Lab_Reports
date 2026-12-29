@@ -3,7 +3,8 @@
 
 The component values, models and device names are read from
 ../netlist/tuned_nominal_schematic.cir, so the drawing always matches the
-simulated circuit.
+simulated circuit (task-sheet topology: tank C1 in parallel with the series
+coil Rt + Lt between collector and VCC, no collector resistor).
 
 Usage:  /usr/bin/python3 create.py
 """
@@ -20,13 +21,14 @@ from capture_theme import CAPTURE, Schematic   # noqa: E402
 
 PRINT_THEME = replace(CAPTURE, name="capture-print", lw=1.8, fontsize=26, dpi=300)
 
-# Layout coordinates (arbitrary drawing units).  Supply rail y=15.5,
+# Layout coordinates (arbitrary drawing units).  Supply rail y=19,
 # signal line y=5, ground rail y=0.
 X_SRC = 0.0
 X_BASE = 7.0
 X_Q = 10.0
 X_COLL = 11.0
-X_TANK_L, X_TANK_R = 11.0, 19.0
+X_C1 = 9.0
+X_L = 13.0
 X_CE = 15.0
 X_RL = 21.0
 X_VCC = 25.0
@@ -35,9 +37,8 @@ Y_BASE = 5.0
 Y_COLL = 6.0
 Y_EMIT = 4.0
 Y_TANK_BOT = 10.0
-Y_TANK_MID = 11.75
-Y_TANK_TOP = 13.5
-Y_TOP = 15.5
+Y_COIL_TOP = 15.5
+Y_TOP = 19.0
 
 
 def draw(s):
@@ -56,16 +57,13 @@ def draw(s):
     pins = s.bjt("Q1", base=(X_Q, Y_BASE), theta=-90, label_pos=(11.7, 4.7))
     s.wire((X_BASE, Y_BASE), pins["base"])
 
-    # Collector resistor RC from the collector node to the tank node 4.
-    s.draw("RC", {"3": (X_COLL, Y_COLL), "4": (X_COLL, Y_TANK_BOT)})
-
-    # Parallel tank: L1, C1 and the damping resistor RT between node 4 and Vcc.
-    s.draw("RT", {"4": (X_TANK_L, Y_TANK_BOT), "1": (X_TANK_R, Y_TANK_BOT)})
-    s.draw("C1", {"4": (X_TANK_L, Y_TANK_MID), "1": (X_TANK_R, Y_TANK_MID)})
-    s.draw("L1", {"4": (X_TANK_L, Y_TANK_TOP), "1": (X_TANK_R, Y_TANK_TOP)})
-    s.wire((X_TANK_L, Y_TANK_BOT), (X_TANK_L, Y_TANK_TOP))
-    s.wire((X_TANK_R, Y_TANK_BOT), (X_TANK_R, Y_TANK_TOP))
-    s.wire((X_TANK_R, Y_TANK_TOP), (X_TANK_R, Y_TOP))
+    # Tank between the collector node (3) and VCC (1): C1 in parallel with
+    # the coil branch Rt (1-4) in series with Lt (4-3).
+    s.draw("C1", {"3": (X_C1, Y_TANK_BOT), "1": (X_C1, Y_TOP)})
+    s.draw("RT", {"1": (X_L, Y_TOP), "4": (X_L, Y_COIL_TOP)})
+    s.draw("LT", {"4": (X_L, Y_COIL_TOP), "3": (X_L, Y_TANK_BOT)})
+    s.wire((X_C1, Y_TANK_BOT), (X_L, Y_TANK_BOT))
+    s.wire((X_COLL, Y_COLL), (X_COLL, Y_TANK_BOT))
 
     # Output coupling capacitor COUT and load resistor RL.
     s.draw("COUT", {"3": (X_COLL, Y_COLL), "6": (X_RL, Y_COLL)})
@@ -82,16 +80,14 @@ def draw(s):
 
     # Junction dots.
     for p in ((X_BASE, Y_TOP), (X_BASE, Y_BASE),
-              (X_COLL, Y_COLL), (X_COLL, Y_EMIT),
-              (X_TANK_L, Y_TANK_BOT), (X_TANK_L, Y_TANK_MID),
-              (X_TANK_L, Y_TANK_TOP),
-              (X_TANK_R, Y_TANK_BOT), (X_TANK_R, Y_TANK_MID),
-              (X_TANK_R, Y_TANK_TOP), (X_TANK_R, Y_TOP),
+              (X_C1, Y_TOP), (X_L, Y_TOP),
+              (X_C1, Y_TANK_BOT), (X_L, Y_TANK_BOT), (X_COLL, Y_TANK_BOT),
+              (X_COLL, Y_COLL), (X_COLL, Y_EMIT), (X_L, Y_COIL_TOP),
               (X_RL, Y_COLL), (X_CE, Y_BOT),
               (X_SRC, Y_BOT), (X_BASE, Y_BOT), (X_COLL, Y_BOT), (X_RL, Y_BOT)):
         s.dot(p)
     s.ground((X_CE, Y_BOT))
-    s.text("0.5 Vac", -0.65, 3.7, ha="right", size=CAPTURE.fontsize - 1)
+    s.text("1mV AC", -0.65, 3.7, ha="right", size=CAPTURE.fontsize - 1)
 
 
 def main():

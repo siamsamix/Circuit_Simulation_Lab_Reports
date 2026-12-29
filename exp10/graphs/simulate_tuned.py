@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """
 simulate_tuned.py - ngspice simulation of the Experiment 10 common-emitter
-L-C-R parallel tuned amplifier.
+L-C-R parallel tuned amplifier built to the task-sheet circuit.
+
+Circuit (task-sheet figure):
+  VCC = 12 V, R1 = 47 k, R2 = 10 k, Re = 560 with Ce = 10 uF,
+  Cin = 1 uF, Cout = 10 uF, RL = 100 k, Q1 = Q2N2222,
+  tank: C1 = 0.25 nF in parallel with (Rt = 0.01 Ohm in series with Lt = 10 uH)
+  between the collector and VCC (no collector resistor).
 
 For the nominal circuit the script writes two netlists into ../netlist:
   tuned_nominal_op.cir   DC operating point
-  tuned_nominal_ac.cir   AC sweep, 10 kHz to 1 GHz, 100 points/decade
-and four AC-variation netlists that change the tank damping resistor
-(Rt = 1 kOhm, 4.7 kOhm) or the tank capacitor (C1 = 100 pF, 150 pF).
+  tuned_nominal_ac.cir   AC sweep, 100 kHz to 100 MHz, 4000 points/decade
+and six AC-variation netlists that change one tank element at a time:
+  Lt = 5 uH, 20 uH;  C1 = 0.1 nF, 0.5 nF;  Rt = 10 Ohm, 100 Ohm.
 
 Every sweep is read back from the ngspice raw file.  The script extracts the
 peak output voltage and its frequency, the two half-power (-3 dB) frequencies
@@ -35,24 +41,28 @@ MODEL = """\
 + CJE=22.01P MJE=.377 VJE=.75 TR=46.91N TF=411.1P
 + ITF=.6 VTF=1.7 XTF=3 RB=10)"""
 
-BASE = dict(vcc=12.0, rb1=47e3, rb2=10e3, rc=10.0, re=560.0,
-            rt=2.2e3, rl=100e3, l1=200e-6, c1=120e-12,
-            cin=1e-6, cout=10e-6, ce=10e-6, vac=0.5)
+BASE = dict(vcc=12.0, rb1=47e3, rb2=10e3, re=560.0, rl=100e3,
+            lt=10e-6, c1=0.25e-9, rt=0.01,
+            cin=1e-6, cout=10e-6, ce=10e-6, vac=1e-3)
 
 VARIANTS = {
     "nominal": dict(),
-    "rt_1k":   dict(rt=1.0e3),
-    "rt_4k7":  dict(rt=4.7e3),
-    "c1_100p": dict(c1=100e-12),
-    "c1_150p": dict(c1=150e-12),
+    "l_5u":    dict(lt=5e-6),
+    "l_20u":   dict(lt=20e-6),
+    "c_0p1n":  dict(c1=0.1e-9),
+    "c_0p5n":  dict(c1=0.5e-9),
+    "rt_10":   dict(rt=10.0),
+    "rt_100":  dict(rt=100.0),
 }
 
 DESCRIPTION = {
-    "nominal": "nominal tank Rt = 2.2 kOhm, C1 = 120 pF",
-    "rt_1k":   "tank damping resistor lowered to 1 kOhm",
-    "rt_4k7":  "tank damping resistor raised to 4.7 kOhm",
-    "c1_100p": "tank capacitor lowered to 100 pF",
-    "c1_150p": "tank capacitor raised to 150 pF",
+    "nominal": "C1 = 0.25 nF, Lt = 10 uH, Rt = 0.01 Ohm",
+    "l_5u":    "tank inductance lowered to 5 uH",
+    "l_20u":   "tank inductance raised to 20 uH",
+    "c_0p1n":  "tank capacitor lowered to 0.1 nF",
+    "c_0p5n":  "tank capacitor raised to 0.5 nF",
+    "rt_10":   "coil series resistance raised to 10 Ohm",
+    "rt_100":  "coil series resistance raised to 100 Ohm",
 }
 
 
@@ -67,7 +77,7 @@ def eng(v):
     if abs(v) >= 0.01:
         return f"{v:g}"
     for scale, suf in ((1e-3, "m"), (1e-6, "u"), (1e-9, "n"), (1e-12, "p")):
-        if abs(v) >= scale * 0.999:
+        if abs(v) >= scale * 0.1 - 1e-20:
             return f"{v / scale:g}{suf}"
     return f"{v:g}"
 
@@ -76,14 +86,13 @@ def netlist_text(name, params, analysis):
     p = dict(BASE)
     p.update(params)
     lines = [
-        f"* CE tuned amplifier - {DESCRIPTION[name]} - {analysis}",
+        f"* CE tuned amp - {DESCRIPTION[name]} - {analysis}",
         f"VCC 1 0 DC {eng(p['vcc'])}",
         f"RB1 1 2 {eng(p['rb1'])}",
         f"RB2 2 0 {eng(p['rb2'])}",
-        f"RC 3 4 {eng(p['rc'])}",
-        f"RT 4 1 {eng(p['rt'])}",
-        f"L1 4 1 {eng(p['l1'])}",
-        f"C1 4 1 {eng(p['c1'])}",
+        f"C1 3 1 {eng(p['c1'])}",
+        f"RT 1 4 {eng(p['rt'])}",
+        f"LT 4 3 {eng(p['lt'])}",
         f"CIN 5 2 {eng(p['cin'])}",
         f"COUT 3 6 {eng(p['cout'])}",
         f"RL 6 0 {eng(p['rl'])}",
@@ -96,9 +105,9 @@ def netlist_text(name, params, analysis):
     if analysis == "op":
         lines.append(".OP")
     elif analysis == "ac":
-        lines.append(".AC DEC 100 10k 1G")
+        lines.append(".AC DEC 4000 100k 100Meg")
     elif analysis == "schematic":
-        lines.append(".AC DEC 100 10k 1G")
+        lines.append(".AC DEC 4000 100k 100Meg")
     lines.append(".END")
     return "\n".join(lines) + "\n"
 
@@ -108,7 +117,7 @@ def run_ngspice(cir_file):
     log = cir_file.with_suffix(".log")
     subprocess.run(["ngspice", "-b", "-r", str(raw), "-o", str(log),
                     str(cir_file)], cwd=cir_file.parent, check=True,
-                   capture_output=True, text=True, timeout=120)
+                   capture_output=True, text=True, timeout=180)
     if not raw.exists() or raw.stat().st_size == 0:
         tail = "\n".join(log.read_text(errors="replace").splitlines()[-15:])
         sys.exit(f"ngspice failed for {cir_file.name}:\n{tail}")
@@ -150,7 +159,8 @@ def parse_raw(raw_file):
 def op_point(raw, p):
     d = parse_raw(raw)
     vb, vc, ve = float(d["v(2)"][0]), float(d["v(3)"][0]), float(d["v(7)"][0])
-    ic = abs(float(d["i(l1)"][0]))
+    # LT 4 3: positive DC current flows from the supply rail into the collector.
+    ic = float(d["i(lt)"][0])
     ie = ve / p["re"]
     return dict(vb=vb, ve=ve, vc=vc, vce=vc - ve,
                 ic=ic, ie=ie, ib=ie - ic)
@@ -178,8 +188,8 @@ def ac_metrics(f, vout, vin):
     return dict(f0=float(f[i_pk]), vout_peak=peak,
                 gain_peak=peak / float(vin[i_pk]),
                 f1=fl, f2=fh, bw=bw, q=float(f[i_pk]) / bw,
-                vout_at_10k=float(vout[0]),
-                vout_at_1g=float(vout[-1]))
+                vout_at_100k=float(vout[0]),
+                vout_at_100m=float(vout[-1]))
 
 
 def main():
@@ -195,7 +205,9 @@ def main():
             cir.write_text(netlist_text(name, params, "op"))
             raw = run_ngspice(cir)
             entry["op"] = op_point(raw, p)
-            print(f"{name:9s} op   ok")
+            print(f"{name:9s} op   ok   "
+                  f"VB={entry['op']['vb']:.4f} V  VE={entry['op']['ve']:.4f} V  "
+                  f"VC={entry['op']['vc']:.4f} V  IC={entry['op']['ic']*1e3:.4f} mA")
 
         cir = NETLIST / f"tuned_{name}_ac.cir"
         if name == "nominal":
@@ -209,10 +221,10 @@ def main():
         entry["ac"] = ac_metrics(f, vout, vin)
         entry["ac"]["f"] = f.tolist()
         entry["ac"]["vout"] = vout.tolist()
+        a = entry["ac"]
         print(f"{name:9s} ac   ok   "
-              f"f0={entry['ac']['f0']/1e6:.4f} MHz  "
-              f"BW={entry['ac']['bw']/1e3:.1f} kHz  "
-              f"Q={entry['ac']['q']:.3f}")
+              f"f0={a['f0']/1e6:.5f} MHz  vpk={a['vout_peak']:.5f} V  "
+              f"A={a['gain_peak']:.1f}  BW={a['bw']/1e3:.2f} kHz  Q={a['q']:.2f}")
         results[name] = entry
 
     # The schematic capture reads its values from a netlist in the same

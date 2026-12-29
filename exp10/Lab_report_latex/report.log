@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  23 DEC 2026 16:33
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  28 DEC 2026 18:53
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -820,311 +820,441 @@ Package hyperref Info: Link coloring OFF on input line 94.
 \@outlinefile=\write3
 \openout3 = `report.out'.
 
+<../Exp 10.pdf, id=88, 614.295pt x 794.97pt>
+File: ../Exp 10.pdf Graphic file (type pdf)
+<use ../Exp 10.pdf>
+Package pdftex.def Info: ../Exp 10.pdf  used on input line 104.
+(pdftex.def)             Requested size: 614.29349pt x 794.96806pt.
+<../Exp 10.pdf, id=90, page=1, 614.295pt x 794.97pt>
+File: ../Exp 10.pdf Graphic file (type pdf)
+<use ../Exp 10.pdf, page 1>
+Package pdftex.def Info: ../Exp 10.pdf , page1 used on input line 104.
+(pdftex.def)             Requested size: 614.29349pt x 794.96806pt.
+File: ../Exp 10.pdf Graphic file (type pdf)
+<use ../Exp 10.pdf, page 1>
+Package pdftex.def Info: ../Exp 10.pdf , page1 used on input line 104.
+(pdftex.def)             Requested size: 583.57693pt x 755.21722pt.
+File: ../Exp 10.pdf Graphic file (type pdf)
+<use ../Exp 10.pdf, page 1>
+Package pdftex.def Info: ../Exp 10.pdf , page1 used on input line 104.
+(pdftex.def)             Requested size: 583.57693pt x 755.21722pt.
+File: ../Exp 10.pdf Graphic file (type pdf)
+<use ../Exp 10.pdf, page 1>
+Package pdftex.def Info: ../Exp 10.pdf , page1 used on input line 104.
+(pdftex.def)             Requested size: 583.57693pt x 755.21722pt.
+File: ../Exp 10.pdf Graphic file (type pdf)
+<use ../Exp 10.pdf, page 1>
+Package pdftex.def Info: ../Exp 10.pdf , page1 used on input line 104.
+(pdftex.def)             Requested size: 583.57693pt x 755.21722pt.
+ [1
+
+
+ <../Exp 10.pdf>]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 14.4pt on input line 103.
+(Font)              scaled to size 14.4pt on input line 111.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 14.4pt on input line 103.
+(Font)              scaled to size 14.4pt on input line 111.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 17.28pt on input line 110.
+(Font)              scaled to size 17.28pt on input line 119.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 17.28pt on input line 110.
+(Font)              scaled to size 17.28pt on input line 119.
 LaTeX Font Info:    Trying to load font information for OT1+minntx on input lin
-e 133.
- (/usr/share/texmf-dist/tex/latex/newtx/ot1minntx.fd
+e 127.
+
+(/usr/share/texmf-dist/tex/latex/newtx/ot1minntx.fd
 File: ot1minntx.fd 2023/09/09 v1.1 font definition file for OT1/minntx
 )
 LaTeX Font Info:    Font shape `OT1/minntx/m/n' will be
-(Font)              scaled to size 12.0pt on input line 133.
+(Font)              scaled to size 12.0pt on input line 127.
 LaTeX Font Info:    Font shape `OT1/minntx/m/n' will be
-(Font)              scaled to size 8.8pt on input line 133.
+(Font)              scaled to size 8.8pt on input line 127.
 LaTeX Font Info:    Font shape `OT1/minntx/m/n' will be
-(Font)              scaled to size 6.6pt on input line 133.
+(Font)              scaled to size 6.6pt on input line 127.
 LaTeX Font Info:    Font shape `OML/ntxmi/m/it' will be
-(Font)              scaled to size 12.0pt on input line 133.
+(Font)              scaled to size 12.0pt on input line 127.
 LaTeX Font Info:    Font shape `OML/ntxmi/m/it' will be
-(Font)              scaled to size 8.8pt on input line 133.
+(Font)              scaled to size 8.8pt on input line 127.
 LaTeX Font Info:    Font shape `OML/ntxmi/m/it' will be
-(Font)              scaled to size 6.6pt on input line 133.
+(Font)              scaled to size 6.6pt on input line 127.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 12.0pt on input line 133.
+(Font)              scaled to size 12.0pt on input line 127.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 8.8pt on input line 133.
+(Font)              scaled to size 8.8pt on input line 127.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 6.6pt on input line 133.
+(Font)              scaled to size 6.6pt on input line 127.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 12.0pt on input line 133.
+(Font)              scaled to size 12.0pt on input line 127.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 8.8pt on input line 133.
+(Font)              scaled to size 8.8pt on input line 127.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 6.6pt on input line 133.
+(Font)              scaled to size 6.6pt on input line 127.
 LaTeX Font Info:    Trying to load font information for U+ntxmia on input line 
-133.
+127.
 
 (/usr/share/texmf-dist/tex/latex/newtx/untxmia.fd
 File: untxmia.fd 2024/04/09 Fontinst v1.933 font definitions for U/ntxmia.
 )
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 12.0pt on input line 133.
+(Font)              scaled to size 12.0pt on input line 127.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 8.8pt on input line 133.
+(Font)              scaled to size 8.8pt on input line 127.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 6.6pt on input line 133.
+(Font)              scaled to size 6.6pt on input line 127.
 LaTeX Font Info:    Trying to load font information for U+ntxsym on input line 
-133.
+127.
 
 (/usr/share/texmf-dist/tex/latex/newtx/untxsym.fd
 File: untxsym.fd 2023/08/16 Fontinst v1.933 font definitions for U/ntxsym.
 )
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 12.0pt on input line 133.
+(Font)              scaled to size 12.0pt on input line 127.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 8.8pt on input line 133.
+(Font)              scaled to size 8.8pt on input line 127.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 6.6pt on input line 133.
+(Font)              scaled to size 6.6pt on input line 127.
 LaTeX Font Info:    Trying to load font information for U+ntxsyc on input line 
-133.
+127.
 
 (/usr/share/texmf-dist/tex/latex/newtx/untxsyc.fd
 File: untxsyc.fd 2012/04/12 Fontinst v1.933 font definitions for U/ntxsyc.
 )
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 12.0pt on input line 133.
+(Font)              scaled to size 12.0pt on input line 127.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 8.8pt on input line 133.
+(Font)              scaled to size 8.8pt on input line 127.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 6.6pt on input line 133.
+(Font)              scaled to size 6.6pt on input line 127.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 12.0pt on input line 133.
+(Font)              scaled to size 12.0pt on input line 127.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 8.8pt on input line 133.
+(Font)              scaled to size 8.8pt on input line 127.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 6.6pt on input line 133.
-<../graphs/theory_parallel_rlc.png, id=78, 728.7225pt x 335.2525pt>
+(Font)              scaled to size 6.6pt on input line 127.
+
+pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.183 
+       [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf-d
+ist/fonts/enc/dvips/newtx/ntx-ot1-tlf.enc}]
+<../graphs/theory_parallel_rlc.png, id=134, 728.7225pt x 335.2525pt>
 File: ../graphs/theory_parallel_rlc.png Graphic file (type png)
 <use ../graphs/theory_parallel_rlc.png>
 Package pdftex.def Info: ../graphs/theory_parallel_rlc.png  used on input line 
-155.
+186.
 (pdftex.def)             Requested size: 235.54523pt x 108.36237pt.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 10.95pt on input line 157.
+(Font)              scaled to size 10.95pt on input line 188.
 LaTeX Font Info:    Font shape `OT1/minntx/m/n' will be
-(Font)              scaled to size 10.95pt on input line 157.
+(Font)              scaled to size 10.95pt on input line 188.
 LaTeX Font Info:    Font shape `OT1/minntx/m/n' will be
-(Font)              scaled to size 8.0pt on input line 157.
+(Font)              scaled to size 8.0pt on input line 188.
 LaTeX Font Info:    Font shape `OT1/minntx/m/n' will be
-(Font)              scaled to size 6.1pt on input line 157.
+(Font)              scaled to size 6.1pt on input line 188.
 LaTeX Font Info:    Font shape `OML/ntxmi/m/it' will be
-(Font)              scaled to size 10.95pt on input line 157.
+(Font)              scaled to size 10.95pt on input line 188.
 LaTeX Font Info:    Font shape `OML/ntxmi/m/it' will be
-(Font)              scaled to size 8.0pt on input line 157.
+(Font)              scaled to size 8.0pt on input line 188.
 LaTeX Font Info:    Font shape `OML/ntxmi/m/it' will be
-(Font)              scaled to size 6.1pt on input line 157.
+(Font)              scaled to size 6.1pt on input line 188.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 10.95pt on input line 157.
+(Font)              scaled to size 10.95pt on input line 188.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 8.0pt on input line 157.
+(Font)              scaled to size 8.0pt on input line 188.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 6.1pt on input line 157.
+(Font)              scaled to size 6.1pt on input line 188.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 10.95pt on input line 157.
+(Font)              scaled to size 10.95pt on input line 188.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 8.0pt on input line 157.
+(Font)              scaled to size 8.0pt on input line 188.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 6.1pt on input line 157.
+(Font)              scaled to size 6.1pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 10.95pt on input line 157.
+(Font)              scaled to size 10.95pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 8.0pt on input line 157.
+(Font)              scaled to size 8.0pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 6.1pt on input line 157.
+(Font)              scaled to size 6.1pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 10.95pt on input line 157.
+(Font)              scaled to size 10.95pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 8.0pt on input line 157.
+(Font)              scaled to size 8.0pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 6.1pt on input line 157.
+(Font)              scaled to size 6.1pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 10.95pt on input line 157.
+(Font)              scaled to size 10.95pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 8.0pt on input line 157.
+(Font)              scaled to size 8.0pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 6.1pt on input line 157.
+(Font)              scaled to size 6.1pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 10.95pt on input line 157.
+(Font)              scaled to size 10.95pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 8.0pt on input line 157.
+(Font)              scaled to size 8.0pt on input line 188.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 6.1pt on input line 157.
+(Font)              scaled to size 6.1pt on input line 188.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 8.0pt on input line 157.
+(Font)              scaled to size 8.0pt on input line 188.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 10.0pt on input line 162.
+(Font)              scaled to size 10.0pt on input line 193.
 LaTeX Font Info:    Font shape `OT1/minntx/m/n' will be
-(Font)              scaled to size 10.0pt on input line 162.
+(Font)              scaled to size 10.0pt on input line 193.
 LaTeX Font Info:    Font shape `OT1/minntx/m/n' will be
-(Font)              scaled to size 7.3pt on input line 162.
+(Font)              scaled to size 7.3pt on input line 193.
 LaTeX Font Info:    Font shape `OT1/minntx/m/n' will be
-(Font)              scaled to size 5.5pt on input line 162.
+(Font)              scaled to size 5.5pt on input line 193.
 LaTeX Font Info:    Font shape `OML/ntxmi/m/it' will be
-(Font)              scaled to size 10.0pt on input line 162.
+(Font)              scaled to size 10.0pt on input line 193.
 LaTeX Font Info:    Font shape `OML/ntxmi/m/it' will be
-(Font)              scaled to size 7.3pt on input line 162.
+(Font)              scaled to size 7.3pt on input line 193.
 LaTeX Font Info:    Font shape `OML/ntxmi/m/it' will be
-(Font)              scaled to size 5.5pt on input line 162.
+(Font)              scaled to size 5.5pt on input line 193.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 10.0pt on input line 162.
+(Font)              scaled to size 10.0pt on input line 193.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 7.3pt on input line 162.
+(Font)              scaled to size 7.3pt on input line 193.
 LaTeX Font Info:    Font shape `LMS/ntxsy/m/n' will be
-(Font)              scaled to size 5.5pt on input line 162.
+(Font)              scaled to size 5.5pt on input line 193.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 10.0pt on input line 162.
+(Font)              scaled to size 10.0pt on input line 193.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 7.3pt on input line 162.
+(Font)              scaled to size 7.3pt on input line 193.
 LaTeX Font Info:    Font shape `LMX/ntxexx/m/n' will be
-(Font)              scaled to size 5.5pt on input line 162.
+(Font)              scaled to size 5.5pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 10.0pt on input line 162.
+(Font)              scaled to size 10.0pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 7.3pt on input line 162.
+(Font)              scaled to size 7.3pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxmia/m/it' will be
-(Font)              scaled to size 5.5pt on input line 162.
+(Font)              scaled to size 5.5pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 10.0pt on input line 162.
+(Font)              scaled to size 10.0pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 7.3pt on input line 162.
+(Font)              scaled to size 7.3pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxsym/m/n' will be
-(Font)              scaled to size 5.5pt on input line 162.
+(Font)              scaled to size 5.5pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 10.0pt on input line 162.
+(Font)              scaled to size 10.0pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 7.3pt on input line 162.
+(Font)              scaled to size 7.3pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxsyc/m/n' will be
-(Font)              scaled to size 5.5pt on input line 162.
+(Font)              scaled to size 5.5pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 10.0pt on input line 162.
+(Font)              scaled to size 10.0pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 7.3pt on input line 162.
+(Font)              scaled to size 7.3pt on input line 193.
 LaTeX Font Info:    Font shape `U/ntxexa/m/n' will be
-(Font)              scaled to size 5.5pt on input line 162.
+(Font)              scaled to size 5.5pt on input line 193.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 7.3pt on input line 162.
+(Font)              scaled to size 7.3pt on input line 193.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/it' will be
-(Font)              scaled to size 10.0pt on input line 162.
- [1
-
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf-dist/fonts
-/enc/dvips/newtx/ntx-ot1-tlf.enc}]
-<../graphs/theory_tuned_response.png, id=98, 1251.67625pt x 630.355pt>
+(Font)              scaled to size 10.0pt on input line 193.
+<../graphs/theory_tuned_response.png, id=138, 1251.67625pt x 630.355pt>
 File: ../graphs/theory_tuned_response.png Graphic file (type png)
 <use ../graphs/theory_tuned_response.png>
 Package pdftex.def Info: ../graphs/theory_tuned_response.png  used on input lin
-e 200.
+e 235.
 (pdftex.def)             Requested size: 285.37198pt x 143.70895pt.
  [2 <../graphs/theory_parallel_rlc.png (PNG copy)>]
-<../graphs/theory_tuned_amplifier.png, id=111, 919.435pt x 816.04875pt>
+<../graphs/theory_tuned_amplifier.png, id=150, 919.435pt x 816.04875pt>
 File: ../graphs/theory_tuned_amplifier.png Graphic file (type png)
 <use ../graphs/theory_tuned_amplifier.png>
 Package pdftex.def Info: ../graphs/theory_tuned_amplifier.png  used on input li
-ne 224.
+ne 259.
 (pdftex.def)             Requested size: 199.30698pt x 176.89148pt.
  [3 <../graphs/theory_tuned_response.png (PNG copy)> <../graphs/theory_tuned_am
 plifier.png (PNG copy)>]
-LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 10.95pt on input line 293.
-LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 12.0pt on input line 299.
-LaTeX Font Info:    Trying to load font information for OT1+ntxtt on input line
- 302.
- (/usr/share/texmf-dist/tex/latex/newtx/ot1ntxtt.fd
-File: ot1ntxtt.fd 2012/04/20 v3.1
-)
-LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
-(Font)              scaled to size 12.0pt on input line 302.
 LaTeX Font Info:    Trying to load font information for TS1+ntxtlf on input lin
-e 316.
+e 335.
 
 (/usr/share/texmf-dist/tex/latex/newtx/ts1ntxtlf.fd
 File: ts1ntxtlf.fd 2015/01/18 v1.0 fd file for TS1/ntxtlf
 )
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 316.
+            Default family used instead on input line 335.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 8.8pt on input line 316.
+(Font)              scaled to size 8.8pt on input line 335.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 6.6pt on input line 316.
-LaTeX Info: Symbol \textmu not provided by
-            font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 320.
-LaTeX Info: Symbol \textmu not provided by
-            font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 322.
-LaTeX Info: Symbol \textmu not provided by
-            font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 324.
+(Font)              scaled to size 6.6pt on input line 335.
  [4]
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 348.
+            Default family used instead on input line 358.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 349.
+            Default family used instead on input line 377.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 350.
- [5{/usr/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
-Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on i
-nput line 388.
+            Default family used instead on input line 379.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 381.
+LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
+(Font)              scaled to size 10.95pt on input line 393.
+LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
+(Font)              scaled to size 12.0pt on input line 399.
+LaTeX Font Info:    Trying to load font information for OT1+ntxtt on input line
+ 402.
+
+(/usr/share/texmf-dist/tex/latex/newtx/ot1ntxtt.fd
+File: ot1ntxtt.fd 2012/04/20 v3.1
+)
 LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
-(Font)              scaled to size 10.95pt on input line 388.
+(Font)              scaled to size 12.0pt on input line 402.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 414.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 418.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 420.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 422.
+ [5{/usr/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 446.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 447.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 448.
  [6]
-<../schematics/tuned_nominal.png, id=179, 1052.0103pt x 632.3625pt>
-File: ../schematics/tuned_nominal.png Graphic file (type png)
-<use ../schematics/tuned_nominal.png>
-Package pdftex.def Info: ../schematics/tuned_nominal.png  used on input line 44
-3.
-(pdftex.def)             Requested size: 443.9066pt x 266.82552pt.
- [7 <../schematics/tuned_nominal.png>]
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
             Default family used instead on input line 475.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 516.
- [8] [9]
+            Default family used instead on input line 476.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 478.
+<../schematics/tuned_nominal_print.png, id=196, 1081.8819pt x 758.835pt>
+File: ../schematics/tuned_nominal_print.png Graphic file (type png)
+<use ../schematics/tuned_nominal_print.png>
+Package pdftex.def Info: ../schematics/tuned_nominal_print.png  used on input l
+ine 498.
+(pdftex.def)             Requested size: 339.72592pt x 238.28166pt.
+Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on i
+nput line 512.
+LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
+(Font)              scaled to size 10.95pt on input line 512.
+ [7 <../schematics/tuned_nominal_print.png>] [8]
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 580.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 622.
+ [9] [10]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 10.0pt on input line 641.
+(Font)              scaled to size 10.0pt on input line 744.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 683.
+            Default family used instead on input line 786.
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
-(Font)              scaled to size 5.5pt on input line 683.
+(Font)              scaled to size 5.5pt on input line 786.
 LaTeX Info: Symbol \textmu not provided by
             font family ntxtlf in TS1 encoding.
-            Default family used instead on input line 687.
- [10]
-<../graphs/tuned_response.png, id=237, 994.54639pt x 424.44727pt>
+            Default family used instead on input line 790.
+ [11]
+<../graphs/tuned_response.png, id=286, 994.54639pt x 424.44727pt>
 File: ../graphs/tuned_response.png Graphic file (type png)
 <use ../graphs/tuned_response.png>
-Package pdftex.def Info: ../graphs/tuned_response.png  used on input line 708.
+Package pdftex.def Info: ../graphs/tuned_response.png  used on input line 811.
 (pdftex.def)             Requested size: 443.9066pt x 189.44513pt.
- [11 <../graphs/tuned_response.png>] [12]
-<../graphs/tuned_rt.png, id=257, 994.54639pt x 424.44727pt>
-File: ../graphs/tuned_rt.png Graphic file (type png)
-<use ../graphs/tuned_rt.png>
-Package pdftex.def Info: ../graphs/tuned_rt.png  used on input line 859.
+ [12 <../graphs/tuned_response.png>] [13]
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 959.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 960.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 962.
+<../graphs/tuned_lt.png, id=312, 994.54639pt x 424.44727pt>
+File: ../graphs/tuned_lt.png Graphic file (type png)
+<use ../graphs/tuned_lt.png>
+Package pdftex.def Info: ../graphs/tuned_lt.png  used on input line 972.
 (pdftex.def)             Requested size: 443.9066pt x 189.44513pt.
- [13]
-<../graphs/tuned_c1.png, id=267, 994.54639pt x 424.44727pt>
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 977.
+LaTeX Font Info:    Font shape `OT1/ntxtlf/m/n' will be
+(Font)              scaled to size 6.1pt on input line 977.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 977.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 977.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 977.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 977.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 977.
+ [14]
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 992.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 992.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 992.
+<../graphs/tuned_c1.png, id=325, 994.54639pt x 424.44727pt>
 File: ../graphs/tuned_c1.png Graphic file (type png)
 <use ../graphs/tuned_c1.png>
-Package pdftex.def Info: ../graphs/tuned_c1.png  used on input line 876.
+Package pdftex.def Info: ../graphs/tuned_c1.png  used on input line 1053.
 (pdftex.def)             Requested size: 443.9066pt x 189.44513pt.
- [14 <../graphs/tuned_rt.png> <../graphs/tuned_c1.png>]
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 1058.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 1058.
+
+[15 <../graphs/tuned_lt.png>]
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 1064.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 1064.
+<../graphs/tuned_rt.png, id=339, 994.54639pt x 424.44727pt>
+File: ../graphs/tuned_rt.png Graphic file (type png)
+<use ../graphs/tuned_rt.png>
+Package pdftex.def Info: ../graphs/tuned_rt.png  used on input line 1140.
+(pdftex.def)             Requested size: 443.9066pt x 189.44513pt.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 1146.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 1146.
+ [16 <../graphs/tuned_c1.png>]
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 1152.
+LaTeX Info: Symbol \textmu not provided by
+            font family ntxtlf in TS1 encoding.
+            Default family used instead on input line 1152.
+ [17 <../graphs/tuned_rt.png>]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/it' will be
-(Font)              scaled to size 12.0pt on input line 925.
- [15] (./report.aux)
+(Font)              scaled to size 12.0pt on input line 1260.
+ [18] (./report.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2020/03/25>
@@ -1135,29 +1265,30 @@ LaTeX Font Warning: Size substitutions with differences
 (Font)              up to 0.5pt have occurred.
 
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: 5DDF059187BB50CB2403A9249C854CA3;2885.
+(rerunfilecheck)             Checksum: E6C601656F9D9A644F8ABFAD0E7FCBB4;3395.
  ) 
 Here is how much of TeX's memory you used:
- 23126 strings out of 469515
- 412248 string characters out of 5470806
- 809326 words of memory out of 5000000
- 51317 multiletter control sequences out of 15000+600000
- 696230 words of font info for 183 fonts, out of 8000000 for 9000
+ 23177 strings out of 469515
+ 413214 string characters out of 5470806
+ 808275 words of memory out of 5000000
+ 51352 multiletter control sequences out of 15000+600000
+ 698148 words of font info for 189 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 74i,20n,117p,1195b,1253s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 74i,20n,117p,1195b,1353s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf-dist/fonts/type1/public/newtx/NewTXMI.pfb></usr/share/texmf
 -dist/fonts/type1/public/newtx/NewTXMI7.pfb></usr/share/texmf-dist/fonts/type1/
 public/cm-super/sfrm1000.pfb></usr/share/texmf-dist/fonts/type1/public/cm-super
-/sfrm1200.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/txexs.pfb></usr/s
-hare/texmf-dist/fonts/type1/public/newtx/txmiaX.pfb></usr/share/texmf-dist/font
-s/type1/public/newtx/txsys.pfb></usr/share/texmf-dist/fonts/type1/public/txfont
-s/txtt.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmb.pfb></usr/share
-/texmf-dist/fonts/type1/public/newtx/ztmr.pfb></usr/share/texmf-dist/fonts/type
-1/public/newtx/ztmri.pfb>
-Output written on report.pdf (15 pages, 944128 bytes).
+/sfrm1095.pfb></usr/share/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb><
+/usr/share/texmf-dist/fonts/type1/public/newtx/txexs.pfb></usr/share/texmf-dist
+/fonts/type1/public/newtx/txmiaX.pfb></usr/share/texmf-dist/fonts/type1/public/
+newtx/txsys.pfb></usr/share/texmf-dist/fonts/type1/public/txfonts/txtt.pfb></us
+r/share/texmf-dist/fonts/type1/public/newtx/ztmb.pfb></usr/share/texmf-dist/fon
+ts/type1/public/newtx/ztmr.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/
+ztmri.pfb>
+Output written on report.pdf (19 pages, 1724189 bytes).
 PDF statistics:
- 361 PDF objects out of 1000 (max. 8388607)
- 306 compressed objects within 4 object streams
- 124 named destinations out of 1000 (max. 500000)
- 180 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 443 PDF objects out of 1000 (max. 8388607)
+ 372 compressed objects within 4 object streams
+ 135 named destinations out of 1000 (max. 500000)
+ 224 words of extra memory for PDF output out of 10000 (max. 10000000)
 

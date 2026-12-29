@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  27 DEC 2026 19:34
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  29 DEC 2026 07:08
 entering extended mode
  \write18 enabled.
  %&-line parsing enabled.
@@ -1286,7 +1286,7 @@ share/texmf-dist/fonts/type1/public/newtx/txsys.pfb></usr/share/texmf-dist/font
 s/type1/public/txfonts/txtt.pfb></usr/share/texmf-dist/fonts/type1/public/newtx
 /ztmb.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmr.pfb></usr/share/
 texmf-dist/fonts/type1/public/newtx/ztmri.pfb>
-Output written on report.pdf (20 pages, 1807342 bytes).
+Output written on report.pdf (20 pages, 1807321 bytes).
 PDF statistics:
  449 PDF objects out of 1000 (max. 8388607)
  367 compressed objects within 4 object streams

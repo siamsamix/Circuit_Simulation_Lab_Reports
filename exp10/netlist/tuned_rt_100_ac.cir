@@ -1,15 +1,14 @@
-* CE tuned amplifier - tank capacitor raised to 150 pF - ac
+* CE tuned amp - coil series resistance raised to 100 Ohm - ac
 VCC 1 0 DC 12
 RB1 1 2 47k
 RB2 2 0 10k
-RC 3 4 10
-RT 4 1 2.2k
-L1 4 1 200u
-C1 4 1 150p
+C1 3 1 0.25n
+RT 1 4 100
+LT 4 3 10u
 CIN 5 2 1u
 COUT 3 6 10u
 RL 6 0 100k
-VS 5 0 DC 0 AC 0.5
+VS 5 0 DC 0 AC 1m
 Q1 3 2 7 0 Q2N2222
 RE 7 0 560
 CE 7 0 10u
@@ -18,5 +17,5 @@ CE 7 0 10u
 + RC=1 CJC=7.306P MJC=.3416 VJC=.75 FC=.5
 + CJE=22.01P MJE=.377 VJE=.75 TR=46.91N TF=411.1P
 + ITF=.6 VTF=1.7 XTF=3 RB=10)
-.AC DEC 100 10k 1G
+.AC DEC 4000 100k 100Meg
 .END

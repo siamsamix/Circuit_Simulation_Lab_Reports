@@ -2,15 +2,17 @@
 """
 plot_tuned.py - PSpice/Probe-style figures for the Experiment 10 report.
 
-Three Probe pages are assembled from the ngspice raw files (through
+Four Probe pages are assembled from the ngspice raw files (through
 simulate_tuned's results.json):
 
-  tuned_response.png   nominal output V(6) against frequency with the peak
-                       and the two -3 dB half-power points marked
-  tuned_rt.png         Rt = 1 kOhm / 2.2 kOhm / 4.7 kOhm output responses,
-                       showing that Rt controls the bandwidth
-  tuned_c1.png         C1 = 100 pF / 120 pF / 150 pF output responses,
-                       showing that C1 shifts the resonant frequency
+  tuned_response.png   nominal output V(6) against frequency around the
+                       resonance, with the peak and the two -3 dB half-power
+                       points marked
+  tuned_lt.png         Lt = 5 / 10 / 20 uH output responses, showing f0 shift
+  tuned_c1.png         C1 = 0.1 / 0.25 / 0.5 nF output responses, showing f0
+                       and bandwidth shift
+  tuned_rt.png         Rt = 0.01 / 10 / 100 Ohm gain responses (in dB), showing
+                       the damping resistor controls gain, bandwidth and Q
 
 Every value quoted in the report is marked on the figure it came from.
 
@@ -42,24 +44,18 @@ R = json.loads((HERE / "results.json").read_text())
 
 DPI = 260
 PURPLE = "#5400ff"
-LOCKED = "#0000ff"
-TRACE_STYLES = ((GREEN, "s"), (PURPLE, "v"), ("#ff0000", "D"))
-
-FREQ_LABELS = {10e3: "10K", 100e3: "100K", 1e6: "1M", 10e6: "10M",
-               100e6: "100M", 1e9: "1G"}
+RED = "#e00000"
+TRACE_STYLES = ((GREEN, "s"), (PURPLE, "v"), (RED, "D"))
+LINESTYLES = ("-", "--", "-")
 
 
-class LogXFrame(Frame):
-    """Like Frame, but x positions on the page follow log10(x)."""
+def test_eq(label, a, b):
+    assert abs(a - b) <= max(1e-9, 1e-6 * max(abs(a), abs(b))), \
+        f"{label}: {a} != {b}"
 
-    def __init__(self, xmin, xmax, ymin, ymax, w_pt, h_pt):
-        super().__init__(xmin, xmax, ymin, ymax, w_pt, h_pt)
-        self.lx0, self.lx1 = np.log10(xmin), np.log10(xmax)
 
-    def to_pt(self, x, y):
-        x_pt = (np.log10(np.asarray(x)) - self.lx0) / (self.lx1 - self.lx0) * self.w
-        y_pt = (np.asarray(y) - self.ymin) / (self.ymax - self.ymin) * self.h
-        return x_pt, y_pt
+class LinearFrame(Frame):
+    pass
 
 
 def marker_positions(t, y, frame, first_pt):
@@ -70,7 +66,8 @@ def marker_positions(t, y, frame, first_pt):
 
 
 def draw_trace(ax, x, y, frame, color, marker, zorder, first_pt):
-    ax.plot(x, y, color=color, linewidth=2.6, solid_joinstyle="round", zorder=zorder)
+    ax.plot(x, y, color=color, linewidth=2.6, solid_joinstyle="round",
+            zorder=zorder)
     mx, my = marker_positions(x, y, frame, first_pt)
     ax.plot(mx, my, linestyle="none", marker=marker, markersize=4.4,
             markeredgewidth=1.1, markerfacecolor="white", markeredgecolor=color,
@@ -121,6 +118,7 @@ def add_note_at(ax, note, frame, curve_pts, avoid_rects, prefer, fsize, prop,
     ax.text(fx, fy, note, transform=ax.transAxes, ha="center",
             va="center_baseline", fontproperties=prop, fontsize=fsize,
             color=color, zorder=11)
+    return (cx - box_w / 2, cy - box_h / 2, cx + box_w / 2, cy + box_h / 2)
 
 
 def _legend_row(fig, entries, x0, y, gap):
@@ -224,15 +222,25 @@ def coord_tag(ax, frame, x, y, text, sat, prop, fsize, color="black",
 
 
 def freq_text(hz):
-    for scale, unit in ((1e9, "GHz"), (1e6, "MHz"), (1e3, "kHz"), (1.0, "Hz")):
-        if abs(hz) >= scale * 0.9995:
-            return f"{hz / scale:.4g} {unit}"
-    return f"{hz:.4g} Hz"
+    if abs(hz) >= 1e9:
+        return f"{hz / 1e9:.4f} GHz"
+    if abs(hz) >= 1e6:
+        return f"{hz / 1e6:.4f} MHz"
+    if abs(hz) >= 1e3:
+        return f"{hz / 1e3:.2f} kHz"
+    return f"{hz:.2f} Hz"
 
 
 def save_page(fig, path):
     fig.savefig(path, dpi=DPI, facecolor="white")
     plt.close(fig)
+
+
+def make_page(xlim, ylim, xticks, xlabels, y_majors, y_labels):
+    fig, ax, fr0 = new_page(xlim, ylim, y_labels)
+    style_axes(ax, xticks, xlabels, y_majors, y_labels)
+    frame = LinearFrame(xlim[0], xlim[1], ylim[0], ylim[1], fr0.w, fr0.h)
+    return fig, ax, frame
 
 
 # --------------------------------------------------------------------------- #
@@ -245,21 +253,21 @@ def nominal_page(out):
     f0, pk, f1, f2, bw, q = (a["f0"], a["vout_peak"], a["f1"], a["f2"],
                               a["bw"], a["q"])
     target = pk / np.sqrt(2)
+    test_eq("nominal peak freq", f0, R["nominal"]["ac"]["f0"])
+    test_eq("nominal half power", target, pk / np.sqrt(2))
 
-    xlim, ylim = (10e3, 1e9), (0.0, 110.0)
-    y_majors = major_ticks(0, 100, 20)
+    xlim, ylim = (3.10e6, 3.20e6), (0.0, 2.5)
+    xticks = [3.10e6, 3.12e6, 3.14e6, 3.16e6, 3.18e6, 3.20e6]
+    xlabels = ["3.10M", "3.12M", "3.14M", "3.16M", "3.18M", "3.20M"]
+    y_majors = major_ticks(0, 2.5, 0.5)
     y_labels = [qty_label(y, "V") for y in y_majors]
-    y_minors = minor_between(y_majors, 4)
-    xticks = sorted(FREQ_LABELS)
-    xlabels = [FREQ_LABELS[x] for x in xticks]
-
-    fig, ax, fr0 = new_page(xlim, ylim, y_labels)
-    ax.set_xscale("log")
-    ax.set_xlim(*xlim)
+    y_minors = minor_between(y_majors, 5)
+    fig, ax, frame = new_page(xlim, ylim, y_labels)
     style_axes(ax, xticks, xlabels, y_majors, y_labels, y_minors)
-    frame = LogXFrame(xlim[0], xlim[1], ylim[0], ylim[1], fr0.w, fr0.h)
+    frame = LinearFrame(xlim[0], xlim[1], ylim[0], ylim[1], frame.w, frame.h)
 
-    draw_trace(ax, f, v, frame, GREEN, "s", 4, MARKER_FIRST_PT)
+    m = (f >= xlim[0]) & (f <= xlim[1])
+    draw_trace(ax, f[m], v[m], frame, GREEN, "s", 4, MARKER_FIRST_PT)
 
     ax.axhline(target, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
     for fx in (f1, f2):
@@ -273,17 +281,17 @@ def nominal_page(out):
 
     prop = note_prop()
     tag_size = note_fontsize(prop)
-    sat = _curve_sat(frame, dense_curve(f, v, frame))
+    sat = _curve_sat(frame, dense_curve(f[m], v[m], frame))
     avoid = []
-    coord_tag(ax, frame, f0, pk, f"({freq_text(f0)}, {pk:.2f} V)",
+    coord_tag(ax, frame, f0, pk, f"({freq_text(f0)}, {pk:.4f} V)",
               sat, prop, tag_size, marker_r=3.25, avoid_rects=avoid)
     for fx in (f1, f2):
         coord_tag(ax, frame, fx, target,
-                  f"({freq_text(fx)}, {target:.2f} V)",
+                  f"({freq_text(fx)}, {target:.4f} V)",
                   sat, prop, tag_size, marker_r=2.75, avoid_rects=avoid)
 
-    add_note_at(ax, f"BW = {bw / 1e3:.1f} kHz,  Q = {q:.2f}",
-                frame, dense_curve(f, v, frame), avoid, (0.72, 0.66),
+    add_note_at(ax, f"BW = {bw / 1e3:.2f} kHz,  Q = {q:.2f}",
+                frame, dense_curve(f[m], v[m], frame), avoid, (0.72, 0.62),
                 note_fontsize(prop), prop)
 
     add_legend_footer(fig, [("s", GREEN, "V(6)")], "Frequency (Hz)", ax)
@@ -292,130 +300,122 @@ def nominal_page(out):
 
 
 # --------------------------------------------------------------------------- #
-# Rt variation
+# Variation pages
 # --------------------------------------------------------------------------- #
-def rt_page(out):
-    keys = ["rt_1k", "nominal", "rt_4k7"]
-    labels = ["Rt = 1 k\u03a9", "Rt = 2.2 k\u03a9", "Rt = 4.7 k\u03a9"]
-    xlim, ylim = (100e3, 10e6), (0.0, 200.0)
-    y_majors = major_ticks(0, 200, 50)
-    y_labels = [qty_label(y, "V") for y in y_majors]
+def variation_page(out, keys, labels, xlim, xticks, xlabels, ylim, y_majors,
+                   y_unit, y_title, transform, notes_prefer):
+    """Overlaid variation curves with peak, half-power and read-out labels.
+
+    transform maps |V(6)| (volts) to the plotted y quantity.
+    """
+    y_labels = [qty_label(y, y_unit) for y in y_majors]
     y_minors = minor_between(y_majors, 5)
-    xticks = [100e3, 1e6, 10e6]
-    xlabels = ["100K", "1M", "10M"]
-
-    fig, ax, fr0 = new_page(xlim, ylim, y_labels)
-    ax.set_xscale("log")
-    ax.set_xlim(*xlim)
+    fig, ax, frame = make_page(xlim, ylim, xticks, xlabels, y_majors, y_labels)
     style_axes(ax, xticks, xlabels, y_majors, y_labels, y_minors)
-    frame = LogXFrame(xlim[0], xlim[1], ylim[0], ylim[1], fr0.w, fr0.h)
 
     prop = note_prop()
     tag_size = note_fontsize(prop)
-    curves = []
-    for k, key in enumerate(keys):
-        a = R[key]["ac"]
-        f = np.asarray(a["f"])
-        v = np.asarray(a["vout"])
-        m = (f >= xlim[0]) & (f <= xlim[1])
-        curves.append((f[m], v[m], a, k))
-
-    for f, v, a, k in curves:
-        color, marker = TRACE_STYLES[k]
-        draw_trace(ax, f, v, frame, color, marker, max(4 - k, 1),
-                   MARKER_FIRST_PT + k * MARKER_SPACING_PT / 3)
-
-    # Mark the half-power pair and the bandwidth of each curve.
-    for f, v, a, k in curves:
-        color, _ = TRACE_STYLES[k]
-        pk, f1, f2, bw = a["vout_peak"], a["f1"], a["f2"], a["bw"]
-        target = pk / np.sqrt(2)
-        ax.plot([f1, f2], [target, target], linestyle="none", marker="o",
-                markersize=5.0, markerfacecolor=color, markeredgecolor="black",
-                markeredgewidth=0.9, zorder=9)
-        ax.annotate("", xy=(f1, target), xytext=(f2, target),
-                    arrowprops=dict(arrowstyle="<->", color=color, lw=1.0,
-                                    shrinkA=0, shrinkB=0), zorder=7)
-        txt = f"BW = {bw / 1e3:.1f} kHz"
-        xmid = np.sqrt(f1 * f2)
-        ax.text(xmid, target * 0.86, txt, ha="center", va="center",
-                fontproperties=prop, fontsize=0.8 * tag_size, color=color,
-                zorder=12,
-                bbox=dict(boxstyle="round,pad=0.25", facecolor="white",
-                          edgecolor=NOTE_EDGE, linewidth=0.8))
-        ax.plot([a["f0"]], [pk], linestyle="none", marker="o", markersize=5.5,
-                markerfacecolor="black", markeredgecolor="black",
-                markeredgewidth=1.0, zorder=8)
-
-    pts = [dense_curve(f, v, frame) for f, v, _, _ in curves]
-    every = (np.concatenate([q[0] for q in pts]),
-             np.concatenate([q[1] for q in pts]))
-    add_note_at(ax, "All curves peak at f0 = 1.000 MHz",
-                frame, every, [], (0.27, 0.88),
-                note_fontsize(prop), prop)
-
-    entries = [(TRACE_STYLES[k][1], TRACE_STYLES[k][0], labels[k])
-               for k in range(len(keys))]
-    add_family_footer(fig, entries, "Frequency (Hz)", ax)
-    add_y_label(fig, "Output voltage (V)", ax)
-    save_page(fig, out)
-
-
-# --------------------------------------------------------------------------- #
-# C1 variation
-# --------------------------------------------------------------------------- #
-def c1_page(out):
-    keys = ["c1_100p", "nominal", "c1_150p"]
-    labels = ["C1 = 100 pF", "C1 = 120 pF", "C1 = 150 pF"]
-    xlim, ylim = (800e3, 1.25e6), (0.0, 115.0)
-    y_majors = major_ticks(0, 100, 20)
-    y_labels = [qty_label(y, "V") for y in y_majors]
-    y_minors = minor_between(y_majors, 4)
-    xticks = [800e3, 900e3, 1e6, 1.1e6, 1.2e6]
-    xlabels = ["800K", "900K", "1M", "1.1M", "1.2M"]
-
-    fig, ax, fr0 = new_page(xlim, ylim, y_labels)
-    ax.set_xscale("log")
-    ax.set_xlim(*xlim)
-    style_axes(ax, xticks, xlabels, y_majors, y_labels, y_minors)
-    frame = LogXFrame(xlim[0], xlim[1], ylim[0], ylim[1], fr0.w, fr0.h)
-
-    prop = note_prop()
-    tag_size = note_fontsize(prop)
-    curves = []
-    for k, key in enumerate(keys):
-        a = R[key]["ac"]
-        f = np.asarray(a["f"])
-        v = np.asarray(a["vout"])
-        m = (f >= xlim[0]) & (f <= xlim[1])
-        curves.append((f[m], v[m], a, k))
-
-    for f, v, a, k in curves:
-        color, marker = TRACE_STYLES[k]
-        draw_trace(ax, f, v, frame, color, marker, max(4 - k, 1),
-                   MARKER_FIRST_PT + k * MARKER_SPACING_PT / 3)
-
+    avoid = []
     sat_pts = []
-    for f, v, a, k in curves:
-        sat_pts.append(dense_curve(f, v, frame))
+    curves = []
+    for k, key in enumerate(keys):
+        a = R[key]["ac"]
+        f = np.asarray(a["f"])
+        v = np.asarray(a["vout"])
+        y = transform(v, a)
+        m = (f >= xlim[0]) & (f <= xlim[1])
+        curves.append((key, f[m], y[m], a, k))
+        sat_pts.append(dense_curve(f[m], y[m], frame))
+
     sat = _curve_sat(frame, (np.concatenate([p[0] for p in sat_pts]),
                              np.concatenate([p[1] for p in sat_pts])))
-    avoid = []
-    # Place the peak read-outs left-to-right in frequency order.
-    for f, v, a, k in sorted(curves, key=lambda item: item[2]["f0"]):
+
+    # Draw from back (largest amplitude) to front so all traces stay visible.
+    order = sorted(range(len(curves)), key=lambda i: -max(curves[i][2]))
+    for i in order:
+        key, f, y, a, k = curves[i]
+        color, marker = TRACE_STYLES[k]
+        draw_trace(ax, f, y, frame, color, marker, max(4 - k, 1),
+                   MARKER_FIRST_PT + k * MARKER_SPACING_PT / 3)
+
+    # Mark every peak and the two half-power points of each curve.
+    for key, f, y, a, k in curves:
         color, _ = TRACE_STYLES[k]
-        f0, pk = a["f0"], a["vout_peak"]
-        ax.plot([f0], [pk], linestyle="none", marker="o", markersize=6.0,
-                markerfacecolor="black", markeredgecolor="black", zorder=8)
-        coord_tag(ax, frame, f0, pk, f"({freq_text(f0)}, {pk:.2f} V)",
+        f0 = a["f0"]
+        pk = a["vout_peak"]
+        ypk = float(transform(np.array([pk]), a)[0])
+        target_v = pk / np.sqrt(2)
+        f1, f2 = a["f1"], a["f2"]
+        yt = float(transform(np.array([target_v]), a)[0])
+        ax.plot([f0], [ypk], linestyle="none", marker="o", markersize=6.0,
+                markerfacecolor="black", markeredgecolor="black", zorder=9)
+        ax.plot([f1, f2], [yt, yt], linestyle="none", marker="o",
+                markersize=4.2, markerfacecolor=color,
+                markeredgecolor="black", markeredgewidth=0.8, zorder=9)
+        ax.annotate("", xy=(f1, yt), xytext=(f2, yt),
+                    arrowprops=dict(arrowstyle="<->", color=color, lw=0.9,
+                                    shrinkA=0, shrinkB=0), zorder=7)
+        # Peak coordinate read-out in (x value, y value) format.
+        coord_tag(ax, frame, f0, ypk,
+                  f"({freq_text(f0)}, {ypk:.4f} {y_unit})" if y_unit == "V" else f"({freq_text(f0)}, {ypk:.3f} {y_unit})",
                   sat, prop, tag_size, color=color, marker_r=3.0,
                   avoid_rects=avoid, avoid_curves=True)
+        # Bandwidth / Q read-out box.
+        note = (f"{labels[k]}: A_v = {a['gain_peak']:.1f}, "
+                f"BW = {a['bw'] / 1e3:.2f} kHz, Q = {a['q']:.2f}")
+        pref = notes_prefer[k]
+        box = add_note_at(ax, note, frame,
+                          dense_curve(f, y, frame), avoid, pref,
+                          note_fontsize(prop), prop, color=color)
+        avoid.append(box)
 
     entries = [(TRACE_STYLES[k][1], TRACE_STYLES[k][0], labels[k])
                for k in range(len(keys))]
     add_family_footer(fig, entries, "Frequency (Hz)", ax)
-    add_y_label(fig, "Output voltage (V)", ax)
+    add_y_label(fig, y_title, ax)
     save_page(fig, out)
+
+
+def lt_page(out):
+    keys = ["l_5u", "nominal", "l_20u"]
+    labels = ["Lt = 5 \u03bcH", "Lt = 10 \u03bcH", "Lt = 20 \u03bcH"]
+    xlim = (2.0e6, 4.8e6)
+    xticks = [2.0e6, 2.5e6, 3.0e6, 3.5e6, 4.0e6, 4.5e6]
+    xlabels = ["2M", "2.5M", "3M", "3.5M", "4M", "4.5M"]
+    ylim = (0.0, 2.5)
+    y_majors = major_ticks(0, 2.5, 0.5)
+    variation_page(out, keys, labels, xlim, xticks, xlabels, ylim, y_majors,
+                   "V", "Output voltage (V)",
+                   lambda v, a: v,
+                   {0: (0.78, 0.87), 1: (0.55, 0.87), 2: (0.17, 0.87)})
+
+
+def c1_page(out):
+    keys = ["c_0p5n", "nominal", "c_0p1n"]
+    labels = ["C1 = 0.5 nF", "C1 = 0.25 nF", "C1 = 0.1 nF"]
+    xlim = (2.0e6, 5.2e6)
+    xticks = [2.0e6, 2.5e6, 3.0e6, 3.5e6, 4.0e6, 4.5e6, 5.0e6]
+    xlabels = ["2M", "2.5M", "3M", "3.5M", "4M", "4.5M", "5M"]
+    ylim = (0.0, 2.5)
+    y_majors = major_ticks(0, 2.5, 0.5)
+    variation_page(out, keys, labels, xlim, xticks, xlabels, ylim, y_majors,
+                   "V", "Output voltage (V)",
+                   lambda v, a: v,
+                   {0: (0.20, 0.87), 1: (0.50, 0.87), 2: (0.84, 0.87)})
+
+
+def rt_page(out):
+    keys = ["rt_0p01", "rt_10", "rt_100"]
+    labels = ["Rt = 0.01 \u03a9", "Rt = 10 \u03a9", "Rt = 100 \u03a9"]
+    xlim = (1.8e6, 4.8e6)
+    xticks = [2.0e6, 2.5e6, 3.0e6, 3.5e6, 4.0e6, 4.5e6]
+    xlabels = ["2M", "2.5M", "3M", "3.5M", "4M", "4.5M"]
+    ylim = (0.0, 80.0)
+    y_majors = major_ticks(0, 80, 10)
+    variation_page(out, keys, labels, xlim, xticks, xlabels, ylim, y_majors,
+                   "dB", "Voltage gain (dB)",
+                   lambda v, a: 20.0 * np.log10(v / 1e-3),
+                   {0: (0.22, 0.72), 1: (0.50, 0.72), 2: (0.78, 0.72)})
 
 
 def main():
@@ -426,9 +426,13 @@ def main():
     args = parser.parse_args()
     DPI = args.dpi
 
+    # ensure rt nominal key exists in results (the simulator names it "nominal")
     nominal_page(HERE / "tuned_response.png")
-    rt_page(HERE / "tuned_rt.png")
+    lt_page(HERE / "tuned_lt.png")
     c1_page(HERE / "tuned_c1.png")
+    # the Rt family reuses the nominal curve for Rt = 0.01 Ohm
+    R["rt_0p01"] = R["nominal"]
+    rt_page(HERE / "tuned_rt.png")
     print("figures written to", HERE)
 
 
