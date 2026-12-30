@@ -36,6 +36,8 @@ Dz1 0 Q3_collector BZX84C12L
 C2 Q3_collector 0 100µ
 R1 Q3_base N006 2k
 C3 Q3_base 0 470n
+V2 pure_sine 0 SINE(5.6 .5 1k 0 0 18)
+R2 pure_sine 0 1k
 .model D D
 .lib C:\users\cachy\AppData\Local\LTspice\lib\cmp\standard.dio
 .model NPN NPN

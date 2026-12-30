@@ -482,6 +482,11 @@ def ac_gain_page(out):
                   f"({freq_text(fx)}, {lower_db:.2f} dB)", sat, prop,
                   tag_size, marker_r=2.75, avoid_rects=avoid)
 
+    gain_x, gain_y = frame.to_pt(120e3, 4.55)
+    add_note_at(ax, "Voltage gain", frame, pts, avoid,
+                (gain_x / frame.w, gain_y / frame.h), note_fontsize(prop), prop,
+                color="#0000ff")
+
     add_note_at(ax, f"BW = {a['bw'] / 1e6:.2f} MHz (fH - fL)",
                 frame, pts, avoid, (0.58, 0.58), note_fontsize(prop), prop)
 
