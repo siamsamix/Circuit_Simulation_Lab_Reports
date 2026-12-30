@@ -777,8 +777,7 @@ value $\beta = 120$.
 Figure~\ref{fig:transient} shows the input $v_{in}=V(5)$ and the output
 $v_{out}=V(6)$ on a common millivolt axis over the last three cycles of
 the \SI{40}{\milli\second} run. The output is a clean sinusoid at the
-same frequency, inverted with respect to the input (the correlation
-of the two traces is $-0.9996$), which confirms that the stage operates
+same frequency, inverted with respect to the input, which confirms that the stage operates
 as an inverting amplifier. With a \SI{4.0}{\milli\volt} peak-to-peak
 input the output is \SI{6.39}{\milli\volt} peak-to-peak, so the gain read
 directly from the two waveforms is
@@ -789,9 +788,9 @@ The output is drawn with circles and the input with diamonds, and the
 peaks used for the readings are marked with solid dots. Since
 \SI{2}{\kilo\hertz} is about forty-five times the lower corner measured in
 the sweep, this is the midband gain; it agrees with the exact theoretical
-gain $1.598$ to $0.06$\,\% and is within $0.2$\,\% of the $1.5945$
+gain $1.598$ to $0.03$\,\% and is within $0.2$\,\% of the $1.5945$
 midband of the AC sweep (which uses the simplified card of
-Listing~\ref{lst:ideal}). Table~\ref{tab:gain} compares the swept midband
+Listing~\ref{lst:ideal}). Table~\ref{tab:gain} compares this transient
 gain with the theoretical voltage gain.
 
 \begin{table}[H]
@@ -815,7 +814,7 @@ gain with the theoretical voltage gain.
                = \frac{909.1}{564.4}\\
               &= 1.611
       \end{aligned}$ &
-      $1.5945$ (midband of sweep) & $1.01$ \\
+      $1.597$ & $0.85$ \\
     \hline
     Gain, exact form &
       $\begin{aligned}
@@ -823,7 +822,7 @@ gain with the theoretical voltage gain.
                = \frac{909.1}{569.1}\\
               &= 1.598
       \end{aligned}$ &
-      $1.5945$ (midband of sweep) & $0.19$ \\
+      $1.597$ & $0.03$ \\
     \hline
   \end{tabular}
 \end{table}
@@ -900,9 +899,9 @@ so a small branch error is magnified.
 With $R_E$ unbypassed the stage behaves as a transconductance set by the
 emitter resistor, so the gain is fixed by resistor values rather than by
 $\beta$. The textbook and exact forms differ only by the $R_E/\beta$ term,
-and the exact form reproduces the swept midband gain to $0.19$\,\%, while
+and the exact form reproduces the transient gain to $0.03$\,\%, while
 the transient run with the \texttt{Q2N3904} model reads $1.597$, within
-$0.2$\,\% of the sweep at \SI{2}{\kilo\hertz} and $0.06$\,\% of the exact
+$0.2$\,\% of the sweep at \SI{2}{\kilo\hertz} and $0.03$\,\% of the exact
 theoretical value. The measured $1.60$
 falls below the
 design goal of 2 because the \SI{10}{\kilo\ohm} load shunts $R_C$ and
