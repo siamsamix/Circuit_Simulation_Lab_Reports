@@ -1,0 +1,18 @@
+LTspice 26.0.2 for Windows
+Circuit: Z:\mnt\G\Circuit Simulation Laboratory\LTspice_Final_Project\variation\full_alt_1kHz_C3_680n.net
+Start Time: Fri Jan  1 19:31:05 2027
+solver = Normal
+Maximum thread count: 4
+tnom = 27
+temp = 27
+method = trap
+WARNING: Node n005 is floating.
+
+Per .tran options, skipping operating point for transient analysis.
+Total elapsed time: 2.026 seconds.
+
+Files loaded:
+Z:\mnt\G\Circuit Simulation Laboratory\LTspice_Final_Project\variation\full_alt_1kHz_C3_680n.net
+C:\users\cachy\AppData\Local\LTspice\lib\cmp\standard.dio
+C:\users\cachy\AppData\Local\LTspice\lib\cmp\standard.bjt
+

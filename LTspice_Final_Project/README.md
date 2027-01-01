@@ -152,21 +152,27 @@ C2 100 u, no R2/R3) and to the 0.5 s run; they must be updated in the report.
 ## Project report
 
 The final project report is in `latex_codes/signal_generator_project_final.tex`
-and `latex_codes/signal_generator_project_final.pdf` (34 pp, A4, compiled with
+and `latex_codes/signal_generator_project_final.pdf` (29 pp, A4, compiled with
 `env pdflatex` twice: 0 errors, 0 Overfull/Underfull, 0 undefined references).
-It contains the full 7-section report for the final circuit and the three
-frequency ranges, including the cover page copy at the folder root.
+It covers the IC-free 1 kHz design: the circuit converts an external 1 kHz,
+10 Vpp square wave into triangular and sinusoidal waves without any integrated
+circuit, using the 1 kHz simulation data. The report has the seven guideline
+sections numbered 1 to 7; Section 5.4 adds the C3 parameter-variation study and
+Section 6.1 lists the limitations of the IC-free design.
 
 * Theory figures: `latex_codes/figures_final/` (copied from the previous
   `full_alt` report folder).
-* Schematic: `latex_codes/figures_final/full_alt_1kHz.pdf` (the 1 kHz position;
-  the report caption notes the other positions differ in V1 period, Cint, C3).
-* Graph placeholders: `graphs_final/waveforms_100Hz.png`,
-  `graphs_final/waveforms_1kHz.png`, `graphs_final/waveforms_10kHz.png` and
-  `graphs_final/supply_waveforms.png`. Replace each placeholder file with the
-  LTspice plot of the same name (keep the filename, or edit the corresponding
-  `\includegraphics` line in the `.tex`) and recompile. The captions state
-  which values from the tables should be marked on each plot.
+* Schematic: `latex_codes/figures_final/full_alt_1kHz.pdf` (the 1 kHz
+  schematic).
+* Report graphs: `graphs_final/waveforms_1kHz.png` (Fig. 8) and
+  `graphs_final/supply_waveforms.png` (Fig. 9). Both are the supplied LTspice
+  graphs; `annotate_graphs.py` overlays the reported data points
+  (markers, "(time, value)" labels and Vpp/mean badges) using `full_alt_1kHz.raw`
+  and keeps the unmarked originals in `graphs_final/orig/`.
+* Parameter-variation graph: `graphs_final/c3_variation.png` (Fig. 10), made
+  by `plot_variation.py` with `ltspice_theme.py` from the design run and
+  `variation/full_alt_1kHz_C3_330n.raw` / `..._680n.raw` (copies of the 1 kHz
+  netlist with only C3 changed).
 
 Compile the report from `latex_codes/`:
 
