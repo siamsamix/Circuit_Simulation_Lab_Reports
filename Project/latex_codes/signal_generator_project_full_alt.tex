@@ -637,7 +637,7 @@
 		\item \textbf{Simulate $Q_1$.} Add the common-emitter stage (Fig.~\ref{fig:theory-ce}) with a \SI{12}{\volt} source as the supply. Read the base, emitter and collector voltages and the collector current in the steady state, and confirm the gain of about $-12.6$ before connecting the next stage.
 		\item \textbf{Simulate $Q_2$ and the RC filter.} Add the emitter follower and its load, then the coupling capacitor $C_{sh}$, the series resistor $R_1$ and the shunt capacitor $C_3$. Check the waveform at TP3 and then at TP4, which should be a sine of about \SI{0.8}{\volt} peak to peak with its third harmonic near 4\,\%.
 		\item \textbf{Simulate $Q_4$ and $Q_5$.} Add the second common-emitter stage $Q_4$ and the output follower $Q_5$ with their coupling capacitors. Check that TP5 is a sine wave of about \SI{4.1}{\volt} peak to peak and note its harmonics.
-		\item \textbf{Run the complete circuit.} Connect all stages as in Fig.~\ref{fig:wd-chain} and run \texttt{.tran 0 500m 490m uic}. The last \SI{10}{\milli\second} of the run is saved, which is one full period of the \SI{100}{\hertz} supply ripple and ten periods of the signal, so every reading comes from the settled state.
+		\item \textbf{Run the complete circuit.} Connect all stages as in Fig.~\ref{fig:wd-ltspice} and run \texttt{.tran 0 500m 490m uic}. The last \SI{10}{\milli\second} of the run is saved, which is one full period of the \SI{100}{\hertz} supply ripple and ten periods of the signal, so every reading comes from the settled state.
 		\item \textbf{Read the waveforms.} Display the nodes TP1 to TP5 together with the \texttt{Trace} menu, use the cursors to read the maximum, minimum and peak-to-peak value of each waveform, and read the dc levels as the average over a whole number of periods.
 		\item \textbf{Analyse the harmonics.} Perform an FFT of the triangle at TP3, the filtered wave at TP4 and the output at TP5 over an integer number of periods, with a fundamental of \SI{1}{\kilo\hertz}, and record the amplitude of the second to the ninth harmonic as a percentage of the fundamental. Compare the triangle with the ideal $1/n^2$ series of Eq.~\eqref{eq:tri-series} and the filtered wave with the RC prediction of Eq.~\eqref{eq:rc-hn}.
 		\item \textbf{Export and tabulate.} Export the waveform data as text, plot the graphs in OriginPro from the exported data, and tabulate the measured values against the calculated values of Section~\ref{sec:calc}, evaluating the percentage error with Eq.~\eqref{eq:perror}.
@@ -646,21 +646,16 @@
 	% =====================================================================
 	\subsection{Complete circuit diagram}
 	% =====================================================================
+	Fig.~\ref{fig:wd-ltspice} shows the complete simulated circuit with its five numbered stages. $V_9$ drives the centre-tapped transformer $L_1$ to $L_3$ through $D_5$ and $D_6$, $C_1$ filters, and $R_{S1}$, $D_{Z1}$ and $C_2$ regulate the rail supplying $Q_1$, $Q_2$, $Q_4$ and $Q_5$. The source $V_1$ with its series \SI{-5}{\volt} offset $V_7$ drives the integrator $R_{int}$, $C_{int}$; $C_4$ couples the triangle to $Q_1$, whose collector drives the follower $Q_2$ through $C_5$. $C_{sh}$ couples TP3 to the low-pass filter $R_1$, $C_3$; the filtered wave at TP4 passes through $C_6$ to the second amplifier $Q_4$, whose collector drives the output follower $Q_5$ through $C_7$; $C_{sh1}$ couples the output to TP5. TP1 to TP5 are labelled for probing (Table~\ref{tab:testpoints}). The devices are the library models 1N4007, 2N2222 and BZX84C12L; the library has no 1N4742A, so the 12\,V BZX84C12L model (300\,mW) stands in for the 1N4742A of Table~\ref{tab:components} and dissipates 228\,mW at the operating point, within rating.
+
+	\clearpage
 	\begin{figure}[H]
 		\centering
-		\includegraphics[width=\textwidth]{complete_schematic_full_alt.pdf}
-		\caption{Complete schematic of the RC-filter multi-waveform analog signal generator, redrawn from the simulated circuit of Fig.~\ref{fig:wd-ltspice}}
-		\label{fig:wd-chain}
-	\end{figure}
-
-	Fig.~\ref{fig:wd-chain} redraws the complete simulated circuit at a legible size; Fig.~\ref{fig:wd-ltspice} shows the corresponding LTspice schematic with its five numbered stages. $V_9$ drives the centre-tapped transformer $L_1$ to $L_3$ through $D_5$ and $D_6$, $C_1$ filters, and $R_{S1}$, $D_{Z1}$ and $C_2$ regulate the rail supplying $Q_1$, $Q_2$, $Q_4$ and $Q_5$. The source $V_1$ with its series \SI{-5}{\volt} offset $V_7$ drives the integrator $R_{int}$, $C_{int}$; $C_4$ couples the triangle to $Q_1$, whose collector drives the follower $Q_2$ through $C_5$. $C_{sh}$ couples TP3 to the low-pass filter $R_1$, $C_3$; the filtered wave at TP4 passes through $C_6$ to the second amplifier $Q_4$, whose collector drives the output follower $Q_5$ through $C_7$; $C_{sh1}$ couples the output to TP5. TP1 to TP5 are labelled for probing (Table~\ref{tab:testpoints}). The devices are the library models 1N4007, 2N2222 and BZX84C12L; the library has no 1N4742A, so the 12\,V BZX84C12L model (300\,mW) stands in for the 1N4742A of Table~\ref{tab:components} and dissipates 228\,mW at the operating point, within rating.
-
-	\begin{figure}[H]
-		\centering
-		\includegraphics[height=0.74\textheight, keepaspectratio]{full_alt.pdf}
+		\includegraphics[height=0.84\textheight, keepaspectratio]{full_alt.pdf}
 		\caption{LTspice schematic of the complete alternative circuit from which the waveforms of Section~\ref{sec:results} were simulated: (1) centre-tapped transformer and regulator, (2) square-to-triangle RC integrator, (3) common-emitter amplifier $Q_1$ and follower $Q_2$, (4) RC low-pass filter $R_1$, $C_3$, and (5) second amplifier $Q_4$ and output follower $Q_5$.}
 		\label{fig:wd-ltspice}
 	\end{figure}
+	\clearpage
 
 	\begin{table}[H]
 		\centering

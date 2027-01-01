@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  31 DEC 2026 08:32
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.10.30)  1 JAN 2027 08:04
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1230,65 +1230,63 @@ File: ot1ntxtt.fd 2012/04/20 v3.1
 )
 LaTeX Font Info:    Font shape `OT1/ntxtt/m/n' will be
 (Font)              scaled to size 12.0pt on input line 634.
- [15]
-<figures_full_alt/complete_schematic_full_alt.pdf, id=414, 588.26274pt x 347.64
-279pt>
-File: figures_full_alt/complete_schematic_full_alt.pdf Graphic file (type pdf)
-<use figures_full_alt/complete_schematic_full_alt.pdf>
-Package pdftex.def Info: figures_full_alt/complete_schematic_full_alt.pdf  used
- on input line 651.
-(pdftex.def)             Requested size: 452.9679pt x 267.69107pt.
- [16 <./figures_full_alt/complete_schematic_full_alt.pdf>]
-<figures_full_alt/full_alt.pdf, id=490, 352.31625pt x 688.67285pt>
+ [15] [16]
+<figures_full_alt/full_alt.pdf, id=425, 352.31625pt x 688.67285pt>
 File: figures_full_alt/full_alt.pdf Graphic file (type pdf)
 <use figures_full_alt/full_alt.pdf>
-Package pdftex.def Info: figures_full_alt/full_alt.pdf  used on input line 660.
+Package pdftex.def Info: figures_full_alt/full_alt.pdf  used on input line 654.
 
-(pdftex.def)             Requested size: 265.20956pt x 518.37892pt.
- [17 <./figures_full_alt/full_alt.pdf>]
-<../graphs_full_alt/supply_waveforms_full_alt.png, id=510, 450.0012pt x 344.487
+(pdftex.def)             Requested size: 301.04536pt x 588.42319pt.
+ [17
+
+ <./figures_full_alt/full_alt.pdf>]
+<../graphs_full_alt/supply_waveforms_full_alt.png, id=444, 450.0012pt x 344.487
 pt>
 File: ../graphs_full_alt/supply_waveforms_full_alt.png Graphic file (type png)
 <use ../graphs_full_alt/supply_waveforms_full_alt.png>
 Package pdftex.def Info: ../graphs_full_alt/supply_waveforms_full_alt.png  used
- on input line 696.
+ on input line 691.
 (pdftex.def)             Requested size: 385.02547pt x 294.74443pt.
+ [18
 
-[18 <../graphs_full_alt/supply_waveforms_full_alt.png>]
-<../graphs_full_alt/test_point_waveforms_full_alt.png, id=524, 441.3288pt x 426
+ <../graphs_full_alt/supply_waveforms_full_alt.png>]
+<../graphs_full_alt/test_point_waveforms_full_alt.png, id=458, 441.3288pt x 426
 .6339pt>
 File: ../graphs_full_alt/test_point_waveforms_full_alt.png Graphic file (type p
 ng)
 <use ../graphs_full_alt/test_point_waveforms_full_alt.png>
 Package pdftex.def Info: ../graphs_full_alt/test_point_waveforms_full_alt.png  
-used on input line 705.
+used on input line 700.
 (pdftex.def)             Requested size: 452.9679pt x 437.89496pt.
- [19 <../graphs_full_alt/test_point_waveforms_full_alt.png>]
+
+[19 <../graphs_full_alt/test_point_waveforms_full_alt.png>]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/b/n' will be
-(Font)              scaled to size 10.0pt on input line 724.
+(Font)              scaled to size 10.0pt on input line 719.
 
 ignored: Infinite glue shrinkage found in box being split [20]
 ignored: Infinite glue shrinkage fo
 und in box being split [21] [22]
-<../graphs_full_alt/output_spectrum_full_alt.png, id=559, 393.6306pt x 205.2468
+<../graphs_full_alt/output_spectrum_full_alt.png, id=492, 393.6306pt x 205.2468
 pt>
 File: ../graphs_full_alt/output_spectrum_full_alt.png Graphic file (type png)
 <use ../graphs_full_alt/output_spectrum_full_alt.png>
 Package pdftex.def Info: ../graphs_full_alt/output_spectrum_full_alt.png  used 
-on input line 820.
+on input line 815.
 (pdftex.def)             Requested size: 452.9679pt x 236.18855pt.
-<../graphs_full_alt/filter_response_full_alt.png, id=562, 423.984pt x 206.6922p
+<../graphs_full_alt/filter_response_full_alt.png, id=495, 423.984pt x 206.6922p
 t>
 File: ../graphs_full_alt/filter_response_full_alt.png Graphic file (type png)
 <use ../graphs_full_alt/filter_response_full_alt.png>
 Package pdftex.def Info: ../graphs_full_alt/filter_response_full_alt.png  used 
-on input line 827.
+on input line 822.
 (pdftex.def)             Requested size: 452.9679pt x 220.8273pt.
- [23 <../graphs_full_alt/output_spectrum_full_alt.png>] [24 <../graphs_full_alt
-/filter_response_full_alt.png>] [25]
+
+[23 <../graphs_full_alt/output_spectrum_full_alt.png>] [24 <../graphs_full_alt/
+filter_response_full_alt.png>] [25]
 LaTeX Font Info:    Font shape `OT1/ntxtlf/m/it' will be
-(Font)              scaled to size 12.0pt on input line 852.
- [26] (./signal_generator_project_full_alt.aux)
+(Font)              scaled to size 12.0pt on input line 847.
+ [26]
+(./signal_generator_project_full_alt.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2020/03/25>
@@ -1298,34 +1296,26 @@ ot changed.
 (rerunfilecheck)             Checksum: D194F3AE44BA3D12544BA40EDC2A932D;6637.
  ) 
 Here is how much of TeX's memory you used:
- 21913 strings out of 469515
- 399889 string characters out of 5470806
- 828473 words of memory out of 5000000
- 50088 multiletter control sequences out of 15000+600000
+ 21902 strings out of 469515
+ 399376 string characters out of 5470806
+ 828304 words of memory out of 5000000
+ 50078 multiletter control sequences out of 15000+600000
  705140 words of font info for 199 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  74i,17n,117p,1589b,1275s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf-dist/fonts/type1/public/newtx/NewTXMI.pfb></usr/share/texmf
 -dist/fonts/type1/public/newtx/NewTXMI7.pfb></usr/share/texmf-dist/fonts/type1/
-public/amsfonts/cm/cmmi10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfont
-s/cm/cmmi7.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb>
-</usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/tex
-mf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texmf-dist/fonts/ty
-pe1/public/amsfonts/cm/cmr7.pfb></usr/share/texmf-dist/fonts/type1/public/amsfo
-nts/cm/cmr9.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pf
-b></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/t
-exmf-dist/fonts/type1/public/amsfonts/cm/cmtt9.pfb></usr/share/texmf-dist/fonts
-/type1/public/cm-super/sfrm1200.pfb></usr/share/texmf-dist/fonts/type1/public/n
-ewtx/txexs.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/txmiaX.pfb></usr
-/share/texmf-dist/fonts/type1/public/newtx/txsys.pfb></usr/share/texmf-dist/fon
-ts/type1/public/txfonts/txtt.pfb></usr/share/texmf-dist/fonts/type1/public/newt
-x/ztmb.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmr.pfb></usr/share
-/texmf-dist/fonts/type1/public/newtx/ztmri.pfb>
-Output written on signal_generator_project_full_alt.pdf (28 pages, 1428920 byte
+public/cm-super/sfrm1200.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/tx
+exs.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/txmiaX.pfb></usr/share/
+texmf-dist/fonts/type1/public/newtx/txsys.pfb></usr/share/texmf-dist/fonts/type
+1/public/txfonts/txtt.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmb.
+pfb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmr.pfb></usr/share/texmf-
+dist/fonts/type1/public/newtx/ztmri.pfb>
+Output written on signal_generator_project_full_alt.pdf (28 pages, 1313088 byte
 s).
 PDF statistics:
- 678 PDF objects out of 1000 (max. 8388607)
- 567 compressed objects within 6 object streams
- 145 named destinations out of 1000 (max. 500000)
- 356 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 600 PDF objects out of 1000 (max. 8388607)
+ 511 compressed objects within 6 object streams
+ 144 named destinations out of 1000 (max. 500000)
+ 351 words of extra memory for PDF output out of 10000 (max. 10000000)
 

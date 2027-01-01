@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 plot_signal_generator.py - PSpice/Probe-style figures for the Multi-Waveform
-Analog Signal Generator project report.
+Analog Signal Generator project report (passive RC low-pass filter
+alternative, 4.7 V rail).
 
 Every figure is drawn on the shared pspice_theme 991 x 423 pt Probe page from
 the ngspice raw files written by simulate_signal_generator.py, and every value
@@ -14,16 +15,18 @@ Outputs (same folder):
   ra_tp1.png .. ra_tp5.png   five test-point waveforms (4 ms = 4 periods)
   ra_all_traces.png     five test points together over 10 ms
   ra_fft_tp3.png        harmonic spectrum at TP3 (dB re fundamental)
+  ra_fft_tp4.png        harmonic spectrum at TP4 (dB re fundamental)
   ra_fft_tp5.png        harmonic spectrum at TP5 (dB re fundamental)
-  ra_c1_c1.png          C1 voltage for C1 = 100 / 470 / 1000 uF
-  ra_c1_rail.png        rail voltage for the same sweep
-  ra_c1_iz.png          Zener current for the same sweep
+  ra_filter_response.png   RC low-pass magnitude response with fc and the
+                           harmonic points marked
+  ra_filter_harmonics.png  measured TP4 harmonics against the RC prediction
 
 Usage: /usr/bin/python3 plot_signal_generator.py [--dpi 260]
 """
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 import matplotlib
@@ -41,7 +44,7 @@ from pspice_theme import (AX_H_PT, AX_RECT, FIG_W_PT, Frame, GREEN,
                           label_widths_pt, major_ticks, minor_between,
                           new_page, qty_label, rect_is_free, style_axes,
                           text_width)
-from simulate_signal_generator import (F0, NETLIST, N_UNIFORM, Run,
+from simulate_signal_generator import (C3, F0, NETLIST, N_UNIFORM, R1, Run,
                                        SAVE_WINDOW, TP_WINDOW)
 
 HERE = Path(__file__).resolve().parent
@@ -56,9 +59,8 @@ TRACE_STYLES = ((GREEN, "s"), (PURPLE, "v"), (RED, "D"), (BLUE, "o"), (TEAL, "^"
 
 RUNS = {
     "nominal": Run(NETLIST / "signal_generator.raw"),
-    "c1_100u": Run(NETLIST / "signal_generator_c1_100u.raw"),
-    "c1_1000u": Run(NETLIST / "signal_generator_c1_1000u.raw"),
 }
+
 
 def marker_positions(t, y, frame, first_pt):
     x_pt, y_pt = frame.to_pt(t, y)
@@ -309,8 +311,8 @@ def supply_c1_page(out):
     mean = check(float(y.mean()), d["c1_mean"], 1e-3, "c1_mean")
 
     xt, xl = ms_ticks(10, 2)
-    fig, ax, frame = base_page((0, 10), (15.55, 16.45), xt, xl,
-                               [15.6, 15.8, 16.0, 16.2, 16.4], "V", 2)
+    fig, ax, frame = base_page((0, 10), (15.85, 16.31), xt, xl,
+                               [15.9, 16.0, 16.1, 16.2, 16.3], "V", 2)
     draw_trace(ax, x, y, frame, GREEN, "s", 4, MARKER_FIRST_PT)
     mark_extrema(ax, x, y)
     pts = dense_curve(x, y, frame)
@@ -329,8 +331,8 @@ def supply_rail_page(out):
     mean = check(float(y.mean()), d["rail_mean"], 5e-4, "rail_mean")
 
     xt, xl = ms_ticks(10, 2)
-    fig, ax, frame = base_page((0, 10), (4.6792, 4.6872), xt, xl,
-                               [4.680, 4.682, 4.684, 4.686], "V", 2)
+    fig, ax, frame = base_page((0, 10), (4.6808, 4.6842), xt, xl,
+                               [4.681, 4.682, 4.683, 4.684], "V", 2)
     draw_trace(ax, x, y, frame, GREEN, "s", 4, MARKER_FIRST_PT)
     mark_extrema(ax, x, y)
     pts = dense_curve(x, y, frame)
@@ -355,8 +357,8 @@ def supply_currents_page(out):
     draw_trace(ax, x, i_rs, frame, GREEN, "s", 4, MARKER_FIRST_PT)
     draw_trace(ax, x, i_z, frame, PURPLE, "v", 4,
                MARKER_FIRST_PT + MARKER_SPACING_PT / 3)
-    mean_line(ax, float(i_rs.mean()), f"mean = {i_rs.mean():.2f} mA", 0.50, va="bottom")
-    mean_line(ax, float(i_z.mean()), f"mean = {i_z.mean():.2f} mA", 0.50, va="bottom")
+    mean_line(ax, float(i_rs.mean()), f"mean = {i_rs.mean():.2f} mA", 0.18, va="bottom")
+    mean_line(ax, float(i_z.mean()), f"mean = {i_z.mean():.2f} mA", 0.82, va="top")
     add_note_at(ax, f"PZ = {d['pz_mean']:.0f} mW", frame,
                 dense_curve(x, i_z, frame), [], (0.80, 0.20), TAG_FS, TAG_PROP)
     add_legend_footer(fig, [("s", GREEN, "I(RS1)"), ("v", PURPLE, "I(DZ1)")],
@@ -402,18 +404,18 @@ def tp2_page(out):
 
 
 def tp3_page(out):
-    tp_page(out, "v(q2_emitter)", "V(Q2_EMITTER)", (0.0, 3.7), [0, 1, 2, 3], 2,
-            3.38, True)
+    tp_page(out, "v(q2_emitter)", "V(Q2_EMITTER)", (0.6, 3.5),
+            [1.0, 1.5, 2.0, 2.5, 3.0], 2, 3.33, True)
 
 
 def tp4_page(out):
-    tp_page(out, "v(tp4)", "V(TP4)", (1.15, 3.85), [1.5, 2.0, 2.5, 3.0, 3.5], 5,
-            3.63, True)
+    tp_page(out, "v(tp4)", "V(TP4)", (1.42, 1.86),
+            [1.5, 1.6, 1.7, 1.8], 5, 1.81, True)
 
 
 def tp5_page(out):
-    tp_page(out, "v(tp5)", "V(TP5)", (-1.15, 1.15), [-1.0, -0.5, 0, 0.5, 1.0], 5,
-            0.97, True)
+    tp_page(out, "v(tp5)", "V(TP5)", (1.10, 3.10),
+            [1.5, 2.0, 2.5, 3.0], 2, 2.98, True)
 
 
 # --------------------------------------------------------------------------- #
@@ -443,7 +445,6 @@ def all_traces_page(out):
 # Harmonic spectra: discrete lines at the harmonic frequencies, dB re fundamental
 # --------------------------------------------------------------------------- #
 def fft_page(out, name, legend, key):
-    run = RUNS["nominal"]
     h = R["runs"]["nominal"]["harmonics"][key]
     xt, xl = [0, 2000, 4000, 6000, 8000, 10000], \
              [qty_label(v, "Hz") for v in (0, 2000, 4000, 6000, 8000, 10000)]
@@ -472,121 +473,138 @@ def fft_tp3_page(out):
     fft_page(out, "v(q2_emitter)", "V(Q2_EMITTER)", "tp3")
 
 
+def fft_tp4_page(out):
+    fft_page(out, "v(tp4)", "V(TP4)", "tp4")
+
+
 def fft_tp5_page(out):
     fft_page(out, "v(tp5)", "V(TP5)", "tp5")
 
 
 # --------------------------------------------------------------------------- #
-# C1 sweep pages (100 / 470 / 1000 uF)
+# RC low-pass filter pages
 # --------------------------------------------------------------------------- #
-SWEEP = [
-    ("100u", "c1_100u", PURPLE, "v", "C1 = 100 uF"),
-    ("470u", "nominal", GREEN, "s", "C1 = 470 uF"),
-    ("1000u", "c1_1000u", RED, "D", "C1 = 1000 uF"),
-]
+def _fp_log_page(xlim, ylim, xticks, xlabels, yticks_t, ylabels, yminor=()):
+    """Page whose axes are already in transformed (log10) coordinates."""
+    fig, ax, frame = new_page(xlim, ylim, ylabels)
+    style_axes(ax, xticks, xlabels, list(yticks_t), list(ylabels), yminor)
+    return fig, ax, frame
 
 
-def sweep_curves(name, scale=1.0):
-    out = []
-    for i, (key, run_key, color, marker, label) in enumerate(SWEEP):
-        x, y = uniform_curve(RUNS[run_key], name, scale=scale)
-        out.append((key, x, y, color, marker, label))
-    return out
+def filter_response_page(out):
+    fc = 1.0 / (2.0 * np.pi * R1 * C3)
+    q = 2.0 * np.pi * F0 * R1 * C3
+    h1 = 1.0 / np.sqrt(1.0 + q * q)
+    h_sim = R["runs"]["nominal"]["filter"]["h_sim"]
+    check(h_sim, R["runs"]["nominal"]["filter"]["h_sim"], 1e-12, "h_sim")
 
+    # magnitude response 10 Hz - 30 kHz in log10(f)
+    f = np.logspace(1, np.log10(30e3), 800)
+    xf = np.log10(f)
+    yd = -10.0 * np.log10(1.0 + (f / fc) ** 2)
 
-def c1_sweep_c1_page(out):
-    d = R["c1_sweep"]
-    xt, xl = ms_ticks(10, 2)
-    fig, ax, frame = base_page((0, 10), (14.15, 16.55), xt, xl,
-                               [14.5, 15.0, 15.5, 16.0, 16.5], "V", 5)
-    entries = []
-    tags = []
-    for i, (key, x, y, color, marker, label) in enumerate(sweep_curves("v(n003)")):
-        pp = check(float(y.max() - y.min()), d[key]["c1_pp"], 0.003, key + " c1_pp")
-        mean = check(float(y.mean()), d[key]["c1_mean"], 0.005, key + " c1_mean")
-        draw_trace(ax, x, y, frame, color, marker, max(4 - i, 1),
-                   MARKER_FIRST_PT + i * MARKER_SPACING_PT / 3)
-        mark_extrema(ax, x, y, color=color, ms=5.2)
-        ax.axhline(mean, color=color, lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
-        entries.append((marker, color, label))
-        tags.append((key, pp, mean, color))
-    # mean values (white tags in each trace colour, staggered to avoid overlap)
-    data_tag(ax, 1.0, tags[0][2] - 0.02, f"mean {tags[0][2]:.2f} V",
-             color=tags[0][3], va="top", ha="left")
-    data_tag(ax, 6.9, tags[1][2] - 0.005, f"mean {tags[1][2]:.2f} V",
-             color=tags[1][3], va="top", ha="center")
-    data_tag(ax, 6.9, tags[2][2] + 0.05, f"mean {tags[2][2]:.2f} V",
-             color=tags[2][3], va="bottom", ha="center")
-    # ripple values
-    data_tag(ax, 6.9, 14.75, f"Vpp = {tags[0][1]:.3f} V",
-             color=tags[0][3], va="center", ha="center")
-    data_tag(ax, 2.6, 16.44, f"Vpp = {tags[1][1]:.3f} V",
-             color=tags[1][3], va="center", ha="center")
-    data_tag(ax, 7.6, 16.44, f"Vpp = {tags[2][1]:.3f} V",
-             color=tags[2][3], va="center", ha="center")
-    add_family_footer(fig, entries, "Time (ms)", ax)
-    add_y_label(fig, "Voltage (V)", ax)
+    xticks = [1, 2, 3, 4, math.log10(30e3)]
+    xlabels = ["10", "100", "1k", "10k", "30k"]
+    yticks = [-40, -30, -20, -10, 0]
+    ylabels = [qty_label(v, "dB") for v in yticks]
+    fig, ax, frame = _fp_log_page(
+        (1.0, math.log10(30e3)), (-45.0, 2.0), xticks, xlabels,
+        yticks, ylabels, minor_between(yticks, 2))
+
+    ax.plot(xf, yd, color=GREEN, lw=2.6, solid_joinstyle="round", zorder=4)
+
+    # cutoff marker
+    xc = math.log10(fc)
+    ax.axvline(xc, color="black", lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
+    ax.text(xc - 0.05, -7.0, rf"$f_c = {fc:.1f}$ Hz", fontsize=0.9 * TAG_FS,
+            ha="right", va="top", zorder=12)
+
+    # source/attenuation points at the fundamental and harmonics 3, 5, 7, 9
+    harmonics = (1, 3, 5, 7, 9)
+    marks = []
+    for h in harmonics:
+        fm = F0 * h
+        dm = -10.0 * np.log10(1.0 + (fm / fc) ** 2)
+        ax.plot([math.log10(fm)], [dm], marker="o", ms=4.6, mfc="white",
+                mec=GREEN, mew=1.1, ls="none", zorder=7)
+        marks.append((h, math.log10(fm), dm))
+    for h, xm, dm in marks:
+        if h == 1:
+            text = f"{10 ** (dm / 20.0):.3f} ({dm:.1f} dB)"
+            ax.annotate(text, xy=(xm, dm), xytext=(-8, 8),
+                        textcoords="offset points", ha="right", va="bottom",
+                        fontsize=0.72 * TAG_FS, color="black", zorder=12,
+                        bbox=dict(boxstyle="round,pad=0.18", facecolor="white",
+                                  edgecolor="none"))
+        else:
+            dy = -9.0 if h in (5, 7) else -11.0
+            ax.annotate(f"{dm:.1f}", xy=(xm, dm), xytext=(0, dy),
+                        textcoords="offset points", ha="center",
+                        va="top", fontsize=0.72 * TAG_FS, color="black", zorder=12)
+
+    # measured |H(1 kHz)|
+    db_sim = 20.0 * np.log10(h_sim)
+    ax.plot([math.log10(F0)], [db_sim], marker="s", ms=5.4, mfc="white",
+            mec=PURPLE, mew=1.2, ls="none", zorder=8)
+    ax.annotate(f"measured {h_sim:.4f}", xy=(math.log10(F0), db_sim),
+                xytext=(-12, -18), textcoords="offset points", ha="right",
+                va="top", fontsize=0.78 * TAG_FS, color=PURPLE, zorder=12,
+                bbox=dict(boxstyle="round,pad=0.20", facecolor="white",
+                          edgecolor="none"))
+
+    add_legend_footer(fig, [("o", GREEN, "|H(f)|"), ("s", PURPLE, "measured |H(1 kHz)|")],
+                      "Frequency (Hz)", ax)
+    add_y_label(fig, "Gain (dB)", ax)
     save_page(fig, out)
+    print(f"filter response: fc {fc:.2f} Hz, |H1| {h1:.4f}, measured {h_sim:.4f}, "
+          "dB", " ".join(f"{dm:.1f}" for _, _, dm in marks))
 
 
-def c1_sweep_rail_page(out):
-    d = R["c1_sweep"]
-    xt, xl = ms_ticks(10, 2)
-    ymaj = [4.676, 4.680, 4.684, 4.688]
-    fig, ax, frame = base_page((0, 10), (4.6715, 4.6905), xt, xl,
-                               ymaj, "V", 2)
-    entries = []
-    tags = []
-    for i, (key, x, y, color, marker, label) in enumerate(sweep_curves("v(q2_collector)")):
-        pp_mv = check(float(y.max() - y.min()) * 1e3, d[key]["rail_pp"] * 1e3,
-                      0.05, key + " rail_pp")
-        mean = check(float(y.mean()), d[key]["rail_mean"], 3e-4, key + " rail_mean")
-        draw_trace(ax, x, y, frame, color, marker, max(4 - i, 1),
-                   MARKER_FIRST_PT + i * MARKER_SPACING_PT / 3)
-        mark_extrema(ax, x, y, color=color, ms=4.6)
-        ax.axhline(mean, color=color, lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
-        entries.append((marker, color, label))
-        tags.append((key, pp_mv, mean, color))
-    data_tag(ax, 7.0, 4.6732, f"Vpp = {tags[0][1]:.1f} mV",
-             color=tags[0][3], va="center", ha="center")
-    data_tag(ax, 1.1, tags[0][2] - 0.0032, f"mean {tags[0][2]:.3f} V",
-             color=tags[0][3], va="top", ha="left")
-    data_tag(ax, 1.1, tags[2][2] + 0.0030, f"mean {tags[2][2]:.3f} V (470 / 1000 uF)",
-             color="black", va="bottom", ha="left", fsize=0.8 * TAG_FS)
-    data_tag(ax, 6.8, 4.6882, f"Vpp = {tags[1][1]:.1f} mV", color=tags[1][3],
-             va="center", ha="center")
-    data_tag(ax, 2.8, 4.6882, f"Vpp = {tags[2][1]:.1f} mV", color=tags[2][3],
-             va="center", ha="center")
-    add_family_footer(fig, entries, "Time (ms)", ax)
-    add_y_label(fig, "Voltage (V)", ax)
+def filter_harmonics_page(out):
+    pred = {}
+    q = 2.0 * np.pi * F0 * R1 * C3
+    for h in (3, 5, 7, 9):
+        pred[h] = (1.0 / h ** 2) * math.sqrt((1.0 + q * q) / (1.0 + (h * q) ** 2)) * 100.0
+    h_tp4 = R["runs"]["nominal"]["harmonics"]["tp4"]["h"]
+
+    # log10 amplitude scale, 0.005 % .. 20 %
+    lo, hi = math.log10(0.005), math.log10(20.0)
+    n = np.arange(2, 10)
+    xticks = list(n)
+    xlabels = [str(int(v)) for v in n]
+    yt = [math.log10(0.01), math.log10(0.1), math.log10(1), math.log10(10)]
+    yl = ["0.01", "0.1", "1", "10"]
+    fig, ax, frame = _fp_log_page((1.4, 9.6), (lo, hi), xticks, xlabels, yt, yl,
+                                  minor_between(yt, 2))
+
+    # measured TP4 bars (log-scaled)
+    heights = np.log10(np.maximum(h_tp4, 10 ** lo)) - lo
+    bars = ax.bar(n, heights, bottom=lo, width=0.52, color=GREEN,
+                  edgecolor="#333333", linewidth=0.5, zorder=4)
+    for b, pct in zip(bars, h_tp4):
+        y = math.log10(max(pct, 10 ** lo))
+        ax.text(b.get_x() + b.get_width() / 2, y + 0.045, f"{pct:.2f}",
+                ha="center", va="bottom", fontsize=0.68 * TAG_FS, zorder=12,
+                bbox=dict(boxstyle="round,pad=0.10", facecolor="white",
+                          edgecolor="none"))
+
+    # RC prediction (odd harmonics 3, 5, 7, 9)
+    for h in (3, 5, 7, 9):
+        y = math.log10(pred[h])
+        ax.plot([h + 0.17], [y], marker="D", ms=4.8, mfc="white", mec=PURPLE,
+                mew=1.1, ls="none", zorder=8, clip_on=False)
+        ax.text(h + 0.31, y, f"{pred[h]:.2f}", ha="left",
+                va="center", fontsize=0.68 * TAG_FS, color=PURPLE, zorder=12,
+                bbox=dict(boxstyle="round,pad=0.10", facecolor="white",
+                          edgecolor="none"))
+
+    add_legend_footer(fig, [("s", GREEN, "V(TP4) measured"),
+                            ("D", PURPLE, "RC prediction")],
+                      "Harmonic number", ax)
+    add_y_label(fig, "Amplitude (% of fundamental)", ax)
     save_page(fig, out)
-
-
-def c1_sweep_iz_page(out):
-    d = R["c1_sweep"]
-    xt, xl = ms_ticks(10, 2)
-    fig, ax, frame = base_page((0, 10), (11.0, 13.8), xt, xl,
-                               [11.5, 12.0, 12.5, 13.0, 13.5], "mA", 2)
-    entries = []
-    tags = []
-    for i, (key, x, y, color, marker, label) in enumerate(
-            sweep_curves("i(@dz1[id])", scale=-1e3)):
-        mean = check(float(y.mean()), d[key]["iz_mean"], 0.03, key + " iz_mean")
-        pz = d[key]["pz_mean"]
-        draw_trace(ax, x, y, frame, color, marker, max(4 - i, 1),
-                   MARKER_FIRST_PT + i * MARKER_SPACING_PT / 3)
-        ax.axhline(mean, color=color, lw=0.8, ls=(0, (4.5, 3.0)), zorder=3)
-        entries.append((marker, color, label))
-        tags.append((key, mean, pz, color))
-    data_tag(ax, 1.1, tags[2][1] + 0.35, f"mean {tags[2][1]:.1f} mA, PZ = {tags[2][2]:.0f} mW",
-             color=tags[2][3], va="bottom", ha="left", fsize=0.8 * TAG_FS)
-    data_tag(ax, 1.1, tags[1][1] - 0.55, f"mean {tags[1][1]:.1f} mA, PZ = {tags[1][2]:.0f} mW",
-             color=tags[1][3], va="top", ha="left", fsize=0.8 * TAG_FS)
-    data_tag(ax, 5.2, tags[0][1] - 0.55, f"mean {tags[0][1]:.1f} mA, PZ = {tags[0][2]:.0f} mW",
-             color=tags[0][3], va="top", ha="left", fsize=0.8 * TAG_FS)
-    add_family_footer(fig, entries, "Time (ms)", ax)
-    add_y_label(fig, "Current (mA)", ax)
-    save_page(fig, out)
+    print("filter harmonics: predicted",
+          " ".join(f"h{h}={pred[h]:.2f}%" for h in (3, 5, 7, 9)))
 
 
 def main():
@@ -607,10 +625,10 @@ def main():
     tp5_page(HERE / "ra_tp5.png")
     all_traces_page(HERE / "ra_all_traces.png")
     fft_tp3_page(HERE / "ra_fft_tp3.png")
+    fft_tp4_page(HERE / "ra_fft_tp4.png")
     fft_tp5_page(HERE / "ra_fft_tp5.png")
-    c1_sweep_c1_page(HERE / "ra_c1_c1.png")
-    c1_sweep_rail_page(HERE / "ra_c1_rail.png")
-    c1_sweep_iz_page(HERE / "ra_c1_iz.png")
+    filter_response_page(HERE / "ra_filter_response.png")
+    filter_harmonics_page(HERE / "ra_filter_harmonics.png")
     print("Probe figures written to", HERE)
 
 

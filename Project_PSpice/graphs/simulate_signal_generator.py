@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
 simulate_signal_generator.py - ngspice simulations of the Multi-Waveform
-Analog Signal Generator project (EEE 2102).
+Analog Signal Generator project (EEE 2102), passive RC low-pass filter
+alternative built around the 4.7 V rail.
 
 The script writes the PSpice-style .cir netlists into ../netlist:
-  signal_generator.cir            complete circuit, design value C1 = 470 uF
-  signal_generator_c1_100u.cir    complete circuit, C1 = 100 uF (parameter study)
-  signal_generator_c1_1000u.cir   complete circuit, C1 = 1000 uF (parameter study)
+  signal_generator.cir            complete circuit, C1 = 470 uF
   signal_generator_schematic.cir  same circuit without the hidden simulation
                                   parasitics, used by schematics/create.py
   supply_schematic.cir            supply section only, used by create.py
@@ -14,12 +13,12 @@ The script writes the PSpice-style .cir netlists into ../netlist:
 Every transient run uses the same analysis as the project report:
   .tran 1u 3 2.99 uic
 so the last 10 ms of the settled waveform (one 100 Hz ripple period and ten
-1 kHz signal periods) is saved; the 3 s run lets the 0.5 s base-bias coupling
-time constant of the output stage settle completely.
+1 kHz signal periods) is saved; the 3 s run lets the coupling-capacitor time
+constants of the four transistor stages settle completely.
 
 The script reads the ngspice raw files back, measures every value that the
-report quotes (supply, five test points, dc operating point, ladder taps,
-harmonics, C1 sweep) and writes them to results.json and
+report quotes (supply, five test points, dc operating point, harmonics,
+filter attenuation, Q4 collector stress) and writes them to results.json and
 data_from_ngspice.txt.  plot_signal_generator.py draws all report figures
 from the same raw files and results.
 
@@ -46,18 +45,16 @@ NETLIST = HERE.parent / "netlist"
 # Model cards copied verbatim from the PSpice evaluation library
 # ../Pspice_library_files/eval.lib:
 #   Q2N2222  NPN   (line 290 of eval.lib)
-#   D1N4148  D     (line 457)
 #   D1N4002  D     (line 466)
 #   D1N750   D, 4.7 V zener (line 438)
 # The eval.lib zener set contains only the 4.7 V 1N750, so the regulated rail
-# and the whole signal chain are designed for that rail.
+# and the whole signal chain are designed for that rail.  The 12 V signal
+# topology of the RC-filter alternative is scaled to the 4.7 V rail.
 MODEL_CARDS = [
     ".model Q2N2222 NPN(Is=14.34f Xti=3 Eg=1.11 Vaf=74.03 Bf=255.9 Ne=1.307",
     "+ Ise=14.34f Ikf=.2847 Xtb=1.5 Br=6.092 Nc=2 Isc=0 Ikr=0 Rc=1",
     "+ Cjc=7.306p Mjc=.3416 Vjc=.75 Fc=.5 Cje=22.01p Mje=.377 Vje=.75",
     "+ Tr=46.91n Tf=411.1p Itf=.6 Vtf=1.7 Xtf=3 Rb=10)",
-    ".model D1N4148 D(Is=2.682n N=1.836 Rs=.5664 Ikf=44.17m Xti=3 Eg=1.11 Cjo=4p",
-    "+ M=.3333 Vj=.5 Fc=.5 Isr=1.565n Nr=2 Bv=100 Ibv=100u Tt=11.54n)",
     ".MODEL D1N4002 D (IS=14.11E-9 N=1.984 RS=33.89E-3 IKF=94.81 XTI=3",
     "+ EG=1.110 CJO=51.17E-12 M=.2762 VJ=.3905 FC=.5 ISR=100.0E-12",
     "+ NR=2 BV=100.1 IBV=10 TT=4.761E-6)",
@@ -66,7 +63,9 @@ MODEL_CARDS = [
     "+ Ibvl=1.9556m Nbvl=14.976 Tbv1=-21.277u)",
 ]
 
-# Complete circuit.  The source V1 (0..10 V pulse) and V7 (-5 V) form the
+# Complete circuit: full_alt topology (RC low-pass filter shaper, second
+# common-emitter stage Q4, output follower Q5, open-circuit output) scaled to
+# the 4.7 V rail.  The source V1 (0..10 V pulse) and V7 (-5 V) form the
 # +-5 V, 1 kHz, 50 % square wave at TP1.  Lines marked (hidden) are the
 # SPICE-only parasitics: the 1 mOhm winding resistance of the three coupled
 # inductors and the 1 GOhm reference that fixes the floating primary common
@@ -80,33 +79,32 @@ CIRCUIT = [
     "RB1 Q2_collector Q1_base 33k",
     "Q1 Q1_collector Q1_base Q1_emitter 0 Q2N2222",
     "RC1 Q2_collector Q1_collector 2.7k",
-    "RE1 Q1_emitter N006 330",
-    "RE2 N006 0 470",
+    "RE1 Q1_emitter N006 470",
+    "RE2 N006 0 330",
     "CE N006 0 100u",
-    "RB3 Q2_collector Q2_base 27k",
-    "RB4 Q2_base 0 33k",
+    "RB3 Q2_collector Q2_base 18k",
+    "RB4 Q2_base 0 27k",
     "C5 Q2_base Q1_collector 10u",
     "Q2 Q2_collector Q2_base Q2_emitter 0 Q2N2222",
     "RE3 Q2_emitter 0 2k",
-    "R10 N010 TP4 6.2k",
-    "R11 TP4 N011 6.2k",
-    "D1 N014 N011 D1N4148",
-    "D2 N010 N016 D1N4148",
-    "R12 N009 TP4 910",
-    "D3 N009 N013 D1N4148",
-    "D4 N017 N012 D1N4148",
-    "R13 TP4 N012 910",
-    "RB5 Q2_collector Q3_base 100k",
-    "RB6 Q3_base 0 100k",
-    "C10 Q3_base TP4 10u",
-    "Q3 Q2_collector Q3_base Q3_emitter 0 Q2N2222",
-    "RE4 Q3_emitter 0 1.8k",
-    "Cout TP5 Q3_emitter 10u",
-    "RLoad TP5 0 10k",
-    "V7 N007 0 -5",
-    "R18 TP4 N008 2.2k",
     "Csh N008 Q2_emitter 10u",
-    "Rref TP4 N015 100k",
+    "R1 TP4 N008 2k",
+    "C3 TP4 0 470n",
+    "C6 Q4_base TP4 10u",
+    "RB8 Q2_collector Q4_base 39k",
+    "RB7 Q4_base 0 15k",
+    "Q4 Q4_collector Q4_base Q4_emitter 0 Q2N2222",
+    "RC2 Q2_collector Q4_collector 2.2k",
+    "RE5 Q4_emitter N016 270",
+    "RE6 N016 0 390",
+    "CE1 N016 0 100u",
+    "C7 Q5_base Q4_collector 10u",
+    "RB9 Q2_collector Q5_base 18k",
+    "RB10 Q5_base 0 27k",
+    "Q5 Q2_collector Q5_base Q5_emitter 0 Q2N2222",
+    "RE7 Q5_emitter 0 2k",
+    "Csh1 TP5 Q5_emitter 10u",
+    "V7 N007 0 -5",
     "V9 N001 N004 SINE(0 311.13 50)",
     "L1 N001 N004 100m",
     "L2 N002 0 0.3m",
@@ -117,26 +115,19 @@ CIRCUIT = [
     "RS1 Q2_collector N003 680",
     "Dz1 0 Q2_collector D1N750",
     "C2 Q2_collector 0 100u",
-    "RT1 Q2_collector N013 1.6k",
-    "RT2 N013 N014 180",
-    "RT3 N014 N015 39",
-    "RT4 N015 N016 39",
-    "RT5 N016 N017 180",
-    "RT6 N017 0 1.6k",
-    "C3 N013 0 10u",
-    "C6 N014 0 10u",
-    "C7 N016 0 10u",
-    "C8 N017 0 10u",
-    "C9 N015 0 10u",
 ]
 
 SUPPLY_PARTS = ["V9", "L1", "L2", "L3", "D5", "D6", "C1", "RS1", "Dz1", "C2"]
 
 # Measurement definitions
-SAVE_WINDOW = 10e-3      # last 10 ms of the 500 ms run
+SAVE_WINDOW = 10e-3      # last 10 ms of the 3 s run
 TP_WINDOW = 4e-3         # four 1 kHz periods shown in the test-point figures
 F0 = 1000.0              # signal fundamental, Hz
 N_UNIFORM = 4000         # uniform resampling points for averages and FFT
+
+# RC low-pass filter of the complete circuit: R1 = 2 kOhm, C3 = 470 nF
+R1 = 2.0e3
+C3 = 470e-9
 
 
 def is_supply(line: str) -> bool:
@@ -328,48 +319,56 @@ def measure_all(run: Run) -> dict:
     # dc operating point: average over the complete saved window (one ripple
     # period); the ratio beta and the device currents come from the same run
     nodes = ["v(q1_base)", "v(q1_emitter)", "v(q1_collector)", "v(q2_base)",
-             "v(q2_emitter)", "v(q3_base)", "v(q3_emitter)"]
+             "v(q2_emitter)", "v(q4_base)", "v(q4_collector)", "v(q4_emitter)",
+             "v(q5_base)", "v(q5_emitter)"]
     out["dc"] = {n.replace("v(", "").replace(")", ""): run.mean(run.channel(n))
                  for n in nodes}
     cur = ["i(@q1[ic])", "i(@q1[ib])", "i(@q2[ie])", "i(@q2[ib])",
-           "i(@q3[ie])", "i(@q3[ib])"]
+           "i(@q4[ic])", "i(@q4[ib])", "i(@q4[ie])", "i(@q5[ie])", "i(@q5[ib])"]
     out["currents"] = {c.replace("i(@", "").replace(")", "").replace("[", "_")
                        .replace("]", ""): float(abs(run.mean(run.channel(c))) * 1e3)
                        for c in cur}
-    for name in ("q2_emitter", "q3_emitter", "q1_collector"):
+    for name in ("q2_emitter", "q4_collector", "q5_emitter"):
         out["dc"][name + "_4ms"] = run.waveform_stats("v(" + name + ")")["mean"]
-    # ladder taps and ladder current (top resistor RT1)
-    taps = ["v(n013)", "v(n014)", "v(n015)", "v(n016)", "v(n017)"]
-    out["ladder"] = {
-        "taps": [run.mean(run.channel(n)) for n in taps],
-        "current_mA": float(run.mean(run.channel("i(@rt1[i])")) * 1e3),
-    }
     out["harmonics"] = {"tp3": run.harmonics("v(q2_emitter)"),
+                        "tp4": run.harmonics("v(tp4)"),
                         "tp5": run.harmonics("v(tp5)")}
+
+    # RC filter check: measured fundamental attenuation |H(1 kHz)| =
+    # V1(TP4)/V1(TP3) over the four-period window
+    def fundamental(name: str) -> float:
+        tu, yu = run.window_series(run.channel(name), TP_WINDOW)
+        spec = np.fft.rfft(yu - yu.mean()) * 2.0 / len(yu)
+        return float(abs(spec[int(round(F0 * TP_WINDOW))]))
+
+    f3, f4, f5 = (fundamental(n) for n in
+                  ("v(q2_emitter)", "v(tp4)", "v(tp5)"))
+    out["filter"] = {"h_sim": f4 / f3, "fund_tp3": f3, "fund_tp4": f4,
+                     "fund_tp5": f5}
+
+    # Q4 collector stress (values quoted in the report text)
+    vc = run.channel("v(q4_collector)")
+    ic = run.channel("i(@q4[ic])")
+    vc_u = run.window_series(vc, TP_WINDOW)[1]
+    ic_u = run.window_series(ic, TP_WINDOW)[1]
+    out["q4"] = {"vc_min": float(vc_u.min()), "vc_max": float(vc_u.max()),
+                 "ic_min_mA": float(ic_u.min() * 1e3),
+                 "ic_max_mA": float(ic_u.max() * 1e3)}
     return out
 
 
 def main():
     NETLIST.mkdir(exist_ok=True)
-    jobs = {
-        "nominal": ("signal_generator.cir",
-                    "Multi-waveform analog signal generator - complete circuit", "470u", False, False),
-        "c1_100u": ("signal_generator_c1_100u.cir",
-                    "Signal generator - complete circuit, C1 = 100 uF", "100u", False, False),
-        "c1_1000u": ("signal_generator_c1_1000u.cir",
-                     "Signal generator - complete circuit, C1 = 1000 uF", "1000u", False, False),
-    }
+    fname, title = ("signal_generator.cir",
+                    "Multi-waveform analog signal generator - complete circuit")
+    cir = NETLIST / fname
+    cir.write_text(netlist_text(title))
+    raw = run_ngspice(cir)
+    run = Run(raw)
     results: dict = {"model_cards": MODEL_CARDS, "runs": {}}
-
-    for key, (fname, title, c1, schematic, supply_only) in jobs.items():
-        cir = NETLIST / fname
-        cir.write_text(netlist_text(title, c1=c1, schematic=schematic,
-                                    supply_only=supply_only))
-        raw = run_ngspice(cir)
-        run = Run(raw)
-        results["runs"][key] = measure_all(run)
-        print(f"{key:8s} {fname}  ({len(run.t)} points, "
-              f"{run.t[0] * 1e3:.1f}-{run.t[-1] * 1e3:.1f} ms)")
+    results["runs"]["nominal"] = measure_all(run)
+    print(f"nominal  {fname}  ({len(run.t)} points, "
+          f"{run.t[0] * 1e3:.1f}-{run.t[-1] * 1e3:.1f} ms)")
 
     # netlists used only for the schematic drawing
     sch = NETLIST / "signal_generator_schematic.cir"
@@ -379,13 +378,6 @@ def main():
     sup.write_text(netlist_text("Regulated dc supply - schematic",
                                 schematic=True, supply_only=True, tran=False))
 
-    # supply-only nominal/1000u summaries from the runs
-    results["c1_sweep"] = {
-        "100u": results["runs"]["c1_100u"]["supply"],
-        "470u": results["runs"]["nominal"]["supply"],
-        "1000u": results["runs"]["c1_1000u"]["supply"],
-    }
-
     (HERE / "results.json").write_text(json.dumps(results, indent=2) + "\n")
 
     # human-readable summary (same role as exp4's data_from_ngspice.txt)
@@ -393,7 +385,7 @@ def main():
     s = n["supply"]
     w = n["waveforms"]
     lines = [
-        "Measured values from the ngspice runs of the complete generator",
+        "Measured values from the ngspice run of the complete generator",
         "Nominal run: C1 = 470 uF, .tran 1u 3 2.99 uic",
         "",
         "SUPPLY",
@@ -413,28 +405,29 @@ def main():
     lines += ["", "DC OPERATING POINT",
               f"  Q1 B/E/C {d['q1_base']:.3f} / {d['q1_emitter']:.3f} / "
               f"{d['q1_collector']:.3f} V",
-              f"  Q2 E {d['q2_emitter']:.3f} V (4 ms {d['q2_emitter_4ms']:.3f} V)",
-              f"  Q3 E {d['q3_emitter']:.3f} V (4 ms {d['q3_emitter_4ms']:.3f} V)",
-              f"  Q1 C {d['q1_collector']:.3f} V (4 ms {d['q1_collector_4ms']:.3f} V)",
+              f"  Q2 B/E {d['q2_base']:.3f} / {d['q2_emitter']:.3f} V "
+              f"(4 ms {d['q2_emitter_4ms']:.3f} V)",
+              f"  Q4 B/E/C {d['q4_base']:.3f} / {d['q4_emitter']:.3f} / "
+              f"{d['q4_collector']:.3f} V (4 ms {d['q4_collector_4ms']:.3f} V)",
+              f"  Q5 B/E {d['q5_base']:.3f} / {d['q5_emitter']:.3f} V "
+              f"(4 ms {d['q5_emitter_4ms']:.3f} V)",
               f"  IC1 {n['currents']['q1_ic']:.3f} mA, "
               f"IB1 {n['currents']['q1_ib']*1e3:.1f} uA",
               f"  IE2 {n['currents']['q2_ie']:.3f} mA, IB2 {n['currents']['q2_ib']*1e3:.1f} uA",
-              f"  IE3 {n['currents']['q3_ie']:.3f} mA, IB3 {n['currents']['q3_ib']*1e3:.1f} uA"]
-    t = n["ladder"]
-    lines += ["", "LADDER",
-              "  taps " + " / ".join(f"{v:.3f}" for v in t["taps"]) + " V",
-              f"  ladder current {t['current_mA']:.3f} mA"]
-    for key, label in (("tp3", "TP3"), ("tp5", "TP5")):
+              f"  IC4 {n['currents']['q4_ic']:.3f} mA, "
+              f"IB4 {n['currents']['q4_ib']*1e3:.1f} uA",
+              f"  IE5 {n['currents']['q5_ie']:.3f} mA, IB5 {n['currents']['q5_ib']*1e3:.1f} uA",
+              f"  Q4 V(C) {n['q4']['vc_min']:.3f}..{n['q4']['vc_max']:.3f} V, "
+              f"I(C) {n['q4']['ic_min_mA']:.3f}..{n['q4']['ic_max_mA']:.3f} mA"]
+    f = n["filter"]
+    lines += ["", "FILTER",
+              f"  |H(1 kHz)| measured {f['h_sim']:.4f} "
+              f"(fundamental TP3 {f['fund_tp3']:.4f} V, TP4 {f['fund_tp4']:.4f} V)"]
+    for key, label in (("tp3", "TP3"), ("tp4", "TP4"), ("tp5", "TP5")):
         h = n["harmonics"][key]
         lines.append(f"  {label} harmonics 2-9 %: " +
                      " ".join(f"{v:.2f}" for v in h["h"]) +
                      f"  total {h['total']:.2f}  odd {h['odd']:.2f}")
-    lines += ["", "C1 SWEEP"]
-    for k in ("100u", "470u", "1000u"):
-        v = results["c1_sweep"][k]
-        lines.append(f"  {k}: C1 {v['c1_mean']:.2f} V / {v['c1_pp']:.3f} Vpp, "
-                     f"rail {v['rail_mean']:.2f} V / {v['rail_pp']*1e3:.1f} mVpp, "
-                     f"IZ {v['iz_mean']:.1f} mA, PZ {v['pz_mean']:.0f} mW")
     (HERE / "data_from_ngspice.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

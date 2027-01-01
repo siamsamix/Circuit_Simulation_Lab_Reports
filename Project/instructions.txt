@@ -147,12 +147,14 @@ Do not commit or push unless the user asks.
     Underfull, 0 undefined, 0 em-dashes); figures in latex_codes/
     figures_full_alt/ (theory_block/rectifier/zener/ce/follower copied from
     figures/, theory_lowpass.png = Floyd Electronic Devices p.773 Fig.15-1(a)(b)
-    crop, complete_schematic_full_alt.pdf circuitikz redraw + .tex source, and
-    full_alt.pdf = PDF-1.7 copy (via gs) of the user's re-exported portrait
-    ltspice_data/PDF/full_alt.pdf (351x686 pt, five blocks stacked; included
-    as Fig. 8 at height=0.74\textheight, keepaspectratio; Fig. 9 at
-    width=0.85\textwidth); the older landscape copy
-    ltspice_schematic_full_alt.pdf is still in the folder but unused);
+    crop, and full_alt.pdf = PDF-1.7 copy (via gs) of the user's re-exported
+    portrait ltspice_data/PDF/full_alt.pdf (351x686 pt, five blocks stacked);
+    the circuitikz redraw complete_schematic_full_alt.pdf/.tex is still in the
+    folder but was removed from the report 2027-01-01. The LTspice schematic
+    full_alt.pdf is now the only circuit diagram, Fig. 7, alone on its own
+    page at height=0.84\textheight, keepaspectratio with \clearpage before and
+    after; the supply figure is Fig. 8 at width=0.85\textwidth); the older
+    landscape copy ltspice_schematic_full_alt.pdf is still unused;
     graphs in graphs_full_alt/make_graphs_full_alt.py (reads full_alt.raw;
     supply_waveforms_full_alt.png, test_point_waveforms_full_alt.png,
     output_spectrum_full_alt.png, filter_response_full_alt.png; EXPECTED block

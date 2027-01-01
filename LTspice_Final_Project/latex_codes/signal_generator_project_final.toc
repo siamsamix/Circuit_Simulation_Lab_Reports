@@ -1,0 +1,38 @@
+\contentsline {section}{\numberline {1}Objectives}{1}{section.1}%
+\contentsline {section}{\numberline {2}Introduction and working principle}{1}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Power supply: rectification, filtering and regulation}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Square-to-triangle conversion by RC integration}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Common-emitter amplifier}{5}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Emitter follower}{6}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}RC low-pass filter: triangle to sine}{6}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Second amplifier stage and output coupling}{7}{subsection.2.6}%
+\contentsline {subsection}{\numberline {2.7}Frequency-range switching}{8}{subsection.2.7}%
+\contentsline {section}{\numberline {3}Circuit analysis and theoretical calculations}{9}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Power supply}{9}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Integrator}{10}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Common-emitter amplifier ($Q_1$)}{10}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Emitter follower ($Q_2$)}{10}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}RC low-pass filter}{11}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Second common-emitter amplifier ($Q_4$)}{11}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.7}Output follower ($Q_5$)}{11}{subsection.3.7}%
+\contentsline {subsection}{\numberline {3.8}Frequency-range design}{11}{subsection.3.8}%
+\contentsline {subsection}{\numberline {3.9}Supply current budget}{12}{subsection.3.9}%
+\contentsline {subsection}{\numberline {3.10}Theoretical calculations}{12}{subsection.3.10}%
+\contentsline {subsubsection}{\numberline {3.10.1}Power supply}{12}{subsubsection.3.10.1}%
+\contentsline {subsubsection}{\numberline {3.10.2}Integrator}{13}{subsubsection.3.10.2}%
+\contentsline {subsubsection}{\numberline {3.10.3}Common-emitter amplifier ($Q_1$)}{14}{subsubsection.3.10.3}%
+\contentsline {subsubsection}{\numberline {3.10.4}Emitter follower ($Q_2$)}{14}{subsubsection.3.10.4}%
+\contentsline {subsubsection}{\numberline {3.10.5}RC low-pass filter}{15}{subsubsection.3.10.5}%
+\contentsline {subsubsection}{\numberline {3.10.6}Second common-emitter amplifier ($Q_4$)}{15}{subsubsection.3.10.6}%
+\contentsline {subsubsection}{\numberline {3.10.7}Output follower ($Q_5$)}{16}{subsubsection.3.10.7}%
+\contentsline {section}{\numberline {4}Circuit diagram and component specifications}{16}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Simulation procedure}{17}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Complete circuit diagram}{19}{subsection.4.2}%
+\contentsline {section}{\numberline {5}Simulation results and analysis}{21}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Simulated waveforms}{21}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Calculated and simulated values}{23}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Comparison of the three frequency ranges}{26}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Harmonic distortion}{27}{subsection.5.4}%
+\contentsline {section}{\numberline {6}Discussion and conclusion}{28}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Conclusion}{30}{subsection.6.1}%
+\contentsline {section}{\numberline {7}References}{30}{section.7}%

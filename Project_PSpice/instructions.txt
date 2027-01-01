@@ -3,15 +3,17 @@ Course: Circuit Simulation Laboratory (EEE 2102), 2nd year 1st semester.
 Project: A-3, Multi-Waveform Analog Signal Generator (square -> triangle -> sine).
 Folder: PSpice recreation of Project/ built with the usual ngspice + python setup
 that pretends to be PSpice (same house pattern as the exp4-exp10 lab reports).
-Last verified: 2026-12-26, report compiles clean at 32 pages (4.7 V rail redesign).
+Last verified: 2027-01-01, report compiles clean at 34 pages (passive RC low-pass
+filter alternative, 4.7 V rail).
 
 QUICK START
 Report source: Project_PSpice/latex_codes/signal_generator_project.tex
 Compile: cd Project_PSpice/latex_codes && env pdflatex signal_generator_project.tex
 (twice). The .tex sets \graphicspath to figures/, ../graphs/ and ../schematics/.
 Simulations: /usr/bin/python3 Project_PSpice/graphs/simulate_signal_generator.py
-(ngspice, three 3 s runs, about 2 min; rewrites ../netlist/signal_generator*.cir
-and ../netlist/supply_schematic.cir, results.json and data_from_ngspice.txt)
+(ngspice, one 3 s run, about 40 s; rewrites ../netlist/signal_generator.cir,
+signal_generator_schematic.cir, supply_schematic.cir, results.json and
+data_from_ngspice.txt)
 Figures:     /usr/bin/python3 Project_PSpice/graphs/plot_signal_generator.py
 Schematics:  cd Project_PSpice/schematics && /usr/bin/python3 create.py
 
@@ -19,155 +21,169 @@ Schematics:  cd Project_PSpice/schematics && /usr/bin/python3 create.py
 This folder is the PSpice mirror of Project/. The netlists are .cir files run
 by ngspice; the report and figures pretend the work was done in PSpice, exactly
 like exp4-exp10. Never leave LTspice or OriginPro wording anywhere.
+- 2027-01-01: circuit changed to the full_alt variation (passive RC low-pass
+  filter sine shaper, second common-emitter stage Q4, output follower Q5,
+  open-circuit output), scaled to the 4.7 V rail (user decision: keep the
+  eval.lib D1N750 4.7 V Zener and adjust the rest of the circuit so the graphs
+  are clean). The previous diode-shaper + ladder + Q3 design (32 pp report) is
+  retired; do not restore it.
 - Probe figures: graphs/pspice_theme.py is the shared 991 x 423 pt theme
   (copied from exp10). plot_signal_generator.py writes fourteen Probe pages:
     ra_supply_c1.png, ra_supply_rail.png, ra_supply_cur.png
     ra_tp1.png ... ra_tp5.png
     ra_all_traces.png  (all five test points together, fig:ra-all)
-    ra_fft_tp3.png, ra_fft_tp5.png  (discrete dB spectra, stems at 1-9 kHz)
-    ra_c1_c1.png, ra_c1_rail.png, ra_c1_iz.png  (C1 sweep 100/470/1000 uF)
+    ra_fft_tp3.png, ra_fft_tp4.png, ra_fft_tp5.png  (discrete dB spectra, stems 1-9 kHz)
+    ra_filter_response.png  (RC |H(f)| dB log-frequency page, fc and harmonic points,
+                             measured |H(1 kHz)| marked)
+    ra_filter_harmonics.png (TP4 measured harmonics vs RC prediction, log-% bars)
   Every value printed in the report tables/prose is marked on the page it came
   from; plot_signal_generator.py asserts each marked value against results.json
   (so figure and report cannot drift apart).
-- Capture schematics: schematics/capture_theme.py is the shared theme (a small
-  optional text rotation= parameter was added for the vertical net labels).
-  schematics/create.py draws complete_schematic.png (56 parts) and
+- Capture schematics: schematics/capture_theme.py is the shared theme.
+  schematics/create.py draws complete_schematic.png (44 parts) and
   supply_schematic.png (10 parts) from the schematic netlists. Values, names and
   models are read from ../netlist/*.cir, so editing a netlist updates the
-  drawing. The complete schematic is laid out like the complete schematic in the
-  Project report (supply top left, long +4.7 V bus with left feed to the ladder,
-  Q1 upper left, Q2 lower left, shaper bottom middle, Q3 right, named-node
-  stubs TP1-5/Qx_base/Qx_collector/Qx_emitter, .tran 1u 3 2.99 uic caption);
-  it uses FULL_THEME lw 1.6, fontsize 28, dpi 170 on a compact drawing-unit grid
-  (x 1..68, y 0..58). Tight labels (Dz1/C2, Q1/Q2/Q3, D1-D4, Rref, RB6,
-  Q3_emitter) are placed manually in create.py; do not turn them back into auto
-  labels without checking the crops. The supply close-up still uses
-  PRINT_THEME lw 1.6, fontsize 26, dpi 170. Power flags read +4.7 V.
-- Node names follow the simulation netlist: TP1..TP5, Q1_base, Q2_emitter,
-  Q2_collector (the +4.7 V rail), N003 (C1 top), etc.
+  drawing. The complete schematic is laid out on the same compact drawing grid
+  (x 1..70, y 0..50): supply top left, +4.7 V bus y=14.5, integrator + Q1 left,
+  Q2 and the RC filter (Csh vertical, R1/C3, TP4) middle, C6 down at x=45 to the
+  Q4/Q5 row (second rail bus y=33, x 47..63.5), Q4 with RC2/RE5/RE6/CE1, Q5 with
+  RB9/RB10/RE7/Csh1 to TP5 right. Named-node stubs TP1-5/Q1_base/Q2_base/
+  Q2_emitter/Q4_base/Q4_collector/Q4_emitter/Q5_base/Q5_emitter; caption
+  ".tran 1u 3 2.99 uic". Tight manual labels: Csh label left of the vertical cap
+  (Csh\n10u at 39.2,23.5), Q5 label at (64.1,39.7), Q1/Q2/Q4 labels at
+  20.85/34.3/48.85; do not revert to auto labels without checking crops. The
+  supply close-up still uses PRINT_THEME; FULL_THEME lw 1.6, fontsize 28,
+  dpi 170. Power flags read +4.7 V.
+- Node names follow the simulation netlist: TP1, TP2, Q2_emitter (= TP3),
+  TP4, TP5, Q1_base/Q1_collector/Q1_emitter/N006, Q2_base, Q2_collector (rail),
+  Q4_base/Q4_collector/Q4_emitter/N016, Q5_base/Q5_emitter, N008 (Csh-R1 node).
 
 2. NETLISTS AND MODELS (PSpice eval.lib cards used verbatim)
 Semiconductor model cards are copied verbatim from
 Project_PSpice/Pspice_library_files/eval.lib:
   Q2N2222  NPN                        (eval.lib line 290)
-  D1N4148  D, switching diode         (line 457)
   D1N4002  D, power rectifier (100 V) (line 466)
   D1N750   D, 4.7 V Zener             (line 438)
-The eval.lib Zener set contains only the 4.7 V 1N750, so the regulated rail and
-the whole signal chain are designed around 4.7 V (user decision 2026-12-26).
-The report still calls the parts by their common names in the component table
-(1N4002, 1N750 4.7 V 500 mW, 2N2222/Q2N2222, 1N4148/D1N4148).
+The eval.lib Zener set contains only the 4.7 V 1N750, so the regulated rail
+and the whole signal chain are designed around 4.7 V. No D1N4148 is used any
+more (the diode shaper is gone). The report calls the parts by their common
+names in the component table (1N4002, 1N750 4.7 V 500 mW, 2N2222/Q2N2222).
 Simulation netlists (generated by simulate_signal_generator.py):
   signal_generator.cir             complete circuit, C1 = 470 uF (design)
-  signal_generator_c1_100u.cir     complete circuit, C1 = 100 uF
-  signal_generator_c1_1000u.cir    complete circuit, C1 = 1000 uF
 Drawing netlists:
   signal_generator_schematic.cir   complete circuit without hidden parasitics
   supply_schematic.cir             regulated supply block only
-Analysis (all three simulation runs): .TRAN 1u 3 2.99 UIC, saved window
+Analysis (single simulation run): .TRAN 1u 3 2.99 UIC, saved window
 2.99-3.00 s = 10 ms = one 100 Hz ripple period = ten 1 kHz signal periods.
-The 3 s run lets the slow 0.5 s base-bias coupling time constant (C10, RB5/RB6
-50k, 10 uF) settle completely; at 500 ms the output dc offset was still 20 mV.
+The 3 s run lets the slowest coupling-capacitor time constant (Csh1 with
+RB9||RB10 10.8k, 10 uF -> ~108 ms; C4/C6 ~76-80 ms) settle completely.
 Options: .OPTIONS RELTOL=1e-3 ABSTOL=1p VNTOL=1u SAVECURRENTS and .SAVE ALL.
 Hidden simulation parasitics (not drawn): R_L1/R_L2/R_L3 = 1m in series with the
-three coupled inductors L1-L3, and Riso = 1G from primary node N004 to ground
-(ngspice needs a dc path for the floating primary). K1 L1 L2 L3 1 is included in
-every netlist. capture_theme skips the K1 line with a warning (expected), and
-V9 is written as SIN(0 311.13 50) in the schematic netlist (not SINE) so
-capture_theme selects the sine-source symbol.
+three coupled inductors L1-L3, and Riso = 1G from primary node N004 to ground.
+K1 L1 L2 L3 1 is included in every netlist. capture_theme skips the K1 line
+with a warning (expected), and V9 is written as SIN(0 311.13 50) in the
+schematic netlist (not SINE) so capture_theme selects the sine-source symbol.
+The C1 sweep (100u/1000u netlists, ra_c1_* pages, report section 5.4) was
+dropped 2027-01-01 (user decision, mirror full_alt report which has no sweep).
 
-3. MEASURED VALUES FROM THE NGSPICE RUN (graphs/results.json)
-C1 V(N003): mean 16.086 V, ripple 0.318 Vpp (100u: 15.65 V / 1.348 Vpp;
-1000u: 16.13 V / 0.152 Vpp).
-Rail V(Q2_collector): mean 4.683 V, ripple 3.7 mVpp (100u: 4.681 V / 8.7 mV;
-1000u: 4.683 V / 2.9 mV). IRS 16.77 mA, IZ 12.84 mA, chain 3.93 mA, PZ 60.1 mW.
-TP1 10.000 Vpp; TP2 0.4895 Vpp; TP3 2.734 Vpp (4 ms window), full-window mean
-1.851 V; TP4 1.780 Vpp, mean 2.353 V; TP5 1.733 Vpp, mean 0.000 V.
-DC (10 ms averages): Q1 B/E/C 1.206 / 0.574 / 2.758 V, IC1 0.713 mA,
-IB1 4.9 uA; Q2 E 1.851 V, IE2 0.925 mA, IB2 6.1 uA; Q3 E 1.442 V,
-IE3 0.801 mA, IB3 5.3 uA; ICC 3.93 mA. Model beta about 145-152 at these currents.
-Ladder taps 2.625 / 2.392 / 2.342 / 2.292 / 2.058 V; ladder current 1.286 mA.
-Harmonics 2nd-9th (%): TP3 2.23 9.54 0.50 3.14 0.14 1.49 0.03 0.86
-(total 10.44, odd 10.18); TP5 1.71 0.89 0.10 0.82 0.00 0.41 0.05 0.52
-(total 2.20, odd 1.37).
-C1 sweep columns 100 / 470 / 1000 uF: C1 mean 15.65 / 16.09 / 16.13 V;
-ripple 1.348 / 0.318 / 0.152 Vpp; rail mean 4.681 / 4.683 / 4.683 V;
-rail ripple 8.7 / 3.7 / 2.9 mVpp; IZ 12.2 / 12.8 / 12.9 mA;
-PZ 57 / 60 / 60 mW.
-Design theory used in the report: V_BE = 0.65 V, rectifier V_D = 0.7 V,
-shaper diode knee V_D = 0.5 V, beta = 100, V_T = 25 mV. Load current inside C1
-formula 15 mA; R_S design limit 865 ohm -> selected 680 ohm; zener r_z = 8 ohm.
-Key % errors in Table 7: rail 0.36, VC1 0.15, TP2 0.14, TP3 8.49 (headroom /
-shaper loading), TP4 0.54, TP5 0.03, Q1 B 1.01, Q1 E 5.55, Q1 C 4.29, IC1 5.88,
-Q2 E 2.70, IE2 2.70, Q3 E 8.21, IE3 8.18, ICC 0.70, THD TP3 13.36, THD TP5 9.27.
-
-4. DESIGN CONSTANTS (4.7 V rail version)
+3. COMPONENT VALUES (full_alt topology at 4.7 V)
 Supply: V9 311.13 V peak 50 Hz; L1 100m, L2/L3 0.3m, K=1; D5/D6 D1N4002;
 C1 470 uF; RS1 680 ohm; Dz1 D1N750; C2 100 uF.
-V1 PULSE(0 10 0 1n 1n 0.5m 1m) in series with V7 = -5 V gives the 10 Vpp,
+Source: V1 PULSE(0 10 0 1n 1n 0.5m 1m) in series with V7 = -5 V -> +-5 V,
 1 kHz, 50 % square at TP1. Integrator Rint 510 ohm, Cint 10 uF.
-Q1 stage: RB1 33k (rail to base), RB2 12k (base to ground), RC1 2.7k,
-RE1 330 (unbypassed), RE2 470 (bypassed by CE 100 uF), C4/C5 10 uF.
-Q2 follower: RB3 27k (rail to base), RB4 33k (base to ground), RE3 2k.
-Q3 stage: RB5/RB6 100k each, RE4 1.8k, C10 10 uF, Cout 10 uF, RLoad 10k.
-Shaper: R18 2.2k, R10/R11 6.2k, R12/R13 910, Rref 100k, Csh 10 uF, C10 10 uF.
-Shaper branch-to-tap mapping (important; inner branches swapped for the 4.7 V
-design because the inner breakpoint taps lie near the centre):
-  R12 + D3 -> N013 (outer positive tap)
-  R11 + D1 -> N014 (inner NEGATIVE tap; D1 anode N014, cathode N011)
-  R10 + D2 -> N016 (inner POSITIVE tap; D2 anode N010, cathode N016)
-  R13 + D4 -> N017 (outer negative tap)
-Ladder RT1..RT6 = 1.6k + 180 + 39 + 39 + 180 + 1.6k = 3.638k from rail to
-ground; taps N013/N014/N015(centre)/N016/N017; bypass caps C3(N013), C6(N014),
-C9(N015), C7(N016), C8(N017) = 10 uF each. Offsets from centre 2.35 V:
-outer +-0.283 V, inner +-0.050 V.
-Schematic numbering: D1-D4 = 1N4148 shaper diodes, D5/D6 = 1N4002 rectifier,
-Dz1 = 1N750; ladder bottleneck RT1-RT6; bypass C3/C6/C9/C7/C8.
-Schematic create.py manual labels updated: RB1 33k, RB2 12k, RB3 27k, RB4 33k,
-all power flags +4.7 V, bottom caption ".tran 1u 3 2.99 uic".
+Q1 stage: RB1 33k (rail-base), RB2 12k (base-gnd), RC1 2.7k, RE1 470 (unbypassed),
+RE2 330 (bypassed by CE 100 uF), C4/C5 10 uF.
+Q2 follower: RB3 18k (rail-base), RB4 27k (base-gnd), RE3 2k (emitter = TP3).
+Filter: Csh 10 uF (Q2_emitter to N008), R1 2k (N008 to TP4), C3 470 nF (TP4 to
+ground); C6 10 uF (TP4 to Q4_base).
+Q4 stage: RB8 39k (rail-base), RB7 15k (base-gnd), RC2 2.2k, RE5 270 (unbypassed),
+RE6 390 (bypassed by CE1 100 uF), C7 10 uF (Q4_collector to Q5_base).
+Q5 follower: RB9 18k (rail-base), RB10 27k (base-gnd), RE7 2k; Csh1 10 uF
+(Q5_emitter to TP5); output open (no load resistor, TP5 floats at Q5 emitter dc).
+The 12 V full_alt values were scaled so each stage sits near mid-rail on 4.7 V
+and the graphs stay clean: Q1 collector 2.77 V, Q4 collector 2.71 V, Q2/Q5
+emitters 2.10 V; Q4 swings 1.93-3.48 V (no cutoff clipping).
+
+4. MEASURED VALUES FROM THE NGSPICE RUN (graphs/results.json)
+Supply: C1 V(N003) mean 16.086 V, ripple 0.318 Vpp; rail V(Q2_collector)
+mean 4.683 V, ripple 2.7 mVpp; IRS 16.77 mA, IZ 12.68 mA, chain 4.09 mA,
+PZ 59.4 mW.
+Test points (4 ms window): TP1 10.000 Vpp; TP2 0.4895 Vpp; TP3 1.938 Vpp
+(mean 2.095 V); TP4 0.2584 Vpp (mean 1.627 V); TP5 1.527 Vpp (mean 2.090 V).
+DC (10 ms means): Q1 B/E/C 1.206 / 0.572 / 2.766 V, IC1 0.710 mA, IB1 4.9 uA;
+Q2 B/E 2.736 / 2.095 V, IE2 1.048 mA, IB2 6.8 uA; Q4 B/E/C 1.236 / 0.595 /
+2.713 V, IC4 0.895 mA, IB4 6.0 uA; Q5 B/E 2.736 / 2.090 V, IE5 1.045 mA,
+IB5 6.8 uA. Model beta about 145 to 153 at these currents (vs 100 assumed).
+Q4 collector swing 1.932-3.479 V, IC4 0.474-1.325 mA.
+Filter: |H(1 kHz)| measured 0.1656 (fundamentals TP3 0.7984 V, TP4 0.1322 V).
+Harmonics 2nd-9th (%): TP3 0.54 10.46 0.07 3.67 0.02 1.85 0.02 1.11
+(total 11.31, odd 11.30); TP4 0.26 3.57 0.01 0.76 0.01 0.27 0.01 0.13
+(total 3.67, odd 3.66); TP5 1.00 3.71 0.04 0.77 0.01 0.28 0.01 0.13
+(total 3.93, odd 3.80).
+Design theory used in the report: V_BE = 0.65 V, rectifier V_D = 0.7 V,
+V_T = 25 mV, beta = 100; VCC = 4.7 V; f = 1 kHz.
+Theory sheet (Section 1.3.9): Vm 16.97 V, Vr 0.319 V, Vdc 16.11 V, Vin(min)
+15.95 V, RS limit 865 ohm -> 680 ohm selected; r 0.57 %; rail ripple 3.7 mV;
+load reg 32 mV (0.7 %). Integrator Zin1 7.50 k, Vth 4.68 V, Rth 478 ohm,
+tau 4.78 ms, Vpp 0.490 V, delta 1.4 %. Q1 VTH 1.25 V, RTH 8.80k, IE 0.68 mA,
+VE 0.54 V, VB 1.19 V, VC 2.88 V, re 36.8, Zin1 7.50k, Av1 -4.18, Vpp3 2.01 V,
+swing +-1.43 V. Q2 VTH 2.82 V, RTH 10.8k, IE 1.03 mA, VE 2.06 V, re 24.3,
+rac 1.08k, Av 0.98, Zin2 9.84k, Zout 45 ohm. Filter fc 169.3 Hz, wRC 5.906,
+|H1| 0.1669 (-15.5 dB), phi -80.4 deg, Vpp4 0.272 V, h3' 3.75 %, h5' 0.81,
+h7' 0.30, h9' 0.14, THD 3.85 %; loaded |H1| 0.166 (Zin4 7.9k).
+Q4 VTH 1.31 V, RTH 10.83k, IE 0.855 mA, IC 0.847 mA, VE 0.56 V, VC 2.84 V,
+re 29.3, Av4 -6.05, Vpp collector 1.65 V; Q5 IE 1.03 mA, VE 2.06 V, Av 0.99,
+Vpp5 1.63 V, Zin5 10.25k, Zout 46 ohm. Budget 3.97 mA (Q1 0.78, Q2 1.13,
+Q4 0.93, Q5 1.13; limit 8 mA).
+Report % errors: rail 0.36, VC1 0.15, TP1 0.00, TP2 0.10, TP3 3.58, TP4 5.15,
+|H1| 0.60, TP5 6.32, VB1 1.34, VE1 5.93, VC1(Q1) 3.96, IC1 5.97, VE2 1.70,
+IE2 1.75, VC4 4.47, VE4 6.25, IC4 5.67, VE5 1.46, IE5 1.46, ICC 3.02,
+THD TP3 6.14, THD TP4 4.68, THD TP5(odd) 1.30.
 
 5. DECISIONS ALREADY MADE (user)
-- Full project mirror in Project_PSpice/: report (tex+pdf), ngspice netlists,
-  simulation/measurement script, Probe figures, capture schematics, supporting
-  PDFs/front matter. Report copies Project's 7-section structure and prose,
-  adapted to PSpice/Probe.
-- Simulated numbers, % errors, harmonics and sweep values are recomputed from
-  the ngspice runs (not copied from LTspice).
-- Fig. 17 (fig:ra-all) is a single Probe page with the five test-point traces
-  together; the five test points also have their own Probe pages Figs. 12-16.
-- Both schematics are capture-theme PNGs from create.py (complete circuit and
-  supply close-up).
-- Theory figures (figures/theory_*.png) are kept unchanged from Project/.
-- Report says PSpice/Probe throughout; reference [5] is the Cadence OrCAD
-  PSpice Reference Guide.
-- 2026-12-26 (latest): use the genuine PSpice models from
-  Pspice_library_files/eval.lib for BJT, diodes and Zener. eval.lib has only
-  the 4.7 V D1N750 Zener, so the user chose D1N750 verbatim and the circuit was
-  redesigned around a 4.7 V rail; D1N4002 replaced the old 1N4007; Q2N2222 and
-  D1N4148 replace the former hand-written cards. All results/tables/prose were
-  recomputed. The previous 12 V design is retired.
+- 2027-01-01: switch the PSpice project from the diode-shaper design to the
+  full_alt variation (Project/latex_codes/signal_generator_project_full_alt.tex
+  is the LTspice original, 12 V rail): RC low-pass filter R1/C3 instead of the
+  diode shaper + ladder, second CE stage Q4, output follower Q5, open output.
+  Keep the 4.7 V D1N750 from eval.lib and adjust the other component values
+  for clean graphs (do not add a 12 V Zener model).
+- Drop the C1 sweep section/figures (mirror the full_alt report, which has none).
+- Report mirrors the full_alt report's 7-section structure and prose, adapted to
+  PSpice/Probe and to the 4.7 V component values; theory figures copied from
+  Project (theory_block, theory_rectifier, theory_zener, theory_ce,
+  theory_follower, theory_lowpass); reference [5] is the Cadence OrCAD PSpice
+  Reference Guide.
+- Simulated numbers, % errors, harmonics and filter values come from the new
+  ngspice runs (not copied from LTspice).
+- Complete schematic and supply close-up are capture-theme PNGs from create.py.
+- Report says PSpice/Probe throughout; no LTspice/OriginPro wording.
 
 6. REPORT RULES (same as Project)
 Follow .agents/skills/circuit-sim-lab-report/SKILL.md.
 Compile with `env pdflatex` (bare pdflatex fails here), twice, and gate on:
 0 Overfull/Underfull boxes, 0 undefined references, no em-dash in
-`pdftotext signal_generator_project.pdf -` output, no placeholders.
-Result Analysis cells read "formula = substitution = result" stacked on two lines
-in Quantity | Theoretical Value | Simulated | % Error tables; Word-styled tables
+`pdftotext signal_generator_project.pdf -` output, no placeholders, no section or
+subsection heading stranded at a page foot. Result Analysis cells read
+"formula = substitution = result" stacked on two lines in
+Quantity | Theoretical Value | Simulated | % Error tables; Word-styled tables
 (full black grid, bold header shaded black!12). Discussion stays two compact
 paragraphs without table restatements. The user sometimes hand-edits the .tex;
 re-read before editing and keep edits per block, not whole-file regex swaps.
-Figure blocks in Result Analysis use [H] (32 pages, some pages have blank lower
-halves; that is accepted).
+Current .tex has \newpage before 1.3 (Circuit analysis), 1.3.5, 1.3.7 and
+1.4.2 to prevent stranded headings; re-check headings if text changes.
+Figure blocks in Result Analysis use [H]. Report is 34 pages.
 
 7. FILE MAP
 Report:      Project_PSpice/latex_codes/signal_generator_project.tex/.pdf
-Theory figs: Project_PSpice/latex_codes/figures/theory_*.png (from Project)
+Theory figs: Project_PSpice/latex_codes/figures/theory_*.png (from Project;
+             theory_lowpass.png copied from figures_full_alt 2027-01-01)
 Schematics:  Project_PSpice/schematics/create.py + capture_theme.py
-             -> complete_schematic.png (Fig. 7), supply_schematic.png (Fig. 8)
+             -> complete_schematic.png (Fig. 7, 44 parts), supply_schematic.png
+             (Fig. 8, 10 parts)
 Probe figs:  Project_PSpice/graphs/plot_signal_generator.py + pspice_theme.py
              -> ra_*.png (14 pages)
-Data:        Project_PSpice/netlist/*.cir, *.raw, *.log;
+Data:        Project_PSpice/netlist/signal_generator.cir/.raw/.log,
+             signal_generator_schematic.cir, supply_schematic.cir;
              Project_PSpice/graphs/simulate_signal_generator.py,
              results.json, data_from_ngspice.txt
 Library:     Project_PSpice/Pspice_library_files/eval.lib (model cards source)
@@ -176,11 +192,16 @@ Docs:        Project_PSpice/Circuit_Simulation_Lab_Project_2026_Instructions.pdf
              other_course_outlines/
 
 8. OPEN ITEMS
-- No placeholders. Last verified PDF is 32 pages and clean (2026-12-26).
-- Schematics print about 6.7 pt (complete) / 8.9 pt (supply) at \textwidth;
-  font 29 was tried and caused label collisions (C10/RB6, TP3/Csh), so 26 kept.
-- Plot y-limits are tuned for the 4.7 V values; if the design changes again,
-  re-check tp3/tp4/tp5 pages and the three C1 sweep pages for tag placement.
+- No placeholders. Last verified PDF is 34 pages and clean (2027-01-01):
+  0 errors, 0 Overfull/Underfull, 0 undefined, no em-dash, no stranded headings.
+- Complete schematic is 70 units wide; labels print small at \textwidth, same
+  order as the old 68-unit drawing. Csh/Q5/Q1/Q2/Q4 manual labels were checked
+  with crops; re-check if the layout changes.
+- Filter pages ra_filter_response/ra_filter_harmonics are custom log-coordinate
+  pages built on pspice_theme.new_page (linear in log10 units); labels -32.3
+  and -34.5 are close but legible. Re-check if values change.
+- The old diode-shaper files (C1 sweep netlists, ra_c1_* pages) were deleted
+  2027-01-01; git history still has them.
 
 9. GIT
 Repo root: /mnt/G/Circuit Simulation Laboratory, branch main.
