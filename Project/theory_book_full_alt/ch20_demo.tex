@@ -1,0 +1,131 @@
+% =====================================================================
+\section{The demonstration: what to show at the simulator}
+\label{ch:demo}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The viva has a part at the machine: ``show me''. This chapter is the script: which schematic to
+open, which traces to add, what you expect to see, and the sentence you say while it runs. It
+also lists the mistakes that make a demonstration go wrong. The whole tour takes about five
+minutes: five test points, the supply, the distortion, the operating point of $Q_4$, and one
+prepared what-if.
+\end{snapshot}
+
+\subsection{Before you start}
+
+\begin{enumerate}
+\item Open the schematic \report{ltspice\_data/full\_alt.asc}. It is the five-stage circuit:
+supply with the transformer; the square-wave source ($V_1$, $V_7$) and the integrator
+($R_{int}$, $C_{int}$); $Q_1$, $Q_2$; the filter $R_1$, $C_3$; $Q_4$, $Q_5$. The test-point
+labels are on the wires: TP1, \report{triangular\_wave} (TP2), TP3, \report{sin\_wave} (TP4),
+\report{amplified\_sin\_wave} (TP5).
+\item Check the directive on the schematic: \report{.tran 0 500m 490m uic}. If you edit it,
+remember the first line of a netlist is the title.
+\item Know the window: the saved data are 490 to 500 ms after the \report{uic} start, i.e.
+ten periods of the 1 kHz signal. Plots labelled TP1 to TP5 in this book all come from that window.
+\item Have the following numbers in your head (they are what you will read off the screen):
+TP1 $\pm5$ V, TP2 0.49 V$_{pp}$, TP3 6.0 V$_{pp}$, TP4 0.80 V$_{pp}$, TP5 4.09 V$_{pp}$;
+rail 12.39 V; output THD 6.7 \%.
+\end{enumerate}
+
+\subsection{The five-minute tour}
+
+\begin{booktable}{The tour trace by trace: what to add, what you see, what you say}
+\label{tab:demo-tour}
+\begin{tabularx}{\linewidth}{@{}L{3.9cm}L{3.95cm}Y@{}}
+\toprule
+\headtab \textbf{Add the trace} & \textbf{What appears (report run)} & \textbf{Say}\\
+\midrule
+\report{V(tp1)} & square $\pm5$ V, 1 kHz, 50 \% duty & ``the bench square wave, 10 V$_{pp}$; it is the only source in the signal path''\\
+\report{V(triangular\_wave)} & triangle 0.4898 V$_{pp}$ about 0 V & ``the RC integrator: $\tau=5.1$ ms against 0.5 ms, so the square is integrated; the loading cancels''\\
+\report{V(tp3)} & triangle 6.009 V$_{pp}$ about 6.24 V, inverted & ``$Q_1$ common emitter, gain $-12.55$, and $Q_2$ follower 0.988; TP3 is the same triangle inverted''\\
+\report{V(sin\_wave)} & sine 0.799 V$_{pp}$ about 4.005 V & ``the RC low-pass, $f_c=169$ Hz: the third harmonic is down from 10.6 to 3.6 \%; the filter is at $f/f_c=5.9$''\\
+\report{V(amplified\_sin\_wave)} & sine 4.087 V$_{pp}$ about 6.393 V & ``$Q_4$ gain $-5.27$ and $Q_5$ follower; the two inversions cancel: the output is 10.7 times TP2 for the fundamental''\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+Then the supply, in one minute. Add \report{V(+12vrail)} and \report{V(n003)}: the rail is
+12.386 V with 31.7 mV$_{pp}$ of ripple, $C_1$ is 16.012 V with 0.566 V$_{pp}$. Say: ``the Zener
+holds the rail at 12.39 V; the 566 mV$_{pp}$ on $C_1$ are reduced by
+$r_z/(R_{S1}+r_z)=0.056$''. Then the currents: \report{I(RC1)} $\approx$ 2.14 mA,
+\report{I(RC2)} $\approx$ 2.24 mA, \report{I(RS1)} $\approx$ 30.2 mA, \report{I(Dz1)} $\approx$
+18.4 mA: ``the chain takes 11.8 mA, the Zener the remaining 18.4 mA''. (If the trace list is
+long, right-click the plot and delete traces between steps.)
+
+\subsection{The distortion}
+
+Add \report{V(amplified\_sin\_wave)} and choose \emph{View} $\rightarrow$ \emph{FFT} on the
+waveform window: the spectrum has its fundamental at 1 kHz and small peaks at the harmonics.
+The heights are easier to quote as percentages: the directive \report{.four 1k
+V(amplified\_sin\_wave)} prints them in the log, h2 4.27 \%, h3 5.02 \%, h5 0.90 \%, total
+6.69 \% (from the four-period measurement; .four over the last period alone gives 6.50 \%,
+Chapter 3). Say: ``the FFT of the output: the third harmonic 5 \%, the second 4.3 \%, the rest
+below 1 \%: THD 6.7 \%''.
+
+If the examiner asks ``where does the second harmonic come from?'': add \report{V(sin\_wave)} and
+FFT it: h2 is 0.49 \% there (nothing), then \report{V(n012)} (collector of $Q_4$): 4.30 \%. ``The
+filter leaves a wave with 0.49 \% of second harmonic; the collector of $Q_4$ has 4.3 \%: the
+clipping of $Q_4$ makes it''.
+
+\subsection{The operating point of $Q_4$: the clipping you can see}
+
+Add \report{V(n012)} (collector of $Q_4$) and \report{I(RC2)} or \report{Ic(Q4)}. The collector
+wave has its top flattened at 12.09 V, about 0.3 V below the rail, and the collector current
+falls to 0.07 mA at every positive peak. Say: ``the drive is 0.405 V peak but the stage can only
+produce $I_E(R_{E5}+r_e)=2.23\,\mathrm{mA}\times162\,\Omega=0.36$ V: $m=1.12$, the stage cuts off
+at every peak. That is why the output is 4.09 V$_{pp}$ instead of 4.50 and the distortion is
+6.7 \% instead of 3.7 \%.'' Add \report{V(n016)} (emitter of $Q_4$) if you want to show the
+emitter flattening at $-0.34$ V: ``the emitter cannot follow the base below the voltage held by
+$C_{E1}$; when it stops, the transistor is in cutoff''.
+
+\subsection{One what-if, rehearsed}
+
+Change $R_{E5}$ from 150 $\Omega$ to 220 $\Omega$ and $R_{C2}$ from 1 k$\Omega$ to 1.5 k$\Omega$
+on the schematic (or run the variant), re-run with a settled window: \report{.tran 0 1.5 1.49
+uic}, and read the output: 4.24 V$_{pp}$, THD 4.38 \%, $I_{C4,\min}=0.31$ mA. Say: ``more
+degeneration in $Q_4$ raises the emitter swing it can produce from 0.36 to 0.45 V, above the
+0.40 V drive: no clipping. $R_{C2}=1.5\,\mathrm{k}\Omega$ brings the gain back to 5.38, so the
+amplitude is restored and the distortion is 4.4 \%''. If time is short, the table of
+Chapter~\ref{ch:whatif} makes the same point: 62 changes, one at a time.
+
+\subsection{Questions at the machine}
+
+\begin{viva}
+\item Where is the 12 V rail? \ans The node labelled \report{+12Vrail}, held by the Zener
+$D_{Z1}$; the supply is the left part of the schematic, from the transformer to $C_2$.
+\item Show the filter's input and output on the same plot. \ans Add
+\report{V(amplified\_triangular\_wave)} and \report{V(sin\_wave)}: the triangle 6.0 V$_{pp}$ at
+the left of $R_1$ and the sine 0.8 V$_{pp}$ after it, about $-77\degr$ late.
+\item Measure the peak-to-peak voltage with the cursors. \ans Attach a cursor to the trace,
+drag the second cursor to the other extreme; the difference is in the cursor box. The same
+numbers as the table: 0.4898, 6.009, 0.799, 4.087 V.
+\item Why does the first part of the run (t $<$ 50 ms) look strange? \ans \report{uic} starts
+every capacitor uncharged: the stages settle over 100 to 400 ms (Chapter 17). The report reads
+490 to 500 ms.
+\item Run it again with a longer window. \ans Change the directive to \report{.tran 0 1.5 1.49
+uic} and run: the numbers change slightly: 4.052 V$_{pp}$, 7.16 \%; the circuit is then settled.
+\item Show me the diode current. \ans Add \report{I(D6)}: narrow pulses of 529 mA once per 10 ms
+(12.5 \% of the time), zero in between. \report{I(D5)} is the same on alternate half-cycles.
+\end{viva}
+
+\subsection{Common mistakes at the simulator}
+
+\begin{trap}[Five ways a demonstration goes wrong]
+(1) Editing a value and forgetting to run again. (2) Showing the first milliseconds after
+\report{uic}, where the waveform is going through its start-up (Chapter 17). (3) Choosing the
+FFT of something other than the output, or a window that is not a whole number of periods: the
+FFT of the 490 to 500 ms window is exact because it is ten periods. (4) Reading the
+peak-to-peak value from the wrong cursor or the wrong axis. (5) Calling the clipping of $Q_4$
+saturation: the top is flattened because the current falls to zero, that is cutoff.
+\end{trap}
+
+\begin{prob}{Drill}
+You have one minute at the machine and the examiner says ``show me the distortion''. What do
+you do?
+\end{prob}
+\begin{soln}
+Add \report{V(amplified\_sin\_wave)}, FFT the window: read h2 4.27 \%, h3 5.02 \%, THD 6.69 \%,
+and say where the second harmonic comes from: $Q_4$'s clipping; the filtered wave has 0.49 \%.
+\end{soln}
+

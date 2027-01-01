@@ -1,0 +1,74 @@
+\input{preamble}
+
+\graphicspath{{figures/}{../graphs_full_alt/}{../latex_codes/figures_full_alt/}}
+
+\newcommand{\Vpp}{V_{pp}}
+\newcommand{\Vpk}{V_{pk}}
+\newcommand{\Vrms}{V_{\mathrm{rms}}}
+\newcommand{\Vdc}{V_{\mathrm{dc}}}
+\newcommand{\IZ}{I_Z}
+\newcommand{\VZ}{V_Z}
+\newcommand{\rz}{r_z}
+\newcommand{\re}{r_e}
+\newcommand{\Vt}{V_T}
+\newcommand{\VBE}{V_{BE}}
+\newcommand{\VCE}{V_{CE}}
+\newcommand{\IC}{I_C}
+\newcommand{\IE}{I_E}
+\newcommand{\IB}{I_B}
+\newcommand{\VTH}{V_{TH}}
+\newcommand{\RTH}{R_{TH}}
+\newcommand{\Zin}{Z_{\mathrm{in}}}
+\newcommand{\Zout}{Z_{\mathrm{out}}}
+\newcommand{\THD}{\mathrm{THD}}
+\newcommand{\uu}{\,\mu}
+\newcommand{\kO}{\,\mathrm{k}\Omega}
+\newcommand{\Ome}{\,\Omega}
+\newcommand{\mA}{\,\mathrm{mA}}
+\newcommand{\uA}{\,\mu\mathrm{A}}
+\newcommand{\mV}{\,\mathrm{mV}}
+\newcommand{\nF}{\,\mathrm{nF}}
+\newcommand{\uF}{\,\mu\mathrm{F}}
+\newcommand{\kHz}{\,\mathrm{kHz}}
+\newcommand{\Hz}{\,\mathrm{Hz}}
+\newcommand{\ms}{\,\mathrm{ms}}
+\newcommand{\us}{\,\mu\mathrm{s}}
+\newcommand{\report}[1]{\texttt{#1}}
+\newcommand{\trapmarker}{\textcolor{rust}{\textbf{[trap]}}}
+\newcommand{\Vtp}{V_{\mathrm{TP}}}
+\newenvironment{booktable}[1]
+  {\par\medskip\noindent\begin{minipage}{\linewidth}\centering\captionof{table}{#1}\vspace{3pt}\datatab}
+  {\end{minipage}\par\medskip}
+\newenvironment{bookfig}[2]
+  {\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=#2\linewidth]{#1}\par\vspace{2pt}}
+  {\end{minipage}\par\medskip}
+\newcommand{\figcap}[1]{\captionof{figure}{#1}}
+
+\begin{document}
+\subsection{The four ideas that explain everything}
+
+Every result of the simulation follows from four ideas. The rest of the book is their consequences.
+
+\begin{enumerate}
+\item \textbf{A periodic wave is a sum of harmonics.} A triangle contains a fundamental and odd
+harmonics that fall as $1/n^2$; a filter multiplies each harmonic by its own factor. The distortion
+after the filter is therefore predictable on one line (Chapters 3 and 11).
+\item \textbf{A transistor amplifier is linear only for small signals.} The gain is
+$-R_C/(R_{E1}+r_e)$ while the collector current does not approach zero or its ceiling; when the
+signal drives $Q_4$ towards cutoff at every peak, the wave is flattened and a second harmonic appears
+(Chapter 12).
+\item \textbf{dc and ac can be analysed separately.} The capacitors block dc, so the bias of each
+stage is fixed by its divider, and the ac signal rides on that bias. The output of this generator sits
+at 6.39 V because no load resistor gives the output node a dc path to ground (Chapter 13).
+\item \textbf{The hand calculation assumes $\beta$ = 100, $V_{BE}$ = 0.7 V and a 12 V rail; the
+simulation uses the real model.} Nearly every dc error in the comparison table comes from those three
+assumptions, and they can be separated by simulation (Chapter 15).
+\end{enumerate}
+
+\begin{trap}[Do not confuse the two filter capacitors]
+$C_1$ (470 $\mu$F) smooths the rectified mains in the supply: its job is energy storage and its
+ripple is 100 Hz. $C_3$ (470 nF) is the sine shaper: its job is frequency selectivity at 1 kHz. They
+differ by a factor of a thousand in capacitance and have nothing else in common.
+\end{trap}
+
+\end{document}

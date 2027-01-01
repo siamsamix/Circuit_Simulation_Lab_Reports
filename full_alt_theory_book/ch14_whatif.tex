@@ -1,0 +1,98 @@
+\chapter{Numerical what-if drills with worked solutions}
+\markboth{Numerical what-if drills}{Numerical what-if drills}
+
+\begin{keybox}[How to answer any ``what if'' question]
+\begin{enumerate}
+\item \textbf{Identify the block.} Is the change in the supply, the integrator, a bias network, the filter, or an amplifier?
+\item \textbf{Find the governing relation.} Which formula contains the changed quantity? Linear blocks scale; nonlinear blocks saturate or clip.
+\item \textbf{Compute the new number.} Use the formula first, then check against the limits (headroom, Zener minimum current, $f\gg f_c$, etc.).
+\item \textbf{Check the limit.} If the new amplitude exceeds rail headroom, or a cutoff approaches 1~kHz, or $I_Z<5$~mA, say so: ``the linear calculation gives X, but the circuit would clip/drop out, so the actual result is Y.''
+\end{enumerate}
+\end{keybox}
+
+\section{Signal-chain drills}
+
+\subsection*{Drill 1: source frequency doubles to 2~kHz}
+\textbf{Integrator:} $V_{pp}\propto1/f$, so TP2 becomes $0.490/2=0.245$~V$_{pp}$.
+\textbf{$Q_1$--$Q_2$:} still linear at this small level; TP3 $\approx0.99(12.6)(0.245)=3.06$~V$_{pp}$.
+\textbf{Filter:} at 2~kHz, $\beta=2\pi(2000)(940~\mu\mathrm{s})=11.81$, $|H|=1/\sqrt{1+11.81^2}=0.0844$. Triangle fundamental factor 0.8106, so TP4 $\approx0.8106(0.0844)(3.06)=0.209$~V$_{pp}$.
+\textbf{$Q_4$--$Q_5$:} TP5 $\approx0.99(5.5)(0.209)=1.14$~V$_{pp}$, well inside headroom (less compression, lower distortion). Harmonic ratio $h_3'=\frac{1}{9}\sqrt{(1+139.5)/(1+9\cdot139.5)}=3.72$~\% (essentially the same as at 1~kHz: high-$f$ asymptote). The output gets much smaller; a generator designed for 1~kHz is not amplitude-flat with frequency.
+
+\subsection*{Drill 2: source frequency falls to 500~Hz}
+TP2 doubles to 0.980~V$_{pp}$. TP3 would be $0.99(12.6)(0.980)=12.2$~V$_{pp}$, but $Q_1$'s maximum linear swing is about $2(3.85)=7.7$~V$_{pp}$ (headroom $\pm3.85$~V about 6.6~V). So $Q_1$ clips. Even if it did not, $|H|$ at 500~Hz is $1/\sqrt{1+2.953^2}=0.3205$, so TP4 would be $0.8106(0.3205)(12.2)=3.17$~V$_{pp}$, and $Q_4$ would clip hard. Conclusion: the fixed-frequency design fails at half frequency by overdriving both amplifiers. (A real function generator would have an AGC or range switch.)
+
+\subsection*{Drill 3: $R_{int}$ doubled to 1.02~k$\Omega$}
+$R_{int}C_{int}=10.2$~ms. Thevenin with 5.2~k$\Omega$: $\Vth=5(5200/6220)=4.18$~V, $\Rth=1.02~\mathrm{k}\parallel5.2~\mathrm{k}=853~\Omega$, $\tau=8.53$~ms. Vpp $=AT/(2R_{int}C_{int})=5(1~\mathrm{ms})/(2(1.02~\mathrm{k})(10~\mu\mathrm{F}))=0.245$~V$_{pp}$. $T/2\tau=0.0586$, curvature $\delta\approx(4.18+0.123)(0.0586)^2/[8(0.245)]=0.76$~\% (straighter). TP3 $\approx3.06$~V$_{pp}$, TP4 $\approx0.418$~V$_{pp}$, TP5 $\approx2.3$~V$_{pp}$ predicted (less $Q_4$ compression). Same as halving frequency in amplitude, but the curvature improves because $T/2\tau$ is also halved.
+
+\subsection*{Drill 4: $C_{int}$ halved to 5~$\mu$F}
+$R_{int}C_{int}=2.55$~ms; $\Rth=464~\Omega$, $\tau=2.32$~ms; $T/2\tau=0.215$. Vpp doubles to 0.980~V$_{pp}$; curvature $\delta=(4.55+0.49)(0.215)^2/(8\cdot0.980)=3.0$~\% (visible bow). TP3 predicted 12.2~V$_{pp}$: $Q_1$ clips. Not acceptable.
+
+\subsection*{Drill 5: $\beta$ of $Q_1$ changes from 100 to 200}
+$I_E=(1.95-0.7)/(580+7620/201)=1.25/617.9=2.02$~mA (vs 1.90, +6.4~\%; rail and $V_{BE}$ unchanged for the drill). $V_E=1.17$~V, $V_C=12-2.00(2.7)=6.60$~V. $r_e=12.4~\Omega$; $Z_{in}=7.62~\mathrm{k}\parallel200(162.4)=7.62~\mathrm{k}\parallel32.5~\mathrm{k}=6.17~\mathrm{k}\Omega$ (larger than 5.2~k); $R_C'=2.7~\mathrm{k}\parallel8.6~\mathrm{k}\approx2.05~\mathrm{k}$; $|A_v|=2050/(12.4+150)=12.6$ (almost unchanged!). The gain barely moves because the unbypassed $R_{E1}$ dominates; only the DC point and $Z_{in}$ move.
+
+\subsection*{Drill 6: remove $C_E$ (leave $R_{E2}$ unbypassed)}
+DC bias unchanged. AC emitter resistance becomes $r_e+R_{E1}+R_{E2}=13.1+580=593~\Omega$. $|A_v|=2050/593=3.46$ instead of 12.6; TP3 drops from 6.11 to about 1.68~V$_{pp}$. The filter output and TP5 drop by the same factor (to about 0.22 and 1.25~V$_{pp}$), with the same waveform shape but a much smaller amplitude. (If you instead make $C_E$ a short at DC, the emitter is grounded and the bias is destroyed.)
+
+\subsection*{Drill 7: $R_1$ halved to 1~k$\Omega$ ($C_3$ unchanged)}
+$f_c=338.6$~Hz; at 1~kHz $\beta=2.953$, $|H|=0.3205$ (double the gain). TP4 doubles to $0.8106(0.3205)(6.11)=1.59$~V$_{pp}$. $h_3'=\frac{1}{9}\sqrt{(1+8.72)/(1+9(8.72))}=\frac{1}{9}(0.3497)=3.89$~\%; $h_5'\approx0.84$~\%; THD $\approx4.0$~\% (slightly worse than 3.85). The predicted TP5 is $0.99(5.5)(1.59)=8.7$~V$_{pp}$: $Q_4$ clips heavily. Rule: halving $R_1$ doubles the signal and moves the filter closer to cutoff, so both amplitude and distortion margins get worse.
+
+\subsection*{Drill 8: $C_3$ doubled to 940~nF}
+$f_c=84.7$~Hz; $\beta=11.81$, $|H|=0.0844$ (half). TP4 halves to 0.418~V$_{pp}$; $h_3'=3.72$~\% (barely better—the floor is near). Predicted TP5 is $2.3$~V$_{pp}$, which fits easily in $Q_4$'s headroom, so the output distortion should fall (no cutoff contribution) but the amplitude is low. You have paid a factor 2 in amplitude for only 0.03 points of third harmonic: a bad trade for a first-order filter.
+
+\subsection*{Drill 9: keep the filter, add a 10~k$\Omega$ load at TP5}
+$Q_5$'s AC load becomes $2~\mathrm{k}\parallel10~\mathrm{k}=1.667~\mathrm{k}\Omega$; $A_v=1667/(1667+8.4)=0.995$ (vs 0.996). Output amplitude changes by about 0.1~\% (4.087~V$_{pp}\to\approx4.08$~V$_{pp}$). The big changes are DC and low frequency: the load gives a DC path, $C_{sh1}$ charges to 6.4~V, and TP5 settles at 0~V mean; the high-pass cutoff is $1/[2\pi(10~\mu\mathrm{F})(10~\mathrm{k}\Omega+29~\Omega)]=1.6$~Hz. This is what a real measurement with a 10~k$\Omega$ load/scope would show.
+
+\section{Filter and distortion drills}
+
+\subsection*{Drill 10: $C_3$ open-circuits}
+No shunt capacitor: the filter disappears. TP4 sees TP3 through $R_1$ and $C_6$ (essentially the full 6~V$_{pp}$ triangle, slightly loaded). $Q_4$ tries to produce $5.5\times6.1\approx33$~V$_{pp}$ and is clipped to the rails; TP5 becomes a badly clipped, distorted waveform, not a sine. This demonstrates that the filter's attenuation is the reason $Q_4$ can restore the amplitude without clipping.
+
+\subsection*{Drill 11: $C_{sh}$ open-circuits}
+No signal reaches the filter from TP3. TP4 has no drive; $Q_4$ gets only its bias/noise, so TP5 is at its DC level with no sine. (If $C_{sh}$ is shorted instead, the DC level of TP3, 6.24~V, appears at the filter node and shifts $Q_4$'s base through $R_1$, upsetting the bias; the coupling capacitor is needed for both AC coupling and DC isolation.)
+
+\subsection*{Drill 12: $C_4$ reduced to 10~nF}
+$f_c=1/[2\pi(10~\mathrm{nF})(5.66~\mathrm{k}\Omega)]=2.81$~kHz. At 1~kHz the high-pass gain is $f/\sqrt{f^2+f_c^2}=1/\sqrt{1+2.81^2}=0.335$. The triangle reaching $Q_1$'s base is attenuated to one-third and phase-shifted, so TP3 and everything after it fall to about one-third, with the integrator's loading also changed. The 10~$\mu$F value (2.8~Hz) was chosen precisely so 1~kHz is 350$\times$ above cutoff.
+
+\subsection*{Drill 13: add a second identical RC section after the first}
+At 1~kHz each section has $|H|=0.1669$, so two sections give $|H|=0.0279$ (another factor 5.99 loss). The harmonic law becomes $1/n^4$ relative: $h_3=3.75/3=1.25$~\%, $h_5=0.81/5=0.16$~\%, $h_7=0.30/7=0.043$~\%, THD $\approx1.3$~\%. The output amplitude out of the second section would be $0.1669\times0.799=0.133$~V$_{pp}$; $Q_4$ at gain 5.5 would give only 0.72~V$_{pp}$ at TP5, so you need an extra gain of about 6 (or a larger $R_{C2}$/smaller $R_{E5}$ re-design) and a buffer between sections to prevent the second from loading the first. This is the classic distortion-versus-gain trade-off.
+
+\subsection*{Drill 14: lower the filter cutoff to 50~Hz}
+$f_c=50$~Hz means $R_1C_3=1/(2\pi50)=3.18$~ms (e.g.\ $C_3=1.59~\mu$F with $R_1=2~\mathrm{k}\Omega$). At 1~kHz $\beta=20$, $|H|=1/\sqrt{401}=0.0499$ (one-third of the present gain). $h_3'=\frac{1}{9}\sqrt{(1+400)/(1+9(400))}=3.71$~\% (the floor). TP4 becomes $0.8106(0.0499)(6.11)=0.247$~V$_{pp}$ (one-third of 0.799), and TP5 with the existing $Q_4$ gain is 1.36~V$_{pp}$. The distortion barely improves while the amplitude collapses: proof that the $1/n^3$ floor, not $f_c$, limits a single RC section.
+
+\subsection*{Drill 15: increase $C_1$ to 1000~$\mu$F}
+Ripple roughly halves: with 30.2~mA and 9~ms discharge, $0.28$~V$_{pp}$ instead of 0.566; rail ripple roughly halves to 16~mV$_{pp}$. The rail and all DC points change negligibly. Cost: larger capacitor, higher inrush current through the diodes. (The report's original C1 sweep showed exactly this 1/2 scaling.)
+
+\section{Supply and bias drills}
+
+\subsection*{Drill 16: $R_{S1}$ increased to 150~$\Omega$}
+Nominal: $I_{R_S}=(15.9-12)/150=26.0$~mA; with an 11~mA load, $I_Z=15$~mA, still fine; $P_Z\approx180$~mW. \textbf{Worst low} (15.53~V, 20~mA load): $I_{R_S}=3.53/150=23.5$~mA, $I_Z=3.5$~mA, below the 5~mA minimum: the Zener drops out and the rail follows the ripple downward. \textbf{Worst high no load}: $I_Z=(16.27-12)/150=28.5$~mA, $P_Z=342$~mW (below 1~W for the 1N4742A, above 300~mW for the BZX model). So 150~$\Omega$ fails the low-line/heavy-load requirement; 120~$\Omega$ was chosen to keep $I_Z\ge9.4$~mA there.
+
+\subsection*{Drill 17: $C_1$ halved to 235~$\mu$F}
+Ideal ripple doubles to $\approx1.13$~V$_{pp}$ (actual with 9~ms discharge $\approx1.1$~V), $V_{dc}\approx16.27-0.55=15.7$~V, $V_{in(min)}\approx15.2$~V. At worst low and 20~mA, $I_{R_S}=(15.2-12)/120=26.7$~mA, $I_Z=6.7$~mA (barely above 5~mA); rail ripple roughly doubles to $\sim$60~mV$_{pp}$. It still works at the nominal 11.8~mA load but loses the design margin; 100~$\mu$F would make it drop out.
+
+\subsection*{Drill 18: $R_{C2}$ increased to 2.7~$\mathrm{k}\Omega$ without changing $R_{E5}$}
+DC bias is unchanged ($I_C=1.88$~mA), so $V_C=12-1.88(2.7)=6.92$~V (mid-rail; good headroom). But the AC collector load becomes $2.7~\mathrm{k}\parallel8.7~\mathrm{k}=2.06~\mathrm{k}\Omega$, so $|A_{v4}|=2060/163=12.6$ instead of 5.5: predicted TP5 $\approx0.99(12.6)(0.827)=10.3$~V$_{pp}$, far beyond the rail. It will clip (bottom near saturation, top near cutoff). This shows why $R_{C2}$ cannot be changed alone.
+
+\subsection*{Drill 19: $R_{C2}=2.7~\mathrm{k}\Omega$ and $R_{E5}=330~\Omega$}
+With the actual rail 12.386~V and $\beta\approx206$:
+\[
+I_E\approx\frac{2.01-0.67}{760+36.8}=1.68~\mathrm{mA},\quad
+V_E=1.28~\mathrm{V},\quad
+V_C=12.386-1.67(2.7)=7.88~\mathrm{V}.
+\]
+$r_e=14.9~\Omega$, $R_C'=2.7~\mathrm{k}\parallel9~\mathrm{k}=2.06~\mathrm{k}\Omega$, $|A_{v4}|=2060/(14.9+330)=5.98$. Headroom upward is $12.39-7.88=4.5$~V, while the peak signal is only $5.98(0.799)/2=2.39$~V: no cutoff. Predicted TP5 $\approx0.99(5.98)(0.799)=4.73$~V$_{pp}$ (a slightly larger $R_{E5}\approx360~\Omega$ trims the gain to 5.5 and the output to 4.4~V$_{pp}$). This is the concrete fix for the $Q_4$ distortion/amplitude problem.
+
+\subsection*{Drill 20: $R_{C1}$ increased to 5.6~$\mathrm{k}\Omega$ for $Q_1$}
+DC collector current is unchanged ($I_C\approx1.88$~mA), so the design $V_C=12-1.88(5.6)=1.47$~V; $V_E=1.10$~V, so $V_{CE}=0.37$~V—the transistor is at the edge of saturation. The collector can swing down only about $0.2$~V before saturating, so the negative peaks of the triangle clip hard (while the positive side has room). This is the opposite failure to $Q_4$: too \emph{low} a Q point gives saturation clipping on the bottom.
+
+\subsection*{Drill 21: replace the 12~V Zener with a 15~V Zener}
+The rail rises to about 15~V (plus its own model offset). All divider base voltages scale by $15/12=1.25$; $Q_1$'s $\Vth$ rises from 1.95 to 2.44~V, $I_E\approx(2.44-0.7)/(580+75.5)=2.65$~mA (up 40~\%), $V_C=15-2.62(2.7)=7.9$~V; $Q_2$'s $V_E$ rises toward 8~V. The increased current raises supply load, and the higher rail changes every Q point and gain slightly. A 15~V Zener would also require re-checking the 300~mW rating and the 1N4007/transistor dissipation. In short: never change the rail without redoing the bias.
+
+\begin{keybox}[The pattern behind all 21 drills]
+\begin{itemize}
+\item \textbf{Linear blocks} (integrator, filter, coupling) respond by a formula: $f$, $R$, $C$ enter as ratios. Compute the new amplitude and cutoff.
+\item \textbf{Bias blocks} respond through the nonlinear bias equation: $\beta$, $\Vth$, $R_E$, $R_C$. Recompute $I_E$, then $V_C$, then check $V_{CE}$.
+\item \textbf{Amplifiers} are linear only while the swing fits the headroom. Always compare the peak swing with the distance to cutoff and saturation; when it exceeds either, the linear answer is wrong and the real result is clipped/distorted.
+\item \textbf{Supply} is constrained by inequalities: $I_Z$ must stay above $I_{Zmin}$ at worst low/heavy load, and $P_Z$ below rating at worst high/no load.
+\end{itemize}
+\end{keybox}

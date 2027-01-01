@@ -1,0 +1,236 @@
+% =====================================================================
+\subsection{The supply stage}
+
+\begin{viva}
+\item How does the supply make a 12 V rail from the mains? \ans A 220 V to 12-0-12 V
+transformer steps the mains down to two 17.0 V half-windings; the two 1N4007 diodes rectify
+full-wave; $C_1=470\,\mu$F smooths; $R_{S1}=120\,\Omega$ and the 12 V Zener BZX84C12L regulate
+to 12.386 V; $C_2=100\,\mu$F decouples the rail.
+\item What is the peak voltage of each half-winding? \ans $V_m=\sqrt2\times12=17.0$ V (17.042 V
+simulated): the transformer is a 12-0-12 V type.
+\item Describe the supply over one mains cycle. \ans $C_1$ discharges into the chain for about
+17.5 ms; when the secondary's voltage exceeds the capacitor's by a diode drop, $D_6$ (or $D_5$
+on the other half) conducts and recharges it: the conduction lasts 12.5 \% of the 10 ms period,
+with a 529 mA peak, while the mean current is 30.2 mA.
+\item Why is the mean of $C_1$ 16.012 V and not $17.04-0.7=16.3$ V? \ans The diode drop is 0.72
+V and the secondary has already fallen to 16.29 V when charging stops (the top of $C_1$ is
+16.292 V); the mean is lower still because the capacitor spends most of the time discharging:
+$(16.292+15.726)/2=16.01$ V.
+\item What is the ripple on the rail and what is it made of? \ans 31.7 mV$_{pp}$: 21.4 mV$_{pp}$
+at 100 Hz (the attenuated $C_1$ ripple: 566 mV$_{pp}\times r_z/(R_{S1}+r_z)=31.7$ mV$_{pp}$),
+the rest the sharp recharge edge and a 1 kHz component picked up through the stage currents.
+\item Why is $C_2$ there? \ans It is in parallel with the Zener, so the rail's ripple is a
+current divider: without $C_2$ the rail ripple is 60 mV$_{pp}$, with 100 $\mu$F 31.7 mV$_{pp}$,
+with 470 $\mu$F 12.9 mV$_{pp}$: $C_2$ shunts the ac around the Zener's 7.5 $\Omega$.
+\item How does the supply behave with the mains 10 \% low and 10 \% high? \ans Low: $C_1$ 14.42 V,
+rail 12.246 V, Zener still 6.5 mA (minimum 5.6): still regulated. High: $C_1$ 17.60 V, rail
+12.459 V, Zener 31.0 mA and 386 mW, above the 300 mW of the simulated part.
+\item What is the power in the Zener at nominal and where does the rest go? \ans
+$P_Z=12.386\times18.42\,\mathrm{mA}=228$ mW; $R_{S1}$ takes $30.22\,\mathrm{mA}\times120\,\Omega$ of
+voltage (3.6 V) and dissipates 130 mW; the whole supply draws 30.22 mA from $C_1$.
+\end{viva}
+
+\subsection{The integrator}
+
+\begin{viva}
+\item Why does an RC circuit turn a square wave into a triangle? \ans Because it integrates
+(Chapter 4): with $\tau\gg T/2$ the capacitor voltage is the integral of the input, a constant is
+integrated to a ramp, so each flat top becomes a ramp and each edge a peak.
+\item Why are $R_{int}=510\,\Omega$ and $C_{int}=10\,\mu$F chosen? \ans $\tau=5.1$ ms against a
+half-period of 0.5 ms: a factor 10, the ``ten times'' rule for an integrator. The amplitude is
+$AT/(2R_{int}C_{int})=0.490$ V, which the amplifiers can handle.
+\item What is the amplitude of the triangle and how is it derived? \ans 0.4898 V$_{pp}$. Over
+$T/2$ the capacitor moves at the slope $V_{th}/\tau$: $V_{pp}=V_{th}T/(2\tau)$; the loading
+cancels ($V_{th}/\tau=A/(R_{int}C_{int})$): $10\times1\,\mathrm{ms}/(2\times510\times10\,\mu\mathrm{F}\times\ldots)=0.490$ V.
+\item What is the loaded time constant and Thevenin voltage? \ans $R_{th}=510\parallel5.2\,\mathrm{k}\Omega=464\,\Omega$,
+$\tau=4.64$ ms, $V_{th}=4.55$ V (design); with the simulated 6.2 k$\Omega$: $\tau=4.71$ ms.
+\item How straight are the triangle's sides? \ans The departure from a straight line is 6.5 mV,
+1.3 \% of the 0.490 V$_{pp}$: the estimate $\delta=(V_{th}+V_p)(T/2\tau)^2/(8V_{pp})=1.4$ \%
+(Eq.~9 of the report). It is far smaller than the 12 \% of the third harmonic and does not show.
+\item What is the phase of the triangle? \ans $-87.9\degr$ relative to the square wave: an
+integrator lags 90\degr, and this one at $f/f_c=29$ lags $90-\arctan(1/29)=88.0\degr$.
+\item What happens to the triangle at other frequencies? \ans $V_{pp}\propto1/f$: at 2 kHz
+0.245 V$_{pp}$, at 5 kHz 0.098 V$_{pp}$, at 500 Hz 0.976 V$_{pp}$ (the amplifier then clips), at
+200 Hz 2.38 V$_{pp}$ (where the linear formula would say 2.45 V: $T/2\tau=0.53$).
+\item What if the square wave's duty cycle or edges change? \ans 40 \% duty gives an asymmetric
+triangle of 0.470 V$_{pp}$ with a second harmonic (THD 18 \% at TP3); 10 $\mu$s edges instead of
+1 ns remove about 1 \% of the amplitude (0.484 V$_{pp}$). A triangle is only as good as its
+square wave.
+\item Why not use an op-amp integrator? \ans It would give perfectly straight sides, but the
+passive RC needs no supply and two parts, and its 1.3 \% curvature is far below the 3.7 \%
+distortion the filter leaves: a better triangle would not give a better sine.
+\end{viva}
+
+\subsection{The first amplifier $Q_1$ and the follower $Q_2$}
+
+\begin{viva}
+\item What is the job of $Q_1$? \ans A common-emitter amplifier: raises the 0.49 V$_{pp}$
+triangle about 12.6 times (to 6.0 V$_{pp}$), and inverts it, so that the filter is fed at a
+level that makes its 0.165 attenuation give a useful 0.8 V$_{pp}$.
+\item What is the bias of $Q_1$ and why these resistor values? \ans Divider 47 k$\Omega$,
+9.1 k$\Omega$ from the rail: $V_{TH}=1.95$ V (design; 2.01 V at 12.386 V), $R_{TH}=7.62\,\mathrm{k}\Omega$;
+with $R_{E1}+R_{E2}=580\,\Omega$ the emitter current is 1.90 mA design (2.164 mA simulated),
+$I_B=18.7\,\mu$A. The 580 $\Omega$ makes the bias insensitive to $\beta$; $R_{E1}=150\,\Omega$ leaves
+the gain.
+\item What are the simulated dc values of $Q_1$? \ans $V_B=1.925$ V, $V_E=1.253$ V,
+$V_C=6.598$ V, $V_{BE}=0.672$ V, $I_B=10.45\,\mu$A, $I_C=2.153$ mA, $I_E=2.164$ mA,
+$\beta=206$ (report run).
+\item Why is $R_{C1}=2.7\,\mathrm{k}\Omega$? \ans To put the collector near mid-rail: $V_C=12-1.88\times2.7=6.92$ V
+design (6.60 V simulated), leaving nearly equal room upward (to cutoff) and downward (to
+saturation) for the 6 V$_{pp}$ swing.
+\item Why is the emitter resistor split in two, with $C_E$ across $R_{E2}$? \ans $R_{E1}=150\,\Omega$
+stays in the signal path so the gain is set by $R_C/(R_{E1}+r_e)$; $R_{E2}=430\,\Omega$ is bypassed
+by $C_E=100\,\mu$F (cutoff 10 Hz) so the dc stability costs no gain.
+\item What is the gain of $Q_1$ and how is it explained? \ans $-12.55$, inverted, measured
+from the fundamental at the base to the collector. Model: the emitter follows the base at
+$R_{E1}/(R_{E1}+r_e)=0.914$, and the collector is $R_C'/R_{E1}=2.06/0.15=13.75$ times the
+emitter: $0.914\times13.75=12.57$.
+\item Why does the gain not change with $\beta$? \ans With $R_{E1}$ unbypassed the gain is a
+ratio of resistors, $-(R_C\parallel R_L)/(r_e+R_{E1})$, with $\beta$ nowhere; $r_e$ is only 12
+$\Omega$ in 162 $\Omega$. The measured gain changes by 0.4 \% when $\beta$ doubles.
+\item What is the input resistance of the $Q_1$ stage? \ans The divider 7.6 k$\Omega$ in
+parallel with $\beta(r_e+R_{E1})\approx33\,\mathrm{k}\Omega$: 5.2 k$\Omega$ design, 6.2 k$\Omega$
+simulated. It loads the integrator, and the loading cancels.
+\item What is the second harmonic at TP3 and where does it come from? \ans 1.18 \%, against
+1.54 \% at the collector of $Q_1$: $Q_1$'s $r_e$ is smaller at high current, which bends the wave
+and gives HD2 $\approx\frac14m\,r_e/(R_E+r_e)$ with $m=0.57$: 1.05 \% predicted. $Q_2$ bends it
+back a little (its gain is better at high emitter voltage), leaving 1.18 \%.
+\item What does the follower $Q_2$ do, and how well? \ans It buffers: gain 0.9884 (design
+0.992; the effective $r_e$ is larger at low current), input resistance 8.8 k$\Omega$ (stage),
+output resistance about 18 $\Omega$. It lets $Q_1$ see 8.8 k$\Omega$ instead of the filter's
+2.3 k$\Omega$: without it the gain of $Q_1$ would be 6.3 and the output 2.19 V$_{pp}$.
+\end{viva}
+
+\subsection{The RC low-pass filter}
+
+\begin{viva}
+\item How does a low-pass filter turn a triangle into a sine? \ans The triangle's harmonics
+fall as $1/n^2$. The filter multiplies harmonic $n$ by $|H(nf)|$, which for $f\gg f_c$ is $n$
+times smaller than $|H(f)|$: the series becomes $1/n^3$, third harmonic 11.1 $\to$ 3.75 \%, fifth
+4.0 $\to$ 0.8 \%, and the wave is a sine within a few per cent.
+\item Why $R_1=2\,\mathrm{k}\Omega$ and $C_3=470$ nF? \ans $f_c=1/(2\pi R_1C_3)=169.3$ Hz, so
+1 kHz is $x=f/f_c=5.906$ above the corner: the fundamental is attenuated by 6, a good
+compromise between purity (the floor is reached by $x\approx6$) and amplitude.
+\item What are the filter's attenuation and phase at 1 kHz? \ans Unloaded: $|H|=0.1669$,
+$-80.4\degr$. Loaded by $Q_4$'s 6.2 k$\Omega$: $|H|=0.165$, $-77.4\degr$; measured 0.1647 and
+$-77.4\degr$.
+\item What is the formula for the harmonics after the filter? \ans
+$h_n'=\frac{1}{n^2}\sqrt{\frac{1+x^2}{1+n^2x^2}}$ (Eq.~19 of the report): 3.75, 0.81, 0.30,
+0.14 \% for 3, 5, 7, 9; predicted THD 3.85 \%, measured 3.69 \%.
+\item \trapmarker\ Why can the distortion not be pushed below 3.7 \% with one section? \ans As
+$x\to\infty$, $h_3'\to1/27=3.70\,\%$ and $h_5'\to0.80\,\%$: the best series is $1/n^3$, total
+3.8 \%. Lowering $f_c$ reduces amplitude as $1/x$ without reducing the distortion.
+\item What is the amplitude at TP4 and how do you predict it? \ans
+$V_{pp4}=\frac{8}{\pi^2}|H_1|V_{pp3}=0.8106\times0.1669\times6.11=0.827$ V; measured 0.799 V
+(3.4 \% lower, from the 1.7 \% low TP3 and the 1.5 \% low $|H|$).
+\item What does the loading of $Q_4$ do to the filter? \ans $Q_4$'s 6.2 k$\Omega$ input sits in
+parallel with $C_3$: dc gain 0.756, corner 224 Hz, $|H|$ 0.165 and $\varphi=-77.4\degr$: the
+magnitude changes by 1 \%, the phase by 3\degr.
+\item What happens if $R_1$ is lowered to 1 k$\Omega$? \ans $x=2.95$: $|H|=0.32$, TP4 rises to
+1.46 V$_{pp}$ and is a better sine (3.35 \%), but $Q_4$ clips on it: the output has 26.2 \%
+distortion. The filter and $Q_4$ were sized together.
+\item What happens with a second identical section? \ans Another $1/n$: the second section's
+output is 0.135 V$_{pp}$ with 1.71 \% (ideal 1.3 \%), but the output of the chain falls to
+0.73 V$_{pp}$; restoring the amplitude with $R_{E5}=27\,\Omega$ (gain 23.4) brings 4.4 \% of
+second harmonic back: 2.95 V$_{pp}$ at 4.68 \%.
+\item Why is the filter driven from the emitter of $Q_2$ and not from the collector of $Q_1$?
+\ans The filter's 2.3 k$\Omega$ would load the collector (gain 6.3 instead of 12.55); the
+follower's 18 $\Omega$ drives it without loading: the loading factor is $2000/2018=0.99$.
+\end{viva}
+
+\subsection{The second amplifier $Q_4$}
+
+\begin{viva}
+\item Why is a second amplifier needed at all? \ans The filter has brought the fundamental
+from 6.0 V$_{pp}$ to 0.80 V$_{pp}$: without $Q_4$ the output would be 0.8 V$_{pp}$, not the
+4 V$_{pp}$ the brief asks for.
+\item Why is $R_{C2}=1\,\mathrm{k}\Omega$ and not 2.7 k$\Omega$? \ans Because this stage needs
+a gain of 5.5, not 12.6: $(1\,\mathrm{k}\Omega\parallel R_{in5})/(r_e+150\,\Omega)=5.50$ design.
+The small $R_C$ is why the collector rests at 10.15 V, only 2.2 V below the rail.
+\item What is the dc operating point of $Q_4$? \ans $V_B=1.928$ V (settled; 1.968 at 490 ms),
+$V_E=1.271$ V, $V_C=10.207$ V, $V_{BE}=0.657$ V, $I_B=10.3\,\mu$A, $I_C=2.17$ mA, $\beta=211$.
+\item What is the gain of $Q_4$? \ans $-5.27$ (settled: 5.23), inverted; design $-5.50$ with
+$r_e=13.1\,\Omega$.
+\item \trapmarker\ What is wrong with this stage? \ans It clips: the drive $X=0.405$ V exceeds the emitter
+swing the quiescent current can produce, $I_E(R_{E5}+r_e)=2.23\,\mathrm{mA}\times162\,\Omega=0.36$ V:
+$m=1.12$. At every positive peak of the collector wave the current falls to 0.07 mA (settled
+0.05) and the top is flattened.
+\item \trapmarker\ Is the flat top saturation or cutoff? \ans Cutoff: the flat part is at the top of the wave
+(12.09 V, within 0.3 V of the rail) and the collector current is nearly zero; saturation would
+flatten the bottom of the wave and pull the collector down to the emitter.
+\item What does the clipping do to the output? \ans The amplitude: 4.50 V$_{pp}$ predicted,
+4.087 V measured, 9.2 \% low (of which 3.4 points the low TP4). The distortion: 3.69 \% at TP4
+becomes 6.69 \%: second harmonic 4.27 \% (from 0.49 \%), third 3.56 $\to$ 5.02 \%.
+\item What would you change to fix it? \ans More degeneration: $R_{E5}=220\,\Omega$ raises
+$I_E(R_{E5}+r_e)$ to 0.45 V (no clipping, $I_{C,\min}=0.31$ mA, 4.42 \%), and $R_{C2}=1.5\,\mathrm{k}\Omega$
+restores the gain (5.38): 4.24 V$_{pp}$ at 4.38 \%.
+\item \trapmarker\ Why does increasing $R_{C2}$ alone not reduce the distortion? \ans Because the clipping
+is a current limit, not a voltage limit: $R_C$ does not appear in $m=X/[I_E(R_{E5}+r_e)]$.
+With 1.5, 1.8 or 2.2 k$\Omega$ the output grows to 5.8, 6.7, 7.9 V$_{pp}$ but stays at 7.16 \%.
+\item What is the second harmonic rule, and how much did $Q_4$ add? \ans
+$\mathrm{HD2}\approx\frac14m\,r_e/(R_E+r_e)$ with $m=1.12$: about 5 \%; measured at TP3–TP4 it
+is the jump 0.49 $\to$ 4.27 \% in the output. The second harmonic is the signature of an
+asymmetric (top-only) clipping.
+\end{viva}
+
+\subsection{The output follower $Q_5$ and the load}
+
+\begin{viva}
+\item What is the job of $Q_5$? \ans An emitter follower: it gives the output a low source
+resistance and keeps the load from loading $Q_4$. It also keeps the dc level: the signal at TP5
+is the collector wave of $Q_4$ passed through 0.995.
+\item What is its gain and why just below unity? \ans $r_{ac}/(r_{ac}+r_e)=2000/(2000+8.1)=0.996$
+design, 0.9954 measured: the emitter resistor $R_{E7}=2\,\mathrm{k}\Omega$ against $r_e$.
+\item \trapmarker\ What is the output resistance of the generator? \ans About 12 $\Omega$ at the emitter of
+$Q_5$ ($r_e+R_{source}/(\beta+1)=8.1+4.3$); through $C_{sh1}$ at 1 kHz, 20 $\Omega$ in
+magnitude. The report quotes 29 $\Omega$, which is the design calculation for $\beta=100$ and
+the figure of $Q_2$ as well; the simulated $Q_5$ is 12 $\Omega$.
+\item \trapmarker\ Why does the output sit on 6.39 V instead of 0 V? \ans TP5 is connected only to $C_{sh1}$:
+there is no dc path, the capacitor started uncharged and keeps the emitter's dc level (charge
+conservation, Chapter 2). The output is a sine riding on 6.34 V.
+\item What happens when a 10 k$\Omega$ load is connected? \ans The capacitor charges through
+the load to the emitter's 6.35 V: the output becomes centred on 0.004 V after about 0.1 s and
+has 4.046 V$_{pp}$ (0.15 \% less than open circuit), 7.15 \%.
+\item What happens with a 1 k$\Omega$ or 50 $\Omega$ load? \ans 1 k$\Omega$: 3.932 V$_{pp}$
+(3 \% less), the follower's gain falls to 0.980. 50 $\Omega$: the load current would need
+tens of mA against the 3.2 mA of the emitter: the stage cannot drive it; a push-pull output
+would be needed.
+\item \trapmarker\ What does an oscilloscope probe do to the output? \ans A 1 M$\Omega$ probe discharges
+$C_{sh1}$ with $\tau=1\,\mathrm{M}\Omega\times10\,\mu\mathrm{F}=10$ s: after 1.5 s the dc level is
+5.45 V and it slides to the centre over half a minute.
+\item Why is $C_{sh1}=10\,\mu$F large enough? \ans With a 10 k$\Omega$ load its cutoff is
+$1/(2\pi\times10\,\mathrm{k}\Omega\times10\,\mu\mathrm{F})=1.6$ Hz; against the 12 $\Omega$ source it
+is 1.3 kHz, still below 1 kHz: $|Z_C|=15.9\,\Omega$ adds little to 12 $\Omega$.
+\end{viva}
+
+\subsection{The whole chain}
+
+\begin{viva}
+\item What is the total gain from TP2 to TP5? \ans 10.70 for the fundamental (2.125 V peak at
+TP5 from 0.1986 V at TP2), phase $-75.7\degr$ (the filter's lag; the two inversions cancel).
+\item \trapmarker\ Why is the peak-to-peak ratio only 8.34? \ans The triangle's peak-to-peak value includes
+its harmonics ($8/\pi^2=0.81$ is in the fundamental), and the filter removes them; the
+fundamental ratio is 10.70 and $10.70\times0.81=8.7$ (8.34 with the clipping).
+\item What is the phase of the output against the square wave? \ans $-163.6\degr$: the
+integrator's $-87.9\degr$, two inversions $-358.9\degr\equiv+1.1\degr$ and the filter's
+$-77\degr$.
+\item Do the two inversions cancel, and how do you check? \ans Yes: the two common-emitter
+stages invert once each, so TP5 has the orientation of the triangle TP2 (both rise together),
+with the filter's lag between them. Measured: TP2 is at $-87.9\degr$ against TP1 and TP5 at
+$-163.6\degr$: the difference is $-75.7\degr$, exactly the filter's lag; the two inversions sum
+to $-358.9\degr\equiv+1.1\degr$.
+\item How does the supply ripple reach the output? \ans The rail's 31.7 mV$_{pp}$ (21.4 mV at
+100 Hz) passes $R_{C1}$ and the $Q_2$ divider to TP3 (23.4 mV$_{pp}$ at 100 Hz, $+6\degr$), the
+filter (14.8 mV$_{pp}$, $-15\degr$), $Q_4$ (39.7 mV$_{pp}$, $+160\degr$: the amplified ripple
+and the rail's own through $R_{C2}$ oppose) and $Q_5$: 41.8 mV$_{pp}$ at the output, 1 \% of
+the signal. The base of $Q_1$ is clean: $C_4$ shorts the ripple to the integrator.
+\item What is the current drawn from the rail? \ans 11.79 mA: 2.14 mA through $R_{C1}$, 3.11 mA
+into $Q_2$ (collector), 2.24 mA through $R_{C2}$, 3.18 mA into $Q_5$, plus 1.1 mA of dividers;
+design 10.8 mA.
+\item \trapmarker\ What fixes the dc level of a node? \ans Three rules: a node with a dc path takes the
+divider or emitter voltage; a node between capacitors takes the charge-weighted mean of its
+neighbours (TP4 at 4.0 V); a node with no dc path keeps its start-up charge (TP5 at 6.39 V).
+\item \trapmarker\ What is the fingerprint of a run that has not settled? \ans Kirchhoff's law fails at the
+base nodes: at 490 ms 11.5 $\mu$A flows into $C_5$ at the base of $Q_2$ (divider 26.6 $\mu$A
+against $I_B=15.1\,\mu$A); in the settled run the three currents balance to 0.1 $\mu$A.
+\end{viva}

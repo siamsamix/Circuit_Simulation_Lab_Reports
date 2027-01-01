@@ -1,0 +1,243 @@
+\chapter{The first amplifier: $Q_1$ common emitter}
+\markboth{The first amplifier: Q1 common emitter}{The first amplifier: Q1 common emitter}
+
+\begin{keybox}[The job of $Q_1$]
+Amplify the 0.490~V$_{pp}$ triangle at TP2 to about 6.1~V$_{pp}$ (a voltage gain of about $-12.6$) without loading the integrator so heavily that its triangle collapses, and without clipping. A common-emitter stage does both the amplification and the inversion.
+\end{keybox}
+
+\section{Topology and component roles}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Part} & \textbf{Value} & \textbf{Job}\\
+\midrule
+$Q_1$ & 2N2222 & NPN amplifier, emitter at AC ground through $R_{E1}$\\
+$R_{B1}$ & 47~k$\Omega$ & upper bias resistor (from rail to base)\\
+$R_{B2}$ & 9.1~k$\Omega$ & lower bias resistor (base to ground)\\
+$R_{C1}$ & 2.7~k$\Omega$ & collector load; sets gain and $V_C$\\
+$R_{E1}$ & 150~$\Omega$ & unbypassed emitter resistor; sets AC gain, stabilises it\\
+$R_{E2}$ & 430~$\Omega$ & bypassed emitter resistor; carries DC bias for stability\\
+$C_E$ & 100~$\mu$F & bypasses $R_{E2}$ at signal frequencies\\
+$C_4$, $C_5$ & 10~$\mu$F & input and output coupling; block DC\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{DC analysis: the Q point}
+
+\subsection*{Step 1: Thevenin equivalent of the base divider}
+The divider $R_{B1}$--$R_{B2}$ is replaced by
+\[
+\Vth=V_{CC}\frac{R_{B2}}{R_{B1}+R_{B2}}
+=12\frac{9.1}{56.1}=1.95~\mathrm{V},
+\]
+\[
+\Rth=R_{B1}\parallel R_{B2}=47~\mathrm{k}\parallel9.1~\mathrm{k}
+=\frac{47(9.1)}{56.1}=7.62~\mathrm{k}\Omega.
+\]
+
+\subsection*{Step 2: The emitter-current equation}
+The base-emitter loop gives
+\[
+\Vth=I_B\Rth+V_{BE}+I_E(R_{E1}+R_{E2}).
+\]
+Using $I_B=I_E/(\beta+1)$:
+\[
+\boxed{\;I_E=\frac{\Vth-V_{BE}}{R_{E1}+R_{E2}+\Rth/(\beta+1)}.\;}
+\]
+This is the exact voltage-divider-bias equation. The term $\Rth/(\beta+1)$ is the load the divider sees through the base: the base current is $I_E/(\beta+1)$ smaller than the emitter current, so the divider resistance is divided by $\beta+1$. It is the reason a high-$\beta$ transistor has a slightly larger emitter current than the simple $(\Vth-V_{BE})/R_E$ estimate.
+
+With $\beta=100$, $V_{BE}=0.7$~V and $R_E=R_{E1}+R_{E2}=580~\Omega$:
+\[
+I_E=\frac{1.95-0.7}{580+7620/101}
+=\frac{1.25}{580+75.4}=1.90~\mathrm{mA}.
+\]
+Then
+\[
+I_C=\alpha I_E=\frac{100}{101}(1.90)=1.88~\mathrm{mA},\qquad
+I_B=\frac{I_E}{101}=18.8~\mu\mathrm{A},
+\]
+\[
+V_E=I_ER_E=1.90(0.58)=1.10~\mathrm{V},\qquad
+V_B=V_E+V_{BE}=1.80~\mathrm{V},
+\]
+\[
+V_C=V_{CC}-I_CR_{C1}=12-1.88(2.7)=6.92~\mathrm{V}.
+\]
+Check the active region: $V_{CE}=V_C-V_E=6.92-1.10=5.82$~V, far above saturation ($V_{CE(sat)}\approx0.2$~V). The transistor is comfortably in the forward-active region, with the collector near the middle of the 12~V rail: $6.92$~V is 45~\% of the way down from the rail.
+
+\begin{keybox}[Why put the collector near mid-rail?]
+The collector can swing upward to the rail and downward to about $V_E+0.2$~V. A Q point in the middle gives the largest symmetric swing before either cutoff (top) or saturation (bottom) clips the wave. Here the small-signal peak at the collector is about 3.1~V; the stage has room for about $\pm3.85$~V (Section 5.5), so the triangle is not clipped.
+\end{keybox}
+
+\subsection*{Step 3: Load line and headroom}
+The DC load line is $V_{CE}=V_{CC}-I_C(R_{C1}+R_{E1}+R_{E2})$; it meets the axes at cutoff $V_{CE}=V_{CC}=12$~V and saturation $I_C\approx V_{CC}/(R_{C1}+R_E)=12/3.28~\mathrm{k}=3.66$~mA. The Q point sits at $I_C=1.88$~mA, $V_{CE}=5.82$~V.
+
+For the AC signal the bypass capacitor puts $R_{E2}$ at AC ground, so the AC load at the collector is
+\[
+R_{C}'=R_{C1}\parallel Z_{in2}=2.7~\mathrm{k}\parallel8.5~\mathrm{k}=2.05~\mathrm{k}\Omega.
+\]
+The maximum peak swing the stage can deliver before cutoff on the positive side (collector current falling to zero) is
+\[
+I_C R_C'=1.88~\mathrm{mA}\times2.05~\mathrm{k}\Omega=\pm3.85~\mathrm{V}.
+\]
+The required swing is about $\pm3.06$~V (6.11~V$_{pp}$ at TP3), so there is margin. This is why $Q_1$ does not distort the triangle much, while $Q_4$ (same transistor, same current, but smaller collector resistor and a higher Q point) does.
+
+\section{Why the emitter resistor is split}
+
+The emitter leg has two jobs that pull in opposite directions.
+
+\begin{itemize}
+\item \textbf{DC stability:} a large total emitter resistance $R_{E1}+R_{E2}=580~\Omega$ makes the bias current depend mainly on $R_E$ and $\Vth$, not on $\beta$ or $V_{BE}$. The DC operating point does not drift with temperature or device spread.
+\item \textbf{AC gain:} a large unbypassed emitter resistance would reduce the voltage gain to about $-R_C'/R_E$. We want gain $\approx-12.6$, not $-3.5$.
+\end{itemize}
+
+The split solves both: $R_{E2}=430~\Omega$ is bypassed by $C_E=100~\mu$F, so at 1~kHz it is nearly a short; $R_{E1}=150~\Omega$ is left unbypassed and sets the AC gain. At 1~kHz the bypass reactance is
+\[
+X_{C_E}=\frac{1}{2\pi(1000)(100~\mu\mathrm{F})}=1.59~\Omega\ll430~\Omega,
+\]
+so $R_{E2}$ is effectively bypassed. The bypass cutoff is about
+\[
+f_{C_E}\approx\frac{1}{2\pi C_E R_{eq}}=10.4~\mathrm{Hz},
+\]
+where $R_{eq}\approx R_{E2}\parallel(R_{E1}+r_e+\Rth/(\beta+1))\approx153~\Omega$; at 1~kHz the bypass is 60 times above cutoff and transparent.
+
+\begin{trapbox}[What if you remove $C_E$?]
+Then the full 580~$\Omega$ stays unbypassed, the AC gain falls to
+\[
+|A_v|\approx\frac{2.05~\mathrm{k}}{r_e+580}=\frac{2050}{593}=3.46
+\]
+instead of 12.6, and the output at TP3 would be only about 1.7~V$_{pp}$. If instead you short $C_E$ at DC (a wire), the emitter sits at 0~V, the bias is destroyed and the transistor saturates. The capacitor must behave as an open at DC and a short at 1~kHz: that is what 100~$\mu$F gives.
+\end{trapbox}
+
+\section{Small-signal analysis}
+
+\subsection*{The $r_e$ model parameters}
+From the Q point,
+\[
+r_e=\frac{V_T}{I_E}=\frac{25~\mathrm{mV}}{1.90~\mathrm{mA}}=13.1~\Omega.
+\]
+Take $\beta=100$ (design value). The emitter sees $r_e+R_{E1}=13.1+150=163.1~\Omega$ in series.
+
+\subsection*{Input resistance}
+Reflecting the emitter resistance to the base multiplies it by $\beta$:
+\[
+Z_{in}=R_{B1}\parallel R_{B2}\parallel\beta(r_e+R_{E1})
+=7.62~\mathrm{k}\parallel100(163.1~\Omega)
+=7.62~\mathrm{k}\parallel16.31~\mathrm{k}=5.20~\mathrm{k}\Omega.
+\]
+This 5.2~k$\Omega$ is the value used in the integrator's Thevenin equivalent (Chapter 4) and it is large enough not to short the 510~$\Omega$ integrator resistor to ground.
+
+\subsection*{Voltage gain}
+The collector load is $R_{C1}\parallel Z_{in2}=2.7~\mathrm{k}\parallel8.5~\mathrm{k}=2.05~\mathrm{k}\Omega$. The base-emitter voltage is $v_{be}=v_b r_e/(r_e+R_{E1})$ (roughly), and the collector current source pushes $v_c=-g_m v_{be}R_C'$:
+\[
+A_{v1}=-\frac{R_{C1}\parallel Z_{in2}}{r_e+R_{E1}}
+=-\frac{2.05\times10^3}{163.1}=-12.6.
+\]
+The minus sign means inversion: when TP2 rises, the collector falls.
+
+The predicted output at the collector is
+\[
+V_{pp,C1}=|A_{v1}|\,V_{pp,2}=12.6(0.490)=6.17~\mathrm{V_{pp}}.
+\]
+The emitter follower $Q_2$ then passes 0.99 of this to TP3, giving the predicted 6.11~V$_{pp}$ at TP3.
+
+\subsection*{Output resistance}
+Looking into the collector, the transistor's own output resistance is very large ($r_o=V_A/I_C\approx100/1.88~\mathrm{mA}\approx53~\mathrm{k}\Omega$), so the stage output resistance is essentially $R_{C1}=2.7~\mathrm{k}\Omega$. This is the resistance that loads the coupling capacitor $C_5$ and the next stage.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{theory_ce.png}
+\caption{Common-emitter amplifier with voltage-divider bias and its input/output waveforms: the output is larger and inverted. (Floyd, \emph{Electronic Devices}, 10th global ed., Fig.~6-8, p.~281; same source figure as the report.)}
+\label{fig:theoryce}
+\end{figure}
+
+\begin{formulabox}[$Q_1$ small-signal card]
+\[
+I_E=1.90~\mathrm{mA},\quad r_e=13.1~\Omega,\quad
+Z_{in}=5.20~\mathrm{k}\Omega,
+\]
+\[
+A_v=-\frac{R_{C1}\parallel Z_{in2}}{r_e+R_{E1}}
+=-\frac{2.05~\mathrm{k}}{163.1}=-12.6,
+\]
+\[
+Z_{out}\approx R_{C1}=2.7~\mathrm{k}\Omega,\qquad
+V_{pp,C1}=6.17~\mathrm{V_{pp}},\quad V_{pp,TP3}\approx6.11~\mathrm{V_{pp}}.
+\]
+\end{formulabox}
+
+\section{Coupling capacitors and low-frequency response}
+
+The input coupling $C_4=10~\mu$F sees the integrator's Thevenin resistance plus $Z_{in1}$:
+\[
+f_{c,C4}=\frac{1}{2\pi(10~\mu\mathrm{F})(464~\Omega+5.20~\mathrm{k}\Omega)}
+=2.8~\mathrm{Hz}.
+\]
+The output coupling $C_5=10~\mu$F sees $R_{C1}$ plus $Z_{in2}$:
+\[
+f_{c,C5}=\frac{1}{2\pi(10~\mu\mathrm{F})(2.7~\mathrm{k}\Omega+8.5~\mathrm{k}\Omega)}
+=1.4~\mathrm{Hz}.
+\]
+Both are three orders of magnitude below 1~kHz. At 1~kHz the coupling capacitors have $X_C=15.9~\Omega$, negligible compared with the kilohm resistances they couple. This is why the mid-band gain formulas above are accurate at 1~kHz.
+
+\section{Large-signal behaviour and the origin of the 1.18~\% second harmonic}
+
+A real BJT is not a linear amplifier: $i_C=I_Se^{v_{BE}/V_T}$. If the input is a sine of amplitude $V_p$, the exponential produces a DC shift, a fundamental, a second harmonic, a third harmonic and so on:
+\[
+i_C=I_{CQ}\left[1+\frac{v}{V_T}+\frac{1}{2}\left(\frac{v}{V_T}\right)^2+\frac{1}{6}\left(\frac{v}{V_T}\right)^3+\cdots\right].
+\]
+The squared term is the source of the \emph{second} harmonic; the cubic term contributes to the third. The unbypassed $R_{E1}=150~\Omega$ is negative feedback: it takes most of the input voltage away from the base-emitter junction, so $v_{be}$ is only about $r_e/(r_e+R_{E1})\approx8$~\% of the input. That is why the distortion is only about 1~\% and not tens of percent.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{fig_bjt_transfer.png}
+\caption{Measured $i_C$--$v_{BE}$ trajectories from the transient run for $Q_1$ (left) and $Q_4$ (right). $Q_1$ uses a small part of the curve near its Q point; $Q_4$ swings from nearly cutoff to more than twice its quiescent current, so its curvature is much more visible.}
+\label{fig:bjttransfer}
+\end{figure}
+
+In the simulation the triangle at TP2 has 0.01~\% second harmonic, while TP3 has 1.18~\% second harmonic and 10.62~\% third (slightly below the ideal 11.11~\%); the emitter of $Q_1$ already shows 1.54~\% second harmonic. Thus the even harmonic is created in $Q_1$ by the exponential base-emitter characteristic, and $Q_2$ reduces it slightly to 1.18~\% at TP3. The odd harmonics of the triangle are preserved to within 0.5 percentage points.
+
+\begin{keybox}[The distortion rule for the whole project]
+A \textbf{symmetric} nonlinearity (one that treats positive and negative half-cycles identically, like an ideal exponential with a symmetric drive) creates only \textbf{odd} harmonics. An \textbf{asymmetric} nonlinearity (clipping only the top, or a DC-shifted exponential) creates \textbf{even} harmonics too. $Q_1$ is driven symmetrically about its bias, so its main nonlinearity is the even second harmonic from the exponential curvature; $Q_4$ is driven hard toward cutoff on one side only, so it creates both a large second harmonic and a large third harmonic (Chapter 8).
+\end{keybox}
+
+\section{Simulated against calculated for $Q_1$}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l l l X@{}}
+\toprule
+\textbf{Quantity} & \textbf{Theory} & \textbf{Simulated} & \textbf{Error} & \textbf{Cause}\\
+\midrule
+$V_{B1}$ & 1.80~V & 1.925~V & 6.96~\% & rail 12.386~V; lower $V_{BE}$; $\beta\approx206$\\
+$V_{E1}$ & 1.10~V & 1.253~V & 13.94~\% & higher $I_E$; same causes\\
+$V_{C1}$ & 6.92~V & 6.598~V & 4.65~\% & higher $I_C$ through $R_{C1}$\\
+$I_{C1}$ & 1.88~mA & 2.153~mA & 14.53~\% & $\beta$ 206 vs 100; lower $V_{BE}$\\
+$V_{pp}$ at TP3 & 6.11~V & 6.009~V & 1.69~\% & slightly different gain and loading\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{The corrected hand calculation that explains the error}
+Put the actual values into the bias equation:
+\[
+\Vth=12.386\frac{9.1}{56.1}=2.009~\mathrm{V},\qquad
+\Rth=7.62~\mathrm{k}\Omega,
+\]
+\[
+I_E=\frac{2.009-0.67}{580+7620/207}
+=\frac{1.339}{616.8}=2.17~\mathrm{mA},
+\]
+which is within 0.5~\% of the simulated $I_E=2.164$~mA. Then
+\[
+V_E=2.164(0.58)=1.255~\mathrm{V},\qquad
+V_C=12.386-2.153(2.7)=6.57~\mathrm{V},
+\]
+matching the simulation (1.253~V, 6.598~V). The report's 14~\%, 14.5~\% and 19~\% DC errors are therefore not circuit mistakes: they are the difference between the textbook assumptions ($\beta=100$, $V_{BE}=0.7$~V, $V_{CC}=12.00$~V) and the actual 2N2222 model ($\beta\approx206$, $V_{BE}\approx0.67$~V, rail 12.386~V). The same pattern appears for $Q_2$, $Q_4$ and $Q_5$.
+
+\begin{vivabox}[$Q_1$ answers in one breath]
+\textbf{What:} a voltage-divider-biased common-emitter stage with split emitter resistor. \textbf{Bias:} $\Vth=1.95$~V, $\Rth=7.62$~k$\Omega$, $I_E=(\Vth-V_{BE})/(R_E+\Rth/(\beta+1))=1.90$~mA, $V_E=1.10$~V, $V_C=6.92$~V. \textbf{Signal:} $r_e=13.1~\Omega$, $Z_{in}=5.2$~k$\Omega$, $A_v=-(R_{C1}\parallel Z_{in2})/(r_e+R_{E1})=-12.6$, so 0.49~V$_{pp}\to6.17$~V$_{pp}$ at the collector and 6.11~V$_{pp}$ at TP3 after the follower. \textbf{Caveat:} the simulated DC points are 5--15~\% off because the model has $\beta\approx206$ and $V_{BE}\approx0.67$~V, not the design 100 and 0.7~V; the AC gain is almost unaffected because $R_{E1}$ dominates $r_e$.
+\end{vivabox}

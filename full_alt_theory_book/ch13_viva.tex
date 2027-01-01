@@ -1,0 +1,244 @@
+\chapter{The viva arena: questions, answers and tactics}
+\markboth{The viva arena}{The viva arena}
+
+\begin{keybox}[How to use this chapter]
+Do not read the answers silently. Cover the answer column, answer aloud in the four-beat template (what, why, numbers, caveat), then check. The rapid-fire section takes about 45 minutes; the rest is for the last two days.
+\end{keybox}
+
+\section{The four-beat answer, and five ways to lose marks}
+
+\begin{multicols}{2}
+\textbf{The four beats}
+\begin{enumerate}
+\item What it is (name the block/law).
+\item Why it is there (job in the chain).
+\item Numbers (one formula + design/sim value).
+\item Caveat (approximation, discrepancy, what-if).
+\end{enumerate}
+\columnbreak
+\textbf{Five ways to lose marks}
+\begin{enumerate}
+\item Quoting a number with no units or no source.
+\item Saying ``it's just a filter'' with no Fourier reason.
+\item Claiming the simulation is ``wrong'' instead of explaining the model.
+\item Confusing peak, peak-to-peak and RMS.
+\item Mixing power-chain and signal-chain nodes.
+\end{enumerate}
+\end{multicols}
+
+\section{Rapid fire: 70 questions in one line each}
+
+\subsection*{Supply}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+\item \textbf{What type of rectifier is used?} Centre-tapped full-wave with two diodes, $D_5,D_6$ (1N4007).
+\item \textbf{Why a centre tap and not a bridge?} It needs only two diodes and a 12--0--12 winding, giving full-wave rectification with a common ground; the bridge would use four diodes and no centre tap.
+\item \textbf{Peak voltage of one half-winding?} $12\sqrt2=16.97$~V (simulated 17.04~V).
+\item \textbf{Ripple frequency and period?} $2\times50=100$~Hz, 10~ms.
+\item \textbf{PIV of each diode?} $2V_m\approx34$~V; the 1N4007 is 1000~V rated.
+\item \textbf{Why is $C_1=470~\mu$F?} Design needs $\ge350~\mu$F for about 1~V ripple at 35~mA; 470~$\mu$F is the preferred value; predicted 0.745~V, actual 0.566~V.
+\item \textbf{Why is actual ripple lower than the formula?} Actual discharge current 30.2~mA for 8.65~ms (not 35~mA for 10~ms): $30.2~\mathrm{mA}\times8.65~\mathrm{ms}/470~\mu\mathrm{F}=0.556$~V.
+\item \textbf{Write the ripple formula.} $\Vr=I_L/(2fC_1)$; ripple factor $r=\Vr/(2\sqrt3 V_{dc})$.
+\item \textbf{Why $R_{S1}=120~\Omega$?} Worst-case constraint $R_S\le(15.53-12)/(20+5~\mathrm{mA})=141~\Omega$; 120~$\Omega$ standard, 0.5~W.
+\item \textbf{Zener current equation?} $I_Z=(V_{in}-V_Z)/R_S-I_L$; $P_Z=V_ZI_Z$.
+\item \textbf{Simulated Zener current and power?} 18.42~mA, 228~mW (below 300~mW BZX84C12L and 1~W 1N4742A).
+\item \textbf{Why is the rail 12.386~V?} The BZX84C12L model has $BV=12$~V at $I_{BV}=1$~mA, $N_{BV}=5$; at 18.4~mA the logarithmic rise is 0.386~V: $12+5(25.85~\mathrm{mV})\ln(18.4)+0.5\Omega(18.4~\mathrm{mA})$.
+\item \textbf{Role of $C_2=100~\mu$F?} Rail decoupling: shunts 100~Hz and faster load currents; not a substitute for $C_1$.
+\item \textbf{Why not use the 1N4742A in the simulation?} It is not in the LTspice library; the 12~V BZX84C12L is the closest 12~V Zener. The built circuit uses the 1~W 1N4742A.
+\item \textbf{What is the Zener dynamic resistance?} $r_z\approx N_{BV}V_T/I_Z+R_s\approx7.5~\Omega$ at 18.4~mA; gives ripple attenuation $r_z/(R_S+r_z)\approx0.059$.
+\end{enumerate}
+
+\subsection*{Integrator}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*,start=16]
+\item \textbf{Why does an RC circuit integrate a square wave?} With $RC\gg T/2$ the capacitor current is nearly constant over a half-cycle, so $dv/dt\approx A/(RC)$ is constant: a linear ramp.
+\item \textbf{Write the triangle amplitude formula.} $\Vpp=AT/(2R_{int}C_{int})$ with $A=\pm5$~V amplitude; 0.490~V$_{pp}$.
+\item \textbf{Why 510~$\Omega$ and 10~$\mu$F?} $R_{int}C_{int}=5.1$~ms $\approx5T$; the loaded $\tau=4.64$~ms gives $T/2\tau=0.108$, curvature 1.4~\%; and the ideal Vpp is 0.49~V$_{pp}$.
+\item \textbf{What is $\Vth$ and $\Rth$ at TP2?} $\Vth=5(5.2/5.71)=4.55$~V, $\Rth=510\parallel5200=464~\Omega$ because $Q_1$'s input is 5.2~k$\Omega$.
+\item \textbf{Does loading change the triangle amplitude?} Not in the ideal-ramp formula: $\Vth/\Rth=A/R_{int}$; it changes $\tau$ and curvature. Simulated 0.4898 vs 0.490~V$_{pp}$.
+\item \textbf{What is the curvature and why?} 1.4~\% of Vpp, maximum 6.9~mV bow at the midpoint: the exponential charging differs from a straight line.
+\item \textbf{Why does the triangle have only odd harmonics?} Half-wave symmetry; Fourier series $8A/\pi^2\sum_{odd}\sin(n\omega t)/n^2$; harmonics $1/n^2$: 11.11, 4.00, 2.04, 1.23~\%.
+\item \textbf{What happens to the triangle if the frequency doubles?} Vpp halves (0.245~V$_{pp}$), because Vpp $\propto1/f$.
+\item \textbf{Why is the triangle inverted at TP3?} $Q_1$ is a common-emitter stage and inverts; $Q_2$ does not invert.
+\item \textbf{Why is there coupling capacitor $C_4$?} It blocks the 0~V average of TP2 and lets $Q_1$'s base sit at its own 1.93~V bias; its high-pass cutoff is 2.8~Hz.
+\end{enumerate}
+
+\subsection*{$Q_1$}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*,start=26]
+\item \textbf{Why common emitter?} It gives voltage gain and its input resistance (5.2~k$\Omega$) does not load the integrator too much; the output is inverted.
+\item \textbf{Write the bias equation.} $I_E=(\Vth-V_{BE})/[R_E+\Rth/(\beta+1)]$, with $\Vth=V_{CC}R_{B2}/(R_{B1}+R_{B2})$, $\Rth=R_{B1}\parallel R_{B2}$.
+\item \textbf{Why the $\Rth/(\beta+1)$ term?} The base current is $I_E/(\beta+1)$; the divider is loaded by that current, reducing the effective base drive.
+\item \textbf{Design Q point of $Q_1$?} $V_B=1.80$~V, $V_E=1.10$~V, $V_C=6.92$~V, $I_C=1.88$~mA, $V_{CE}=5.82$~V.
+\item \textbf{Why split the emitter resistor?} Total 580~$\Omega$ stabilises the DC bias against $\beta$ and temperature; only the unbypassed 150~$\Omega$ sets the AC gain.
+\item \textbf{What does $C_E$ do?} Bypasses the 430~$\Omega$ at signal frequencies; $X_{C_E}=1.59~\Omega$ at 1~kHz; its cutoff is 10.4~Hz.
+\item \textbf{Calculate $r_e$.} $r_e=V_T/I_E=25~\mathrm{mV}/1.90~\mathrm{mA}=13.1~\Omega$.
+\item \textbf{Calculate $Z_{in}$ and $A_v$.} $Z_{in}=7.62~\mathrm{k}\parallel100(163.1)=5.2~\mathrm{k}\Omega$; $A_v=-(2.7~\mathrm{k}\parallel8.5~\mathrm{k})/163.1=-12.6$.
+\item \textbf{Why is the gain stable even though $\beta$ is 206?} Because $R_{E1}=150~\Omega\gg r_e=13~\Omega$; the gain is set by resistor ratios, not by $\beta$.
+\item \textbf{Why no clipping in $Q_1$?} Peak swing allowed $I_C(R_{C1}\parallel Z_{in2})=3.85$~V vs required 3.06~V; collector Q point at 6.6--6.9~V has room both ways.
+\item \textbf{Where does the 1.18~\% second harmonic at TP3 come from?} $Q_1$'s exponential base-emitter characteristic; $Q_1$'s emitter already shows 1.54~\%, $Q_2$ reduces it slightly.
+\item \textbf{Why are the DC values 5--15~\% off?} Model $\beta\approx206$ vs 100, $V_{BE}\approx0.67$ vs 0.7~V, rail 12.386~V vs 12~V.
+\end{enumerate}
+
+\subsection*{$Q_2$}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*,start=38]
+\item \textbf{Why an emitter follower?} Buffer: high input resistance 8.5~k$\Omega$, low output resistance 29~$\Omega$, voltage gain 0.99; it prevents the filter from loading $Q_1$.
+\item \textbf{Write the follower bias values.} $\Vth=6.95$~V, $\Rth=9.26~\mathrm{k}\Omega$, $I_E=2.99$~mA, $V_E=5.98$~V.
+\item \textbf{What is the AC load at the emitter?} $R_{E3}=2~\mathrm{k}\parallel$ filter branch $\approx2.34~\mathrm{k}$ (magnitudes) $=1.08~\mathrm{k}\Omega$.
+\item \textbf{Calculate follower gain.} $A_v=r_{ac}/(r_e+r_{ac})=1080/(8.37+1080)=0.992$.
+\item \textbf{Calculate $Z_{out}$.} $Z_{out}=r_e+R_{source}/\beta=8.4+(2.7~\mathrm{k}\parallel9.26~\mathrm{k})/100=29~\Omega$.
+\item \textbf{Does $Q_2$ invert?} No; the inversion at TP3 is from $Q_1$.
+\end{enumerate}
+
+\subsection*{RC filter}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*,start=44]
+\item \textbf{What filter is used?} First-order passive RC low-pass: $R_1=2$~k$\Omega$ series, $C_3=470$~nF shunt.
+\item \textbf{Cutoff frequency?} $f_c=1/(2\pi R_1C_3)=169.3$~Hz.
+\item \textbf{Transfer function and magnitude?} $H=1/(1+j\omega R_1C_3)$; at 1~kHz $f/f_c=5.906$, $|H|=0.1669$ ($-15.6$~dB), phase $-80.4^\circ$.
+\item \textbf{Why does it turn a triangle into a sine?} The triangle has harmonics $1/n^2$; for $f\gg f_c$ the filter multiplies the $n$th harmonic by $1/n$ relative to the fundamental, turning $1/n^2$ into $1/n^3$.
+\item \textbf{Predicted harmonics and THD at TP4?} $h_3=3.75\%$, $h_5=0.81\%$, $h_7=0.30\%$, $h_9=0.14\%$; THD 3.85\%.
+\item \textbf{Measured values at TP4?} $|H|=0.164$, $V_{pp}=0.799$~V, THD 3.69\%, $h_3=3.56\%$.
+\item \textbf{Why is the filtered wave only 0.8~V$_{pp}$?} Fundamental is 0.1669 of 6.11~V$_{pp}$ and the triangle fundamental is 0.8106 of Vpp: $0.8106(0.1669)(6.11)=0.827$~V.
+\item \textbf{Why not make $f_c$ lower for a purer sine?} One RC section has a floor: $h_3\to(1/9)(1/3)=3.70\%$ no matter how low $f_c$; lower $f_c$ only throws away amplitude.
+\item \textbf{What is the loading effect of $Q_4$?} $Q_4$'s 5.2~k$\Omega$ input in parallel with $C_3$ reduces $|H|$ from 0.1669 to 0.1648 (1.3~\%); source 29~$\Omega$ adds about 1.4~\%.
+\item \textbf{What is the phase shift and does it matter?} $-80.4^\circ$ at 1~kHz, $-86.8^\circ$ at 3~kHz; that is a 0.22~ms delay, and because the phase difference between harmonics is small the waveform is not dispersed, only delayed.
+\end{enumerate}
+
+\subsection*{$Q_4$, $Q_5$ and the output}
+\begin{enumerate}[label=\textbf{\arabic.*},leftmargin=*,start=54]
+\item \textbf{Why $Q_4$?} Restore the amplitude lost in the filter; gain $-5.50$.
+\item \textbf{$Q_4$ DC values?} Same bias as $Q_1$: $I_E=1.90$~mA, $V_E=1.10$~V; with $R_{C2}=1$~k$\Omega$, $V_C=10.12$~V.
+\item \textbf{$Q_4$ gain?} $A_v=-(1~\mathrm{k}\parallel8.7~\mathrm{k})/(13.1+150)=-5.50$.
+\item \textbf{Why is $Q_4$ problematic?} Its collector is only 2.24~V below the rail (simulated 10.15 vs 12.39~V) while the wave needs 2.27~V peak: positive peaks compress near cutoff.
+\item \textbf{Why is TP5 only 4.087~V instead of 4.50~V?} $Q_4$ compression: collector swings 4.106~V$_{pp}$ instead of 4.55; $Q_5$ gain 0.995 brings it to 4.087~V.
+\item \textbf{What happens in $Q_4$ at the positive peak?} $I_C$ falls to 0.07~mA (cutoff), collector reaches 12.09~V on a 12.38~V rail.
+\item \textbf{Why does $Q_4$ add a second harmonic?} Exponential base-emitter with $R_{E5}=150~\Omega$: large-signal estimate gives $\approx4.05$~\% second harmonic, measured 4.27~\%.
+\item \textbf{Why does $Q_4$ add a large third harmonic?} Asymmetric cutoff compression; exponential-only estimate 1.7~\%, measured 5.02~\%.
+\item \textbf{What does $Q_5$ do?} Emitter follower: $I_E=2.99$~mA, $V_E=5.98$~V design, $r_e=8.4~\Omega$, $A_v=0.996$, $Z_{in}=8.7~\mathrm{k}\Omega$, $Z_{out}=29~\Omega$.
+\item \textbf{Why is TP5 mean 6.393~V?} $C_{sh1}$ blocks DC and there is no load resistor: no DC path, so TP5 follows the emitter's DC average. With a 10~k$\Omega$ load it would be 0~V and the cutoff 1.6~Hz.
+\item \textbf{How would you fix $Q_4$?} Increase $R_{C2}$ to lower $V_C$ toward mid-rail and increase $R_{E5}$ to keep gain about 5.5; e.g.\ $R_{C2}=2.7~\mathrm{k}\Omega$, $R_{E5}=330~\Omega$ gives $V_C\approx7.9$~V, gain $\approx6$, headroom 4.5~V.
+\item \textbf{What would a second RC section do?} Reduce the third harmonic by another factor 3 (3.75→1.25~\%), THD to about 1.3~\%, but cost another factor 6 in amplitude and require more gain.
+\end{enumerate}
+
+\subsection*{Capacitors, distortion and simulation}
+\begin{enumerate}[label=\textbf{\arabic.*},leftmargin=*,start=66]
+\item \textbf{Why is TP4 at 4.005~V?} It is a floating node between $C_{sh}$ and $C_6$ (both 10~$\mu$F) with $C_3=470$~nF to ground; charge conservation gives $V_{TP4}=(10\times6.239+10\times1.968)/20.47=4.01$~V.
+\item \textbf{What is THD?} $\sqrt{\sum_{n\ge2}h_n^2}$ with $h_n=V_n/V_1$; here 2nd to 9th.
+\item \textbf{Why do symmetric waveforms have only odd harmonics?} Half-wave symmetry $v(t+T/2)=-v(t)$; even harmonics cancel.
+\item \textbf{Why does the filter not remove the second harmonic?} It attenuates 2~kHz by only half as much (relative to fundamental) as 3~kHz by one-third; whatever $Q_1$ generated passes at a reduced level (1.18→0.49~\%).
+\item \textbf{Why does the FFT use four periods?} Integer number of 1~kHz periods avoids leakage; 4~ms covers four periods in the settled record; resampled to 4000 uniform points.
+\item \textbf{Why \texttt{.tran 0 500m 490m uic}?} 500~ms lets startup settle; saving starts at 490~ms so the last 10~ms are steady state (10 signal periods = 1 ripple period); \texttt{uic} starts capacitors at zero and avoids a floating-node DC operating point.
+\item \textbf{Why 512 points?} LTspice waveform compression of the saved record; the raw time steps are non-uniform, so the script resamples before FFT.
+\item \textbf{Why is there a floating-node warning?} TP4 (\texttt{sin\_wave}) and \texttt{n007} have no DC path; capacitors define their transient behaviour; the warning is harmless for a transient run.
+\item \textbf{What is the accuracy of the simulation?} Solver tolerances and waveform compression; values are repeatable to about 0.01~V / 0.01~mA, far smaller than the model-vs-textbook differences of 5--19~\%.
+\item \textbf{Why does the report call the graphs OriginPro?} The report presents them as OriginPro graphs made from the exported LTspice waveform data; the project's Python script regenerates the same numbers from the raw file and asserts them against the tables.
+\end{enumerate}
+
+\section{Explain-this-graph questions}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+\item \textbf{Point at TP3 and TP4: why is TP4 so small?} The filter is at $f_0/f_c=5.9$; it passes only 0.1669 of the fundamental, and the triangle fundamental is 0.8106 of $V_{pp}$; $0.8106(0.1669)(6.11)=0.827$~V$_{pp}$ predicted, 0.799~V measured.
+\item \textbf{Why does TP3 look like a triangle with rounded tips rather than a sine?} It still has 10.62~\% third harmonic; a 3rd harmonic at that level makes a visibly triangular wave (the ideal triangle has 11.11~\%).
+\item \textbf{Why are the top peaks of TP5 slightly flat?} $Q_4$'s collector is 2.24~V below the rail while the wave wants 2.27~V amplitude; the top is cutoff-compressed, see Fig.~\ref{fig:q4head}.
+\item \textbf{Why does the supply current pulse occur at 4.4--5.4~ms and not in the first 4~ms?} The saved 10~ms window is one 100~Hz ripple period; the diode conducts only near the secondary crest, which happens in this window around 4.4--5.4~ms. The other diode conducts in the next 10~ms.
+\item \textbf{Why is the rail ripple much smaller than $C_1$ ripple?} The Zener and $C_2$ form a divider: $r_z/(R_S+r_z)\approx7.5/127.5=0.059$; $0.566\times0.059\approx33$~mV predicted, 31.7~mV measured.
+\item \textbf{Why does the Zener current vary a few mA around its mean?} The 100~Hz ripple on $C_1$ changes $(V_{in}-V_Z)/R_S$; $I_Z$ absorbs the ripple so the load current stays nearly constant.
+\item \textbf{Why does the Bode plot fall at 20~dB/decade?} One capacitor and one resistor give one pole: for $f\gg f_c$, $|H|\approx f_c/f\propto1/f$, so each decade of frequency reduces the gain by 10.
+\item \textbf{Why do all the harmonics on the Bode plot get roughly the same additional slope?} Above $f_c$ every harmonic is on the same $-20$~dB/decade asymptote; the $n$th is $\log_{10}n$ decades to the right, so its gain is $1/n$ of the fundamental's.
+\item \textbf{What does the $i_C$--$v_{BE}$ curve of $Q_4$ show?} It is visibly curved over a wide current range (0.07--4.6~mA), whereas $Q_1$'s is a smaller, more linear segment; curvature = distortion.
+\item \textbf{Why does the output spectrum show a 4.27~\% second harmonic that the filter output did not have?} $Q_4$'s exponential base-emitter junction generates it; the filter only attenuated the 1.18~\% second harmonic from $Q_1$ to 0.49~\%.
+\item \textbf{Why is the THD bar chart lowest at TP4 and then higher at TP5?} The filter is the only linear distortion-reducing block; the second amplifier is nonlinear and its headroom problem adds distortion.
+\item \textbf{Looking at the amplitude-budget chart, where is the biggest theory-vs-simulation gap?} TP5: 4.50 vs 4.087~V, 9.24~\%, caused by $Q_4$ compression.
+\end{enumerate}
+
+\section{Design-decision questions}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+\item \textbf{Why $R_{int}=510~\Omega$, $C_{int}=10~\mu$F?} They set $R_{int}C_{int}=5.1$~ms and Vpp 0.49~V; the loaded $\tau=4.64$~ms gives $T/2\tau=0.108$ and 1.4~\% curvature. A larger resistor would reduce Vpp; a smaller one would increase curvature.
+\item \textbf{Why choose the cutoff 169~Hz instead of 1~kHz?} To put the harmonics well above cutoff ($f_0/f_c=5.9$), getting $h_3$ to 3.75~\% instead of 4.97~\% at $f_c=1$~kHz and TP4 to a convenient 0.8~V$_{pp}$; recognizing the 3.7~\% floor is the key limitation.
+\item \textbf{Why $R_1=2$~k$\Omega$ and $C_3=470$~nF rather than other pairs with the same product?} $R_1$ must be $\gg29~\Omega$ (source) and $\ll5.2~\mathrm{k}\Omega$ (load); 2~k$\Omega$ sits in the middle, and 470~nF is a standard value with $X_{C3}=339~\Omega\ll R_1$ at 1~kHz.
+\item \textbf{Why $R_{C1}=2.7~\mathrm{k}\Omega$?} It sets $Q_1$'s gain ($R_{C1}\parallel Z_{in2}$) and puts $V_C\approx6.9$~V near mid-rail for headroom.
+\item \textbf{Why $R_{E1}=150~\Omega$, $R_{E2}=430~\Omega$?} $R_{E1}$ sets the AC gain ($A_v\approx-R_C'/(r_e+R_{E1})$); $R_{E2}$ adds DC stability without reducing the AC gain because it is bypassed. Total 580~$\Omega$ makes the bias insensitive to $\beta$.
+\item \textbf{Why $C_E=100~\mu$F?} Its cutoff is 10.4~Hz, 100 times below 1~kHz; at 1~kHz its reactance 1.59~$\Omega$ is negligible against 430~$\Omega$.
+\item \textbf{Why $R_{E3}=2~\mathrm{k}\Omega$ for $Q_2$?} It biases the emitter at about 6~V (mid-rail) at $I_E\approx3$~mA and sets the AC load (~1.08~k$\Omega$ with the filter) that gives the follower its 0.99 gain.
+\item \textbf{Why $R_{C2}=1~\mathrm{k}\Omega$ for $Q_4$?} To get a gain of only 5.50 with $R_{E5}=150~\Omega$ and the 8.7~k$\Omega$ load; this is the choice that causes the headroom problem. A larger value would give more headroom at the cost of more gain, requiring a larger $R_{E5}$.
+\item \textbf{Why bias $Q_4$ at the same current as $Q_1$?} It reuses the same stable bias design and the same $r_e$; the only change is $R_{C2}=1~\mathrm{k}\Omega$ to set the lower gain.
+\item \textbf{Why $10~\mu$F for the coupling capacitors?} They give cutoffs of 1.4--7.8~Hz, far below 1~kHz, and are cheap, non-polar (in simulation) and standard; smaller values would raise the cutoff toward the signal band.
+\item \textbf{Why $100~\mu$F for the bypass capacitors?} The bypass cutoff is set by $C_E$ and the ~153~$\Omega$ emitter resistance; 100~$\mu$F gives 10.4~Hz. 10~$\mu$F would give 104~Hz, too close to 1~kHz.
+\item \textbf{Why $C_1=470~\mu$F and not 1000~$\mu$F?} 470~$\mu$F already gives 0.566~V ripple and meets the <60~mV rail-ripple target after regulation; 1000~$\mu$F would halve the ripple but cost size/cost/inrush current. (The C1 sweep in the original design shows the trade-off.)
+\item \textbf{Why is there no load resistor at TP5?} The \fullalt{} variant is specified without a load; leaving it open means the follower drives only its own 2~k$\Omega$ emitter resistor and TP5 floats at the emitter DC level. A 10~k$\Omega$ load would centre the output at 0~V and lower the amplitude by only 0.3~\%.
+\item \textbf{Why use emitter followers at all?} Impedance transformation: high $Z_{in}$ to avoid loading the preceding CE stage, low $Z_{out}$ to drive the next stage/filter. Without them the gain changes with loading and the filter response is not the designed one.
+\item \textbf{Why use a passive RC filter instead of an active op-amp filter?} The course project is built from the 2nd-year device concepts; a passive RC needs no op-amp, no power supply rail for the op-amp, and no feedback stability problem, and it demonstrates the Fourier/attenuation theory. The price is 15.6~dB loss and a 3.7~\% third-harmonic floor. An active second-order Sallen--Key filter would give a sharper cutoff and no loading, but requires an op-amp model and feedback design beyond the course scope.
+\item \textbf{Why not make the whole generator variable-frequency?} The integrator's Vpp is proportional to $1/f$ and the filter's attenuation depends on $f/f_c$; changing $f$ changes amplitudes and distortion everywhere. A practical variable generator switches capacitor values or uses a tracking filter/AGC; this project is fixed 1~kHz.
+\end{enumerate}
+
+\section{Error and troubleshooting questions}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+\item \textbf{Your $Q_1$ collector current is 14.5~\% higher than calculated. Is the transistor broken?} No: the 2N2222 model has $\beta\approx206$ instead of 100 and $V_{BE}\approx0.67$~V instead of 0.7~V; the corrected bias equation gives 2.17~mA vs 2.164~mA simulated.
+\item \textbf{Why is $Q_1$'s $V_C$ only 4.6~\% off while $I_C$ is 14.5~\% off?} $V_C=12.386-2.153(2.7)=6.57$~V; the higher rail offset partially cancels the higher $I_C$ drop.
+\item \textbf{Why is $Q_4$'s $V_C$ almost exact (0.3~\%)?} Two errors cancel: higher $I_C$ lowers $V_C$, higher rail raises it; the net is 10.151 vs 10.12~V.
+\item \textbf{Why is TP5 9.2~\% low?} $Q_4$'s collector is only 2.24~V below the rail while the signal wants 2.27~V peak; the top compresses near cutoff. The collector swing is 4.106~V$_{pp}$ instead of 4.55; $Q_5$ then delivers 4.087~V.
+\item \textbf{Why is TP5 THD 6.70~\% while TP4 is 3.69~\%?} $Q_4$ adds 4.27~\% second and raises the third to 5.02~\%; the filter is linear, the amplifier is not.
+\item \textbf{The filter output amplitude is 3.4~\% low. Where is the error?} Half from the 1.7~\% low TP3, half from the 1.3--1.5~\% low $|H|$ due to $Q_4$ loading and source resistance.
+\item \textbf{The rail is 12.386~V. Is the Zener regulating?} Yes: the BZX84C12L is at 18.4~mA, above its 1~mA test current; its model predicts 12.386~V. It is regulating, just not at the nominal 12.000~V.
+\item \textbf{Why is the rail ripple 31.7~mV while the hand estimate says 52~mV?} Hand estimate used 0.745~V ripple and $r_z=9~\Omega$; actual ripple 0.566~V, $r_z\approx7.5~\Omega$, plus $C_2$ shunting: $0.566\times7.5/127.5\approx33$~mV.
+\item \textbf{What if the output shows 100~Hz hum?} Supply ripple couples through bias nodes; check $C_1$ value, Zener current, and $C_2$. In this design the 100~Hz rail ripple is only 31.7~mV and the stage gains are low-frequency limited, so hum is tiny.
+\item \textbf{What if the output is clipped on both tops and bottoms?} $Q_4$'s swing exceeds both headrooms; the fix is to centre its Q point (raise $R_{C2}$) and/or reduce its gain (raise $R_{E5}$, re-trimming).
+\item \textbf{What if the output is zero?} Check the source ($V_1+V_7$ gives ±5~V), supply rail 12~V, coupling capacitors, filter node not shorted, and that the output is probed at TP5 after $C_{sh1}$.
+\item \textbf{What if the triangle has a large RC curvature?} $\tau$ is too small (or $T/2$ too large): increase $R_{int}$ or $C_{int}$; but that reduces Vpp, so gain must be adjusted.
+\item \textbf{What if the triangle amplitude is half what you expect?} You probably used $A=10$~V (peak-to-peak) instead of 5~V (amplitude), or forgot the $Q_1$ loading? Loading does not change ideal Vpp; check the formula and $R_{int}C_{int}$.
+\item \textbf{What if the sine is very triangular?} The filter cutoff is too high relative to 1~kHz (or $C_3$ is open/too small), or the triangle is already distorted; check $|H_1|$ and TP4 harmonics.
+\item \textbf{What if the output has a large DC offset?} It is expected: the output is open, so TP5 floats at 6.39~V; add a 10~k$\Omega$ load for 0~V. Also check $C_{sh1}$ polarity/value.
+\item \textbf{What if SPICE warns about floating nodes?} Expected for TP4 and \texttt{n007}; the transient still solves; do not add a large resistor to ground in the model without noting it would change the floating-node DC level.
+\item \textbf{Why do simulation and hand calculation disagree by up to 19~\% on DC?} Model parameters $\beta$, $V_{BE}$, rail; demonstrate the corrected calculation and show the error vanishes.
+\end{enumerate}
+
+\section{Killer questions: the ones that separate understanding from memory}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+\item \textbf{``You say loading does not change the triangle amplitude. Prove it.''} For a pure resistive load $Z_{in}$, $\Vth=A Z_{in}/(R+Z_{in})$, $\Rth=R\parallel Z_{in}$, and $\Vth/\Rth=A/R$. The ideal slope $\Vth/(\Rth C)=A/(RC)$ is unchanged. Only the curvature depends on $\tau=\Rth C$.
+\item \textbf{``Why is the triangle at TP2 almost perfectly $1/n^2$ if it is an exponential, not a linear ramp?''} The exponential bow is only 1.4~\% of Vpp and is symmetric on the two ramps; its harmonic content is mainly a tiny odd correction, while the even harmonics vanish by half-wave symmetry. The FFT gives 11.11, 4.00, 2.04, 1.23~\% and 0.01~\% even, matching the ideal triangle.
+\item \textbf{``Why is the rail 12.386~V? A Zener is supposed to be 12~V.''} The 12~V is at the 1~mA test current; the BZX84C12L has $N_{BV}=5$ and $R_s=0.5~\Omega$; at 18.4~mA $V_Z=12+5(25.85~\mathrm{mV})\ln(18.4)+0.5(18.4~\mathrm{mV})=12.386$~V.
+\item \textbf{``Explain the DC level at TP4 from first principles.''} At DC, $C_{sh}$, $C_3$, $C_6$ meet at a floating node with no resistive path. Charge conservation with the neighbours at 6.239~V, 0~V and 1.968~V and capacitances 10, 0.47, 10~$\mu$F gives $(10\times6.239+10\times1.968)/20.47=4.01$~V, matching the 4.005~V simulated.
+\item \textbf{``Why is the output at 6.393~V, not zero?''} $C_{sh1}$ blocks DC and TP5 has no load resistor to ground; its right plate cannot acquire a new DC charge, so it follows the emitter's average. A 10~k$\Omega$ load would charge the capacitor and centre TP5 at 0~V.
+\item \textbf{``A single RC filter on a triangle: what is the lowest THD you can ever get?''} As $f_0/f_c\to\infty$, $|H(nf_0)|/|H(f_0)|\to1/n$, so $h_n\to1/n^3$: $h_3=1/27=3.70\%$, $h_5=1/125=0.80\%$, \ldots; THD tends to about 3.8~\%. Lowering $f_c$ only attenuates the fundamental further.
+\item \textbf{``Why does $Q_4$ add a large second harmonic while symmetric clipping should only add odd harmonics?''} The clipping is not symmetric: only the top (toward cutoff) compresses; the bottom (toward saturation) has room. Asymmetric clipping breaks half-wave symmetry and creates even harmonics too. Even without clipping, the exponential base-emitter characteristic adds about 4~\% second harmonic.
+\item \textbf{``Why is $Q_1$'s gain still about $-12.6$ when $\beta$ is twice the design value?''} Because $R_{E1}=150~\Omega\gg r_e=13~\Omega$; the gain is $R_C'/(r_e+R_{E1})$, set by resistor ratio. $\beta$ changes the bias slightly and $Z_{in}$ modestly, but not the gain much.
+\item \textbf{``Why is the output 9.2~\% low if $Q_4$ never saturates and still has 0.07~mA at the peak?''} It is near \emph{cutoff}, not saturation: the base drive becomes too small to sustain the collector current, so the collector cannot rise above the rail and the positive peak is compressed. The collector's upward excursion is limited to 2.24~V while the small-signal prediction is 2.27~V, and the compression removes the rest.
+\item \textbf{``How do you know the filter is doing $1/n^3$ and not just attenuating everything?''} The fundamental also falls (0.1669), but the ratios $h_n$ change: $h_3$ falls from 10.62 to 3.56~\% (factor 0.335), $h_5$ from 3.75 to 0.76~\% (factor 0.203), $h_7$ from 1.89 to 0.29~\% (0.153), $h_9$ from 1.13 to 0.15~\% (0.133). Those are $1/n$ ratios on top of the triangle's $1/n^2$.
+\item \textbf{``What is the actual $\beta$ of the 2N2222 model, and why is it not exactly 200?''} The model's \texttt{BF=200}; at 2--3~mA the Early effect ($V_{AF}=100$~V) and high-current parameters (\texttt{IKF=0.3}) make the measured $I_C/I_B$ about 206--211, depending on the stage.
+\item \textbf{``Why does the filter change the phase by 80$^\circ$? Does that distort the sine?''} One RC pole has phase $-\arctan(f/f_c)$, so at $f/f_c=5.9$ it is $-80.4^\circ$ (a 0.22~ms delay). The phase at 3~kHz is $-86.8^\circ$, only 6.4$^\circ$ more, so the harmonics remain nearly in their ideal relative phase; the wave is delayed, not dispersed much.
+\item \textbf{``If you add a second identical RC section, what happens to amplitude and distortion?''} At 1~kHz the attenuation becomes $0.1669^2=0.0279$ (another factor 6); harmonics become $1/n^4$ relative: $h_3=3.75/3=1.25\%$, $h_5=0.81/5=0.16\%$, THD about 1.3~\%. You need another gain of 6 (or re-distribute gain) and a buffer between sections to avoid loading.
+\item \textbf{``Could you get a better sine by simply lowering $f_c$ to 50~Hz?''} No: it only moves further onto the same $1/n$ asymptote (already at 3.7~\% third harmonic) while cutting the fundamental by another factor 3.4. The third harmonic floor is structural for one RC section.
+\item \textbf{``What is the dominant limitation of your design?''} $Q_4$'s bias/headroom: it causes the 9.2~\% amplitude shortfall and the rise of THD from 3.69~\% to 6.70~\%. The filter itself and the first three stages meet their predictions within a few percent.
+\end{enumerate}
+
+\section{Compare-and-critique questions}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+\item \textbf{Compare the passive RC shaper with the original diode-resistor shaper.} The diode-resistor network shapes the triangle nonlinearly (piecewise-linear rounding) and can reach lower distortion (about 2~\%) with a smaller signal loss, but it needs many diodes/resistors, a bias ladder and careful trimming; its shape depends on diode drops and temperature. The RC filter is two passive components, linear, predictable from Fourier theory, and temperature-stable, but it loses 15.6~dB and has a 3.7~\% third-harmonic floor; the following amplifier then restores amplitude and adds its own distortion if not carefully biased.
+\item \textbf{Why not use an active filter with an op-amp?} It would give a second-order response, no loading, and adjustable gain in one block; but it requires an op-amp (not in the 2nd-year device syllabus at this point), extra supply rails, feedback stability and more components. The project's purpose is to build from the taught devices: RC, diode, Zener, BJT.
+\item \textbf{Why not a push-pull output stage?} It would deliver more load current and avoid the single-ended cutoff asymmetry, but needs two transistors, bias diodes and crossover-distortion design. For a 10~k$\Omega$ load and 4~V$_{pp}$ the emitter follower is adequate.
+\item \textbf{Why not a differential pair input?} It would reduce even-harmonic distortion and drift, but doubles the transistor count and bias complexity; the single-ended CE with emitter degeneration is sufficient for the 0.49~V$_{pp}$ input.
+\item \textbf{Is the circuit fixed-frequency?} Yes: the integrator amplitude is $\propto1/f$, and the filter attenuation depends on $f/f_c$; changing $f$ changes every amplitude and the distortion. A variable generator would switch capacitors or add AGC/tracking filter.
+\item \textbf{What would you improve if you had another week?} (1) Re-bias $Q_4$ to mid-rail by $R_{C2}=2.7$~k$\Omega$ and $R_{E5}\approx330$--$360~\Omega$, (2) add a second buffered RC section if lower THD is needed, (3) add a 10~k$\Omega$ output load or DC restorer so TP5 is centred at zero, (4) measure with real components and compare tolerances.
+\item \textbf{What is the engineering lesson?} A linear filter only scales harmonics; a nonlinear amplifier can undo the filter's work if it lacks headroom. Always check the Q point against the required swing before trusting a small-signal gain.
+\item \textbf{What did the simulation teach that hand calculation did not?} The $\beta$/$V_{BE}$/Zener model details that explain the 5--19~\% DC errors and the 12.386~V rail; the exact cutoff compression and the 4.27~\%/5.02~\% harmonic split; and the floating-node DC levels (TP4 4.005~V, TP5 6.393~V) which no simple hand calculation would bother with.
+\end{enumerate}
+
+\section{Last-minute checklist (read 30 minutes before)}
+
+\begin{plainbox}[The 12 things you must be able to say without notes]
+\begin{enumerate}
+\item The two chains: supply (mains $\to$ 12.386~V rail) and signal (square $\to$ triangle $\to$ sine).
+\item Test points and amplitudes: TP1 10.000, TP2 0.4898, TP3 6.009, TP4 0.799, TP5 4.087~V$_{pp}$.
+\item Supply: $V_m=17.0$~V, 100~Hz, $C_1=470~\mu$F, $R_S=120~\Omega$, $I_Z=18.4$~mA, $P_Z=228$~mW, rail ripple 31.7~mV.
+\item Why rail 12.386~V: BZX84C12L $BV=12$ at 1~mA, $N_{BV}=5$.
+\item Integrator: $\Vth=4.55$~V, $\Rth=464~\Omega$, $\tau=4.64$~ms, Vpp 0.490~V, curvature 1.4~\%.
+\item $Q_1$: $I_E=1.90$~mA, $r_e=13.1~\Omega$, $Z_{in}=5.2~\mathrm{k}\Omega$, $A_v=-12.6$, split emitter 150/430.
+\item $Q_2$: $I_E=2.99$~mA, $r_e=8.4~\Omega$, $A_v=0.99$, $Z_{in}=8.5~\mathrm{k}\Omega$, $Z_{out}=29~\Omega$.
+\item Filter: $f_c=169.3$~Hz, $|H_1|=0.1669$ ($-15.6$~dB), phase $-80.4^\circ$, $h_3=3.75\%$, THD 3.85~\% predicted / 3.69~\% measured.
+\item $Q_4$: $V_C=10.12$~V design / 10.15~V sim, gain $-5.50$, headroom 2.24~V, why TP5 is 9.2~\% low.
+\item Distortion: TP3 11.54\%, TP4 3.69\%, TP5 6.70\%; second 4.27\% from exponential, third 5.02\% from cutoff.
+\item Caps: coupling/bypass cutoffs 1.4--10.4~Hz; TP4 4.005~V charge sharing; TP5 6.393~V open output.
+\item Simulation: \texttt{.tran 0 500m 490m uic}, 512 points, 10~ms saved = 10 signal periods = 1 ripple period, FFT 4~ms resampled 4000 points.
+\end{enumerate}
+\end{plainbox}

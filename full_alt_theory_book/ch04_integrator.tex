@@ -1,0 +1,146 @@
+\chapter{Square to triangle: the RC integrator}
+\markboth{Square to triangle: the RC integrator}{Square to triangle: the RC integrator}
+
+\begin{keybox}[The job of this block]
+Turn the ±5~V, 1~kHz square wave at TP1 into a clean triangle of about 0.49~V$_{pp}$ at TP2, small enough not to overload $Q_1$, and linear to about 1--2~\%.
+\end{keybox}
+
+\section{Circuit and the idea of integration}
+
+The integrator is a single series resistor $R_{int}=510~\Omega$ followed by a shunt capacitor $C_{int}=10~\mu$F to ground. The node between them is TP2 (\texttt{triangular\_wave}). The source is the bench square wave: $V_1$ is \texttt{PULSE(0 10 0 1n 1n .5m 1m)} and $V_7$ is a series $-5$~V source, so TP1 swings between $-5$~V and $+5$~V at 1~kHz with 50~\% duty.
+
+If the capacitor current were exactly $i=C\,dv/dt$ with a constant input voltage $A$, then
+\[
+\frac{dv_C}{dt}=\frac{i}{C}\approx\frac{A}{RC},
+\]
+so the output is a straight ramp whose slope is proportional to the input amplitude. A square wave alternates between $+A$ and $-A$ every half-period $T/2$, so the output is a triangle: rising linearly for $T/2$, then falling linearly for $T/2$. The peak-to-peak change in one half-period is
+\[
+\boxed{\;\Vpp=\frac{A}{RC}\cdot\frac{T}{2}=\frac{AT}{2RC}.\;}
+\]
+With $A=5$~V, $T=1$~ms, $R_{int}=510~\Omega$ and $C_{int}=10~\mu$F,
+\[
+\Vpp=\frac{5(1\times10^{-3})}{2(510)(10\times10^{-6})}=0.490~\mathrm{V}.
+\]
+The design target for $Q_1$ was $\pm3$~V at the collector, which with $|A_{v1}|\approx12.6$ needs $\pm0.245$~V at the base, i.e.\ 0.49~V$_{pp}$. The values $R_{int}=510~\Omega$ and $C_{int}=10~\mu$F were chosen for exactly that.
+
+\begin{keybox}[Why $R_{int}C_{int}=5.1$~ms?]
+The time constant must be many times the half-period for the exponential to look straight. Here $R_{int}C_{int}=5.1$~ms $=5.1T$, and with loading $\tau=R_{th}C_{int}=4.64$~ms $\approx4.6T$. The dimensionless ratio
+\[
+\frac{T/2}{\tau}=\frac{0.5}{4.64}=0.108
+\]
+is about 0.1, which is the usual ``good integrator'' boundary: the capacitor charges through only about 10~\% of a time constant each half-cycle. A smaller $\tau$ would give a larger triangle (until it clips) but visible curvature; a larger $\tau$ gives a straighter but smaller triangle.
+\end{keybox}
+
+\section{Loading by $Q_1$: Thevenin at TP2}
+
+The integrator is not unloaded: TP2 drives the coupling capacitor $C_4$ and the base of $Q_1$, whose input resistance is $Z_{in1}=5.2$~k$\Omega$ at 1~kHz (the $C_4$ impedance is negligible, $15.9~\Omega$). Replace the source, $R_{int}$ and $Z_{in1}$ by their Thevenin equivalent seen by $C_{int}$.
+
+\begin{formulabox}[Thevenin of the loaded integrator]
+\[
+\Vth=A\frac{Z_{in1}}{R_{int}+Z_{in1}},\qquad
+\Rth=R_{int}\parallel Z_{in1}.
+\]
+With $A=5$~V, $R_{int}=510~\Omega$, $Z_{in1}=5.2$~k$\Omega$:
+\[
+\Vth=5\frac{5200}{5710}=4.55~\mathrm{V},\qquad
+\Rth=510\parallel5200=464~\Omega,
+\]
+\[
+\tau=\Rth C_{int}=464(10~\mu\mathrm{F})=4.64~\mathrm{ms}.
+\]
+\end{formulabox}
+
+The loaded triangle amplitude from the ideal-ramp formula is
+\[
+\Vpp=\frac{\Vth T}{2\tau}=\frac{4.55(1)}{2(4.64)}=0.490~\mathrm{V_{pp}}.
+\]
+It is exactly the same as the unloaded value. This is not an accident: because
+\[
+\frac{\Vth}{\Rth}=\frac{A Z_{in1}/(R_{int}+Z_{in1})}{R_{int}Z_{in1}/(R_{int}+Z_{in1})}=\frac{A}{R_{int}},
+\]
+the slope $\Vth/\Rth C$ is unchanged by a purely resistive load. Loading lowers the driving voltage and the time constant by the same factor. The load changes the \emph{curvature} (through the smaller $\tau$) but not the ideal-ramp amplitude.
+
+\begin{trapbox}[``Does loading reduce the triangle amplitude?'']
+For a purely resistive load and the ideal-ramp approximation: \textbf{no}, the slope $\Vth/\Rth$ is invariant. For the \emph{exact} exponential, the amplitude differs slightly because $V_p$ depends on $\tau$, but at $T/2\tau=0.1$ the difference is about 0.1~\%. In this project the simulation gives 0.4898~V$_{pp}$ against the 0.490~V$_{pp}$ formula, a 0.04~\% difference.
+\end{trapbox}
+
+\section{The exact exponential and the curvature}
+
+The exponential is not a straight line. For the loaded circuit, with the capacitor starting at $-V_p$ and charging toward $+\Vth$ through $\Rth$,
+\[
+v(t)=\Vth-(\Vth+V_p)e^{-t/\tau},\qquad 0\le t\le T/2,
+\]
+and the half-period ends at $+V_p$. The steady-state peak $V_p$ follows from
+\[
+V_p=\Vth-(\Vth+V_p)e^{-T/2\tau}
+\quad\Longrightarrow\quad
+V_p=\Vth\frac{1-e^{-T/2\tau}}{1+e^{-T/2\tau}}.
+\]
+With $\Vth=4.55$~V and $T/2\tau=0.108$, $V_p=0.245$~V and $\Vpp=2V_p=0.490$~V.
+
+The deviation from the straight chord is largest at the midpoint. Expanding the exponential for small $h/\tau$ (with $h=T/2$):
+\[
+v_{mid}-\text{chord}_{mid}
+\approx\frac{(\Vth+V_p)h^2}{8\tau^2}
+=\frac{(\Vth+V_p)(T/2\tau)^2}{8}.
+\]
+As a fraction of $\Vpp$ this is the report's curvature figure
+\[
+\boxed{\;\delta\approx\frac{(\Vth+V_p)(T/2\tau)^2}{8\,\Vpp}
+=\frac{(4.55+0.245)(0.1078)^2}{8(0.490)}=1.4\%.\;}
+\]
+Figure~\ref{fig:intwave} plots the exact exponential against the ideal ramp and the difference between them: it is a small symmetric bow of about 6.9~mV, 1.4~\% of the 490~mV peak-to-peak triangle. That is the entire meaning of ``linear to 1--2~\%'' in the design target.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{fig_integrator_wave.png}
+\caption{Integrator waveforms over two periods: input square (top), exact exponential against the ideal straight ramp (middle), and the difference in mV (bottom). The maximum bow is about 6.9~mV, i.e.\ 1.4~\% of the 0.490~V$_{pp}$ output.}
+\label{fig:intwave}
+\end{figure}
+
+\begin{keybox}[Curvature is not the same as harmonic distortion]
+The 1.4~\% bow is a \emph{shape} deviation of the triangle. Because it is symmetric on the rising and falling ramps, it preserves half-wave and odd symmetry, so it creates no even harmonics and only a tiny change in the odd ones. The FFT of the simulated TP2 gives third/fifth/seventh/ninth harmonics 11.11, 4.00, 2.04, 1.23~\%, exactly the ideal $1/n^2$ values, and second harmonic only 0.01~\%. The 1.18~\% second harmonic seen at TP3 comes from $Q_1$'s base-emitter junction, not from the integrator.
+\end{keybox}
+
+\section{The Fourier picture: why a square integrated is a triangle}
+
+The square wave is
+\[
+v_{\square}(t)=\frac{4A}{\pi}\sum_{n\ \mathrm{odd}}\frac{1}{n}\sin(n\omega t).
+\]
+The integrator divides every harmonic by $n\omega$ and delays it by $90^\circ$ (the factor $1/(j n\omega RC)$). Integrating $\sin(n\omega t)$ gives $-\cos(n\omega t)/(n\omega)$ up to sign, so the output is
+\[
+v_{\triangle}(t)=\frac{4A}{\pi\omega RC}\sum_{n\ \mathrm{odd}}\frac{1}{n^2}\cos(n\omega t)+\text{(phase shift)}.
+\]
+The magnitudes are $1/n^2$: third harmonic $1/9=11.11$~\%, fifth $1/25=4.00$~\%, etc. The amplitude is proportional to $1/\omega\propto1/f$, exactly as the time-domain formula $\Vpp=AT/(2RC)$ says. This inverse-frequency dependence is why the integrator is designed for the fixed 1~kHz source: if the frequency changes, every later stage receives a different amplitude (and, if the filter comes afterwards, a different fraction of the spectrum).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_integrator_freq.png}
+\caption{Ideal integrator output versus frequency: $V_{pp}=A/(2fR_{int}C)$. The design point 1~kHz gives 0.490~V$_{pp}$; doubling the frequency halves the triangle, halving the frequency doubles it.}
+\label{fig:intfreq}
+\end{figure}
+
+\section{What the simulation gives}
+
+\begin{simbox}[Integrator at TP2]
+\begin{itemize}
+\item TP2: 0.4898~V$_{pp}$ (theory 0.490~V$_{pp}$, error 0.04~\%), mean $-0.003$~V.
+\item Harmonics 2nd--9th: 0.01, 11.11, 0.01, 4.00, 0.01, 2.04, 0.01, 1.23~\%, THD 12.04~\%, matching the ideal triangle 12.05~\%.
+\item The input at TP1 is 10.000~V$_{pp}$; the waveform is the exact source square with 1~ns edges.
+\end{itemize}
+\end{simbox}
+
+The 0.04~\% agreement is almost suspiciously good. It happens because the exact exponential and the ideal-ramp formula differ only at second order in $T/2\tau$ for the \emph{peak-to-peak} value, while the 1.4~\% bow is a third-order shape difference. The simulation is not ``proving'' the formula exactly; it agrees because the design sits at $T/2\tau\approx0.1$, where the formula is already accurate to a fraction of a percent.
+
+\begin{trapbox}[Three integrator traps]
+\begin{enumerate}
+\item \textbf{Copying $V_{pp}=AT/(2RC)$ with $A=10$~V.} $A$ is the \emph{amplitude} about zero (±5~V), not the peak-to-peak 10~V. Using 10~V gives 0.98~V$_{pp}$, double the correct value. (Equivalently, write $\Vpp=V_{pp,\square}T/(4RC)$.)
+\item \textbf{Saying the capacitor is in series with the signal.} In this integrator $C_{int}$ is the shunt element to ground and $R_{int}$ is in series; the capacitor voltage is the output. A series capacitor with a shunt resistor would be a differentiator/high-pass, not an integrator.
+\item \textbf{Thinking $\tau=510~\Omega\times10~\mu$F $=5.1$~ms is the whole story.} Because $Q_1$ loads the node, the actual charging time constant is $4.64$~ms and the Thevenin drive is 4.55~V, not 5~V. The Vpp happens to be unchanged, but the curvature and exact waveform use the loaded values.
+\end{enumerate}
+\end{trapbox}
+
+\begin{vivabox}[Integrator answers in one breath]
+\textbf{What:} a passive RC low-pass with $R_{int}=510~\Omega$, $C_{int}=10~\mu$F, driven by a ±5~V square wave. \textbf{Why:} with $T/2\tau\approx0.108$, the capacitor current is nearly constant over each half-cycle and the output is a straight triangle. \textbf{Numbers:} $\Vth=4.55$~V, $\Rth=464~\Omega$, $\tau=4.64$~ms, $\Vpp=\Vth T/(2\tau)=0.490$~V; simulated 0.4898~V$_{pp}$, curvature 1.4~\%, harmonics $1/n^2$. \textbf{Caveat:} loading does not change the ideal slope (because $\Vth/\Rth=A/R_{int}$), but the exact exponential and the frequency dependence $V_{pp}\propto1/f$ set what happens if the source changes.
+\end{vivabox}

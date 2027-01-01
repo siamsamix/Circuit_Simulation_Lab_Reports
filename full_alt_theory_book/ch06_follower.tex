@@ -1,0 +1,167 @@
+\chapter{The buffer: $Q_2$ emitter follower}
+\markboth{The buffer: Q2 emitter follower}{The buffer: Q2 emitter follower}
+
+\begin{keybox}[The job of $Q_2$]
+Pass the amplified triangle from $Q_1$'s collector to TP3 with voltage gain close to 1, a high input resistance (so it does not load $Q_1$), and a low output resistance (so the filter does not load it). It is an impedance converter, not a voltage amplifier.
+\end{keybox}
+
+\section{Why a buffer is needed}
+
+If the RC filter $R_1,C_3$ were connected directly to $Q_1$'s collector, the filter's input impedance at 1~kHz (about 2~k$\Omega$ in series with $C_3$, and another 5.2~k$\Omega$ at $Q_4$'s base) would appear in parallel with $R_{C1}=2.7~\mathrm{k}\Omega$. The effective collector load would fall from $2.05~\mathrm{k}\Omega$ to roughly
+\[
+2.7~\mathrm{k}\parallel2.0~\mathrm{k}\approx1.15~\mathrm{k}\Omega,
+\]
+and $Q_1$'s gain would drop from about $-12.6$ to about $-7$. Worse, the filter is frequency-dependent, so the gain would change with frequency and with any change in $C_3$. The emitter follower prevents this: its input resistance is 8.5~k$\Omega$ (so it loads $Q_1$ only mildly, and that loading is already included in $Q_1$'s design), and its output resistance is only 29~$\Omega$ (so the filter sees an almost ideal voltage source).
+
+\begin{keybox}[The buffer in one sentence]
+An emitter follower takes very little current from the source and can deliver much more current to the load: it has current gain $\beta+1$, voltage gain $\approx1$, high input resistance and low output resistance.
+\end{keybox}
+
+\section{Topology and DC bias}
+
+The stage is the same voltage-divider-biased NPN with the output taken at the emitter:
+\begin{center}
+\small
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Part} & \textbf{Value} & \textbf{Role}\\
+\midrule
+$R_{B3}$ & 16~k$\Omega$ & upper bias resistor\\
+$R_{B4}$ & 22~k$\Omega$ & lower bias resistor\\
+$R_{E3}$ & 2~k$\Omega$ & emitter load / bias resistor\\
+$C_5$ & 10~$\mu$F & input coupling from $Q_1$ collector\\
+$C_{sh}$ & 10~$\mu$F & output coupling to the filter\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Bias calculation}
+\[
+\Vth=12\frac{22}{16+22}=6.95~\mathrm{V},\qquad
+\Rth=16~\mathrm{k}\parallel22~\mathrm{k}=9.26~\mathrm{k}\Omega.
+\]
+\[
+I_E=\frac{\Vth-V_{BE}}{R_{E3}+\Rth/(\beta+1)}
+=\frac{6.95-0.7}{2000+9260/101}
+=\frac{6.25}{2091.7}=2.99~\mathrm{mA}.
+\]
+\[
+V_E=I_ER_{E3}=2.99(2)=5.98~\mathrm{V},\qquad
+V_B=V_E+V_{BE}=6.68~\mathrm{V}.
+\]
+The emitter sits at about 6~V, half the rail, which is the natural bias point for a follower that must swing symmetrically up and down. The collector is tied directly to the 12~V rail (AC ground).
+
+\begin{simbox}[Measured $Q_2$ operating point]
+$I_{E2}=3.124$~mA, $V_{E2}=6.239$~V (TP3 mean), $V_{B2}\approx6.916$~V, $V_{BE}\approx0.677$~V. With $\beta\approx206$ and the 12.386~V rail the corrected hand value is
+\[
+\Vth=12.386\frac{22}{38}=7.17~\mathrm{V},\quad
+I_E=\frac{7.17-0.68}{2000+9260/207}=3.18~\mathrm{mA},
+\]
+close to the simulated 3.12~mA. The 4.3~\% difference from the design 2.99~mA is mostly the higher rail and lower $V_{BE}$.
+\end{simbox}
+
+\section{Small-signal analysis}
+
+\subsection*{Small-signal parameters}
+\[
+r_e=\frac{V_T}{I_E}=\frac{25~\mathrm{mV}}{2.99~\mathrm{mA}}=8.37~\Omega.
+\]
+The emitter is not at AC ground: the output is taken there. The AC load at the emitter is $R_{E3}$ in parallel with the branch through $C_{sh}$ into the filter.
+
+\subsection*{The AC load at the emitter}
+At 1~kHz the filter branch from TP3 through $C_{sh}$ is $R_1$ in series with $C_3$ (and then $C_6$ plus $Q_4$'s base, which is much larger):
+\[
+|Z_{branch}|\approx\sqrt{R_1^2+X_{C3}^2}
+=\sqrt{(2000)^2+(339)^2}=2029~\Omega.
+\]
+The report uses the conservative sum of magnitudes, $R_1+X_{C3}=2.0+0.339=2.34~\mathrm{k}\Omega$. In parallel with $R_{E3}=2~\mathrm{k}\Omega$:
+\[
+r_{ac}=R_{E3}\parallel Z_{branch}\approx2~\mathrm{k}\parallel2.34~\mathrm{k}=1.08~\mathrm{k}\Omega.
+\]
+(The complex-value answer is about 1.03~k$\Omega$; the difference changes the follower gain only in the fourth decimal place.)
+
+\subsection*{Voltage gain}
+For an emitter follower the output is the emitter voltage and the input is the base voltage. The emitter resistance $r_e$ and the AC load $r_{ac}$ form a divider:
+\[
+\boxed{\;A_v=\frac{r_{ac}}{r_e+r_{ac}}=\frac{1080}{8.37+1080}=0.992\approx0.99.\;}
+\]
+The gain is slightly less than 1 because $r_e$ is in series with the output. There is no phase inversion: the emitter follows the base.
+
+\subsection*{Input resistance}
+\[
+Z_{in}=R_{B3}\parallel R_{B4}\parallel\beta(r_e+r_{ac})
+=9.26~\mathrm{k}\parallel100(1088~\Omega)
+=9.26~\mathrm{k}\parallel108.8~\mathrm{k}=8.53~\mathrm{k}\Omega.
+\]
+This is the load $Q_1$'s collector sees through $C_5$, and the value used in $Q_1$'s gain ($R_{C1}\parallel Z_{in2}=2.05~\mathrm{k}\Omega$).
+
+\subsection*{Output resistance}
+Looking back into the emitter, the base is driven by a source whose Thevenin resistance is $R_{C1}$ in parallel with the bias divider $R_{B3}\parallel R_{B4}$:
+\[
+R_{source}=2.7~\mathrm{k}\parallel9.26~\mathrm{k}=2.08~\mathrm{k}\Omega.
+\]
+The emitter resistance seen from the output is
+\[
+\boxed{\;Z_{out}\approx r_e+\frac{R_{source}}{\beta}
+=8.37+\frac{2.08~\mathrm{k}}{100}=29~\Omega.\;}
+\]
+The base resistance is divided by $\beta$ because the base current is $\beta$ times smaller than the emitter current. This 29~$\Omega$ is what makes the follower a good driver: compared with $R_1+|X_{C3}|=2.34~\mathrm{k}\Omega$, it is a 1.2~\% error, and the filter effectively sees the emitter voltage source directly.
+
+\begin{formulabox}[$Q_2$ card]
+\[
+I_E=2.99~\mathrm{mA},\quad r_e=8.37~\Omega,\quad
+r_{ac}=2~\mathrm{k}\parallel2.34~\mathrm{k}=1.08~\mathrm{k}\Omega,
+\]
+\[
+A_v=\frac{r_{ac}}{r_e+r_{ac}}=0.992,\qquad
+Z_{in}=8.5~\mathrm{k}\Omega,\qquad
+Z_{out}\approx29~\Omega.
+\]
+With $Q_1$'s collector output 6.17~V$_{pp}$, TP3 is $0.992(6.17)=6.12~\mathrm{V_{pp}}$ (report rounds the product to 6.11~V$_{pp}$).
+\end{formulabox}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{theory_follower.png}
+\caption{Emitter follower: the output at the emitter follows the base without inversion and with a gain close to one. (Floyd, \emph{Electronic Devices}, 10th global ed., Fig.~6-25, p.~294; same source figure as the report.)}
+\label{fig:theoryfollower}
+\end{figure}
+
+\section{What the follower does and does not do}
+
+\begin{itemize}
+\item \textbf{Voltage:} gain $\approx0.99$, no inversion. TP3 is inverted relative to TP2 only because $Q_1$ inverts.
+\item \textbf{Current:} the emitter current is $(\beta+1)$ times the base current, so the stage has current gain. That is how a small base drive can supply a heavy load.
+\item \textbf{Impedance:} input resistance $\approx8.5$~k$\Omega$ (high), output resistance $\approx29~\Omega$ (low). It transforms impedance from high to low.
+\item \textbf{Power:} voltage gain is less than 1, but current gain is large, so power gain is positive; the extra power comes from the DC supply.
+\item \textbf{DC level:} the emitter sits 0.68~V below the base; the output at TP3 has a DC mean of 6.239~V, not zero, because the signal rides on the emitter bias. The coupling capacitor $C_{sh}$ removes this DC before the filter.
+\end{itemize}
+
+\begin{trapbox}[Follower traps]
+\begin{enumerate}
+\item \textbf{``The follower has gain 1, so it does nothing.''} It does the essential job of impedance transformation; without it, the filter would load $Q_1$ and the gain would change with frequency.
+\item \textbf{``The output is inverted because TP3 is inverted.''} No: the inversion comes from $Q_1$, one stage earlier. The follower is non-inverting.
+\item \textbf{``$r_{ac}$ is just $R_{E3}=2$~k$\Omega$.''} Not when the filter is connected: the branch through $C_{sh}$ is in parallel, so $r_{ac}\approx1.08$~k$\Omega$. That is why the follower gain is 0.99 rather than 0.996, and why the AC load calculation matters.
+\item \textbf{``$Z_{out}=r_e$.''} Only if the base is driven by an ideal voltage source. Here the source resistance is about 2.08~k$\Omega$, so $Z_{out}=r_e+R_{source}/\beta=29~\Omega$.
+\end{enumerate}
+\end{trapbox}
+
+\section{Simulated against calculated for $Q_2$}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l l l X@{}}
+\toprule
+\textbf{Quantity} & \textbf{Theory} & \textbf{Simulated} & \textbf{Error} & \textbf{Cause}\\
+\midrule
+$V_{E2}$, TP3 mean & 5.98~V & 6.239~V & 4.32~\% & $\beta\approx206$ raises $I_E$; rail 12.386~V\\
+$I_{E2}$ & 2.99~mA & 3.124~mA & 4.47~\% & same\\
+$V_{pp}$ at TP3 & 6.11~V & 6.009~V & 1.69~\% & $Q_1$ gain and loading slightly different\\
+$A_v$ of follower & 0.992 & $\approx0.99$ & small & $r_{ac}$ complex; exact loading\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{vivabox}[$Q_2$ answers in one breath]
+\textbf{What:} an emitter follower biased at $I_E=2.99$~mA ($V_E=5.98$~V) with $R_{E3}=2~\mathrm{k}\Omega$. \textbf{Why:} it isolates $Q_1$ from the RC filter; $Z_{in}=8.5~\mathrm{k}\Omega$ and $Z_{out}=29~\Omega$ mean it takes little current from $Q_1$ and drives the filter strongly. \textbf{Numbers:} $r_e=8.4~\Omega$, $r_{ac}=2~\mathrm{k}\parallel2.34~\mathrm{k}=1.08~\mathrm{k}\Omega$, $A_v=r_{ac}/(r_e+r_{ac})=0.99$, so 6.17~V$_{pp}$ at the collector becomes 6.11~V$_{pp}$ at TP3. \textbf{Caveat:} the DC point is 4~\% high because the 2N2222 has $\beta\approx206$ and the rail is 12.386~V; the signal is non-inverted by $Q_2$ (it was already inverted by $Q_1$).
+\end{vivabox}

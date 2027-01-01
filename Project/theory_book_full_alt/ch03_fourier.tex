@@ -1,0 +1,221 @@
+% =====================================================================
+\section{Fourier series, harmonics and distortion}
+\label{ch:fourier}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The whole project rests on one fact: a triangle is a sine plus harmonics that shrink as $1/n^2$, and a
+low-pass filter attenuates each harmonic more than the fundamental. Everything that is measured at
+TP3, TP4 and TP5 follows from this chapter: the 11.5 \% distortion of the triangle, the 3.69 \% of the
+filtered wave, the 6.69 \% of the output, and the reasons why they differ. It also explains how the
+simulator measures distortion, so that the three ways of measuring it (the FFT window, the
+\report{.four} instruction and the hand calculation) give slightly different answers.
+\end{snapshot}
+
+\subsection{A periodic wave is a sum of sines}
+
+Any wave that repeats with period $T$ can be written as a Fourier series,
+\begin{equation}
+v(t)=a_0+\sum_{n=1}^{\infty}\Big[a_n\cos(n\omega t)+b_n\sin(n\omega t)\Big]
+     =V_{\mathrm{dc}}+\sum_{n=1}^{\infty}C_n\sin(n\omega t+\varphi_n),
+\label{eq:fourier}
+\end{equation}
+with $\omega=2\pi/T$ and
+\begin{equation}
+a_0=\frac1T\int_0^T v\,\dd t,\qquad
+a_n=\frac2T\int_0^T v\cos(n\omega t)\,\dd t,\qquad
+b_n=\frac2T\int_0^T v\sin(n\omega t)\,\dd t,
+\label{eq:fourier-coef}
+\end{equation}
+\begin{equation}
+C_n=\sqrt{a_n^2+b_n^2},\qquad \varphi_n=\arctan\frac{a_n}{b_n}.
+\label{eq:fourier-amp}
+\end{equation}
+The term $n=1$ is the \emph{fundamental}; it has the same frequency as the wave itself. The terms
+$n\ge2$ are the \emph{harmonics}: the second harmonic has twice the frequency, the third three times
+it, and so on. A pure sine has only a fundamental. The shape of a wave is decided by its harmonics: a
+triangle and a square of the same frequency differ only in their harmonic content.
+
+\subsection{Two symmetries that kill whole families of harmonics}
+
+\begin{itemize}
+\item \textbf{Half-wave symmetry:} if $v(t+T/2)=-v(t)$ (the second half of the period is the first
+half turned upside down), all \emph{even} harmonics vanish. A wave with a duty cycle of exactly
+50 \% has this symmetry. That is why the square and the triangle of this generator contain only odd
+harmonics, and why a 40 \% duty cycle immediately produces a large second harmonic (Chapter~\ref{ch:whatif}:
+11 \% at the output).
+\item \textbf{Even symmetry} ($v(-t)=v(t)$) removes the sine terms, \textbf{odd symmetry}
+($v(-t)=-v(t)$) removes the cosine terms. It changes the phases $\varphi_n$ but not the amplitudes
+$C_n$, so it does not change the distortion.
+\end{itemize}
+
+The practical rule for the viva: \emph{even harmonics are the signature of asymmetry}; an asymmetric
+duty cycle, a single-sided clipping, or a dc-dependent nonlinearity such as an exponential junction.
+
+\subsection{The square wave and the triangle}
+
+A square wave of amplitude $A$ (that is, swinging between $-A$ and $+A$) has the series
+\begin{equation}
+v_{\mathrm{square}}(t)=\frac{4A}{\pi}\sum_{n\ \mathrm{odd}}\frac{1}{n}\sin(n\omega t)
+=\frac{4A}{\pi}\left[\sin\omega t+\frac13\sin3\omega t+\frac15\sin5\omega t+\cdots\right].
+\label{eq:square-series}
+\end{equation}
+The integrator of Chapter~\ref{ch:integrator} divides the $n$th harmonic by $n$ (integration of
+$\sin(n\omega t)$ gives $-\cos(n\omega t)/n\omega$), so the triangle's harmonics fall as $1/n^2$:
+\begin{equation}
+v_{\mathrm{triangle}}(t)=\frac{8A}{\pi^2}\sum_{n\ \mathrm{odd}}\frac{1}{n^2}\sin(n\omega t)
+=\frac{8A}{\pi^2}\left[\sin\omega t-\frac19\sin3\omega t+\frac1{25}\sin5\omega t-\cdots\right],
+\label{eq:triangle-series}
+\end{equation}
+which is Eq.~(10) of the report. In both series the harmonic amplitudes relative to the fundamental
+are independent of $A$:
+
+\begin{booktable}{Harmonics of the ideal waves and of the generator (per cent of the fundamental)}
+\label{tab:harmonics-book}
+\begin{center}
+\input{tables/tab_harmonics}
+\end{center}
+\end{booktable}
+
+\begin{itemize}
+\item \textbf{Square (TP1):} $h_n=1/n$: 33.33, 20.00, 14.29, 11.11 \%. The simulation reproduces these
+to the last digit because the source is ideal.
+\item \textbf{Triangle (TP3):} $h_n=1/n^2$: 11.11, 4.00, 2.04, 1.23 \%. The simulation gives 10.62,
+3.76, 1.90, 1.14 \%: the real triangle is made of exponential segments (Chapter~\ref{ch:integrator}),
+which slightly reduces its harmonics, and the amplifier adds 1.2 \% of second harmonic.
+\item \textbf{Filtered wave (TP4):} the RC prediction of Chapter~\ref{ch:filter}, 3.75, 0.81, 0.30,
+0.14 \%, against 3.56, 0.76, 0.29, 0.15 \% measured.
+\item \textbf{Output (TP5):} the filtered harmonics have grown (5.02 \% third) and a second harmonic
+of 4.27 \% has appeared: the second amplifier $Q_4$ is driven into cutoff at its peaks
+(Chapter~\ref{ch:q4}).
+\end{itemize}
+
+The fundamental peak of a triangle is $8A/\pi^2=0.8106A$; the report uses this constant to convert
+the peak-to-peak value of the triangle at TP3 into the peak-to-peak value of its fundamental
+(Chapter~\ref{ch:filter}).
+
+\subsection{Total harmonic distortion}
+
+\begin{formulabox}[Distortion]
+\begin{equation}
+\mathrm{THD}=\frac{\sqrt{\sum_{n=2}^{\infty}V_n^2}}{V_1}\times100\,\%
+\approx\frac{\sqrt{V_2^2+V_3^2+\cdots+V_9^2}}{V_1}\times100\,\%.
+\label{eq:thd}
+\end{equation}
+The harmonics add as the square root of the sum of squares because they are orthogonal: the power of
+the sum is the sum of the powers. Harmonics never add linearly: 3 \% and 4 \% give 5 \%, not 7 \%.
+\end{formulabox}
+
+For the ideal triangle, $\mathrm{THD}=\sqrt{11.11^2+4.00^2+2.04^2+1.23^2}=12.05\,\%$; for the square,
+$\mathrm{THD}=\sqrt{33.33^2+20^2+14.29^2+11.11^2}=42.9\,\%$. The simulation gives 11.55 \% at TP3 and
+42.88 \% at TP1. The series is cut at the ninth harmonic because the simulator computes nine
+harmonics by default; for the triangle the eleventh and higher harmonics add less than 0.1 \% to the
+total, because they fall as $1/n^2$.
+
+\begin{trap}[Three ways to measure distortion, three numbers]
+In this project the distortion at TP5 appears as \textbf{6.69 \%} (four-period FFT of the report run,
+the number of the report), \textbf{6.50 \%} (LTspice's \report{.four} on the last period of the same run,
+``partial harmonic distortion'') and \textbf{7.16 \%} (the same circuit simulated for 1.5 s, fully
+settled). None of them is wrong. They differ because the measurement window, the period of the
+100 Hz ripple that falls inside it, and the settling of the circuit are different. State the method
+with the number.
+\end{trap}
+
+\subsection{How the simulator measures harmonics}
+
+\paragraph{The FFT window.} \emph{View $\rightarrow$ FFT} in the waveform window computes the discrete
+Fourier transform of the saved data over the time range you select. Three rules make it accurate:
+\begin{enumerate}
+\item \textbf{An integer number of periods.} Choose the start and the end so that the window holds
+exactly $k$ periods of the fundamental (here 1 ms each) and of the ripple (10 ms). The report run
+saves 490 to 500 ms: ten signal periods and one ripple period. If the window is not an integer number
+of periods, each harmonic leaks into the neighbouring frequency bins (\emph{leakage}) and the
+distortion reads several times too high.
+\item \textbf{Enough points.} The frequency resolution is $1/T_{\mathrm{window}}$: 100 Hz for a 10 ms
+window, 250 Hz for 4 ms. The harmonics of 1 kHz (2, 3, \ldots kHz) then fall exactly on bins.
+\item \textbf{Windowing.} With an integer number of periods, use no window (``none'', a rectangular
+window). If you cannot choose an integer number, use the Blackman or Hamming window, which spreads
+each harmonic over several bins instead of leaking it across the whole spectrum. LTspice's FFT dialog
+offers these under \emph{Windowing function}.
+\end{enumerate}
+The vertical axis of the FFT window is in decibels; Chapter~\ref{ch:signals} gives the conversion to
+per cent.
+
+\paragraph{The \report{.four} instruction.} The line \report{.four 1k V(tp3) V(sin\_wave) V(amplified\_sin\_wave)} in
+the schematic makes LTspice write a Fourier analysis of the \emph{last} period of the run into the
+log file (\emph{View $\rightarrow$ SPICE Error Log}). It lists the dc component, the fundamental and
+nine harmonics with their phases, and two totals: the \emph{partial harmonic distortion}, the
+root-sum-square of the nine harmonics listed, and the \emph{total harmonic distortion}, LTspice's
+estimate including the harmonics beyond the ninth. For the report run it gives:
+
+\begin{booktable}{What \report{.four 1k} prints for the report run (last period, 499 to 500 ms) and for the settled run}
+\label{tab:four}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\headtab \textbf{Node} & \multicolumn{3}{c}{\textbf{Report run (THD \%)}} & \multicolumn{4}{c}{\textbf{Harmonics, report run (\%)}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+ & partial & total & settled run & $h_2$ & $h_3$ & $h_5$ & $h_9$\\
+\midrule
+TP3, triangle & 11.55 & 11.61 & 11.58 & 1.18 & 10.63 & 3.76 & 1.14\\
+TP4, filtered & 3.68 & 3.69 & 3.70 & 0.49 & 3.56 & 0.76 & 0.15\\
+TP5, output & 6.50 & 6.51 & 6.91 & 4.07 & 4.94 & 0.89 & 0.16\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+\paragraph{Why the three numbers differ.}
+\begin{itemize}
+\item \emph{Four periods against one.} The report's FFT averages four periods (the first 4 ms of the
+saved window); \report{.four} uses the last period only. Over the 10 ms window the supply ripple moves
+the bias of $Q_4$ slightly up and down, so its clipping, and therefore its distortion, varies
+through the ripple period: the last period is slightly less clipped than the average of the first four.
+\item \emph{Settled against 90 \% settled.} In the report run the coupling capacitors have not quite
+finished charging (Chapter~\ref{ch:settling}); the base of $Q_4$ sits at 1.968 V instead of 1.928 V,
+which drives $Q_4$ a little harder into cutoff. The settled circuit has 7.16 \% (FFT) or 6.91 \%
+(\report{.four}).
+\item \emph{Partial against total.} The two \report{.four} totals differ by 0.01 to 0.06 points; the
+difference is the estimated contribution of the tenth and higher harmonics, negligible here.
+\end{itemize}
+
+\begin{tip}[The sentence to say]
+``THD is the root-sum-square of the harmonics from the second to the ninth as a percentage of the
+fundamental. I measured it with an FFT over exactly four periods of the 1 kHz signal; LTspice's
+\report{.four} on the last period gives 6.5 \% for the same run because the clipping of $Q_4$ varies
+slightly with the 100 Hz ripple, and the fully settled circuit gives 7.2 \%.''
+\end{tip}
+
+\subsection{A distortion budget}
+
+Distortions from different sources can be traced stage by stage, as Table~\ref{tab:harmonics-book}
+does. The rule for combining two contributions at the \emph{same} frequency depends on their phases:
+if they are in phase they add directly, if in quadrature they add as the square root of the sum of
+squares. In this generator the third harmonic of the output has two sources, the filtered triangle
+(3.56 \%) and the clipping of $Q_4$; their sum reaches 5.02 \%, which shows that they add nearly in
+phase. The second harmonic at the output, 4.27 \%, is almost entirely new: the filtered wave had only
+0.49 \%.
+
+\begin{prob}{Drill}
+A wave has harmonics of 4.27, 5.02, 0.68, 0.90, 0.06, 0.30, 0.01 and 0.16 \% (second to ninth).
+Compute its THD. Then compute the THD if the second harmonic alone were removed.
+\end{prob}
+\begin{soln}
+\begin{equation*}
+\begin{aligned}
+&\sqrt{4.27^2+5.02^2+0.68^2+0.90^2+0.06^2+0.30^2+0.01^2+0.16^2}\\
+&\qquad=\sqrt{18.23+25.20+0.46+0.81+0.00+0.09+0.00+0.03}=\sqrt{44.82}=6.69\,\%.
+\end{aligned}
+\end{equation*}
+Without the second harmonic: $\sqrt{44.82-18.23}=\sqrt{26.59}=5.16\,\%$. These are the output of the
+report run; the odd-harmonic total of the comparison table (5.11 \%) is the same sum computed with the
+rounded harmonics of the report.
+\end{soln}
+
+\begin{prob}{Drill}
+The triangle at TP3 is 6.009 V$_{pp}$. What is the peak value of its fundamental, and what is the
+peak-to-peak value of the third harmonic?
+\end{prob}
+\begin{soln}
+Fundamental peak $=0.8106\times6.009/2=2.435$ V (the simulation gives 2.463 V, the difference being
+the harmonics' share of the peak-to-peak reading). Third harmonic: $10.62\,\%$ of the fundamental,
+peak $0.1062\times2.463=0.262$ V, that is 0.52 V$_{pp}$.
+\end{soln}

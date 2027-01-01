@@ -1,0 +1,230 @@
+\chapter{The complete chain: numbers, errors and explanations}
+\markboth{The complete chain: numbers, errors and explanations}{The complete chain: numbers, errors and explanations}
+
+\begin{keybox}[What this chapter is for]
+This is the synthesis chapter. It puts every stage, every measured value and every discrepancy in one place, and gives the cause of each discrepancy in one line. If you memorise one chapter for the viva, memorise this one.
+\end{keybox}
+
+\section{Signal flow with numbers}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l l l l X@{}}
+\toprule
+\textbf{Stage} & \textbf{Input} & \textbf{Gain/att.} & \textbf{Output theory} & \textbf{Output sim.} & \textbf{Note}\\
+\midrule
+Source & -- & 1 & 10.00~V$_{pp}$ & 10.000~V$_{pp}$ & ±5~V, 1~kHz\\
+Integrator & 10.00~V & $AT/(2RC)$ & 0.490~V & 0.4898~V & $\tau=4.64$~ms, curvature 1.4~\%\\
+$Q_1$ CE & 0.490~V & $-12.6$ & 6.17~V & -- & inverts; collector 6.60~V DC\\
+$Q_2$ EF & 6.17~V & 0.992 & 6.11~V & 6.009~V & TP3; mean 6.239~V\\
+RC filter & 6.11~V & 0.1669 & 0.827~V & 0.799~V & TP4; mean 4.005~V; THD 3.69~\%\\
+$Q_4$ CE & 0.827~V & $-5.50$ & 4.55~V & 4.106~V & compressed; collector mean 10.15~V\\
+$Q_5$ EF & 4.106~V & 0.996 & 4.50~V & 4.087~V & TP5; mean 6.393~V\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The theory column multiplies as
+\[
+10.00\times \underbrace{\frac{AT}{2RC}\cdot\frac1A}_{0.0490}
+\times 12.6\times0.992\times0.1669\times0.8106
+\times5.50\times0.996
+\approx4.50~\mathrm{V_{pp}}.
+\]
+The simulated column multiplies as
+\[
+10.000\times0.04898\times12.27\times0.99? \ldots
+\]
+More usefully, compare each stage with its theory value:
+\[
+0.4898/0.490=0.9996,\quad
+6.009/6.11=0.983,\quad
+0.799/0.827=0.966,\quad
+4.087/4.50=0.908.
+\]
+The error grows from 0.04~\% at TP2 to 1.7~\% at TP3 to 3.4~\% at TP4 to 9.2~\% at TP5. Every step has a different cause, and you should be able to point to each one.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{test_point_waveforms_full_alt.png}
+\caption{The five test-point waveforms from the report's graph, over four 1~kHz periods: square, triangle, amplified triangle, filtered wave and output sine, with the peak-to-peak values and DC means marked.}
+\label{fig:testpoints}
+\end{figure}
+
+\section{Amplitude budget: theory against simulation}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l c c c l@{}}
+\toprule
+\textbf{Quantity} & \textbf{Theory} & \textbf{Simulated} & \textbf{\% Error} & \textbf{Main cause of error}\\
+\midrule
+TP1 $V_{pp}$ & 10.00~V & 10.000~V & 0.00 & exact source\\
+TP2 $V_{pp}$ & 0.490~V & 0.4898~V & 0.04 & exact-ramp vs exponential\\
+TP3 $V_{pp}$ & 6.11~V & 6.009~V & 1.69 & slightly lower $Q_1$ gain / loading\\
+TP4 $V_{pp}$ & 0.827~V & 0.799~V & 3.39 & lower TP3 and lower $|H|$\\
+$|H(1~\mathrm{kHz})|$ & 0.1669 & 0.164 & 1.48 & loading by $Q_4$ + source R\\
+TP5 $V_{pp}$ & 4.50~V & 4.087~V & 9.24 & $Q_4$ cutoff compression\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{The TP4 error decomposes exactly}
+\[
+\frac{0.799}{0.827}
+=\underbrace{\frac{6.009}{6.11}}_{\text{smaller TP3},\ 0.983}
+\times\underbrace{\frac{0.164}{0.1669}}_{\text{smaller }|H|,\ 0.983}
+=0.966,
+\]
+so the 3.4~\% error at TP4 is the product of a 1.7~\% input error and a 1.7~\% filter error. Neither is a mystery.
+
+\subsection*{The TP5 error decomposes exactly}
+\[
+\frac{4.087}{4.50}
+=\underbrace{\frac{4.087}{4.106}}_{\text{follower }0.995}
+\times\underbrace{\frac{4.106}{4.55}}_{\text{$Q_4$ compression }0.902}
+\approx0.908.
+\]
+The follower does its job; the shortfall is inside $Q_4$. Using the actual operating-point small-signal gain ($|A_{v4}|\approx5.59$) instead of the design 5.50 predicts 4.47~V$_{pp}$; the remaining factor 4.106/4.47=0.919 is the large-signal compression.
+
+\section{DC operating points: design against simulation}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l c c c l@{}}
+\toprule
+\textbf{Quantity} & \textbf{Theory} & \textbf{Simulated} & \textbf{\% Error} & \textbf{Comment}\\
+\midrule
+Rail $V_{rail}$ & 12.00~V & 12.386~V & 3.21 & Zener model at 18.4~mA\\
+$Q_1$ $V_B$ & 1.80~V & 1.925~V & 6.96 & rail + $\beta$ + $V_{BE}$\\
+$Q_1$ $V_E$ & 1.10~V & 1.253~V & 13.94 & $I_E$ higher\\
+$Q_1$ $V_C$ & 6.92~V & 6.598~V & 4.65 & $I_C$ higher\\
+$Q_1$ $I_C$ & 1.88~mA & 2.153~mA & 14.53 & $\beta=206$ vs 100\\
+$Q_2$ $V_E$ & 5.98~V & 6.239~V & 4.32 & $I_E$ higher\\
+$Q_2$ $I_E$ & 2.99~mA & 3.124~mA & 4.47 & $\beta=206$\\
+$Q_4$ $V_C$ & 10.12~V & 10.151~V & 0.30 & higher $I_C$ × higher rail cancel\\
+$Q_4$ $V_E$ & 1.10~V & 1.309~V & 18.97 & $\beta=211$\\
+$Q_4$ $I_C$ & 1.88~mA & 2.223~mA & 18.25 & $\beta=211$\\
+$Q_5$ $V_E$ & 5.98~V & 6.393~V & 6.90 & $\beta=208$ + rail\\
+$Q_5$ $I_E$ & 2.99~mA & 3.196~mA & 6.90 & same\\
+chain current & 10.8~mA & 11.79~mA & 9.20 & all $\beta$ higher\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{The single cause behind most DC errors: $\beta$}
+The design assumed $\beta=100$. The LTspice 2N2222 model has \texttt{BF=200}, and at these currents the measured $I_C/I_B$ is 206--211 (because the model also includes early effect, $\texttt{VAF=100}$, and high-current effects $\texttt{IKF=0.3}$). The base current in the bias equation is $I_E/(\beta+1)$; doubling $\beta$ halves the term $\Rth/(\beta+1)$:
+\[
+\frac{\Rth}{\beta+1}:\quad \frac{7620}{101}=75.5~\Omega\ \to\ \frac{7620}{207}=36.8~\Omega.
+\]
+The base draws less current, the divider voltage falls less, $V_B$ rises, and $I_E$ rises. Put the actual rail and $V_{BE}$ into the equation and the error disappears (see Chapter 5):
+\[
+I_E=\frac{2.009-0.67}{580+36.8}=2.17~\mathrm{mA}\ \text{vs}\ 2.164~\mathrm{mA\ simulated}.
+\]
+The same explanation works for $Q_2$, $Q_4$, $Q_5$ within a fraction of a percent. The DC errors are not a fault in the circuit; they are the difference between the textbook constants and the model.
+
+\subsection*{The $\beta$ table from the simulation}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+\textbf{Stage} & $\boldsymbol{I_B}$ & $\boldsymbol{I_C}$ & $\boldsymbol{I_E}$ & $\boldsymbol{\beta=I_C/I_B}$\\
+\midrule
+$Q_1$ & 10.4~$\mu$A & 2.153~mA & 2.164~mA & 206.1\\
+$Q_2$ & 15.1~$\mu$A & 3.109~mA & 3.124~mA & 206.2\\
+$Q_4$ & 10.5~$\mu$A & 2.223~mA & 2.234~mA & 211.3\\
+$Q_5$ & 15.3~$\mu$A & 3.181~mA & 3.196~mA & 207.6\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Current budget}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l c c l@{}}
+\toprule
+\textbf{Block} & \textbf{Estimate} & \textbf{Simulated total} & \textbf{Comment}\\
+\midrule
+$Q_1$ collector + divider & 2.1~mA & 2.15+0.22=2.37~mA & divider current RB1 0.22~mA\\
+$Q_2$ emitter + divider & 3.3~mA & 3.12+0.35=3.47~mA & divider 0.35~mA\\
+$Q_4$ collector + divider & 2.1~mA & 2.22+0.22=2.44~mA & same divider\\
+$Q_5$ emitter + divider & 3.3~mA & 3.20+0.33=3.53~mA & same divider\\
+\midrule
+Total chain & 10.8~mA & 11.79~mA & 9.2~\% higher, still below 20~mA\\
+\bottomrule
+\end{tabular}
+\end{center}
+The higher $\beta$ raises the transistor currents and the higher rail raises the divider currents; the total 11.79~mA is still well inside the supply's 20~mA design limit, so the supply is over-designed (which is good).
+
+\section{The master error table: every discrepancy and its cause}
+
+{\footnotesize
+\begin{longtable}{@{}p{4.0cm} p{2.1cm} p{2.0cm} p{1.3cm} p{5.6cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Theory} & \textbf{Sim.} & \textbf{\% Err} & \textbf{Cause / explanation}\\
+\midrule
+\endhead
+$V_{rail}$ & 12.00~V & 12.386~V & 3.21 & Zener model: $BV=12$ at 1~mA, $N_{BV}=5$ gives +0.386~V at 18.4~mA\\
+$V_{C1}$ & 15.90~V & 16.012~V & 0.70 & actual conduction interval and diode model\\
+TP1 $V_{pp}$ & 10.00~V & 10.000~V & 0.00 & exact source\\
+TP2 $V_{pp}$ & 0.490~V & 0.4898~V & 0.04 & exact exponential vs ideal ramp\\
+TP3 $V_{pp}$ & 6.11~V & 6.009~V & 1.69 & $Q_1$ gain with actual bias/loading; exact $Z_{in2}$\\
+TP4 $V_{pp}$ & 0.827~V & 0.799~V & 3.39 & lower TP3 and loading of filter\\
+$|H_1|$ & 0.1669 & 0.164 & 1.48 & $Q_4$ input and source resistance load filter\\
+TP5 $V_{pp}$ & 4.50~V & 4.087~V & 9.24 & $Q_4$ cutoff compression (headroom 2.24~V)\\
+$Q_1$ $V_B$ & 1.80~V & 1.925~V & 6.96 & $\beta\approx206$; rail 12.386~V; $V_{BE}\approx0.67$~V\\
+$Q_1$ $V_E$ & 1.10~V & 1.253~V & 13.94 & same, through $I_E$\\
+$Q_1$ $V_C$ & 6.92~V & 6.598~V & 4.65 & higher $I_C$ through $R_{C1}$\\
+$Q_1$ $I_C$ & 1.88~mA & 2.153~mA & 14.53 & $\beta\approx206$ vs 100; $V_{BE}$ lower\\
+$Q_2$ $V_E$ & 5.98~V & 6.239~V & 4.32 & $\beta\approx206$; rail\\
+$Q_2$ $I_E$ & 2.99~mA & 3.124~mA & 4.47 & same\\
+$Q_4$ $V_C$ & 10.12~V & 10.151~V & 0.30 & higher $I_C$ lowered $V_C$, higher rail raised it: cancel\\
+$Q_4$ $V_E$ & 1.10~V & 1.309~V & 18.97 & $\beta\approx211$; lower $V_{BE}$\\
+$Q_4$ $I_C$ & 1.88~mA & 2.223~mA & 18.25 & $\beta\approx211$\\
+$Q_5$ $V_E$ & 5.98~V & 6.393~V & 6.90 & $\beta\approx208$; rail\\
+$Q_5$ $I_E$ & 2.99~mA & 3.196~mA & 6.90 & same\\
+chain current & 10.8~mA & 11.79~mA & 9.20 & all transistor currents and dividers higher\\
+THD TP3 & 12.05~\% & 11.54~\% & 4.23 & $Q_1$ exponential adds 2nd, trims 3rd slightly\\
+THD TP4 & 3.85~\% & 3.69~\% & 4.16 & loading/phase; source spectrum slightly different\\
+THD TP5 & 3.85~\% & 6.70~\% & 32.73 & $Q_4$ exponential 2nd + cutoff 3rd, outside linear model\\
+\bottomrule
+\end{longtable}
+}
+
+\begin{keybox}[The three sentences that explain almost every error]
+\begin{enumerate}
+\item \textbf{DC errors (5--19~\%)}: the 2N2222 model has $\beta\approx206$--$211$, not 100, and $V_{BE}\approx0.66$--$0.68$~V, not 0.7~V; the rail is 12.386~V, not 12.00~V. Put these into the bias equation and the error disappears.
+\item \textbf{Small AC errors (1--3~\%)}: loading and approximations; the filter is loaded by $Q_4$ (1.3~\%) and the source has 29~$\Omega$; the triangle amplitude is 1.7~\% low; small-signal versus exact exponential.
+\item \textbf{Large AC error (9~\%) and distortion at TP5}: $Q_4$ is biased too close to the rail, so its positive peaks compress near cutoff. This is a design choice (small $R_{C2}$) and has a concrete fix.
+\end{enumerate}
+\end{keybox}
+
+\section{The ten numbers to know cold}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Number} & \textbf{Value} & \textbf{Where it belongs}\\
+\midrule
+1 & 16.97~V (17.04~V sim) & peak of each transformer half-winding, 12~V RMS\\
+2 & 12.386~V, 31.7~mV$_{pp}$ & regulated rail and its ripple\\
+3 & 4.64~ms; 0.490~V$_{pp}$ & integrator $\tau$ and TP2 amplitude\\
+4 & $-12.6$; 6.009~V$_{pp}$ & $Q_1$ gain; TP3 amplitude\\
+5 & 169.3~Hz; 0.1669 & filter cutoff; $|H|$ at 1~kHz ($-15.6$~dB)\\
+6 & 3.85~\%; 3.69~\% & predicted and measured THD at TP4\\
+7 & $-5.50$; 4.50~V$_{pp}$ & $Q_4$ gain; predicted TP5 amplitude\\
+8 & 4.087~V$_{pp}$; 6.70~\% & measured TP5 amplitude and THD\\
+9 & 206--211 & measured 2N2222 $\beta$; why DC errors are 5--19~\%\\
+10 & 2.24~V & $Q_4$ collector headroom; why TP5 is 9.2~\% low\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Two-minute final walkthrough script}
+
+\begin{plainbox}[Say this at the demonstration]
+``The circuit has two chains. The power chain takes 220~V, 50~Hz through a 12--0--12 centre-tapped transformer, two 1N4007 diodes, a 470~$\mu$F capacitor and a 120~$\Omega$ Zener regulator to produce a 12.386~V rail with 31.7~mV ripple at 11.79~mA load. The signal chain starts with a 10~V$_{pp}$, 1~kHz square wave. $R_{int}=510~\Omega$ and $C_{int}=10~\mu$F integrate it: with the 5.2~k$\Omega$ input of $Q_1$ the Thevenin resistance is 464~$\Omega$, $\tau=4.64$~ms, and the triangle at TP2 is 0.4898~V$_{pp}$, linear to 1.4~\%. $Q_1$ is a voltage-divider-biased common emitter with a split emitter resistor: total 580~$\Omega$ for DC stability, 150~$\Omega$ unbypassed for an AC gain of $-12.6$; it raises the triangle to about 6.1~V$_{pp}$ and inverts it. $Q_2$ is an emitter follower, gain 0.99, input 8.5~k$\Omega$, output 29~$\Omega$; it buffers the filter and gives 6.009~V$_{pp}$ at TP3. The filter is $R_1=2$~k$\Omega$, $C_3=470$~nF, cutoff 169.3~Hz. At 1~kHz its gain is 0.1669, and because it is well above cutoff it attenuates the third harmonic three times more than the fundamental, so the triangle's $1/n^2$ harmonics become $1/n^3$: predicted 3.75~\% third harmonic, THD 3.85~\%, measured 3.69~\% at TP4 with 0.799~V$_{pp}$. $Q_4$ and $Q_5$ restore the amplitude to 4.087~V$_{pp}$ at TP5. The main imperfection is $Q_4$: its collector sits only 2.24~V below the rail, so the positive peaks compress near cutoff, the output is 9.2~\% below the 4.50~V prediction, and the THD rises to 6.70~\%: 4.27~\% second from the base-emitter exponential and 5.02~\% third from cutoff compression. The fix is to raise $R_{C2}$ and re-trim the gain with a larger $R_{E5}$. The DC errors of 5--19~\% are because the 2N2222 model has $\beta\approx206$--$211$ instead of the design 100.''
+\end{plainbox}

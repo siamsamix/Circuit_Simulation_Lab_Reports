@@ -1,0 +1,155 @@
+\chapter{Distortion, harmonics and Fourier accounting}
+\markboth{Distortion, harmonics and Fourier accounting}{Distortion, harmonics and Fourier accounting}
+
+\begin{keybox}[The central question of this chapter]
+Every waveform in this project can be explained harmonic by harmonic. For each node, ask: \emph{which harmonics are present, which block created them, which block attenuated them, and does the arithmetic close?} If you can do that for TP3, TP4 and TP5, the distortion section of the viva is yours.
+\end{keybox}
+
+\section{Linear and nonlinear circuits}
+
+A circuit is \textbf{linear} if its output at frequency $f$ depends only on its input at the same frequency, with a constant gain and phase. A linear circuit cannot create new frequencies: if the input is a sum of harmonics, the output is the same set of harmonics, each multiplied by $|H(nf)|$ and shifted by $\angle H(nf)$. The RC filter is linear; that is why it does not create distortion, only reshape it.
+
+A circuit is \textbf{nonlinear} if its output is not proportional to its input. A transistor is nonlinear: $i_C=I_Se^{v_{BE}/V_T}$. A nonlinear circuit generates new frequencies. If the input is a pure sine $V_p\cos\omega t$, a Taylor expansion gives
+\[
+i(t)=I_Q+\underbrace{a_1v}_{\text{fundamental}}+\underbrace{a_2v^2}_{\text{DC + 2nd harmonic}}
++\underbrace{a_3v^3}_{\text{fundamental + 3rd harmonic}}+\cdots.
+\]
+The quadratic term produces a DC shift and a second harmonic; the cubic term produces a third harmonic and a small fundamental correction; higher powers produce higher harmonics. If the input is already a sum of harmonics (a triangle), the same nonlinearity also mixes them, so a nonlinear stage adds a whole family of new harmonics.
+
+\begin{keybox}[Symmetry rule (use it every time)]
+\begin{itemize}
+\item A \textbf{half-wave symmetric} waveform, $v(t+T/2)=-v(t)$, contains \textbf{only odd} harmonics. An ideal square wave and an ideal triangle are half-wave symmetric.
+\item A nonlinearity that is \textbf{symmetric} about the operating point (same shape for positive and negative excursions) preserves half-wave symmetry and creates only \textbf{odd} harmonics.
+\item A nonlinearity that is \textbf{asymmetric} (clips one side only, or has a DC shift) breaks half-wave symmetry and creates \textbf{both even and odd} harmonics.
+\end{itemize}
+This is why an ideal triangle has 0~\% second harmonic, why $Q_1$ (driven almost symmetrically) adds only a small 1.2~\% second harmonic, and why $Q_4$ (clipping only the top) adds both 4.3~\% second and 5.0~\% third.
+\end{keybox}
+
+\section{Harmonic distortion metrics}
+
+For a periodic waveform with fundamental amplitude $V_1$ and harmonic amplitudes $V_n$ (peak or RMS, same units for all):
+\[
+h_n=\frac{V_n}{V_1}\times100\%,\qquad
+\mathrm{THD}=\frac{\sqrt{V_2^2+V_3^2+\cdots}}{V_1}\times100\%
+=\sqrt{\sum_{n\ge2}h_n^2}.
+\]
+In this project $h_n$ is quoted for $n=2,\ldots,9$ because the higher harmonics are below 0.1~\% after the filter and below the simulation/FFT resolution. The report's ideal-triangle THD is
+\[
+\sqrt{11.11^2+4.00^2+2.04^2+1.23^2}=12.05\%,
+\]
+and the RC-filter prediction is
+\[
+\sqrt{3.75^2+0.81^2+0.30^2+0.14^2}=3.85\%.
+\]
+
+\begin{trapbox}[THD is not ``how close to a sine'' in every sense]
+THD measures only the RMS sum of harmonics relative to the fundamental. It says nothing about phase, DC offset, or noise. Two waveforms with the same THD can look different (for example, a triangle has only 12~\% THD and already looks quite triangular). For this project, THD is the right quantitative measure because the shape error is dominated by a few low harmonics; the waveform figures are the qualitative check.
+\end{trapbox}
+
+\section{The complete harmonic table}
+
+\begin{center}
+\small
+\begin{tabular}{@{}c c c c c c@{}}
+\toprule
+\textbf{Harmonic} & \textbf{Ideal triangle} & \textbf{RC prediction} & \textbf{TP3 triangle} & \textbf{TP4 filtered} & \textbf{TP5 output}\\
+\midrule
+2nd & 0.00 & 0.00 & 1.18 & 0.49 & 4.27\\
+3rd & 11.11 & 3.75 & 10.62 & 3.56 & 5.02\\
+4th & 0.00 & 0.00 & 0.30 & 0.03 & 0.68\\
+5th & 4.00 & 0.81 & 3.75 & 0.76 & 0.90\\
+6th & 0.00 & 0.00 & 0.12 & 0.01 & 0.06\\
+7th & 2.04 & 0.30 & 1.89 & 0.29 & 0.30\\
+8th & 0.00 & 0.00 & 0.06 & 0.02 & 0.02\\
+9th & 1.23 & 0.14 & 1.13 & 0.15 & 0.16\\
+\midrule
+THD & 12.05 & 3.85 & 11.54 & 3.69 & 6.70\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{output_spectrum_full_alt.png}
+\caption{Measured harmonic spectra of the triangle at TP3, the filtered wave at TP4 and the output at TP5, from an FFT of four 1~ms periods. The bar heights are the percentages in the table above.}
+\label{fig:spectra}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{fig_distortion_summary.png}
+\caption{Left: THD along the chain (TP2 ideal triangle, TP3, TP4, TP5). Right: the second and third harmonics at TP3, TP4 and TP5, showing the filter removing the triangle's odd harmonics and $Q_4$ adding them back.}
+\label{fig:distsummary}
+\end{figure}
+
+\section{Harmonic accounting, node by node}
+
+\subsection*{TP1: the square wave}
+The square wave has only odd harmonics falling as $1/n$: 33.33~\%, 20.00~\%, 14.29~\%, 11.11~\% for the 3rd, 5th, 7th, 9th. (The measured TP1 spectrum gives exactly these.) Its THD is 42.9~\%, dominated by the 3rd. The integrator's job is to turn this $1/n$ series into $1/n^2$.
+
+\subsection*{TP2: the triangle}
+The integrator divides each harmonic by $n$, so the triangle has 11.11, 4.00, 2.04, 1.23~\%, THD 12.04~\%, exactly the ideal series. Measured second, fourth, sixth, eighth are 0.01~\% (numerical noise); the 1.4~\% curvature is too symmetric to create even harmonics and too small to change the odd ones at the 0.01~\% level.
+
+\subsection*{TP3: after $Q_1$ and $Q_2$}
+Compare TP3 with the ideal triangle:
+\begin{itemize}
+\item the third harmonic is 10.62~\% instead of 11.11~\% (slightly reduced);
+\item the fifth, seventh, ninth are 3.75, 1.89, 1.13~\% (close to ideal);
+\item a second harmonic of 1.18~\% appears, plus small 4th, 6th, 8th (0.30, 0.12, 0.06~\%), and the THD is 11.54~\%.
+\end{itemize}
+The even harmonics are created by $Q_1$'s exponential base-emitter junction. The distortion is already present at $Q_1$'s emitter ($h_2=1.54$~\%) and at its collector; $Q_2$ passes it and slightly reduces it to 1.18~\% at TP3. The stage is otherwise close to linear because $R_{E1}=150~\Omega$ dominates $r_e=13~\Omega$.
+
+\subsection*{TP4: after the RC filter}
+The filter scales every harmonic by $|H(nf)|/|H(f)|$. At $f\gg f_c$ this ratio is close to $1/n$: the third harmonic falls from 10.62~\% to 3.56~\% (ratio 0.335, close to 1/3), the fifth from 3.75 to 0.76~\% (ratio 0.203, close to 1/5), the seventh from 1.89 to 0.29~\% (ratio 0.153, close to 1/7), the ninth from 1.13 to 0.15~\% (ratio 0.133, close to 1/9). The second harmonic also falls, from 1.18 to 0.49~\% (ratio 0.415; at 2~kHz the filter ratio is about 0.50 plus the 0.49~\% vs 1.18 input difference is further affected by the filter's phase and Q1's actual spectrum). The THD falls to 3.69~\%, essentially the predicted 3.85~\%.
+
+This is a crucial observation: \textbf{the filter does not remove the even harmonic completely}. A low-pass filter attenuates 2~kHz by only half as much (relative to 1~kHz) as it attenuates 3~kHz by a third. Whatever even distortion $Q_1$ created passes through at a reduced level. The filter is not a distortion corrector; it is a frequency-dependent attenuator.
+
+\subsection*{TP5: after $Q_4$ and $Q_5$}
+The output has second harmonic 4.27~\%, third 5.02~\%, fifth 0.90~\%, and THD 6.70~\%. The base of $Q_4$ (TP4) had only 0.49~\% second and 3.56~\% third. The emitter of $Q_4$ already has 4.33~\% second and 5.03~\% third; the collector and TP5 are essentially the same. Therefore the new distortion is generated across $Q_4$'s base-emitter junction, not in the collector resistor. Two mechanisms:
+\begin{enumerate}
+\item \textbf{Exponential base-emitter:} the large-signal equation $v_b=V_T\ln(i_e/I_{EQ})+R_{E5}(i_e-I_{EQ})$ with $V_p=0.403$~V gives about 4.05~\% second harmonic, 1.7~\% third, 0.76~\% fifth, 0.33~\% seventh, 0.14~\% ninth. The second and higher odd harmonics match the measurements.
+\item \textbf{Cutoff compression:} $Q_4$'s collector is 2.24~V below the rail and the wave tries to swing 2.27~V, so the positive peaks are flattened as $I_C$ falls to 0.07~mA. This asymmetric clipping adds a strong third harmonic (raising 1.7~\% to 5.02~\%) and some extra even harmonic (4.05~\% to 4.27~\%).
+\end{enumerate}
+$Q_5$ adds almost nothing: the follower's gain is 0.996 and its input is the same waveform; it reduces 4.31~\% second at the collector to 4.27~\% at TP5 and leaves the third essentially unchanged.
+
+\section{Why the third harmonic is so hard to remove}
+
+The third harmonic is the largest component of a triangle (11.11~\%). The filter reduces it only by a factor $1/3$ relative to the fundamental, because a first-order filter's attenuation grows only as $1/f$; at 3~kHz it is only three times the attenuation at 1~kHz. The residual 3.56~\% third harmonic at TP4 is exactly what a first-order RC filter leaves when driven by a 6~V$_{pp}$ triangle at $f/f_c=5.9$. To reduce it further:
+\begin{itemize}
+\item a \textbf{second RC section} would multiply the ratio by another $1/3$ → $3.75/3=1.25$~\% third harmonic and THD about 1.3~\%; the price is another factor of 6 in fundamental attenuation (another gain stage or more gain);
+\item a \textbf{higher-order filter} (two poles, Sallen--Key) would do the same with a sharper transition but needs an op-amp or another buffer;
+\item a \textbf{different shaper} (the original diode-resistor network) achieves 1.94~\% output THD by nonlinear piecewise-linear rounding rather than linear filtering; it is more complex and bias-sensitive.
+\end{itemize}
+
+\section{How the FFT is computed from the simulation}
+
+The LTspice raw file saves 512 irregular time points over the last 10~ms (the solver takes smaller steps near switching edges). To compute harmonics:
+\begin{enumerate}
+\item Keep the first 4~ms (four whole 1~kHz periods). This is an integer number of periods of the fundamental, so no spectral leakage and no window function is needed.
+\item Resample uniformly to 4000 points (1~MHz sampling, 0.25~Hz per FFT bin). Multiplying by a smooth interpolation avoids the irregular-sample artifacts.
+\item Remove the mean (DC) and take the real FFT; the fundamental is at 1~kHz (bin 4), the $n$th harmonic at $n$~kHz.
+\item Normalise each harmonic by the fundamental amplitude and multiply by 100.
+\end{enumerate}
+The script's harmonic function is exactly this. The 4~ms window is also used for the time-domain means and peak-to-peak values of the signal chain; the supply averages use the full 10~ms record because that is one complete 100~Hz ripple period.
+
+\begin{trapbox}[Three FFT traps]
+\begin{enumerate}
+\item \textbf{Non-integer periods:} if you FFT a 4.5~ms window, the 1~kHz fundamental is not on a bin and its energy leaks into neighbours, producing fake harmonics. Always use an integer number of periods.
+\item \textbf{Mean/DC:} remove the DC before the FFT; otherwise the DC bin can leak into low harmonics if the window is not exact.
+\item \textbf{Resampling:} the LTspice time steps are not uniform. Taking an FFT directly on the raw time samples gives wrong amplitudes. Interpolate onto a uniform grid first. (The report's plot script does this; the raw file has only 512 points.)
+\end{enumerate}
+\end{trapbox}
+
+\section{How to reduce distortion in this design}
+
+\begin{enumerate}
+\item \textbf{Fix the $Q_4$ bias (biggest win).} Move the Q point toward mid-rail by increasing $R_{C2}$ (e.g.\ 2.7~k$\Omega$) and re-trim the gain with a larger $R_{E5}$ (e.g.\ 330--360~$\Omega$) as in the worked re-design of Chapter 8. This removes the cutoff compression, recovers the 9.2~\% amplitude and should bring the output THD down toward the 3.7~\% of TP4 plus the unavoidable exponential second harmonic (roughly 4~\% total).
+\item \textbf{Increase emitter degeneration at $Q_4$.} A larger unbypassed $R_{E5}$ linearises the base-emitter junction (negative feedback) but reduces gain; combine with $R_{C2}$ re-design. The exponential second harmonic scales roughly inversely with the loop gain $1+g_mR_E$; at $R_E=150~\Omega$ it is already reduced from tens of percent to 4~\%; at $R_E=500~\Omega$ it would be smaller still, at the cost of gain and headroom.
+\item \textbf{Second RC section.} Reduces the filter's third harmonic from 3.75~\% to about 1.25~\% (THD ~1.3~\%) but needs another 6$\times$ gain and buffering to avoid loading the first section.
+\item \textbf{Overall negative feedback.} A feedback loop around $Q_4$ or the whole chain would linearise the amplifier and stabilise gain, but risks oscillation and requires compensation; beyond the scope of this 2nd-year project, but a valid discussion point.
+\item \textbf{Different output stage.} A push-pull follower or a class-AB stage would have more current capability and less asymmetric clipping than a single-ended CE near cutoff; again beyond the project scope.
+\end{enumerate}
+
+\begin{vivabox}[Distortion answers in one breath]
+\textbf{Definitions:} $h_n=V_n/V_1$; THD $=\sqrt{\sum h_n^2}$ from 2nd to 9th. \textbf{Ideal triangle:} odd harmonics 11.11, 4.00, 2.04, 1.23~\%, THD 12.05~\%. \textbf{Filter:} at $f\gg f_c$ multiplies the $n$th harmonic by $1/n$, so $1/n^2\to1/n^3$: predicted 3.75, 0.81, 0.30, 0.14~\%, THD 3.85~\%, measured 3.69~\%. \textbf{Output:} $Q_4$'s exponential base-emitter adds about 4~\% second harmonic, and its cutoff compression near the rail adds a 5.02~\% third, raising THD to 6.70~\%. \textbf{Fix:} re-bias $Q_4$ to mid-rail by raising $R_{C2}$ and re-trimming $R_{E5}$; optionally add a second RC section to push the filter's residual third from 3.75~\% toward 1.25~\%.
+\end{vivabox}

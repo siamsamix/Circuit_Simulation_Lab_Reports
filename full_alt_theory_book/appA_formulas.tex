@@ -1,0 +1,185 @@
+\chapter{Formula sheet}
+\markboth{Formula sheet}{Formula sheet}
+
+\begin{keybox}[How to read this sheet]
+Every formula is written the way it is used in the book: symbol, expression, meaning, and the numerical value for \fullalt{} in the right-hand column. Bracketed chapter numbers point to the full explanation. Signs follow the passive sign convention and the orientation of the schematic; for a magnitude question, take the absolute value.
+\end{keybox}
+
+\section{Supply: transformer, rectifier, filter, regulator}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Quantity} & \textbf{Formula} & \textbf{Meaning / condition} & \textbf{Value}\\
+\midrule
+Secondary peak & $V_m=\sqrt{2}\,V_{\mathrm{rms}}$ & ideal winding, per half & 16.97~V\\
+Actual peak & $V_m'\approx V_m(1-\text{reg})$ & sim from $L$ ratio & 17.04~V\\
+Rectified peak & $V_p=V_m'-V_D$ & one diode drop in the path & 16.27~V\\
+Ripple & $\Vr\approx I_L/(2fC_1)$ & full-wave, $2f=100$~Hz, full $T_r$ & 0.745~V\\
+Ripple, corrected & $\Vr\approx I_L T_r/C_1$ & $T_r\approx8.65$~ms actual & 0.566~V\\
+Average & $V_{dc}\approx V_p-\Vr/2$ & symmetric triangular ripple & 15.99~V\\
+PIV & $\mathrm{PIV}\approx2V_m'-V_D$ & one diode blocks two peaks & $\approx33$~V\\
+Zener current & $I_Z=I_{R_S}-I_L$ & KCL at rail & 18.42~mA\\
+Series current & $I_{R_S}=(V_{C1}-V_Z)/R_{S1}$ & design point & 30.22~mA\\
+Zener model & $V_Z=BV+N_{BV}V_T\ln(I_Z/I_{BV})+I_ZR_s$ & BZX84C12L model & 12.386~V\\
+Dynamic resistance & $r_z=N_{BV}V_T/I_Z+R_s$ & slope of Zener curve & $\approx7.5~\Omega$\\
+Ripple division & $\Delta V_{rail}\approx\Vr\,r_z/(R_{S1}+r_z)$ & unloaded divider & $\approx33$~mV\\
+Zener power & $P_Z=V_Z I_Z$ & must be below rating & 228~mW\\
+Series power & $P_{R_S}=I_{R_S}^2R_{S1}$ & worst case rating & 110~mW\\
+Design inequality & $R_{S1}\le\dfrac{V_{\min}-V_Z}{I_{Z\min}+I_{L\max}}$ & keep Zener conducting & 120~$\Omega$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Integrator}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Quantity} & \textbf{Formula} & \textbf{Meaning / condition} & \textbf{Value}\\
+\midrule
+Thevenin load & $\Rth=R_{int}\parallel Z_{in1}$ & $Z_{in1}=5.2~\mathrm{k}\Omega$ & 464~$\Omega$\\
+Thevenin voltage & $\Vth=A\,Z_{in1}/(R_{int}+Z_{in1})$ & divider of the source & 4.55~V\\
+Time constant & $\tau=\Rth C_{int}$ & loaded integrator & 4.64~ms\\
+Peak-to-peak & $\Vpp=\dfrac{AT}{2R_{int}C_{int}}$ & ideal ramp, $T=1/f_0$ & 0.490~V\\
+Design triangle & $v(t)=-\dfrac{1}{R_{int}C_{int}}\displaystyle\int v_{in}\,dt$ & inverting integrator, $T/2$ half-period & --\\
+Curvature & $\delta\approx\dfrac{\Vth x^2}{8\Vpp}$, $x=\dfrac{T}{2\tau}$ & exact midpoint bow; report estimate $\approx1.4$~\% & 1.35~\%\\
+Fourier input & $v_{sq}=\dfrac{4A}{\pi}\displaystyle\sum_{n\ \mathrm{odd}}\dfrac{\sin n\omega t}{n}$ & zero-mean square & 10~V$_{pp}$\\
+Fourier output & $v_{tri}=\dfrac{8A}{\pi^2}\displaystyle\sum_{n\ \mathrm{odd}}\dfrac{(-1)^{(n-1)/2}}{n^2}\sin n\omega t$ & ideal integration & --\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Common-emitter stage (Q1, Q4)}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Quantity} & \textbf{Formula} & \textbf{Meaning / condition} & \textbf{Value (Q1)}\\
+\midrule
+Divider Thevenin & $\Vth=V_{CC}\dfrac{R_{B2}}{R_{B1}+R_{B2}}$ & base open, $R_{B1}$ top, $R_{B2}$ bottom & 1.95~V\\
+Divider resistance & $\Rth=R_{B1}\parallel R_{B2}$ & base sees both & 7.62~k$\Omega$\\
+Emitter current & $I_E=\dfrac{\Vth-V_{BE}}{R_E+\Rth/(\beta+1)}$ & $R_E=R_{E1}+R_{E2}$ & 1.90~mA\\
+Collector current & $I_C=\dfrac{\beta}{\beta+1}I_E$ & active region & 1.88~mA\\
+Emitter voltage & $V_E=I_ER_E$ & $R_E=580~\Omega$ & 1.10~V\\
+Base voltage & $V_B=V_E+V_{BE}$ & design $V_{BE}=0.7$~V & 1.80~V\\
+Collector voltage & $V_C=V_{CC}-I_CR_C$ & Q1 $R_C=2.7$~k; Q4 $R_C=1$~k & 6.92~V; 10.12~V\\
+$V_{CE}$ & $V_{CE}=V_C-V_E$ & active check & 5.82~V; 9.02~V\\
+$r_e$ & $r_e=\dfrac{V_T}{I_E}=\dfrac{25~\mathrm{mV}}{I_E}$ & small signal, room temperature & 13.1~$\Omega$\\
+Input resistance & $Z_{in}=R_{B1}\parallel R_{B2}\parallel\beta(r_e+R_{E1})$ & $R_{E2}$ bypassed & 5.2~k$\Omega$\\
+AC collector load & $R_C'=R_C\parallel Z_{in,\mathrm{next}}$ & next stage in parallel & 2.05~k$\Omega$\\
+Voltage gain & $A_v=-\dfrac{R_C'}{r_e+R_{E1}}$ & unbypassed part only & $-12.6$\\
+Output resistance & $Z_{out}\approx R_C$ & $r_o$ large in parallel & 2.7~k$\Omega$\\
+Gain with signal & $V_{pp,out}=|A_v|V_{pp,in}$ & small-signal limit & 6.17~V$_{pp}$\\
+Load line & $V_{CE}=V_{CC}-I_C(R_C+R_E)$ & DC, both emitter parts & --\\
+Cutoff limit & $V_{C,\max}\to V_{CC}$ & positive swing, $I_C\to0$ & --\\
+Saturation limit & $V_{C,\min}\approx V_E+V_{CE(sat)}$ & negative swing & --\\
+Bypass cutoff & $f_{C_E}\approx\dfrac{1}{2\pi C_E R_{eq}}$ & $R_{eq}=R_{E2}\parallel[R_{E1}+r_e+\Rth/(\beta+1)]$ & 10.4~Hz\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Emitter follower (Q2, Q5)}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Quantity} & \textbf{Formula} & \textbf{Meaning / condition} & \textbf{Value (Q2)}\\
+\midrule
+Bias & $I_E=\dfrac{\Vth-V_{BE}}{R_E+\Rth/(\beta+1)}$ & same divider form & 2.99~mA\\
+Output DC & $V_E=I_ER_E$ & sits $V_{BE}$ below base & 5.98~V\\
+AC load & $r_{ac}=R_E\parallel R_{load,branch}$ & filter branch $2~\mathrm{k}+X_{C3}$ & 1.08~k$\Omega$\\
+Gain & $A_v=\dfrac{r_{ac}}{r_e+r_{ac}}$ & non-inverting, $<1$ & 0.992\\
+Input resistance & $Z_{in}=R_{B3}\parallel R_{B4}\parallel\beta(r_e+r_{ac})$ & next stage load & 8.5~k$\Omega$\\
+Output resistance & $Z_{out}\approx r_e+\dfrac{R_{th}}{\beta}$ & $R_{th}=R_{source}\parallel R_B$ & 29~$\Omega$\\
+$r_e$ & $r_e=V_T/I_E$ & $V_T=25$~mV & 8.4~$\Omega$\\
+Impedance rule & $Z_{in}\approx\beta Z_{load}$ & resistance is multiplied by $\beta$ & --\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{RC filter and coupling capacitors}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Quantity} & \textbf{Formula} & \textbf{Meaning / condition} & \textbf{Value}\\
+\midrule
+Low-pass $H$ & $H(jf)=\dfrac{1}{1+jf/f_c}$ & series $R$, shunt $C$ & --\\
+Cutoff & $f_c=\dfrac{1}{2\pi RC}$ & $-3$~dB, $-45^\circ$ & 169.3~Hz\\
+Magnitude & $|H|=\dfrac{1}{\sqrt{1+(f/f_c)^2}}$ & $f\gg f_c$: $|H|\approx f_c/f$ & 0.1669 at 1~kHz\\
+Phase & $\angle H=-\arctan(f/f_c)$ & approaches $-90^\circ$ & $-80.4^\circ$\\
+Decibels & $20\log_{10}|H|$ & voltage ratio & $-15.6$~dB\\
+Harmonic ratio & $\dfrac{h_n'}{h_n}=\dfrac{|H(nf_0)|}{|H(f_0)|}$ & linear filter, same harmonics & --\\
+$1/n^3$ law & $h_n'\approx 1/n^3$ & $\beta_f=f_0/f_c\gg1$; exact form below & --\\
+High-pass cutoff & $f_c=\dfrac{1}{2\pi R_{eq}C}$ & $R_{eq}$ seen by capacitor, sources zeroed & 1.4--10.4~Hz\\
+High-pass gain & $|H_{HP}|=\dfrac{f/f_c}{\sqrt{1+(f/f_c)^2}}$ & 1~kHz $\gg f_c$ gives 1 & --\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For the low-pass driven by the triangle, the exact odd-harmonic result used throughout is
+\[
+h_n'=\frac{1}{n^2}\sqrt{\frac{1+\beta_f^2}{1+n^2\beta_f^2}},
+\qquad \beta_f=\frac{f_0}{f_c}.
+\]
+For $\beta_f\gg1$ and $n\ge3$, the square root is approximately $1/n$, so $h_n'\approx1/n^3$.
+
+\section{Distortion, Fourier and measurement}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Quantity} & \textbf{Formula} & \textbf{Meaning} & \textbf{Value}\\
+\midrule
+Harmonic ratio & $h_n=\dfrac{V_n}{V_1}\times100\%$ & $V_n$ peak or RMS, same units & --\\
+THD & $\mathrm{THD}=\sqrt{\displaystyle\sum_{n\ge2}h_n^2}$ & 2nd to 9th used here & 3.85\%; 6.70\%\\
+Square harmonics & $h_n=1/n$ for odd $n$ & relative to fundamental & --\\
+Triangle harmonics & $h_n=1/n^2$ for odd $n$ & 3rd, 5th, 7th, 9th & 11.11, 4.00, 2.04, 1.23\%\\
+RC-filtered triangle & $h_n\approx1/n^3$ & first-order, $f_0\gg f_c$ & 3.75, 0.81, 0.30, 0.14\%\\
+Second section & $h_n\approx1/n^4$ & ideal buffer between & $h_3\approx1.25\%$\\
+Rectified sine & $V_{dc}=\dfrac{2V_m}{\pi}$ & full-wave, ideal & 10.8~V\\
+RMS, sine & $V_{\mathrm{rms}}=V_p/\sqrt2$ & defined for sinusoidal & --\\
+Average & $\bar v=\dfrac1T\int_0^Tv\,dt$ & DC component & --\\
+Error & $\%\,\mathrm{error}=\left|\dfrac{\text{theory}-\text{sim}}{\text{theory}}\right|100$ & unsigned, as required & --\\
+Charge sharing & $V_f=\dfrac{C_1V_1+C_2V_2}{C_1+C_2}$ & isolated capacitors, same node & 4.01~V at TP4\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Quick numerical reference for this design}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Block} & \textbf{Key relation} & \textbf{Number}\\
+\midrule
+Supply & $V_m=\sqrt2(12)$ & 16.97~V peak (sim 17.04~V)\\
+Filter cap & $\Vr=I_L/(2fC_1)$ & 0.745~V; sim 0.566~V\\
+Regulator & $V_Z=BV+N_{BV}V_T\ln(I_Z/I_{BV})$ & 12.386~V\\
+Integrator & $V_{pp}=AT/(2R_{int}C_{int})$ & 0.490~V\\
+$Q_1$ & $A_v=-R_C'/(r_e+R_{E1})$ & $-12.6$\\
+$Q_2$ & $A_v=r_{ac}/(r_e+r_{ac})$ & 0.992\\
+Filter & $f_c=1/(2\pi R_1C_3)$ & 169.3~Hz\\
+Filter & $|H(1~\mathrm{kHz})|$ & 0.1669\\
+$Q_4$ & $A_v=-(1~\mathrm{k}\parallel8.7~\mathrm{k})/(163.1)$ & $-5.50$\\
+$Q_5$ & $A_v=2~\mathrm{k}/(2~\mathrm{k}+8.4)$ & 0.996\\
+Chain & $10(0.049)(12.6)(0.992)(0.1669)(0.8106)(5.50)(0.996)$ & 4.50~V$_{pp}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{trapbox}[The three formulas most often quoted wrongly]
+\begin{enumerate}
+\item The integrator's $V_{pp}$ uses the source amplitude $A=5$~V and the \emph{unloaded} $R_{int}C_{int}$, not $\Rth C_{int}$. The load changes $\tau$ and curvature, but the pole of the ideal integrator is still $R_{int}C_{int}$.
+\item The low-pass attenuation of the $n$th harmonic is $|H(nf_0)|$, not $n|H(f_0)|$. The ratio $|H(nf_0)|/|H(f_0)|$ tends to $1/n$ only when $f_0\gg f_c$.
+\item THD is the root-sum-square of harmonic percentages, not their arithmetic sum. $3.75\%$ third plus $0.81\%$ fifth is $\sqrt{3.75^2+0.81^2}=3.84\%$, not $4.56\%$.
+\end{enumerate}
+\end{trapbox}

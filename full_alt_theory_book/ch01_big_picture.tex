@@ -1,0 +1,233 @@
+\chapter{The project in one picture}
+\markboth{The project in one picture}{The project in one picture}
+
+\begin{keybox}[The whole project in one sentence]
+A laboratory square wave ($10~\Vpp$, 1~kHz) is integrated into a small triangle, amplified and buffered, filtered by a first-order passive RC low-pass network into an approximate sine, amplified again, and buffered to the output; a Zener-regulated DC supply derived from 220~V, 50~Hz mains powers all four transistor stages.
+\end{keybox}
+
+\section{What this version is}
+
+The original project builds a multi-waveform generator in the classical function-generator sequence: square $\to$ triangle $\to$ sine. In the original design the sine shaper is a nonlinear diode-resistor network that rounds the triangle peaks. The \fullalt{} variant keeps the same supply, integrator and first amplifier, but replaces the diode shaper and its bias ladder with the simplest linear shaper available: a first-order RC low-pass filter followed by a second common-emitter amplifier that restores the amplitude the filter removes, and an emitter follower that delivers the result.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Block} & \textbf{What it does in the \fullalt{} design} & \textbf{Key parts}\\
+\midrule
+Supply & 220~V mains $\to$ 12~V regulated rail & Transformer, $D_5,D_6$, $C_1$, $R_{S1}$, $D_{z1}$, $C_2$\\
+Integrator & Square $\to$ triangle & $R_{int}$, $C_{int}$\\
+$Q_1$ stage & Amplifies and inverts the triangle & Common emitter, voltage-divider bias\\
+$Q_2$ stage & Buffers the triangle; drives the filter & Emitter follower\\
+Low-pass filter & Triangle $\to$ approximate sine & $R_1$, $C_3$\\
+$Q_4$ stage & Restores the amplitude lost in the filter & Common emitter\\
+$Q_5$ stage & Buffers the output & Emitter follower\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{keybox}[Why call it a ``passive RC filter'' shaper?]
+The shaping is done by two passive components, $R_1=2~\mathrm{k}\Omega$ and $C_3=470$~nF. It works because the triangle already contains only odd harmonics, falling as $1/n^2$, and a first-order low-pass filter well above its cutoff multiplies the $n$th harmonic by an extra $1/n$, giving $1/n^3$. The filter is linear: it does not create harmonics, it only attenuates the ones already present.
+\end{keybox}
+
+\section{The two chains}
+
+Every circuit in this project belongs to one of two chains. Keep the two chains separate in your head, then connect them at the rail.
+
+\subsection{The signal chain}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  block/.style={draw=accent,fill=accentlt,rounded corners=2pt,thick,
+                minimum height=10mm,minimum width=21mm,align=center,font=\small},
+  src/.style={draw=slate,fill=sand,rounded corners=2pt,thick,
+              minimum height=10mm,minimum width=19mm,align=center,font=\small},
+  arr/.style={->,thick,color=slate},
+  lab/.style={font=\scriptsize,align=center,text=ink}
+]
+\node[src] (gen) at (0,0) {bench\\square source};
+\node[block] (int) at (2.7,0) {RC\\integrator};
+\node[block] (q1) at (5.4,0) {$Q_1$\\CE amp};
+\node[block] (q2) at (8.1,0) {$Q_2$\\follower};
+\node[block] (rc) at (10.8,0) {RC\\low-pass};
+\node[block] (q4) at (13.5,0) {$Q_4$\\CE amp};
+\node[block] (q5) at (16.2,0) {$Q_5$\\follower};
+\node[src] (out) at (18.6,0) {output\\TP5};
+
+\draw[arr] (gen) -- node[above,lab]{TP1\\10.0 V$_{pp}$} (int);
+\draw[arr] (int) -- node[above,lab]{TP2\\0.490 V$_{pp}$} (q1);
+\draw[arr] (q1) -- node[above,lab]{$C_5$} (q2);
+\draw[arr] (q2) -- node[above,lab]{TP3\\6.01 V$_{pp}$} (rc);
+\draw[arr] (rc) -- node[above,lab]{TP4\\0.799 V$_{pp}$} (q4);
+\draw[arr] (q4) -- node[above,lab]{$C_7$} (q5);
+\draw[arr] (q5) -- node[above,lab]{TP5\\4.09 V$_{pp}$} (out);
+
+\node[lab,below=4mm of gen] {±5 V, 1 kHz};
+\node[lab,below=4mm of int] {$\tau=4.64$ ms};
+\node[lab,below=4mm of q1] {$A_v\approx-12.6$};
+\node[lab,below=4mm of q2] {$A_v\approx0.99$};
+\node[lab,below=4mm of rc] {$f_c=169.3$ Hz};
+\node[lab,below=4mm of q4] {$A_v\approx-5.5$};
+\node[lab,below=4mm of q5] {$A_v\approx0.99$};
+\end{tikzpicture}}
+\caption{Signal chain of the \fullalt{} generator. Coupling capacitors $C_4,C_5,C_{sh},C_6,C_7,C_{sh1}$ (10~$\mu$F each) appear at every boundary and block DC; the three coupling capacitors drawn explicitly are the ones that define the visible interfaces. Test-point values are the simulated ones.}
+\label{fig:chain}
+\end{figure}
+
+Read the chain both ways in the viva:
+
+\begin{itemize}
+\item \textbf{Left to right:} each stage prepares the signal for the next. The integrator makes a triangle small enough not to clip $Q_1$; $Q_1$ amplifies it; $Q_2$ prevents the filter from loading $Q_1$; the filter removes the harmonics; $Q_4$ restores the amplitude; $Q_5$ delivers it without loading $Q_4$.
+\item \textbf{Right to left:} every stage exists because the next one would otherwise be wrong. Remove $Q_2$ and the filter's $\sim2$~k$\Omega$ input would load the 5.2~k$\Omega$ output of $Q_1$ and change its gain; remove $Q_5$ and the open output would still work but $Q_4$ would see a different load; remove $Q_4$ and the output would be only 0.8~V$_{pp}$.
+\end{itemize}
+
+\subsection{The power chain}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  block/.style={draw=accent,fill=accentlt,rounded corners=2pt,thick,
+                minimum height=10mm,minimum width=23mm,align=center,font=\small},
+  src/.style={draw=slate,fill=sand,rounded corners=2pt,thick,
+              minimum height=10mm,minimum width=21mm,align=center,font=\small},
+  arr/.style={->,thick,color=slate},
+  lab/.style={font=\scriptsize,align=center,text=ink}
+]
+\node[src] (mains) at (0,0) {220 V, 50 Hz\\mains};
+\node[block] (xfmr) at (3.2,0) {centre-tap\\transformer};
+\node[block] (rect) at (6.4,0) {full-wave\\rectifier};
+\node[block] (c1) at (9.4,0) {capacitor\\filter $C_1$};
+\node[block] (zener) at (12.5,0) {Zener shunt\\regulator};
+\node[block] (rail) at (15.7,0) {12 V rail\\$C_2$ decoupling};
+\draw[arr] (mains)--(xfmr);
+\draw[arr] (xfmr)--(rect);
+\draw[arr] (rect)--(c1);
+\draw[arr] (c1)--(zener);
+\draw[arr] (zener)--(rail);
+\node[lab,below=4mm of xfmr] {12--0--12 V rms\\$V_m=17.0$ V};
+\node[lab,below=4mm of rect] {100 Hz ripple\\$D_5,D_6$ 1N4007};
+\node[lab,below=4mm of c1] {$C_1=470~\mu$F\\16.0 V, 0.57 V$_{pp}$};
+\node[lab,below=4mm of zener] {$R_{S1}=120~\Omega$\\$D_{z1}$ 12 V};
+\node[lab,below=4mm of rail] {12.386 V\\31.7 mV$_{pp}$};
+\end{tikzpicture}}
+\caption{Power chain of the \fullalt{} design. The regulator supplies $Q_1,Q_2,Q_4,Q_5$ and their bias dividers; the total signal-chain current is 11.79~mA, the series resistor carries 30.22~mA and the Zener takes 18.42~mA.}
+\label{fig:powerchain}
+\end{figure}
+
+\begin{keybox}[Two chains, one question]
+If an examiner asks ``where does this voltage come from?'', first decide which chain you are in. TP1--TP5 are signal-chain nodes. The 12.386~V rail, 16.0~V across $C_1$ and 30.2~mA in $R_{S1}$ belong to the power chain. Mixing them is the most common way to give a confused answer.
+\end{keybox}
+
+\section{The five test points}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}c l l X@{}}
+\toprule
+\textbf{TP} & \textbf{Node in LTspice} & \textbf{Waveform} & \textbf{What you should see (simulated)}\\
+\midrule
+TP1 & \texttt{V(tp1)} & square & 10.000~V$_{pp}$, ±5~V, 1~kHz, 50~\% duty\\
+TP2 & \texttt{V(triangular\_wave)} & triangle & 0.4898~V$_{pp}$, mean $\approx0$~V\\
+TP3 & \texttt{V(tp3)} & amplified triangle & 6.009~V$_{pp}$, mean 6.239~V, inverted relative to TP2\\
+TP4 & \texttt{V(sin\_wave)} & filtered sine & 0.799~V$_{pp}$, mean 4.005~V (floating DC)\\
+TP5 & \texttt{V(amplified\_sin\_wave)} & output sine & 4.087~V$_{pp}$, mean 6.393~V (open output)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trapbox}[TP3 is inverted; TP4 and TP5 are not]
+$Q_1$ is a common-emitter stage, so it inverts the triangle: the collector of $Q_1$ and therefore the emitter of $Q_2$ (TP3) are 180$^\circ$ out of phase with TP2. The RC filter adds a phase lag (about $-80^\circ$ at 1~kHz) but no inversion; $Q_4$ inverts again, so TP5 is back in phase with TP4. When you describe the waveforms, say \emph{inverted by the common-emitter stage}, not ``the follower inverted it''.
+\end{trapbox}
+
+\section{The complete circuit in one drawing}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{complete_schematic_full_alt.pdf}
+\caption{Complete \fullalt{} circuit redrawn from the LTspice schematic: (1) transformer, rectifier and regulator; (2) integrator; (3) $Q_1$ and $Q_2$; (4) the RC low-pass filter; (5) $Q_4$ and $Q_5$. The same drawing is Fig.~7 of the report.}
+\label{fig:complete}
+\end{figure}
+
+The five blocks are separated in the drawing so you can point at them during the demonstration. The dashed boxes are not electrical connections; they are the five functional stages. The LTspice screenshot with its own block numbers (1)--(5) appears in Chapter 12.
+
+\section{Design targets and what was actually achieved}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Item} & \textbf{Target} & \textbf{Result in the \fullalt{} simulation} & \textbf{Status}\\
+\midrule
+DC rail & 12~V regulated, ripple $<60$~mV$_{pp}$, 20~mA max & 12.386~V, 31.7~mV$_{pp}$, 11.79~mA load & met\\
+Square input & 1~kHz, 10~V$_{pp}$ & 10.000~V$_{pp}$ & given\\
+Triangle at TP2 & linear to 1--2~\%, $\approx0.49$~V$_{pp}$ & 0.4898~V$_{pp}$, curvature $\approx1.4$~\% & met\\
+Amplified triangle & $\approx6$~V$_{pp}$ & 6.009~V$_{pp}$ & met\\
+Filtered sine at TP4 & a few \% distortion & 0.799~V$_{pp}$, THD 3.69~\% & met\\
+Output sine & $\approx4$~V$_{pp}$ & 4.087~V$_{pp}$, THD 6.70~\% & amplitude met, distortion higher than intended\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{keybox}[The honest headline]
+The design meets every amplitude target and the filter itself meets its predicted distortion (3.69~\% measured against 3.85~\% predicted). The final output distortion (6.70~\%) is higher than the filter output because the second amplifier $Q_4$ is biased too close to the rail and compresses the peaks. This is the single most important engineering finding of the \fullalt{} design; be ready to explain it and to say how you would fix it.
+\end{keybox}
+
+\section{Three pitches for the demonstration}
+
+\subsection*{The 30-second pitch}
+``This is a multi-waveform analog signal generator built around a passive RC low-pass filter. A 1~kHz, 10~V$_{pp}$ square wave is integrated into a 0.49~V$_{pp}$ triangle, amplified to 6~V$_{pp}$ by $Q_1$ and buffered by $Q_2$. The RC filter $R_1C_3$ rounds that triangle into a 0.8~V$_{pp}$ sine with 3.7~\% distortion, $Q_4$ restores the amplitude, and the emitter follower $Q_5$ delivers 4.09~V$_{pp}$. A transformer-rectifier-filter-Zener supply provides the 12~V rail.''
+
+\subsection*{The two-minute pitch}
+``The project follows the classical function-generator chain: square to triangle to sine. The square source is the laboratory bench generator, 10~V$_{pp}$ at 1~kHz. The passive RC integrator has $\tau=4.64$~ms, about five half-periods, so the capacitor charges almost linearly and produces a 0.49~V$_{pp}$ triangle with 1.4~\% curvature. $Q_1$ is a voltage-divider-biased common-emitter amplifier with a split emitter resistor: the full 580~$\Omega$ stabilises the DC bias, while only the unbypassed 150~$\Omega$ sets the AC gain, about $-12.6$. $Q_2$ is an emitter follower, gain 0.99 and output resistance about 29~$\Omega$; it drives the filter without loading $Q_1$. The filter is $R_1=2$~k$\Omega$, $C_3=470$~nF, cutoff 169~Hz, so at 1~kHz the fundamental is attenuated to 0.167 while the third harmonic is attenuated by a further factor of three: the triangle's $1/n^2$ harmonics become $1/n^3$. The filter output has 3.69~\% distortion against 3.85~\% predicted. $Q_4$ restores the amplitude with a gain of $-5.5$, and $Q_5$ buffers the output. The final sine is 4.09~V$_{pp}$, but its distortion rises to 6.70~\% because $Q_4$'s collector sits only 2.24~V below the rail and the top of its wave is compressed near cutoff. The supply is a centre-tapped full-wave rectifier with a 470~$\mu$F capacitor and a Zener shunt regulator: 16.0~V across $C_1$, 12.386~V on the rail with 31.7~mV ripple.''
+
+\subsection*{The five-minute pitch}
+Add the numbers and the \emph{why} of each block from the two-minute pitch, then close with:
+\begin{itemize}
+\item the error story (why simulated DC points differ by 14--19~\%: $\beta=206$--211 in the 2N2222 model against the $\beta=100$ assumed; why TP5 is 9.2~\% low: $Q_4$ headroom);
+\item one graph (point at TP3, TP4, TP5 waveforms and the filter response);
+\item one improvement (re-bias $Q_4$ nearer mid-rail, for example raise $R_{C2}$ and re-trim the gain with $R_{E5}$, and optionally add a second RC section).
+\end{itemize}
+
+\section{Map of the viva}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{If the examiner asks about\ldots} & \textbf{The question behind the question} & \textbf{Go to}\\
+\midrule
+the supply, transformer, ripple, Zener & Can you design a regulated supply and defend every value? & Ch.~3\\
+the integrator, triangle linearity & Do you know when an RC circuit integrates and what limits it? & Ch.~4\\
+$Q_1$, bias, gain, $\beta$ errors & Can you do Thevenin bias and the $r_e$ model? & Ch.~5\\
+$Q_2$, buffering, loading & Can you explain why the follower is there? & Ch.~6\\
+$R_1,C_3$, why a sine, THD & Can you connect Fourier series to filter response? & Ch.~7\\
+$Q_4,Q_5$, output amplitude & Why is the output 9~\% low and why is THD 6.7~\%? & Ch.~8\\
+coupling capacitors, DC levels & Why is TP4 at 4.0~V and TP5 at 6.4~V? & Ch.~9\\
+harmonics, FFT, distortion & Can you account for every harmonic at every TP? & Ch.~10\\
+the overall error table & Can you explain each discrepancy, not just quote it? & Ch.~11\\
+LTspice, .tran, uic, 512 points & Do you understand how the simulation was run? & Ch.~12\\
+``what if\ldots'' & Can you predict a change without re-simulating? & Ch.~14\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{One more mental model: the amplitude budget}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_stage_levels.png}
+\caption{Signal amplitude at every test point, theory against simulation. The large attenuation at TP4 is the price of filtering; $Q_4$ buys it back; the only visible shortfall is TP5, where $Q_4$ runs out of headroom.}
+\label{fig:levels}
+\end{figure}
+
+The amplitudes are not arbitrary. Each one follows from the previous one by a single gain or attenuation factor:
+\[
+10.0 \xrightarrow{\;\tau\;\text{integrator}\;} 0.490
+\xrightarrow{\;A_{v1}\approx-12.6\times0.99\;} 6.11
+\xrightarrow{\;|H_1|=0.1669\;\&\;\frac{8}{\pi^2}\;} 0.827
+\xrightarrow{\;0.99\times5.50\;} 4.50~\mathrm{V_{pp}}.
+\]
+The simulated chain follows the same arithmetic with slightly smaller numbers: 10.000, 0.4898, 6.009, 0.799, 4.087~V$_{pp}$. If you can recite this chain and point to the reason for each factor, you already own the first half of the viva.

@@ -1,0 +1,1483 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+(./master.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(./preamble.tex (/usr/share/texmf-dist/tex/latex/base/book.cls
+Document Class: book 2025/01/22 v1.4n Standard LaTeX document class
+(/usr/share/texmf-dist/tex/latex/base/bk11.clo))
+(/usr/share/texmf-dist/tex/latex/geometry/geometry.sty
+(/usr/share/texmf-dist/tex/latex/graphics/keyval.sty)
+(/usr/share/texmf-dist/tex/generic/iftex/ifvtex.sty
+(/usr/share/texmf-dist/tex/generic/iftex/iftex.sty)))
+(/usr/share/texmf-dist/tex/latex/base/fontenc.sty)
+(/usr/share/texmf-dist/tex/latex/base/inputenc.sty)
+(/usr/share/texmf-dist/tex/latex/newtx/newtxtext.sty
+`newtxtext' v1.744, 2024/04/01 Text macros taking advantage of TeXGyre Termes a
+nd its extensions (msharpe) (/usr/share/texmf-dist/tex/latex/xpatch/xpatch.sty
+(/usr/share/texmf-dist/tex/latex/l3kernel/expl3.sty
+(/usr/share/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def))
+(/usr/share/texmf-dist/tex/latex/l3packages/xparse/xparse.sty)
+(/usr/share/texmf-dist/tex/latex/etoolbox/etoolbox.sty))
+(/usr/share/texmf-dist/tex/latex/xcolor/xcolor.sty
+(/usr/share/texmf-dist/tex/latex/graphics-cfg/color.cfg)
+(/usr/share/texmf-dist/tex/latex/graphics-def/pdftex.def)
+(/usr/share/texmf-dist/tex/latex/graphics/mathcolor.ltx))
+(/usr/share/texmf-dist/tex/latex/xkeyval/xkeyval.sty
+(/usr/share/texmf-dist/tex/generic/xkeyval/xkeyval.tex
+(/usr/share/texmf-dist/tex/generic/xkeyval/xkvutils.tex)))
+(/usr/share/texmf-dist/tex/latex/base/textcomp.sty)
+(/usr/share/texmf-dist/tex/generic/xstring/xstring.sty
+(/usr/share/texmf-dist/tex/generic/xstring/xstring.tex))
+(/usr/share/texmf-dist/tex/latex/base/ifthen.sty)
+(/usr/share/texmf-dist/tex/latex/carlisle/scalefnt.sty)
+(/usr/share/texmf-dist/tex/generic/kastrup/binhex.tex)
+(/usr/share/texmf-dist/tex/latex/fontaxes/fontaxes.sty
+(/usr/share/texmf-dist/tex/latex/figureversions/figureversions.sty)))
+(/usr/share/texmf-dist/tex/latex/newtx/newtxmath.sty
+`newtxmath' v1.754, 2024/09/22 Math macros based originally on txfonts (msharpe
+) (/usr/share/texmf-dist/tex/latex/amsmath/amsmath.sty
+For additional information on amsmath, use the `?' option.
+(/usr/share/texmf-dist/tex/latex/amsmath/amstext.sty
+(/usr/share/texmf-dist/tex/latex/amsmath/amsgen.sty))
+(/usr/share/texmf-dist/tex/latex/amsmath/amsbsy.sty)
+(/usr/share/texmf-dist/tex/latex/amsmath/amsopn.sty))
+(/usr/share/texmf-dist/tex/latex/oberdiek/centernot.sty)
+(/usr/share/texmf-dist/tex/generic/kastrup/binhex.tex)
+amsthm NOT loaded
+) (/usr/share/texmf-dist/tex/latex/microtype/microtype.sty
+(/usr/share/texmf-dist/tex/latex/microtype/microtype-pdftex.def)
+(/usr/share/texmf-dist/tex/latex/microtype/microtype.cfg))
+(/usr/share/texmf-dist/tex/latex/booktabs/booktabs.sty)
+(/usr/share/texmf-dist/tex/latex/tools/tabularx.sty
+(/usr/share/texmf-dist/tex/latex/tools/array.sty))
+(/usr/share/texmf-dist/tex/latex/tools/longtable.sty)
+(/usr/share/texmf-dist/tex/latex/multirow/multirow.sty)
+(/usr/share/texmf-dist/tex/latex/makecell/makecell.sty)
+(/usr/share/texmf-dist/tex/latex/colortbl/colortbl.sty)
+(/usr/share/texmf-dist/tex/latex/tcolorbox/tcolorbox.sty
+(/usr/share/texmf-dist/tex/latex/pgf/frontendlayer/tikz.sty
+(/usr/share/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty
+(/usr/share/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty
+(/usr/share/texmf-dist/tex/generic/pgf/utilities/pgfutil-common.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/utilities/pgfutil-latex.def)
+(/usr/share/texmf-dist/tex/generic/pgf/utilities/pgfrcs.code.tex
+(/usr/share/texmf-dist/tex/generic/pgf/pgf.revision.tex)))
+(/usr/share/texmf-dist/tex/latex/pgf/basiclayer/pgfcore.sty
+(/usr/share/texmf-dist/tex/latex/graphics/graphicx.sty
+(/usr/share/texmf-dist/tex/latex/graphics/graphics.sty
+(/usr/share/texmf-dist/tex/latex/graphics/trig.sty)
+(/usr/share/texmf-dist/tex/latex/graphics-cfg/graphics.cfg)))
+(/usr/share/texmf-dist/tex/latex/pgf/systemlayer/pgfsys.sty
+(/usr/share/texmf-dist/tex/generic/pgf/systemlayer/pgfsys.code.tex
+(/usr/share/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code.tex
+(/usr/share/texmf-dist/tex/generic/pgf/utilities/pgfkeyslibraryfiltered.code.te
+x)) (/usr/share/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg)
+(/usr/share/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-pdftex.def
+(/usr/share/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-common-pdf.def)))
+(/usr/share/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoftpath.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprotocol.code.tex))
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcore.code.tex
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathparser.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.basic.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.trigonometric.code
+.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.random.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.comparison.code.te
+x) (/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.base.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.round.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.misc.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.integerarithmetics
+.code.tex) (/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathcalc.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmathfloat.code.tex))
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfint.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoints.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathconstruct.code.tex
+) (/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathusage.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcorescopes.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregraphicstate.code.tex)
+
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransformations.code.t
+ex) (/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequick.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreobjects.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathprocessing.code.te
+x) (/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcorearrows.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshade.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreimage.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexternal.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcorelayers.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransparency.code.tex)
+ (/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepatterns.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/basiclayer/pgfcorerdf.code.tex)))
+(/usr/share/texmf-dist/tex/generic/pgf/modules/pgfmoduleshapes.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/modules/pgfmoduleplot.code.tex)
+(/usr/share/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-0-65.sty)
+(/usr/share/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-1-18.sty))
+(/usr/share/texmf-dist/tex/latex/pgf/utilities/pgffor.sty
+(/usr/share/texmf-dist/tex/latex/pgf/utilities/pgfkeys.sty
+(/usr/share/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code.tex))
+(/usr/share/texmf-dist/tex/latex/pgf/math/pgfmath.sty
+(/usr/share/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex))
+(/usr/share/texmf-dist/tex/generic/pgf/utilities/pgffor.code.tex))
+(/usr/share/texmf-dist/tex/generic/pgf/frontendlayer/tikz/tikz.code.tex
+(/usr/share/texmf-dist/tex/generic/pgf/libraries/pgflibraryplothandlers.code.te
+x) (/usr/share/texmf-dist/tex/generic/pgf/modules/pgfmodulematrix.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrary
+topaths.code.tex))) (/usr/share/texmf-dist/tex/latex/tools/verbatim.sty)
+(/usr/share/texmf-dist/tex/latex/environ/environ.sty
+(/usr/share/texmf-dist/tex/latex/trimspaces/trimspaces.sty))
+(/usr/share/texmf-dist/tex/latex/tcolorbox/tcbraster.code.tex
+Library (tcolorbox): 'tcbraster.code.tex' version '6.9.0'
+) (/usr/share/texmf-dist/tex/latex/tcolorbox/tcbskins.code.tex
+Library (tcolorbox): 'tcbskins.code.tex' version '6.9.0'
+(/usr/share/texmf-dist/tex/latex/tikzfill/tikzfill.image.sty
+(/usr/share/texmf-dist/tex/latex/tikzfill/tikzfill-common.sty)
+(/usr/share/texmf-dist/tex/latex/tikzfill/tikzlibraryfill.image.code.tex))
+(/usr/share/texmf-dist/tex/latex/tcolorbox/tcbskinsjigsaw.code.tex
+Library (tcolorbox): 'tcbskinsjigsaw.code.tex' version '6.9.0'
+)) (/usr/share/texmf-dist/tex/latex/tcolorbox/tcbbreakable.code.tex
+Library (tcolorbox): 'tcbbreakable.code.tex' version '6.9.0'
+(/usr/share/texmf-dist/tex/latex/pdfcol/pdfcol.sty
+(/usr/share/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty)
+(/usr/share/texmf-dist/tex/generic/infwarerr/infwarerr.sty)))
+(/usr/share/texmf-dist/tex/latex/tcolorbox/tcbhooks.code.tex
+Library (tcolorbox): 'tcbhooks.code.tex' version '6.9.0'
+) (/usr/share/texmf-dist/tex/latex/tcolorbox/tcbtheorems.code.tex
+Library (tcolorbox): 'tcbtheorems.code.tex' version '6.9.0'
+) (/usr/share/texmf-dist/tex/latex/tcolorbox/tcbfitting.code.tex
+Library (tcolorbox): 'tcbfitting.code.tex' version '6.9.0'
+) (/usr/share/texmf-dist/tex/latex/tcolorbox/tcblistingsutf8.code.tex
+Library (tcolorbox): 'tcblistingsutf8.code.tex' version '6.9.0'
+(/usr/share/texmf-dist/tex/latex/tcolorbox/tcblistings.code.tex
+Library (tcolorbox): 'tcblistings.code.tex' version '6.9.0'
+(/usr/share/texmf-dist/tex/latex/listings/listings.sty
+(/usr/share/texmf-dist/tex/latex/listings/lstpatch.sty)
+(/usr/share/texmf-dist/tex/latex/listings/lstmisc.sty)
+(/usr/share/texmf-dist/tex/latex/listings/listings.cfg))
+==> First Aid for listings.sty no longer applied!
+    Expected:
+        2024/09/23 1.10c (Carsten Heinz)
+    but found:
+        2025/11/14 1.11b (Carsten Heinz)
+    so I'm assuming it got fixed.
+(/usr/share/texmf-dist/tex/latex/tcolorbox/tcblistingscore.code.tex
+Library (tcolorbox): 'tcblistingscore.code.tex' version '6.9.0'
+(/usr/share/texmf-dist/tex/latex/tcolorbox/tcbprocessing.code.tex
+Library (tcolorbox): 'tcbprocessing.code.tex' version '6.9.0'
+))) (/usr/share/texmf-dist/tex/latex/listingsutf8/listingsutf8.sty
+(/usr/share/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty)
+(/usr/share/texmf-dist/tex/generic/stringenc/stringenc.sty
+(/usr/share/texmf-dist/tex/generic/pdfescape/pdfescape.sty))))
+(/usr/share/texmf-dist/tex/latex/tcolorbox/tcbexternal.code.tex
+Library (tcolorbox): 'tcbexternal.code.tex' version '6.9.0'
+) (/usr/share/texmf-dist/tex/latex/tcolorbox/tcbmagazine.code.tex
+Library (tcolorbox): 'tcbmagazine.code.tex' version '6.9.0'
+) (/usr/share/texmf-dist/tex/latex/tcolorbox/tcbvignette.code.tex
+Library (tcolorbox): 'tcbvignette.code.tex' version '6.9.0'
+
+(/usr/share/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrary
+fadings.code.tex
+(/usr/share/texmf-dist/tex/generic/pgf/libraries/pgflibraryfadings.code.tex)))
+(/usr/share/texmf-dist/tex/latex/tcolorbox/tcbposter.code.tex
+Library (tcolorbox): 'tcbposter.code.tex' version '6.9.0'
+)) (/usr/share/texmf-dist/tex/latex/enumitem/enumitem.sty)
+(/usr/share/texmf-dist/tex/latex/titlesec/titlesec.sty)
+(/usr/share/texmf-dist/tex/latex/fancyhdr/fancyhdr.sty)
+(/usr/share/texmf-dist/tex/latex/lastpage/lastpage.sty
+(/usr/share/texmf-dist/tex/latex/lastpage/lastpage2e.sty
+(/usr/share/texmf-dist/tex/latex/lastpage/lastpagemodern.sty) 
+)) (/usr/share/texmf-dist/tex/latex/tools/multicol.sty)
+(/usr/share/texmf-dist/tex/latex/circuitikz/circuitikz.sty
+(/usr/share/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrary
+calc.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.meta.code.tex
+)
+(/usr/share/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrary
+bending.code.tex
+(/usr/share/texmf-dist/tex/generic/pgf/modules/pgfmodulebending.code.tex
+(/usr/share/texmf-dist/tex/generic/pgf/modules/pgfmodulenonlineartransformation
+s.code.tex)
+(/usr/share/texmf-dist/tex/generic/pgf/libraries/pgflibrarycurvilinear.code.tex
+)))
+(/usr/share/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrary
+fpu.code.tex
+(/usr/share/texmf-dist/tex/generic/pgf/libraries/pgflibraryfpu.code.tex))
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcirc.defines.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcircutils.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcircpath.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcircshapes.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcircmonopoles.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcircbipoles.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcirctripoles.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcircquadpoles.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcircmultipoles.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcirclabel.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcircvoltage.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcirccurrent.tex)
+(/usr/share/texmf-dist/tex/generic/circuitikz/pgfcircflow.tex))
+(/usr/share/texmf-dist/tex/latex/siunitx/siunitx.sty
+(/usr/share/texmf-dist/tex/latex/translations/translations.sty))
+(/usr/share/texmf-dist/tex/latex/caption/caption.sty
+(/usr/share/texmf-dist/tex/latex/caption/caption3.sty)
+(/usr/share/texmf-dist/tex/latex/caption/ltcaption.sty))
+(/usr/share/texmf-dist/tex/latex/needspace/needspace.sty)
+(/usr/share/texmf-dist/tex/latex/hyperref/hyperref.sty
+(/usr/share/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty)
+(/usr/share/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty)
+(/usr/share/texmf-dist/tex/latex/hycolor/hycolor.sty)
+(/usr/share/texmf-dist/tex/latex/hyperref/nameref.sty
+(/usr/share/texmf-dist/tex/latex/refcount/refcount.sty)
+(/usr/share/texmf-dist/tex/generic/gettitlestring/gettitlestring.sty
+(/usr/share/texmf-dist/tex/latex/kvoptions/kvoptions.sty)))
+(/usr/share/texmf-dist/tex/latex/hyperref/pd1enc.def)
+(/usr/share/texmf-dist/tex/generic/intcalc/intcalc.sty)
+(/usr/share/texmf-dist/tex/latex/hyperref/puenc.def)
+(/usr/share/texmf-dist/tex/latex/url/url.sty)
+(/usr/share/texmf-dist/tex/generic/bitset/bitset.sty
+(/usr/share/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty)))
+(/usr/share/texmf-dist/tex/latex/hyperref/hpdftex.def
+(/usr/share/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+(/usr/share/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty)))
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 58.
+
+
+! LaTeX Error: Command \deg already defined.
+               Or name \end... illegal, see p.192 of the manual.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.191 \newcommand{\deg}{\,^\circ}
+                                 
+) (/usr/share/texmf-dist/tex/latex/newtx/t1ntxtlf.fd) (./master.aux)
+(/usr/share/texmf-dist/tex/latex/newtx/omlntxmi.fd)
+(/usr/share/texmf-dist/tex/latex/newtx/untxexa.fd)
+(/usr/share/texmf-dist/tex/latex/newtx/lmsntxsy.fd)
+(/usr/share/texmf-dist/tex/latex/newtx/lmxntxexx.fd)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(/usr/share/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+) (/usr/share/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
+(/usr/share/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg))
+(/usr/share/texmf-dist/tex/latex/microtype/mt-ptm.cfg)
+(/usr/share/texmf-dist/tex/latex/translations/translations-basic-dictionary-eng
+lish.trsl) (./master.out) (./master.out)
+(/usr/share/texmf-dist/tex/latex/newtx/ot1minntx.fd)
+(/usr/share/texmf-dist/tex/latex/newtx/untxmia.fd)
+(/usr/share/texmf-dist/tex/latex/newtx/untxsym.fd)
+(/usr/share/texmf-dist/tex/latex/newtx/untxsyc.fd)
+(/usr/share/texmf-dist/tex/latex/newtx/t1ntxtt.fd)
+(/usr/share/texmf-dist/tex/latex/txfonts/t1txtt.fd) [1{/var/lib/texmf/fonts/map
+/pdftex/updmap/pdftex.map}{/usr/share/texmf-dist/fonts/enc/dvips/newtx/ntx-ec-t
+lf-pc.enc}{/usr/share/texmf-dist/fonts/enc/dvips/newtx/ntx-ec-tlf.enc}{/usr/sha
+re/texmf-dist/fonts/enc/dvips/newtx/ntx-ot1-tlf.enc}]
+
+Package fancyhdr Warning: \headheight is too small (14.0pt): 
+(fancyhdr)                Make it at least 21.29997pt, for example:
+(fancyhdr)                \setlength{\headheight}{21.29997pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-7.29997pt}.
+
+[2]
+
+Package enumitem Warning: Negative labelwidth. This does not make much
+(enumitem)                sense, on input line 105.
+
+(/usr/share/texmf-dist/tex/latex/newtx/ts1ntxtlf.fd) [1{/usr/share/texmf-dist/f
+onts/enc/dvips/tex-gyre/q-ts1.enc}] [2] (./master.toc [3] [4] [5] [6]) [7]
+pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.176 \part{Foundations}
+                         [1] (./ch01_big_picture.tex
+Chapter 1.
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.39 \begin{figure}[H]
+                      
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of gen').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.74 \end{tikzpicture}}
+                       
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of int').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.74 \end{tikzpicture}}
+                       
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of q1').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.74 \end{tikzpicture}}
+                       
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of q2').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.74 \end{tikzpicture}}
+                       
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of rc').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.74 \end{tikzpicture}}
+                       
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of q4').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.74 \end{tikzpicture}}
+                       
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of q5').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.74 \end{tikzpicture}}
+                       
+
+pdfTeX warning (ext4): destination with the same identifier (name{page.2}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.82 \item \textbf
+                  {Left to right:} each stage prepares the signal for the ne...
+[2]
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.88 \begin{figure}[H]
+                      
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of xfmr').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.115 \end{tikzpicture}}
+                        
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of rect').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.115 \end{tikzpicture}}
+                        
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of c1').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.115 \end{tikzpicture}}
+                        
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of zener').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.115 \end{tikzpicture}}
+                        
+
+! Package PGF Math Error: Unknown operator `o' or `of' (in '4mm of rail').
+
+See the PGF Math package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.115 \end{tikzpicture}}
+                        
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.147 \begin{figure}[H]
+                       
+
+Package tabularx Warning: X Columns too narrow (table too wide)
+(tabularx)                 on input line 171.
+
+
+Overfull \hbox (16.47557pt too wide) in paragraph at lines 171--171
+[]|\T1/ntxtlf/b/n/10 (-20) Result
+
+Underfull \hbox (badness 10000) in paragraph at lines 171--171
+\T1/ntxtlf/b/n/10 (+20) in
+
+Overfull \hbox (3.06339pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/b/n/10 (-20) the
+
+Overfull \hbox (31.99988pt too wide) in paragraph at lines 171--171
+\T1/txtt/bx/n/10 full_alt
+
+Overfull \hbox (6.2934pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/b/n/10 (-20) sim-
+
+Underfull \hbox (badness 10000) in paragraph at lines 171--171
+\T1/ntxtlf/b/n/10 (+20) u-
+
+Underfull \hbox (badness 10000) in paragraph at lines 171--171
+\T1/ntxtlf/b/n/10 (+20) la-
+
+Overfull \hbox (6.33658pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/b/n/10 (-20) tion| 
+
+Overfull \hbox (25.6755pt too wide) in paragraph at lines 171--171
+[]|\T1/ntxtlf/m/n/10 (-20) 12.386 V,
+
+Overfull \hbox (35.49619pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/m/n/10 (-20) 31.7 mV$[]$,
+
+Overfull \hbox (27.13992pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/m/n/10 (-20) 11.79 mA
+
+Overfull \hbox (6.87558pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/m/n/10 (-20) load| 
+
+Overfull \hbox (36.47177pt too wide) in paragraph at lines 171--171
+[]|\T1/ntxtlf/m/n/10 (-20) 10.000 V$[]$| 
+
+Overfull \hbox (37.67177pt too wide) in paragraph at lines 171--171
+[]|\T1/ntxtlf/m/n/10 (-20) 0.4898 V$[]$,
+
+Overfull \hbox (3.65797pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/m/n/10 (-20) cur-
+
+Overfull \hbox (5.23898pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/m/n/10 (-20) ture
+
+Underfull \hbox (badness 10000) in paragraph at lines 171--171
+\LMS/ntxsy/m/n/10 ^^Y
+
+Overfull \hbox (12.24333pt too wide) in paragraph at lines 171--171
+\OT1/minntx/m/n/10 1\OML/ntxmi/m/it/10 :\OT1/minntx/m/n/10 4$ \T1/ntxtlf/m/n/10
+ (-20) %| 
+
+Overfull \hbox (31.57178pt too wide) in paragraph at lines 171--171
+[]|\T1/ntxtlf/m/n/10 (-20) 6.009 V$[]$| 
+
+Overfull \hbox (32.77177pt too wide) in paragraph at lines 171--171
+[]|\T1/ntxtlf/m/n/10 (-20) 0.799 V$[]$,
+
+Overfull \hbox (9.82903pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/m/n/10 (-20) THD
+
+Overfull \hbox (16.81332pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/m/n/10 (-20) 3.69 %| 
+
+Overfull \hbox (32.77177pt too wide) in paragraph at lines 171--171
+[]|\T1/ntxtlf/m/n/10 (-20) 4.087 V$[]$,
+
+Overfull \hbox (9.82903pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/m/n/10 (-20) THD
+
+Overfull \hbox (16.81332pt too wide) in paragraph at lines 171--171
+\T1/ntxtlf/m/n/10 (-20) 6.70 %| 
+
+Overfull \hbox (16.67706pt too wide) in alignment at lines 171--171
+[][][][] 
+[3] [4 <./figures/complete_schematic_full_alt.pdf>] [5]
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.219 \begin{figure}[H]
+                       
+) (./ch02_foundations.tex [6] [7 <./figures/fig_stage_levels.png>]
+Chapter 2.
+[8]
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.68 \begin{figure}[H]
+                      
+[9] [10] [11]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 205.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 205.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 205.
+
+[12] [13]) [14] [15] [16] (./ch03_supply.tex
+Chapter 3.
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.18 \begin{figure}[H]
+                      
+[17] [18] [19]
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.141 \begin{figure}[H]
+                       
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.148 \begin{figure}[H]
+                       
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.169 \begin{figure}[H]
+                       
+[20] [21 <./figures/theory_rectifier.png (PNG copy)> <./figures/fig_supply_deta
+il.png>] [22 <./figures/supply_waveforms_full_alt.png> <./figures/fig_zener_op.
+png>] [23]) (./ch04_integrator.tex [24]
+Chapter 4.
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 34.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 34.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 34.
+
+[25] [26]
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.94 \begin{figure}[H]
+                      
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.117 \begin{figure}[H]
+                       
+[27] [28 <./figures/fig_integrator_wave.png> <./figures/fig_integrator_freq.png
+>]) (./ch05_ce_amp.tex [29]
+Chapter 5.
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 1.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1.
+
+[30] [31]
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.150 \begin{figure}[H]
+                       
+[32]
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.194 \begin{figure}[H]
+                       
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 207.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 207.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 207.
+
+[33] [34 <./figures/theory_ce.png (PNG copy)> <./figures/fig_bjt_transfer.png>]
+) (./ch06_follower.tex [35]
+Chapter 6.
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 1.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1.
+
+[36] [37]
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.123 \begin{figure}[H]
+                       
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 149.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 149.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 149.
+
+[38]) (./ch07_rc_filter.tex [39] [40 <./figures/theory_follower.png (PNG copy)>
+]
+Chapter 7.
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.19 \begin{figure}[H]
+                      
+[41]
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.60 \begin{figure}[H]
+                      
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 79.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `superscript' on input line 79.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 79.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 79.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `superscript' on input line 79.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 79.
+
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.110 \begin{figure}[H]
+                       
+[42] [43 <./figures/theory_lowpass.png (PNG copy)> <./figures/fig_bode_rc.png>]
+[44 <./figures/fig_triangle_sine.png>]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 147.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 147.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 147.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 147.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\Omega' on input line 147.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 147.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 147.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 147.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 147.
+
+[45]
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.187 \begin{figure}[H]
+                       
+[46]) (./ch08_output_chain.tex [47] [48 <./figures/filter_response_full_alt.png
+>]
+Chapter 8.
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 1.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 1.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 20.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 20.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 20.
+
+[49]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 62.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 62.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 62.
+
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.103 \begin{figure}[H]
+                       
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.110 \begin{figure}[H]
+                       
+[50] [51 <./figures/fig_q4_headroom.png> <./figures/fig_q4_trajectory.png>]
+[52]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 173.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 173.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 173.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 205.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 205.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 205.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 205.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 205.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 205.
+
+[53]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 223.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 223.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 223.
+
+[54]) (./ch09_capacitors.tex [55]
+Chapter 9.
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.32 \begin{figure}[H]
+                      
+[56] [57] [58]) (./ch10_distortion.tex [59] [60 <./figures/fig_highpass.png>]
+Chapter 10.
+[61]
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.71 \begin{figure}[H]
+                      
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.78 \begin{figure}[H]
+                      
+[62] [63 <./figures/output_spectrum_full_alt.png> <./figures/fig_distortion_sum
+mary.png>] (/usr/share/texmf-dist/tex/latex/microtype/mt-cmr.cfg) [64{/usr/shar
+e/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}] [65]) [66] [67]
+(./ch11_complete_chain.tex
+Chapter 11.
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.47 \begin{figure}[H]
+                      
+[68] [69 <./figures/test_point_waveforms_full_alt.png>]
+Underfull \hbox (badness 10000) in alignment at lines 112--112
+[][][][][] 
+[70] [71]
+
+! Package pgfkeys Error: I do not know the key '/tcb/Say this at the demonstrat
+ion' and I am going to ignore it. Perhaps you misspelled it.
+
+See the pgfkeys package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.228 ...{plainbox}[Say this at the demonstration]
+                                                  
+[72]) (./ch12_simulation.tex [73]
+Chapter 12.
+
+! LaTeX Error: Unknown float option `H'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.12 \begin{figure}[H]
+                      
+
+Overfull \hbox (31.3406pt too wide) in paragraph at lines 40--41
+[]\T1/ntxtlf/b/n/10.95 (-20) 2N2222 \T1/ntxtlf/m/n/10.95 (-20) ($\OML/ntxmi/m/i
+t/10.95 Q[]; Q[]; Q[]; Q[]$\T1/ntxtlf/m/n/10.95 (-20) ): \T1/ntxtt/m/n/10.95 Is
+=1E-14 VAF=100 BF=200 IKF=0.3 XTB=1.5 BR=3 CJC=8p CJE=25p TR=100n
+[74] [75 <./figures/full_alt.pdf>] [76]
+
+! LaTeX Error: Unicode character ‚âà (U+2248)
+               not set up for use with LaTeX.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.95 ... fundamental gives 0.164 vs 0.1669; TP5‚âà
+                                                  0.995√ó$Q_4$ collector.
+[77]) (./ch13_viva.tex [78]
+Chapter 13.
+[79]
+Overfull \hbox (14.21268pt too wide) in paragraph at lines 58--59
+[]\T1/ntxtlf/b/n/10.95 (-20) Why does the tri-an-gle have only odd har-mon-ics?
+ \T1/ntxtlf/m/n/10.95 (-20) Half-wave sym-me-try; Fourier se-ries $\OT1/minntx/
+m/n/10.95 8\OML/ntxmi/m/it/10.95 A\LMS/ntxsy/m/n/10.95 ù\OML/ntxmi/m/it/10.95 ^
+^Y[] [][] []\LMS/ntxsy/m/n/10.95 π\OML/ntxmi/m/it/10.95 n!t\LMS/ntxsy/m/n/10.95
+ ∫ù\OML/ntxmi/m/it/10.95 n[]$\T1/ntxtlf/m/n/10.95 (-20) ;
+[80]
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.106 \item \textbf
+                   {Why $Q_4$?} Restore the amplitude lost in the filter; ga...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.106 \item \textbf
+                   {Why $Q_4$?} Restore the amplitude lost in the filter; ga...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.107 \item \textbf
+                   {$Q_4$ DC values?} Same bias as $Q_1$: $I_E=1.90$~mA, $V_...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.107 \item \textbf
+                   {$Q_4$ DC values?} Same bias as $Q_1$: $I_E=1.90$~mA, $V_...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.108 \item \textbf
+                   {$Q_4$ gain?} $A_v=-(1~\mathrm{k}\parallel8.7~\mathrm{k})...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.108 \item \textbf
+                   {$Q_4$ gain?} $A_v=-(1~\mathrm{k}\parallel8.7~\mathrm{k})...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.109 \item \textbf
+                   {Why is $Q_4$ problematic?} Its collector is only 2.24~V ...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.109 \item \textbf
+                   {Why is $Q_4$ problematic?} Its collector is only 2.24~V ...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.110 \item \textbf
+                   {Why is TP5 only 4.087~V instead of 4.50~V?} $Q_4$ compre...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.110 \item \textbf
+                   {Why is TP5 only 4.087~V instead of 4.50~V?} $Q_4$ compre...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.111 \item \textbf
+                   {What happens in $Q_4$ at the positive peak?} $I_C$ falls...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.111 \item \textbf
+                   {What happens in $Q_4$ at the positive peak?} $I_C$ falls...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.112 \item \textbf
+                   {Why does $Q_4$ add a second harmonic?} Exponential base-...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.112 \item \textbf
+                   {Why does $Q_4$ add a second harmonic?} Exponential base-...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.113 \item \textbf
+                   {Why does $Q_4$ add a large third harmonic?} Asymmetric c...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.113 \item \textbf
+                   {Why does $Q_4$ add a large third harmonic?} Asymmetric c...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.114 \item \textbf
+                   {What does $Q_5$ do?} Emitter follower: $I_E=2.99$~mA, $V...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.114 \item \textbf
+                   {What does $Q_5$ do?} Emitter follower: $I_E=2.99$~mA, $V...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.115 \item \textbf
+                   {Why is TP5 mean 6.393~V?} $C_{sh1}$ blocks DC and there ...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.115 \item \textbf
+                   {Why is TP5 mean 6.393~V?} $C_{sh1}$ blocks DC and there ...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.116 \item \textbf
+                   {How would you fix $Q_4$?} Increase $R_{C2}$ to lower $V_...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.116 \item \textbf
+                   {How would you fix $Q_4$?} Increase $R_{C2}$ to lower $V_...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.117 \item \textbf
+                   {What would a second RC section do?} Reduce the third har...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.117 \item \textbf
+                   {What would a second RC section do?} Reduce the third har...
+
+[81]
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.122 \item \textbf
+                   {Why is TP4 at 4.005~V?} It is a floating node between $C...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.122 \item \textbf
+                   {Why is TP4 at 4.005~V?} It is a floating node between $C...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.123 \item \textbf
+                   {What is THD?} $\sqrt{\sum_{n\ge2}h_n^2}$ with $h_n=V_n/V...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.123 \item \textbf
+                   {What is THD?} $\sqrt{\sum_{n\ge2}h_n^2}$ with $h_n=V_n/V...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.124 \item \textbf
+                   {Why do symmetric waveforms have only odd harmonics?} Hal...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.124 \item \textbf
+                   {Why do symmetric waveforms have only odd harmonics?} Hal...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.125 \item \textbf
+                   {Why does the filter not remove the second harmonic?} It ...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.125 \item \textbf
+                   {Why does the filter not remove the second harmonic?} It ...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.126 \item \textbf
+                   {Why does the FFT use four periods?} Integer number of 1~...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.126 \item \textbf
+                   {Why does the FFT use four periods?} Integer number of 1~...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.127 \item \textbf
+                   {Why \texttt{.tran 0 500m 490m uic}?} 500~ms lets startup...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.127 \item \textbf
+                   {Why \texttt{.tran 0 500m 490m uic}?} 500~ms lets startup...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.128 \item \textbf
+                   {Why 512 points?} LTspice waveform compression of the sav...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.128 \item \textbf
+                   {Why 512 points?} LTspice waveform compression of the sav...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.129 \item \textbf
+                   {Why is there a floating-node warning?} TP4 (\texttt{sin\...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.129 \item \textbf
+                   {Why is there a floating-node warning?} TP4 (\texttt{sin\...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.130 \item \textbf
+                   {What is the accuracy of the simulation?} Solver toleranc...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.130 \item \textbf
+                   {What is the accuracy of the simulation?} Solver toleranc...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.131 \item \textbf
+                   {Why does the report call the graphs OriginPro?} The repo...
+
+! Missing number, treated as zero.
+<to be read again> 
+                   \c@. 
+l.131 \item \textbf
+                   {Why does the report call the graphs OriginPro?} The repo...
+
+[82] [83] [84] [85]
+
+! Package pgfkeys Error: I do not know the key '/tcb/The 12 things you must be 
+able to say without notes' and I am going to ignore it. Perhaps you misspelled 
+it.
+
+See the pgfkeys package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.229 ...gs you must be able to say without notes]
+                                                  
+[86]) (./ch14_whatif.tex [87]
+Chapter 14.
+[88] [89] [90]) [91] [92] (./ch15_cheatsheet.tex
+Chapter 15.
+
+Package hyperref Warning: The anchor of a bookmark and its parent's must not
+(hyperref)                be the same. Added a new anchor on input line 9.
+
+[93]
+Underfull \hbox (badness 10000) in paragraph at lines 67--78
+\T1/ntxtlf/m/n/9 (+20) Fourier: square $\OT1/minntx/m/n/9 4\OML/ntxmi/m/it/9 A\
+LMS/ntxsy/m/n/9 ù\OML/ntxmi/m/it/9 ^^Y [][] []\LMS/ntxsy/m/n/9 π\OML/ntxmi/m/it
+/9 n!t\LMS/ntxsy/m/n/9 ∫ù\OML/ntxmi/m/it/9 n$\T1/ntxtlf/m/n/9 (+20) ; tri-an-gl
+e
+) (./appA_formulas.tex [94]
+Appendix A.
+[95] [96] [97]) (./appB_derivations.tex [98]
+Appendix B.
+[99]
+! Undefined control sequence.
+l.87 v(t)=\Vth+\left(-\Vp
+                         -\Vth\right)e^{-t/\tau}
+! Undefined control sequence.
+l.88 =\Vth\left(1+e^{-t/\tau}\right)-\Vp
+                                         e^{-t/\tau},
+! Undefined control sequence.
+l.90 where the half-cycle starts at $v=-\Vp
+                                           $ and ends at $v=+\Vp$ at $t=T/2$...
+
+! Undefined control sequence.
+l.90 ...cle starts at $v=-\Vp$ and ends at $v=+\Vp
+                                                  $ at $t=T/2$. Substituting...
+
+! Undefined control sequence.
+l.92 \Vp
+        =\Vth-(\Vth+\Vp)e^{-T/(2\tau)}.
+! Undefined control sequence.
+l.92 \Vp=\Vth-(\Vth+\Vp
+                       )e^{-T/(2\tau)}.
+! Undefined control sequence.
+l.96 \Vp
+        (1+e^{-x})=\Vth(1-e^{-x})
+! Undefined control sequence.
+<argument> \m@th $\displaystyle \;\Vp 
+                                      =\Vth \tanh \frac {x}{2}.\;$
+l.98 \boxed{\;\Vp=\Vth\tanh\frac{x}{2}.\;}
+                                          
+[100]
+! Undefined control sequence.
+l.102 \Vp
+         \approx\Vth\frac{T}{4\tau}
+! Undefined control sequence.
+<recently read> \Vp 
+                    
+l.106 ...078$ and $\tanh(x/2)=0.0539$, giving $\Vp
+                                                  =4.55(0.0539)=0.245$~V, i....
+
+! Undefined control sequence.
+l.109 ...ential with the straight chord from $-\Vp
+                                                  $ to $+\Vp$ over the half-...
+
+! Undefined control sequence.
+l.109 ...h the straight chord from $-\Vp$ to $+\Vp
+                                                  $ over the half-cycle. Put...
+
+! Undefined control sequence.
+<recently read> \Vp 
+                    
+l.109 ...ity $1+\tanh y=e^{y}/\cosh y$. Since $\Vp
+                                                  =\Vth\tanh(x/2)$,
+! Undefined control sequence.
+l.111 \Vth+\Vp
+              =\Vth\left(1+\tanh\frac{x}{2}\right)
+! Undefined control sequence.
+l.116 v_{\mathrm{mid}}=\Vth-(\Vth+\Vp
+                                     )e^{-x/2}
+! Undefined control sequence.
+l.120 ...h $0$ at the midpoint (it runs from $-\Vp
+                                                  $ to $+\Vp$), so the bow i...
+
+! Undefined control sequence.
+l.120 ...he midpoint (it runs from $-\Vp$ to $+\Vp
+                                                  $), so the bow is exactly
+! Undefined control sequence.
+l.125 As a fraction of $\Vpp=2\Vp
+                                 $,
+! Undefined control sequence.
+<argument> (\Vth +\Vp 
+                      )(T/2\tau )^2
+l.132 ...approx\frac{(\Vth+\Vp)(T/2\tau)^2}{8\Vpp}
+                                                  
+[101] [102] [103]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 260.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `superscript' on input line 260.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 260.
+
+[104] [105] [106]) (./appC_tables.tex [107]
+Appendix C.
+
+Underfull \hbox (badness 10000) in paragraph at lines 31--31
+[]|\T1/ntxtt/m/n/9 PULSE(0 10 0 1n 1n
+ [108] [109] [110] [111]) (./appD_glossary.tex [112]
+Appendix D.
+
+Package enumitem Warning: Negative labelwidth. This does not make much
+(enumitem)                sense, on input line 9.
+
+[113] [114] [115]
+
+Package hyperref Warning: The anchor of a bookmark and its parent's must not
+(hyperref)                be the same. Added a new anchor on input line 91.
+
+)
+
+Package caption Warning: Unused \captionsetup[table] on input line 198.
+See the caption package documentation for explanation.
+
+[116] 
+enddocument/afterlastpage (AED): lastpage setting LastPage.
+(./master.aux)
+
+Package rerunfilecheck Warning: File `master.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+ )
+(see the transcript file for additional information)
+pdfTeX warning (dest): name{table.D.1} has been referenced but does not exist, 
+replaced by a fixed one
+
+</usr/share/texmf-dist/fonts/type1/public/newtx/NewTXBMI.pfb></usr/share/texmf-
+dist/fonts/type1/public/newtx/NewTXBMI5.pfb></usr/share/texmf-dist/fonts/type1/
+public/newtx/NewTXBMI7.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/NewT
+XMI.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/NewTXMI5.pfb></usr/shar
+e/texmf-dist/fonts/type1/public/newtx/NewTXMI7.pfb></usr/share/texmf-dist/fonts
+/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texmf-dist/fonts/type1/public/
+amsfonts/cm/cmmi7.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmm
+i9.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/sh
+are/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texmf-dist/f
+onts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texmf-dist/fonts/type1/publi
+c/amsfonts/cm/cmr9.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cm
+sy10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/
+share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt9.pfb></usr/share/texmf-dis
+t/fonts/type1/public/tex-gyre/qtmr.pfb></usr/share/texmf-dist/fonts/type1/publi
+c/cm-super/sfrm1095.pfb></usr/share/texmf-dist/fonts/type1/public/txfonts/t1xbt
+t.pfb></usr/share/texmf-dist/fonts/type1/public/txfonts/t1xtt.pfb></usr/share/t
+exmf-dist/fonts/type1/public/newtx/txbmiaX.pfb></usr/share/texmf-dist/fonts/typ
+e1/public/newtx/txbsys.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/txex
+as.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/txexs.pfb></usr/share/te
+xmf-dist/fonts/type1/public/newtx/txmiaX.pfb></usr/share/texmf-dist/fonts/type1
+/public/newtx/txsym.pfb></usr/share/texmf-dist/fonts/type1/public/newtx/txsys.p
+fb></usr/share/texmf-dist/fonts/type1/public/newtx/ztmb.pfb></usr/share/texmf-d
+ist/fonts/type1/public/newtx/ztmr.pfb></usr/share/texmf-dist/fonts/type1/public
+/newtx/ztmri.pfb>
+Output written on master.pdf (125 pages, 3020477 bytes).
+Transcript written on master.log.

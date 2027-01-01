@@ -1,0 +1,180 @@
+% =====================================================================
+\section{RC circuits: charging, filtering, coupling and loading}
+\label{ch:rc}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+Eleven of the fifteen capacitors of the circuit do one of four jobs: they store charge ($C_1$),
+integrate ($C_{int}$), filter ($C_3$) or couple and bypass ($C_4$ to $C_7$, $C_E$, $C_{E1}$,
+$C_{sh}$, $C_{sh1}$, $C_2$). All four jobs follow from one equation, $i=C\,\dd v/\dd t$, and from the
+concept of the time constant. The chapter also treats the question that decides every amplitude in
+the project: what happens when one circuit is connected to another (loading).
+\end{snapshot}
+
+\subsection{The capacitor equation and the time constant}
+
+A capacitor stores charge $q=Cv$; differentiating gives the current
+\begin{equation}
+i=C\frac{\dd v}{\dd t}, \qquad\text{so}\qquad v(t)=\frac1C\int_0^t i\,\dd t'+v(0).
+\label{eq:cap-i}
+\end{equation}
+A constant current charges a capacitor linearly: that is the integrator. A constant voltage step
+across a series RC circuit charges the capacitor exponentially: that is the coupling and filter
+behaviour. For a step of $V_S$ across $R$ and $C$ in series,
+\begin{equation}
+v_C(t)=V_S\left(1-e^{-t/\tau}\right),\qquad i(t)=\frac{V_S}{R}e^{-t/\tau},\qquad \tau=RC.
+\label{eq:step}
+\end{equation}
+After one time constant the capacitor has reached 63.2 \% of its final value, after $3\tau$ 95 \%, after
+$5\tau$ 99.3 \%. The tangent at the origin reaches the final value at $t=\tau$; equivalently, the
+capacitor that discharges from $V_0$ reaches zero at $t=\tau$ if nothing stops it. This tangent rule
+gives the ripple formula of the supply (Chapter~\ref{ch:supply}).
+
+\subsection{Impedance and phasors}
+
+For a sine of angular frequency $\omega$, the capacitor behaves as a complex impedance
+\begin{equation}
+Z_C=\frac{1}{j\omega C}=-\frac{j}{\omega C},\qquad |Z_C|=\frac{1}{\omega C}=\frac{1}{2\pi fC},\qquad \angle Z_C=-90\degr.
+\label{eq:zc}
+\end{equation}
+The current leads the voltage by 90$\degr$ in a capacitor. Resistors have impedance $R$ and no phase
+shift. With impedances, a linear circuit at one frequency is analysed with Ohm's and Kirchhoff's laws
+exactly as a dc circuit, with complex numbers: this is the \emph{phasor method}. The result for one
+frequency is a complex transfer function $H(j\omega)=V_{\mathrm{out}}/V_{\mathrm{in}}$, whose modulus
+is the gain and whose argument is the phase shift.
+
+\begin{formulabox}[The impedances of this project at 1 kHz]
+$C_3$ = 470 nF: $|Z_C|$ = 339 $\Omega$.\quad $C_4$ to $C_7$, $C_{sh}$, $C_{sh1}$ = 10 $\mu$F: $|Z_C|$ = 15.9 $\Omega$.\quad
+$C_E$ = 100 $\mu$F: 1.6 $\Omega$.\quad $C_{int}$ = 10 $\mu$F: 15.9 $\Omega$ against $R_{int}$ = 510 $\Omega$.\\[2pt]
+At 100 Hz (the ripple): $C_2$ = 100 $\mu$F has $|Z_C|$ = 15.9 $\Omega$; $C_1$ = 470 $\mu$F has 3.4 $\Omega$.
+\end{formulabox}
+
+\subsection{The low-pass filter and the integrator are the same circuit}
+
+A resistor $R$ in series and a capacitor $C$ to ground, with the output taken across the capacitor,
+form a first-order low-pass filter:
+\begin{equation}
+H(j\omega)=\frac{Z_C}{R+Z_C}=\frac{1}{1+j\omega RC},\qquad
+|H|=\frac{1}{\sqrt{1+(\omega RC)^2}},\qquad
+\varphi=-\arctan(\omega RC),\qquad
+f_c=\frac{1}{2\pi RC}.
+\label{eq:lowpass}
+\end{equation}
+For $\omega\ll1/RC$ the capacitor is almost open, $|H|\to1$: the input passes. For $\omega\gg1/RC$ the
+capacitor is almost a short, $|H|\approx1/(\omega RC)=f_c/f$ and $\varphi\to-90\degr$: the output
+falls by 20 dB per decade and lags by 90$\degr$. In this second region the circuit \emph{is} an
+integrator, because with $i\approx v_{in}/R$ Eq.~\eqref{eq:cap-i} gives $v_C\approx(1/RC)\int v_{in}\dd t$.
+
+\begin{booktable}{The low-pass response on a few points}
+\label{tab:lowpass-points}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\headtab $f/f_c$ & \textbf{0.1} & \textbf{1} & \textbf{2} & \textbf{5.9 (the filter at 1 kHz)} & \textbf{10} & \textbf{Remark}\\
+\midrule
+$|H|$ & 0.995 & 0.707 & 0.447 & 0.167 & 0.0995 & $-3$ dB at $f_c$; then $\approx f_c/f$\\
+$|H|$ in dB & $-0.04$ & $-3.01$ & $-6.99$ & $-15.6$ & $-20.0$ & $-20$ dB per decade\\
+$\varphi$ & $-5.7\degr$ & $-45\degr$ & $-63.4\degr$ & $-80.4\degr$ & $-84.3\degr$ & approaches $-90\degr$\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+The generator uses the circuit twice, in the two regions. The filter $R_1C_3$ ($f_c$ = 169 Hz) works
+at $f/f_c=5.9$, where it attenuates the fundamental by 6 and each harmonic by an extra factor $1/n$
+(Chapter~\ref{ch:filter}). The integrator $R_{int}C_{int}$ ($f_c$ = 34 Hz with the load) works at
+$f/f_c=29$, deep in the integrating region (Chapter~\ref{ch:integrator}).
+
+\subsection{The high-pass filter: coupling capacitors}
+
+A coupling capacitor is a high-pass filter: $C$ in series, $R$ to ground on the output side, the
+output taken across $R$:
+\begin{equation}
+H(j\omega)=\frac{R}{R+Z_C}=\frac{j\omega RC}{1+j\omega RC},\qquad
+|H|=\frac{\omega RC}{\sqrt{1+(\omega RC)^2}},\qquad
+\varphi=90\degr-\arctan(\omega RC),
+\label{eq:highpass}
+\end{equation}
+with the same $f_c=1/(2\pi RC)$, where $R$ is the \emph{total} resistance the capacitor sees: the
+resistance on its input side in series with the resistance on its output side. Above $f_c$ the signal
+passes and the dc is blocked, because at $\omega\to0$ the capacitor is open. The capacitor charges, once,
+to the dc voltage difference between the two sides (Eq.~\eqref{eq:step}, with the time constants of
+Table~\ref{tab:time-constants}) and from then on transmits only the ac.
+
+\begin{tip}[The ten-times rule]
+A coupling capacitor is negligible when $f\ge10f_c$: then $|H|\ge0.995$ and the phase error is below
+$6\degr$. In this generator the coupling cut-offs are 1.4 to 2.8 Hz, the signal is 1000 Hz, a factor of
+350: $|H|=0.999996$ and the phase error is $0.16\degr$. The simulation confirms it: the gain from TP2
+to the base of $Q_1$ through $C_4$ is 1.0000 with a phase of $+0.1\degr$.
+\end{tip}
+
+\subsection{Bypass capacitors}
+
+The emitter of $Q_1$ is connected to ground through $R_{E1}+R_{E2}=150+430\,\Omega$ for dc, which
+stabilises the bias, and through $R_{E1}=150\,\Omega$ only for ac, because $C_E$ (1.6 $\Omega$ at
+1 kHz) short-circuits $R_{E2}$ for the signal. The gain is set by the ac resistance, $r_e+R_{E1}$, and
+the bias by the dc resistance, $R_{E1}+R_{E2}$. This is the \emph{split emitter resistor}, the trick
+that gives a stable operating point and a well-defined gain at the same time. Removing $C_E$ drops the
+gain of $Q_1$ from 12.55 to 3.47 (Chapter~\ref{ch:whatif}).
+
+\subsection{Loading: connecting one circuit to the next}
+
+Any real source has an output resistance. By Thevenin's theorem it is a voltage source $V_{th}$ in
+series with a resistance $R_{th}$, and a load $R_L$ receives
+\begin{equation}
+V_{\mathrm{out}}=V_{th}\,\frac{R_L}{R_{th}+R_L},\qquad R_{th}=R_{\mathrm{source}}\text{ (all independent sources set to zero)}.
+\label{eq:loading}
+\end{equation}
+The fraction $R_L/(R_{th}+R_L)$ is the \emph{loading factor}; it is 0.91 when $R_L=10R_{th}$ and 0.5 when
+$R_L=R_{th}$. A good design keeps the loading factor above 0.9, and an emitter follower
+(Chapter~\ref{ch:bjt}) is the standard cure when it is not.
+
+\begin{booktable}{Every loading situation in the generator}
+\label{tab:loading-cases}
+\begin{tabular}{@{}L{2.2cm}L{3.2cm}L{4.4cm}cL{4.2cm}@{}}
+\toprule
+\headtab \textbf{Source} & \textbf{Its output resistance} & \textbf{Load} & \textbf{Factor} & \textbf{Consequence}\\
+\midrule
+the integrator ($R_{int}$) & 510 $\Omega$ & input of $Q_1$, 5.2 k$\Omega$: $R_{B1}\parallel R_{B2}$ and $\beta(r_e+R_{E1})$ & 0.91 & the amplitude is unchanged to first order ($V_{th}/R_{th}=A/R_{int}$) but $\tau$ is 4.64 ms, not 5.1 ms\\
+the collector of $Q_1$ & $R_{C1}$ = 2.7 k$\Omega$ & base of $Q_2$: divider 16 k$\parallel$22 k = 9.2 k$\Omega$, in parallel with the transistor's input resistance, 210 k$\Omega$ (the filter loads the follower) & 0.77 & gain $12.55$ instead of $2.7\,\mathrm{k}\Omega/162\,\Omega=16.6$\\
+the emitter of $Q_2$ & about 18 $\Omega$ (24 $\Omega$ at 1 kHz through $C_5$) & the filter, $R_1+|Z_{C3}|\approx2.3$ k$\Omega$ & 0.98 & follower gain 0.988\\
+the filter ($R_1$) & 2 k$\Omega$ & base of $Q_4$, 6.2 k$\Omega$, in parallel with $C_3$ & 0.99 & $|H|$ 0.165 instead of 0.167\\
+the collector of $Q_4$ & $R_{C2}$ = 1 k$\Omega$ & base of $Q_5$: 9.2 k$\Omega$ & 0.90 & gain 5.27 instead of $1\,\mathrm{k}\Omega/162\,\Omega=6.2$\\
+the emitter of $Q_5$ & about 12 $\Omega$ (20 $\Omega$ at 1 kHz through $C_{sh1}$) & none (open output) & 1 & output equals the emitter voltage\\
+the reservoir $C_1$ (ripple) & $R_{S1}$ = 120 $\Omega$ in series with the secondary & the Zener, $r_z$ = 7.5 $\Omega$ & 0.059 & the 566 mV$_{pp}$ across $C_1$ appear as 32 mV$_{pp}$ on the rail (measured ratio 0.056)\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+Two of these rows carry a viva lesson. The input resistance of an emitter follower \emph{stage} is not
+the transistor's $\beta(r_e+R_E)$, which here is about 400 k$\Omega$, but the bias divider in parallel
+with it, 9.2 k$\Omega$. And the gain of a common-emitter stage is not $R_C/(r_e+R_{E1})$ with the
+collector resistor alone, but $(R_C\parallel R_{L})/(r_e+R_{E1})$: the report's $-12.6$ already includes
+the 8.5 k$\Omega$ load of $Q_2$.
+
+\subsection{Charge decides the dc level of an isolated node}
+
+Between two coupling capacitors a node has no dc path anywhere. Its dc voltage is then fixed by the
+conservation of charge: the capacitors around it were uncharged at some instant, so the sum of the
+charges on their plates connected to the node stays zero. TP4 is such a node: $C_3$ to ground,
+$C_{sh}$ to TP3 and $C_6$ to the base of $Q_4$. If the initial voltages are all zero,
+\begin{equation}
+C_3V_{TP4}+C_{sh}(V_{TP4}-V_{E2})+C_6(V_{TP4}-V_{B4})=0
+\;\Longrightarrow\;
+V_{TP4}=\frac{C_{sh}V_{E2}+C_6V_{B4}}{C_3+C_{sh}+C_6}.
+\label{eq:charge-node}
+\end{equation}
+With the values of the report run, $(10\times6.239+10\times1.968)/(0.47+10+10)=4.014$ V; the
+simulation gives 4.005 V. The two 10 $\mu$F capacitors dominate the 470 nF one, so the level is the
+average of the emitter of $Q_2$ and the base of $Q_4$. The same argument explains the 6.39 V at the
+output: TP5 is connected only to the emitter of $Q_5$ through $C_{sh1}$, which started uncharged, so
+TP5 follows the emitter exactly (Chapter~\ref{ch:q5out}).
+
+\begin{prob}{Drill}
+$C_5$ = 10 $\mu$F couples the collector of $Q_1$ ($R_{C1}$ = 2.7 k$\Omega$ to the rail) to the base of
+$Q_2$ (input resistance 8.5 k$\Omega$). Find the cut-off frequency and the gain and phase of the coupling
+path at 1 kHz.
+\end{prob}
+\begin{soln}
+$R=2.7+8.5=11.2$ k$\Omega$, $f_c=1/(2\pi\times11.2\times10^3\times10^{-5})=1.42$ Hz. At 1 kHz,
+$\omega RC=2\pi\times1000\times0.112=704$; $|H|=704/\sqrt{1+704^2}=0.999999$, phase
+$90\degr-\arctan704=0.08\degr$. The coupling is invisible at the signal frequency.
+\end{soln}

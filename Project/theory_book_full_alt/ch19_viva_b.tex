@@ -1,0 +1,190 @@
+% =====================================================================
+\subsection{Diodes, rectifiers and the Zener regulator: the theory}
+
+\begin{viva}
+\item Write the diode equation and name its terms. \ans $I_D=I_S(e^{V_D/(nV_T)}-1)$: $I_S$
+the reverse saturation current, $n$ the ideality factor, $V_T=kT/q=25.9$ mV at 27 \degr C.
+\item What is the forward drop of the 1N4007 in the simulation? \ans 0.72 V at 37 mA, where
+charging stops, and 0.84 V at the 529 mA recharge peak: the model has $n=1.4$ and
+$R_s=40\,\mathrm{m}\Omega$, so the drop grows with the logarithm of the current.
+\item How does a centre-tapped full-wave rectifier work? \ans The secondary has two windings
+in series, the centre tap is ground. On each half-cycle of the mains one winding is positive and
+$D_6$ conducts; on the other half the other winding is positive and $D_5$ conducts. $C_1$ is
+recharged every 10 ms, i.e. at 100 Hz.
+\item What is the peak inverse voltage of the diodes, and why? \ans When one diode conducts it
+holds its cathode at $V_m$, and the other sees that plus its own winding at $-V_m$: $2V_m=33.9$ V.
+The 1N4007 is a 1000 V part, so there is huge margin.
+\item What is the ripple across $C_1$, why is it at 100 Hz, and how do you estimate it? \ans
+0.566 V$_{pp}$ on 16.012 V. The capacitor discharges through the load between recharges, the
+recharge happens every 10 ms: $V_r\approx I_L/(2fC_1)$ with $f=50$ Hz.
+\item Choose $C_1$. \ans For $I_L=35$ mA and $V_r\le1$ V: $C_1\ge I_L/(2fV_r)=35\,\mathrm{mA}/(100\times1\,\mathrm{V})=350\,\mu$F, so 470 $\mu$F
+(measured ripple 0.566 V).
+\item What is the ripple factor of the supply? \ans $V_{r,rms}/V_{dc}=1.02\,\%$ measured
+(design estimate 1.35 \%): the ripple is 0.566 V$_{pp}$, rms $0.566/(2\sqrt2)=0.20$ V on 16 V.
+\item How does a Zener diode regulate? \ans In reverse breakdown its voltage is nearly constant
+while the current changes: $V_Z$ changes only through the small dynamic resistance $r_z$. $R_{S1}$
+takes the difference between $C_1$ and the rail and the Zener absorbs what the chain does not
+use: $I_Z=(V_{C1}-V_Z)/R_{S1}-I_L$.
+\item What is the Zener model of the simulation? \ans
+\report{.model D BZX84C12L D(Is=.6n Rs=.5 Cjo=150p nbv=5 bv=12 Ibv=1m)}: $b_v=12$ V at
+$I_{bv}=1$ mA, steepness $n_{bv}=5$, series resistance 0.5 $\Omega$: $V_Z=12+5V_T\ln(I_Z/1\,\mathrm{mA})+0.5I_Z=12.386$ V at 18.4 mA.
+\item What two conditions must $R_{S1}$ meet? \ans At the lowest input and heaviest load the
+Zener must still conduct its knee current: $R_S\le (V_{in,min}-V_Z)/(I_{L,max}+I_{Z,min})=141\,\Omega$;
+at the highest input and no load the dissipation must stay within the rating:
+$P_Z=V_Z(V_{in,max}-V_Z)/R_S$.
+\item Why is $R_{S1}$ 120 $\Omega$? \ans The largest allowed is 141 $\Omega$; 120 $\Omega$ is the
+nearest standard value below it, leaving margin for the chain current and giving
+$I_Z=18.4$ mA at nominal (design 21.5 mA).
+\item What is the Zener current at the nominal operating point? \ans 18.42 mA (16.18 to 20.35 mA
+over the ripple): $(16.012-12.386)/120=30.22$ mA through $R_{S1}$, of which the chain takes
+11.79 mA.
+\item What is the dynamic resistance $r_z$ of the Zener? \ans 7.5 $\Omega$ from the model slope
+$n_{bv}V_T/I_Z+R_s$; from the measured ripple ratio 7.1 $\Omega$.
+\item How do you compute the ripple attenuation factor? \ans The rail is a divider of the
+$C_1$ ripple between $R_{S1}$ and $r_z$: $r_z/(R_{S1}+r_z)=7.5/127.5=0.056$: 566 mV$_{pp}$
+become 31.7 mV$_{pp}$ (0.404 V at 100 Hz gives the 21.4 mV of 100 Hz).
+\item \trapmarker\ What happens to the Zener with the mains 10 \% high? \ans $C_1$ rises to 17.60 V, the
+Zener current to 31.0 mA and the dissipation to 386 mW: above the 300 mW rating of the simulated
+BZX84C12L. In a real build a 0.5 or 1 W Zener would be used.
+\item What current does the signal chain draw, and why is it constant? \ans 11.79 mA: 2.16 mA
+in $Q_1$'s collector resistor, 3.11 mA in $Q_2$, 2.19 mA in $Q_4$, 3.16 mA in $Q_5$, plus the
+divider currents. The signal moves current between the transistor and its collector resistor, so
+the sum is nearly constant (Chapter 14).
+\item What is the Zener knee? \ans The current below which the breakdown is no longer
+rectangular, about 1 mA for this model (the $I_{bv}$ of the card); the Zener must never be allowed
+near it: its minimum here is 16.2 mA.
+\end{viva}
+
+\subsection{Transistors and amplifiers: the theory}
+
+\begin{viva}
+\item What is a BJT, and what does the base current control? \ans A three-terminal
+current-controlled device: a small base current $I_B$ (microamperes) controls a much larger
+collector current $I_C=\beta I_B$; the emitter carries the sum.
+\item What are cutoff, active and saturation? \ans Cutoff: $V_{BE}<0.5$ V, no current.
+Active: the exponential $I_C=I_Se^{V_{BE}/V_T}$, the normal amplifier region. Saturation: the
+collector cannot go below the emitter: the transistor is fully on, $V_{CE}\approx0.2$ V.
+\item What are the current relations? \ans $I_E=I_B+I_C$; $\alpha=I_C/I_E=0.99$;
+$\beta=I_C/I_B=100$ to 210.
+\item What is $V_{BE}$ and the relation between $I_C$ and $V_{BE}$? \ans About 0.66 to 0.68 V
+at our currents; $I_C=I_S e^{V_{BE}/V_T}$ with $V_T=25.9$ mV at 27 \degr C: 60 mV per decade.
+\item What is the Early effect? \ans The collector current rises a little with $V_{CE}$,
+because the base width shrinks; modelled by $V_{AF}=100$ V. With $V_{AF}\to\infty$ the output
+is 4.05 V$_{pp}$ with 7.35 \%, with 50 V, 4.05 V$_{pp}$ with 7.00 \%: a small effect.
+\item How do you bias a common-emitter stage? \ans By a voltage divider on the base: it sets
+$V_{TH}$ and $R_{TH}$; the emitter resistor sets the current. The design uses
+$V_{TH}=V_{CC}R_2/(R_1+R_2)$, $R_{TH}=R_1\parallel R_2$,
+$I_E=(V_{TH}-V_{BE})/(R_E+R_{TH}/(\beta+1))$.
+\item Why must the divider be stiff (why the $R_{TH}/(\beta+1)$ term)? \ans So that the base
+current does not load the divider and the bias is insensitive to $\beta$ and temperature:
+$R_{TH}/(\beta+1)=75\,\Omega$ against $R_E=580\,\Omega$: a $\beta$ from 50 to 400 moves $I_E$ by a
+few \%.
+\item Walk through the design of $Q_1$. \ans $V_{TH}=12\times9.1/56.1=1.95$ V,
+$R_{TH}=47\parallel9.1=7.62\,\mathrm{k}\Omega$; $I_E=(1.95-0.70)/(580+75.4)=1.90$ mA;
+$I_B=18.7\,\mu$A; $I_C=1.88$ mA; $V_E=1.10$ V; $V_B=1.80$ V; $V_C=12-1.88\times2.7=6.92$ V;
+$r_e=13.1\,\Omega$; $Z_{in}=5.2\,\mathrm{k}\Omega$; $A_v=-\frac{2.7\,\mathrm{k}\Omega\parallel8.5\,\mathrm{k}\Omega}{163\,\Omega}=-12.6$.
+\item Why is the emitter resistor split into $R_{E1}=150\,\Omega$ and $R_{E2}=430\,\Omega$?
+\ans $R_{E1}$ is unbypassed so that the gain is $(R_C\parallel R_L)/(r_e+R_{E1})$, a ratio of
+resistors independent of $\beta$ and $I_C$; $R_{E2}$ is bypassed by $C_E$ so that the dc
+stability of 580 $\Omega$ costs no gain.
+\item What is the gain of a degenerated common-emitter stage? \ans
+$A_v=-\dfrac{R_C\parallel R_L}{r_e+R_E}$; the minus sign is the inversion. For $Q_1$ the loaded
+$R_C'=2.7\,\mathrm{k}\Omega\parallel8.8\,\mathrm{k}\Omega=2.06\,\mathrm{k}\Omega$: $-12.55$
+measured.
+\item What is $r_e$ and its value in $Q_1$? \ans $r_e=V_T/I_E$: at 2.16 mA, $25.9\,\mathrm{mV}/2.16\,\mathrm{mA}=12\,\Omega$
+(design 13 $\Omega$ at 1.9 mA).
+\item What is the input resistance of the $Q_1$ stage? \ans The divider 47 k$\parallel$9.1 k =
+7.6 k in parallel with $\beta(r_e+R_{E1})=206\times162=33\,\mathrm{k}\Omega$: 6.2 k$\Omega$
+measured (5.2 k design with $\beta=100$).
+\item What is the output resistance of a common-emitter stage? \ans About $R_C$: $R_C$ in
+parallel with the transistor's own output resistance, which is large: 2.7 k$\Omega$ and
+1 k$\Omega$ for $Q_1$, $Q_4$.
+\item What is an emitter follower, and why is $Q_2$ one? \ans The collector goes to the rail, the
+output is taken from the emitter: the emitter follows the base (gain just below 1). It has a
+high input resistance (210 k$\Omega$ for the transistor) and a low output resistance (18 $\Omega$
+for $Q_2$, 12 $\Omega$ for $Q_5$): it buffers.
+\item What is the gain of an emitter follower? \ans $r_{ac}/(r_{ac}+r_e)$: for $Q_2$
+$2\,\mathrm{k}\Omega\parallel2.0\,\mathrm{k}\Omega=1008\,\Omega$ against $r_e=8.3\,\Omega$:
+0.992 design, 0.988 measured (the effective $r_e$ is larger at the low-current end).
+\item Why is the input resistance of the $Q_2$ stage 8.8 k$\Omega$ when the transistor alone
+is 210 k$\Omega$? \ans The divider 16 k$\parallel$22 k = 9.2 k$\Omega$ is in parallel with the
+transistor's $\beta(r_e+r_{ac})=206\times1019=210\,\mathrm{k}\Omega$: 8.8 k$\Omega$.
+\item \trapmarker\ What is the output resistance of the followers? \ans
+$r_e+R_{source}/(\beta+1)=18\,\Omega$ for $Q_2$ and $12\,\Omega$ for $Q_5$ (29 $\Omega$ if
+$\beta=100$). The report quotes 29 $\Omega$ for both, the figure of the design calculation.
+\item Why does a common-emitter stage invert the signal? \ans The emitter follows the base;
+the collector is $R_C'/R_E$ times the emitter and moves against it because the collector current
+comes from the supply through $R_C$: the collector voltage falls when the base rises.
+\item What limits the output swing of a common-emitter stage? \ans The transistor: it runs out
+of current at the positive peak of the collector wave (cutoff) and runs into saturation at the
+negative; the available swing is $I_CR_{C}$ downward and $I_CR_C$ upward, which is why the
+collector rests near mid-rail ($Q_1$ at 6.6 V) or near the rail ($Q_4$ at 10.2 V, only 2.2 V of
+room).
+\item State the clipping rule used in this book. \ans A degenerated stage clips when the
+base drive $X$ exceeds $I_E(R_E+r_e)$, the emitter swing the quiescent current can produce;
+$m=X/[I_E(R_E+r_e)]$. $Q_1$: $m=0.57$, no clipping; $Q_4$: $m=1.12$, clips. The second harmonic
+it produces is $\mathrm{HD2}\approx\frac14m\,r_e/(R_E+r_e)$: 1.05 \% for $Q_1$, measured 1.54 \%
+at its collector.
+\item What is the small-signal model of the BJT? \ans The hybrid-$\pi$: $r_\pi=\beta r_e$
+(from base to emitter) and the controlled current $g_mv_{be}$ with $g_m=I_C/V_T$, in parallel
+with $r_o=V_{AF}/I_C$. At 1 kHz the capacitance $C_\pi$, $C_\mu$ are negligible.
+\item How does temperature change the operating point? \ans $V_{BE}$ falls about 2 mV per \degr C
+and $\beta$ rises about 0.8 \% per \degr C. At $-20\,$\degr C the model's $\beta$ is 160 and the
+output is 3.94 V$_{pp}$ with 9.21 \%; at 100 \degr C $\beta=284$, 4.13 V$_{pp}$ with 5.72 \%.
+\item Why does a higher $\beta$ raise the currents? \ans The base current is smaller, so the
+divider is loaded less, the base sits higher by $I_BR_{TH}$, and the emitter resistor
+$R_{TH}/(\beta+1)$ is smaller: both raise $I_E$. The simulation with BF=400 gives $I_{C1}=2.23$ mA
+against 2.16 mA at BF=200.
+\end{viva}
+
+\subsection{The simulator: LTspice and SPICE}
+
+\begin{viva}
+\item What is SPICE? What is LTspice? \ans SPICE is the general-purpose circuit simulator (the
+name is an acronym: Simulation Program with Integrated Circuit Emphasis); LTspice is the free
+implementation used for this project.
+\item \trapmarker\ What is a netlist, and what is special about its first line? \ans The line-by-line text
+description of the circuit: one element per line, nodes first. The first line is always the
+title: if it is written as an element, that element is silently dropped.
+\item \trapmarker\ What does \report{.tran 0 500m 490m uic} instruct? \ans Transient analysis to 500 ms,
+start saving at 490 ms, with the initial conditions used (\report{uic}): the simulator skips the
+dc operating point and starts every capacitor uncharged.
+\item What does each of \report{.op}, \report{.ac}, \report{.four}, \report{.meas}, \report{.step}, \report{.temp} do?
+\ans \report{.op}: dc operating point; \report{.ac}: small-signal frequency sweep;
+\report{.four 1k V(tp3)}: Fourier of the last period; \report{.meas}: measure a value;
+\report{.step}: repeat with a parameter changed; \report{.temp}: set the temperature.
+\item What is a device model, and what is in the 2N2222 card? \ans The parameters that make the
+ideal transistor formulas match a real part: \report{NPN(IS=1E-14 VAF=100 BF=200 IKF=0.3 ...)}.
+$I_S$ sets the exponential, BF the current gain, VAF the Early effect, CJE, CJC, TF the
+capacitances.
+\item What are the diode model parameters for the 1N4007 and the Zener? \ans 1N4007:
+$I_S=90$ pA, $R_s=40$ m$\Omega$, $C_{jo}=30$ pF, $n=1.4$, $T_T=5\,\mu$s. BZX84C12L: $I_S=0.6$ nA,
+$R_s=0.5\,\Omega$, $b_v=12$ V, $I_{bv}=1$ mA, $n_{bv}=5$.
+\item The log says ``Node n004 is floating'' and ``Node sin\_wave is floating''. Is the
+simulation wrong? \ans No: the nodes are the primary loop of the transformer (no ground
+reference: fixed by the simulator's gmin) and TP4 (between three capacitors, a charge node).
+Both warnings are harmless; the circuit works.
+\item Which numerical method does the simulator use, and how do you know the answer is
+accurate? \ans Trapezoidal integration (Gear is the alternative). Forcing the maximum step to
+5 $\mu$s or 1 $\mu$s changes the output THD from 7.16 to 7.35 or 7.36 \%; Gear gives 7.12 \%: the
+numerical error is a tenth of a point, far below the physical effects.
+\item Why does the raw file hold only 512 points for a 10 ms window? \ans LTspice compresses the
+saved data (logarithmic spacing plus the waveform's own structure): the window the report saves
+is 490 to 500 ms, and the values at the 1 ms grid are interpolated from the saved points.
+\item What are the differences between LTspice and PSpice for this circuit? \ans The same
+netlist syntax for the elements; PSpice names the model Q2N2222 and reads its library through
+\report{.LIB nom.lib}, LTspice uses \report{.lib standard.bjt} and the card 2N2222; the .tran
+line is the same. The project's simulations are in LTspice.
+\item \trapmarker\ What is a ``report run'' and what is a ``settled run''? \ans Report run: the report's
+simulation \report{.tran 0 500m 490m uic} measured over four periods; settled run: the same
+circuit for 1.5 s with the same analysis, \report{.tran 0 1.5 1.49 uic}: the start-up transient
+is over (Chapter 17).
+\item How were the what-if experiments made? \ans One value changed at a time on the same
+schematic, each a full 1.5 s uic run, measured identically: 62 variants (Chapter 16).
+\item How does LTspice compute the distortion of a waveform? \ans Two ways: \report{.four 1k V(node)}
+prints the harmonics of the last period in the log, and the waveform viewer's FFT
+(V \emph{View} $\rightarrow$ FFT) computes the spectrum over the window displayed. The book uses a
+four-period FFT.
+\item What is \report{.save}? \ans The instruction that limits which node voltages and branch
+currents are stored in the raw file; saving fewer variables makes the file smaller.
+\end{viva}

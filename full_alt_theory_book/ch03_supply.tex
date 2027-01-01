@@ -1,0 +1,296 @@
+\chapter{The DC supply: from 220~V mains to a 12~V rail}
+\markboth{The DC supply}{The DC supply}
+
+\begin{keybox}[What the supply must do]
+Convert the 220~V, 50~Hz mains into a stable DC rail of about 12~V that supplies 11.79~mA to the signal chain with ripple well below 60~mV$_{pp}$. The design limit is 20~mA, and the Zener must stay in breakdown even at the lowest input and heaviest load.
+\end{keybox}
+
+\section{Block diagram and the four jobs}
+
+The supply is a chain of four functions:
+\begin{enumerate}
+\item \textbf{Step down and isolate} (transformer): 220~V RMS $\to$ two 12~V RMS half-windings.
+\item \textbf{Rectify} ($D_5,D_6$): convert AC to a pulsating unipolar voltage.
+\item \textbf{Filter} ($C_1$): store charge between peaks and smooth the pulses.
+\item \textbf{Regulate} ($R_{S1},D_{z1},C_2$): hold the output near 12~V against ripple and load change.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{theory_rectifier.png}
+\caption{Centre-tapped full-wave rectifier and the waveforms at the secondary, at the rectifier output and across the filter capacitor. (Floyd, \emph{Electronic Devices}, 10th global ed., Fig.~2-33, p.~65; the same source figure as in the report.)}
+\label{fig:rectifier}
+\end{figure}
+
+\section{The transformer}
+
+\subsection*{RMS, peak and turns ratio}
+The mains is specified in RMS: $V_{p,pri}=\sqrt2(220)=311.13$~V. The centre-tapped secondary is specified as 12--0--12~V RMS: each half-winding has
+\[
+V_{rms,sec}=12~\mathrm{V}\quad\Rightarrow\quad V_m=\sqrt2(12)=16.97~\mathrm{V\ peak}.
+\]
+The turns ratio per half-winding is
+\[
+n=\frac{V_{rms,sec}}{V_{rms,pri}}=\frac{12}{220}=0.0545.
+\]
+The LTspice source is \texttt{SINE(0 311.13 50)} and the transformer is modelled by three coupled inductors:
+\[
+L_1=100~\mathrm{mH},\qquad L_2=L_3=0.3~\mathrm{mH},\qquad \texttt{K1 L1 L2 L3 1},
+\]
+with a small series resistance $R_{ser}=1~\mathrm{m\Omega}$ in each winding. For ideal coupling ($k=1$), the voltage ratio of a coupled pair is set by the turns ratio, and the inductance ratio is its square:
+\[
+\frac{V_2}{V_1}=\sqrt{\frac{L_2}{L_1}}=\sqrt{\frac{0.3}{100}}=0.05477
+\quad\Rightarrow\quad
+V_{2,pk}=311.13\times0.05477=17.04~\mathrm{V}.
+\]
+That is why the simulated secondary peak is 17.04~V rather than the textbook rounded 16.97~V: the inductance ratio is 0.003 instead of exactly $(12/220)^2=0.002975$. The difference is 0.4~\% and harmless. The absolute inductance values do not change the ideal voltage ratio; they only set the magnetising current and are chosen large enough that the transformer behaves ideally at 50~Hz.
+
+\begin{keybox}[The centre tap]
+The centre tap is the common return (ground in the simulation). The two outer ends $n_{008}$ and $n_{002}$ swing in antiphase: when one is at $+17$~V the other is at $-17$~V. That is what allows two diodes to rectify both half-cycles without a bridge.
+\end{keybox}
+
+\section{Full-wave centre-tapped rectifier}
+
+\subsection*{How the two diodes share the work}
+During the positive half-cycle of the upper half-winding, $D_6$ is forward biased and conducts through the load; $D_5$ is reverse biased. During the next half-cycle the polarity reverses, $D_5$ conducts and $D_6$ is off. The load therefore receives a pulse every half mains period: the ripple frequency is
+\[
+f_r=2f_{mains}=100~\mathrm{Hz},\qquad T_r=\frac{1}{100}=10~\mathrm{ms}.
+\]
+The peak of the rectified waveform is one diode drop below the secondary peak:
+\[
+V_{m,rect}=V_m-V_D\approx17.04-0.7=16.3~\mathrm{V}.
+\]
+The simulation gives $C_1$ peak 16.29~V; the diode drop at the 0.53~A peak is about 0.75~V, consistent with the 1N4007 model ($I_S=90$~pA, $N=1.4$, $R_s=40$~m$\Omega$).
+
+\subsection*{Peak inverse voltage (PIV)}
+When one diode conducts, the other diode's anode is at the negative peak of its own half-winding while its cathode is held at the positive output. The reverse voltage across the off diode is therefore
+\[
+\mathrm{PIV}=2V_m=2(17.04)\approx34.1~\mathrm{V}
+\]
+(the textbook value with 16.97~V is 33.9~V). A 1N4007 is rated 1000~V, so it is enormously over-rated, which is fine. If you used a 1N4148 (about 100~V PIV), it would still survive this 34~V reverse voltage, but its average current rating is much smaller; the 1N4007 is chosen for the 0.53~A peak pulses.
+
+\subsection*{Why the current is a narrow pulse}
+The capacitor holds the output near the peak. The diode only conducts when the secondary voltage exceeds the capacitor voltage plus a diode drop, which happens near the crest of each half-cycle. In this simulation the conduction interval is 1.35~ms out of the 10~ms ripple period (a conduction angle of about 49$^\circ$) and the peak diode current is 0.529~A, nearly 18 times the 30.2~mA average through $R_{S1}$. The diode must therefore be rated for peak repetitive current, not just average current.
+
+\begin{trapbox}[Don't confuse the two diode states]
+For the off diode, the reverse voltage is $2V_m$, not $V_m$; for the on diode, the forward drop is $V_D$, not zero. And the average current of each diode in a full-wave rectifier is half the DC load current, because each conducts on alternate half-cycles: here 30.2~mA total means each diode averages about 15.1~mA over a full 20~ms mains cycle.
+\end{trapbox}
+
+\section{The capacitor filter}
+
+\subsection*{The ideal ripple formula}
+Between peaks the diode is off, so the capacitor alone supplies the load current $I_L$. If $I_L$ is approximately constant during the discharge time $T_r$,
+\[
+\Delta Q=I_LT_r,\qquad
+\Vr=\frac{\Delta Q}{C_1}=\frac{I_LT_r}{C_1}=\frac{I_L}{2fC_1}.
+\]
+This is the formula used for design. It assumes (i) the capacitor discharges at constant current, (ii) the recharge time is negligible, and (iii) the discharge lasts the whole ripple period. The last two assumptions make it conservative: the real ripple is smaller.
+
+The average output is halfway between the peak and the trough:
+\[
+V_{dc}=V_m-V_D-\frac{\Vr}{2}.
+\]
+The ripple factor is the RMS ripple divided by the DC value. For a triangular ripple of peak-to-peak $\Vr$ (peak amplitude $\Vr/2$, RMS $=\Vr/(2\sqrt3)$),
+\[
+r=\frac{V_{r(rms)}}{V_{dc}}=\frac{\Vr}{2\sqrt3\,V_{dc}}.
+\]
+
+\begin{formulabox}[Supply filter formulas]
+\[
+V_m=\sqrt2\,V_{rms},\qquad
+\Vr=\frac{I_L}{2fC_1},\qquad
+V_{dc}=V_m-V_D-\frac{\Vr}{2},\qquad
+r=\frac{\Vr}{2\sqrt3\,V_{dc}}.
+\]
+For this design: $V_m=16.97$~V (sim 17.04~V), $V_m-V_D=16.27$~V, $f=50$~Hz, $C_1=470~\mu$F.
+\end{formulabox}
+
+\subsection*{Choosing $C_1$}
+The supply is designed for $I_{L(max)}=20$~mA and a target ripple of about 1~V$_{pp}$. The design estimate takes the discharge current as 35~mA (load plus Zener headroom):
+\[
+C_1\ge\frac{I_L}{2fV_r}=\frac{35\times10^{-3}}{2(50)(1)}=350~\mu\mathrm{F}.
+\]
+The nearest preferred value is $C_1=470~\mu$F. With 35~mA and the full 10~ms discharge it predicts
+\[
+\Vr=\frac{35\times10^{-3}}{100(470\times10^{-6})}=0.745~\mathrm{V},
+\qquad
+V_{dc}=16.27-\frac{0.745}{2}=15.90~\mathrm{V}.
+\]
+Rounding the rail design: the lowest input to the regulator is $V_{in(min)}=15.90-0.372=15.53$~V.
+
+\subsection*{What the simulation actually shows}
+\begin{simbox}[Measured supply values (10~ms record)]
+\begin{itemize}
+\item $C_1$: mean 16.012~V, ripple 0.566~V$_{pp}$ (peak 16.29~V, trough 15.73~V).
+\item Rail: mean 12.386~V, ripple 31.7~mV$_{pp}$.
+\item $I_{R_{S1}}=30.22$~mA, $I_Z=18.42$~mA, chain current $=11.79$~mA, $P_Z=228.2$~mW.
+\end{itemize}
+\end{simbox}
+
+Why is the measured ripple 0.566~V rather than 0.745~V? Two reasons, both measurable in the waveform (Fig.~\ref{fig:supplydetail}):
+\begin{enumerate}
+\item The discharge current is the actual 30.22~mA through $R_{S1}$, not the 35~mA design assumption.
+\item The diode conducts for 1.35~ms, so the capacitor discharges for only $10-1.35=8.65$~ms:
+\[
+\Vr\approx\frac{(30.22~\mathrm{mA})(8.65~\mathrm{ms})}{470~\mu\mathrm{F}}=0.556~\mathrm{V},
+\]
+which is within 2~\% of the measured 0.566~V.
+\end{enumerate}
+This is a beautiful viva answer: it shows you understand the assumptions of the formula instead of treating it as exact.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_supply_detail.png}
+\caption{The simulated supply over one 100~Hz ripple period: upper half-winding $v_{n008}$, capacitor $V_{C1}=V_{n003}$ and the diode current $I_{D6}$. The shaded interval is the 1.35~ms conduction window. Only $D_6$ conducts in this 10~ms window; $D_5$ conducts in the next half-cycle.}
+\label{fig:supplydetail}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{supply_waveforms_full_alt.png}
+\caption{Complete measured supply record from the report's graph: (a) $V_{C1}$, (b) the regulated rail and (c) $I_{R_{S1}}$ and $I_{D_{z1}}$. The rail ripple is expanded in the middle panel.}
+\label{fig:supplyreport}
+\end{figure}
+
+\section{The Zener shunt regulator}
+
+\subsection*{The Zener as a shunt device}
+The Zener diode $D_{z1}$ is connected from the rail (after $R_{S1}$) to ground in reverse bias. It operates in reverse breakdown: its voltage stays nearly constant at $V_Z$ while its current varies. The series resistor $R_{S1}$ absorbs the difference between the filtered input and the regulated output.
+
+Kirchhoff's current law at the rail gives
+\[
+\boxed{\;I_{R_S}=\frac{V_{in}-V_Z}{R_S}=I_Z+I_L\;}
+\]
+and the Zener current and power are
+\[
+\boxed{\;I_Z=\frac{V_{in}-V_Z}{R_S}-I_L,\qquad P_Z=V_ZI_Z.\;}
+\]
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_zener_op.png}
+\caption{Zener operating point of the simulated regulator. The blue curve is the total current drawn by the Zener plus the 11.8~mA load; the red dashed line is the current available through $R_{S1}=120~\Omega$ when $V_{C1}=16.012$~V. Their intersection is the operating point $V_Z=12.386$~V, $I_Z=18.4$~mA.}
+\label{fig:zenerop}
+\end{figure}
+
+\subsection*{Designing $R_S$: the two worst cases}
+The series resistor must be small enough to keep the Zener conducting at the lowest input and heaviest load, and large enough not to over-dissipate the Zener at the highest input and no load.
+
+\textbf{Minimum Zener current (low line, heavy load).} Take $V_{in(min)}=15.53$~V, $I_{L(max)}=20$~mA and require $I_{Z(min)}=5$~mA:
+\[
+R_S\le\frac{V_{in(min)}-V_Z}{I_{L(max)}+I_{Z(min)}}
+=\frac{15.53-12}{20+5~\mathrm{mA}}
+=\frac{3.53}{0.025}=141~\Omega.
+\]
+Choose the standard value $R_S=120~\Omega$ at 0.5~W. (Smaller $R_S$ gives more Zener current and better regulation, but more Zener dissipation.)
+
+\textbf{Maximum Zener current (high line, no load).} With $V_{in(max)}=16.27$~V and $I_L=0$,
+\[
+I_Z=\frac{16.27-12}{120}=35.58~\mathrm{mA},\qquad
+P_Z=12(35.58~\mathrm{mA})=427~\mathrm{mW}.
+\]
+For the design part 1N4742A (12~V, 1~W) this is below rating. For the simulated BZX84C12L model (12~V, 300~mW), it is above 300~mW at the absolute worst case, which is why the simulation is checked at the nominal operating point rather than at no load: at nominal $I_Z=18.4$~mA, $P_Z=228$~mW, within 300~mW. The 1N4742A would be used in the built circuit; the BZX84C12L is the closest 12~V Zener available in the LTspice library.
+
+\textbf{Series resistor power.} Worst case $P_{R_S}=I_{R_S}^2R_S=(35.6~\mathrm{mA})^2(120)=0.152$~W, below the 0.5~W rating.
+
+\begin{center}
+\small
+\begin{tabular}{@{}l c c l@{}}
+\toprule
+\textbf{Condition} & $\boldsymbol{I_{R_S}}$ & $\boldsymbol{I_Z}$ & \textbf{Check}\\
+\midrule
+Nominal (15.9~V, 11~mA load) & 32.5~mA & 21.5~mA & $P_Z=258$~mW \\
+Worst low (15.53~V, 20~mA load) & 29.4~mA & 9.4~mA & above 5~mA, acceptable\\
+Worst high, no load (16.27~V) & 35.6~mA & 35.6~mA & $P_Z=427$~mW, below 1~W\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Why the simulated rail is 12.386~V, not 12.000~V}
+This is one of the best viva questions because it tests whether you understand the Zener model rather than the ideal symbol. The BZX84C12L model in the LTspice library is
+\[
+\texttt{.model BZX84C12L D(Is=.6n Rs=.5 Cjo=150p nbv=5 bv=12 Ibv=1m Vpk=12\ldots)}
+\]
+The parameters that matter here are the breakdown voltage $BV=12$~V, the test current $I_{BV}=1$~mA, the breakdown ideality factor $N_{BV}=5$ and the series resistance $R_s=0.5~\Omega$. In reverse breakdown the voltage rises with the logarithm of the current:
+\[
+V_Z(I_Z)=BV+N_{BV}V_T\ln\frac{I_Z}{I_{BV}}+R_sI_Z.
+\]
+At $I_Z=18.42$~mA and $V_T=25.85$~mV,
+\[
+V_Z=12+(5)(0.02585)\ln(18.42)+(0.5)(0.01842)
+=12+0.3766+0.0092=12.386~\mathrm{V}.
+\]
+That is exactly the simulated rail. The Zener is a 12~V part only at its 1~mA test current; at 18.4~mA it sits 0.386~V higher. The dynamic (slope) resistance at this current is
+\[
+r_z=\frac{dV_Z}{dI_Z}\approx\frac{N_{BV}V_T}{I_Z}+R_s
+=\frac{5(25.85~\mathrm{mV})}{18.42~\mathrm{mA}}+0.5~\Omega
+\approx7.0+0.5=7.5~\Omega.
+\]
+
+\begin{keybox}[Dynamic resistance: the Zener is not a battery]
+A real Zener is a voltage source with a small series resistance $r_z$. That resistance is why (i) the rail moves with load current (load regulation), and (ii) the ripple on $C_1$ is not perfectly removed (line regulation). The ideal-Zener answer ``the rail is exactly 12~V'' is the hand-calculation answer; the 12.386~V answer is the model answer.
+\end{keybox}
+
+\subsection*{Ripple attenuation and regulation}
+The Zener and the series resistor form a voltage divider for the ripple:
+\[
+\frac{v_{rail}}{v_{in}}\approx\frac{r_z}{R_S+r_z}
+=\frac{7.5}{120+7.5}=0.0588.
+\]
+With the measured 0.566~V$_{pp}$ ripple on $C_1$, this predicts $0.566\times0.0588=33.3$~mV$_{pp}$ at the rail; the measured value is 31.7~mV$_{pp}$, close. The hand estimate in the report used $r_z\approx9~\Omega$ and the design ripple 0.745~V, giving $0.745\times9/(120+9)\approx52$~mV$_{pp}$; the measured value is lower for the same two reasons as before (lower $C_1$ ripple, lower $r_z$ at the higher current) plus the shunting effect of $C_2=100~\mu$F across the rail.
+
+\textbf{Load regulation.} If the load current changes by $\Delta I_L$, the Zener current changes by $-\Delta I_L$ and the rail moves by
+\[
+\Delta V_{rail}\approx r_z\,\Delta I_L.
+\]
+For an 8~mA change, $\Delta V\approx8~\mathrm{mA}\times7.5~\Omega=60$~mV, about 0.5~\% of 12~V. The report quotes about 72~mV using $r_z\approx9~\Omega$; both are of the same order and small.
+
+\textbf{Role of $C_2$.} The 100~$\mu$F capacitor at the rail is a decoupling capacitor: at 100~Hz its reactance is $1/(2\pi\cdot100\cdot100~\mu\mathrm{F})=15.9~\Omega$, comparable to $r_z$, so it further shunts ripple and supplies fast load-current changes. It does not set the DC level (the Zener does) and it is not a substitute for $C_1$: $C_1$ must absorb the 100~Hz charge pulses.
+
+\begin{trapbox}[Three Zener traps]
+\begin{enumerate}
+\item \textbf{Series resistor direction:} a smaller $R_S$ increases $I_Z$ and improves regulation but increases $P_Z$. A larger $R_S$ protects the Zener but can let it fall out of breakdown at low line/heavy load. Design at both extremes, not at nominal.
+\item \textbf{Power rating:} the design part 1N4742A is 1~W; the simulated BZX84C12L is 300~mW. At the nominal point the model dissipates 228~mW, within 300~mW; at the no-load worst case it would exceed 300~mW, which is a real limitation of the model substitution, not of the 1N4742A design.
+\item \textbf{Test current:} the 12~V rating is at 1~mA. At 18.4~mA the voltage is 12.386~V. Do not call this an error; it is the model's $I$--$V$ curve.
+\end{enumerate}
+\end{trapbox}
+
+\section{The complete supply calculation, step by step}
+
+\begin{examplebox}[Design calculation (theory column of the report)]
+\begin{align*}
+V_m&=\sqrt2(12)=16.97~\mathrm{V} &&\text{(sim 17.04 V)}\\
+V_m-V_D&=16.97-0.7=16.27~\mathrm{V}\\
+\mathrm{PIV}&=2V_m=33.9~\mathrm{V}\\
+C_1&\ge\frac{35~\mathrm{mA}}{2(50)(1~\mathrm{V})}=350~\mu\mathrm{F}\quad\Rightarrow\quad C_1=470~\mu\mathrm{F}\\
+\Vr&=\frac{35~\mathrm{mA}}{100(470~\mu\mathrm{F})}=0.745~\mathrm{V}\\
+V_{dc}&=16.27-\frac{0.745}{2}=15.90~\mathrm{V}\\
+V_{in(min)}&=15.90-\frac{0.745}{2}=15.53~\mathrm{V}\\
+R_S&\le\frac{15.53-12}{20~\mathrm{mA}+5~\mathrm{mA}}=141~\Omega\quad\Rightarrow\quad R_S=120~\Omega\\
+r&=\frac{0.745/(2\sqrt3)}{15.90}=0.0135=1.35~\%.
+\end{align*}
+\end{examplebox}
+
+\section{Simulated against calculated: supply summary}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+\textbf{Quantity} & \textbf{Theory} & \textbf{Simulated} & \textbf{Why they differ}\\
+\midrule
+$V_{C1}$ mean & 15.90~V & 16.012~V & diode model, actual conduction interval, actual current\\
+$C_1$ ripple & 0.745~V$_{pp}$ & 0.566~V$_{pp}$ & actual 30.2~mA for 8.65~ms; assumed 35~mA for 10~ms\\
+Rail & 12.00~V & 12.386~V & Zener $N_{BV}=5$ at 18.4~mA above 1~mA test\\
+Rail ripple & $\sim52$~mV$_{pp}$ & 31.7~mV$_{pp}$ & lower $C_1$ ripple; $r_z\approx7.5~\Omega$; $C_2$ shunts\\
+$I_{R_S}$ & 32.5~mA (nominal) & 30.22~mA & actual $V_{C1}=16.0$~V, actual load\\
+$I_Z$ & 21.5~mA (nominal) & 18.42~mA & actual load 11.79~mA higher than 11~mA estimate\\
+$P_Z$ & 258~mW & 228~mW & $I_Z$ lower; rail higher\\
+Load current & 10.8~mA estimate & 11.79~mA & actual $\beta\approx206$ raises bias currents\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{vivabox}[Supply answers in one breath]
+\textbf{Topology:} centre-tapped full-wave rectifier, capacitor input filter, Zener shunt regulator. \textbf{Numbers:} $V_m=17.0$~V peak per half-winding, 100~Hz ripple, $C_1=470~\mu$F gives 0.57~V ripple at 16.0~V; $R_{S1}=120~\Omega$ carries 30.2~mA, the Zener takes 18.4~mA and holds the rail at 12.386~V with 31.7~mV ripple, dissipating 228~mW. \textbf{Why the details:} the rail is 0.386~V above 12 because the BZX84C12L is at 18.4~mA, not its 1~mA test current; the ripple is below the formula because the discharge lasts 8.65~ms, not 10~ms.
+\end{vivabox}

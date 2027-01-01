@@ -1,0 +1,246 @@
+% =====================================================================
+\section{What-if: the circuit with one thing changed}
+\label{ch:whatif}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+``What happens if we change this resistor?'' is the examiner's favourite question, because it
+cannot be answered by memory of the report. Every table of this chapter is one change at a time
+on the same circuit, re-simulated with the same measurements (settled runs, 1.5 s). The stage
+chapters already carry four of the tables (filter: Chapter~\ref{ch:filter}; $Q_4$:
+Chapter~\ref{ch:q4}; load: Chapter~\ref{ch:q5out}; integrator: Chapter~\ref{ch:integrator}); this
+chapter has the supply, the source, the transistor model and the stages. Learn the direction of
+each effect and one number that proves it, not the rows.
+\end{snapshot}
+
+\subsection{How the experiments were made}
+
+Each row is a complete LTspice run of the same schematic with one value changed: 1.5 s of
+transient, the last 10 ms analysed, the circuit settled (\report{.tran 0 1.5 1.49 uic}), so the
+differences are physical and not the start-up of Chapter~\ref{ch:settling}. The tables are
+grouped by what was changed. The numbers read like the report's: TP5 peak-to-peak and THD over
+the four-period window, $I_C$ minima, the supply currents.
+
+\subsection{The picture}
+
+\begin{bookfig}{whatif_thd.png}{0.98}
+\figcap{The distortion of the output for the changes that alter it. Green: lower than the
+as-built 7.2 \%; blue: unchanged; red: higher. Each bar is one run with all other values as
+built; the amplitude at TP5 is printed after the distortion. The three red rows are the ones
+that make a transistor clip: $R_1=1\,\mathrm{k}\Omega$ (too much drive), 20 V$_{pp}$ input
+($Q_1$ clips), $R_{E5}=100\,\Omega$ (too little degeneration in $Q_4$).}
+\label{fig:whatif-thd}
+\end{bookfig}
+
+Read the figure from the bottom: the circuit as built sits at 7.2 \%; three changes push the
+distortion above 15 \%, all of them by driving a stage into clipping; three changes bring it to
+about 4.4 \%, all of them by removing the clipping of $Q_4$ without changing the signal before
+it. The unchanged rows in the middle are instructive: $R_{C2}$ from 1.5 to 2.2 k$\Omega$ leaves
+the percentage alone while it raises the amplitude from 5.8 to 7.9 V$_{pp}$, because the
+clipping of $Q_4$ is a current limit (Chapter~\ref{ch:q4}).
+
+\subsection{The supply}
+
+\begin{booktable}{The supply with one thing changed (settled runs)}
+\label{tab:whatif-supply}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_whatif_supply}
+\end{center}
+\end{booktable}
+
+Four lessons.
+
+\textbf{The reservoir capacitor $C_1$ sets the ripple.} 100 $\mu$F gives 122 mV$_{pp}$ on the
+rail against 31.6 mV$_{pp}$ for 470 $\mu$F; 1000 $\mu$F gives 17.8 mV$_{pp}$. The ripple across
+$C_1$ is $\approx I_L/(2fC_1)$: 100 $\mu$F is $4.7\times$ smaller, and the ripple is about
+$3.5\times$ larger (1.97 V against 0.566 V). Below 100 $\mu$F the Zener runs out of current at
+the bottom of the ripple: with 47 $\mu$F the minimum Zener current is 2.6 mA; with 10 $\mu$F it
+is 0.1 mA, the Zener stops regulating, and the rail falls to 11.98 V with 557 mV$_{pp}$ of
+ripple. With 100 $\mu$F the minimum $I_Z$ is 7.6 mA, still safe.
+
+\textbf{The output capacitor $C_2$ halves what is left.} 470 $\mu$F gives 12.9 mV$_{pp}$;
+removing it gives 60 mV$_{pp}$; both large capacitors give 6.8 mV$_{pp}$. With 470 $\mu$F on
+$C_1$ and $C_2$ as built the ratio is $r_z/(R_{S1}+r_z)=7.5/127.5=0.059$, which is the 0.056
+measured (Chapter~\ref{ch:supply}).
+
+\textbf{The rectifier does not need two diodes to work.} Removing $D_6$ leaves a half-wave
+rectifier: $C_1$ recharges once per mains cycle (every 20 ms) and its ripple doubles to 1.10 V;
+the rail gets 66 mV$_{pp}$. At 60 Hz mains the ripple falls, because the recharge is twice as
+frequent: 26.1 mV$_{pp}$.
+
+\textbf{$R_{S1}$ sets the Zener current, and therefore the dissipation.} 47 $\Omega$ gives
+54.7 mA in the Zener and 686 mW: far above the 300 mW of the BZX84C12L. 220 $\Omega$ leaves the
+Zener 6.1 mA (minimum 5.6) and the rail sags to 12.24 V. 1 k$\Omega$ cannot give the chain its
+current: the rail is 8.68 V and the Zener is out of conduction (0 mA).
+
+\begin{booktable}{The supply when the label on the wall moves, and the Zener removed}
+\label{tab:supply-mains}
+\begin{tabularx}{\linewidth}{@{}lYrrr@{}}
+\toprule
+\headtab \textbf{Change} & \textbf{What happens to $C_1$, $R_{S1}$, $D_{Z1}$} & \textbf{Rail (V)} & \textbf{Ripple (mV$_{pp}$)} & \textbf{$I_Z$ (mA)}\\
+\midrule
+as built & $V_m$ 17.04 V, 40.4 mA through $R_{S1}$ & 12.386 & 31.6 & 18.4\\
+mains 10 \% low & $V_m$ 15.34 V, $C_1$ 14.42 V & 12.246 & 32.6 & 6.5\\
+mains 10 \% high & $V_m$ 18.75 V, $C_1$ 17.60 V & 12.459 & 31.0 & 31.0\\
+mains 22 \% low & $V_m$ 9.8 V below nominal: $C_1$ 12.44 V, the Zener is just out & 11.190 & 25.1 & 0\\
+Zener removed & the rail is $C_1$ through $R_{S1}$ with no load: 14.46 V & 14.462 & 33.3 & 0\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+The mains rows are the specification test of the supply (Chapter~\ref{ch:supply}): with the
+mains 10 \% low the rail is still 12.246 V and the Zener still conducts 6.5 mA (minimum 5.6);
+with 10 \% high the rail rises to 12.459 V and the Zener dissipates 386 mW, above the 300 mW of
+the simulated part. The Zener drops out of regulation when the mains falls by about 20 \%
+($V_m$ 10 \% lower leaves $C_1$ at 14.4 V, still 2 V above the rail; at 22 \% low $C_1$ is
+12.44 V and the Zener has no current left). With the Zener removed the rail follows $C_1$
+without any regulation (14.46 V, the drop across $R_{S1}$ being only the chain current of
+11.8 mA): the Zener is what makes 12.4 V out of 16 V.
+
+\subsection{The source}
+
+\begin{booktable}{The source with one thing changed (settled runs)}
+\label{tab:whatif-source}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_whatif_source}
+\end{center}
+\end{booktable}
+
+\begin{bookfig}{frequency.png}{0.92}
+\figcap{The generator with the source frequency changed, 200 Hz to 5 kHz: the triangle at TP2
+and the output at TP5 (left axis, logarithmic) both fall as $1/f$; the distortion at TP5 (right
+axis) is low only where neither amplifier clips and the filter is still far above its corner.}
+\label{fig:frequency}
+\end{bookfig}
+
+\textbf{Frequency.} The integrator's output is $V_{pp2}=A/(2fR_{int}C_{int})$: the triangle at
+TP2 falls exactly as $1/f$ (0.976 V at 500 Hz, 0.245 V at 2 kHz, 0.098 V at 5 kHz, Table rows).
+The filter is a low-pass with a fixed corner of 169 Hz: at 200 Hz the signal is only $1.2f_c$
+above the corner, so the filter passes it almost unchanged (TP4 = 4.32 V$_{pp}$, 0.80 at
+1 kHz), phase lag 40$^\circ$ instead of 77$^\circ$, and the harmonics are barely reduced (TP4
+THD 29.8 \%): both amplifiers clip on the huge triangle ($I_{C,\min}=0$ in both), the output
+is 7.55 V$_{pp}$ with 33.7 \%. At 2 kHz the triangle is 0.245 V$_{pp}$ and the filter works at
+$x=11.8$: the output is a clean 1.12 V$_{pp}$ sine, 3.7 \%. At 5 kHz the output is 0.17 V$_{pp}$.
+The generator is a 1 kHz design: away from 1 kHz the amplitude falls as $1/f$ at once, and the
+distortion is acceptable only where the triangle is small enough that nothing clips.
+
+\textbf{Input amplitude.} 5 V$_{pp}$ input: the triangle is 0.245 V$_{pp}$, the output
+2.19 V$_{pp}$ with 4.0 \%. 20 V$_{pp}$ input: triangle 0.979 V$_{pp}$, the first amplifier
+clips ($I_{C1,\min}=0$) and the output has 21.1 \%. Everything is linear in $A$ until a stage
+reaches cutoff.
+
+\textbf{Waveform of the source.} A 40 \% duty cycle gives a triangle of 0.470 V$_{pp}$ with an
+asymmetry (the rising and falling ramps last 0.4 and 0.6 ms) that adds a second harmonic: the
+output has 11.4 \%. An edge time of 10 $\mu$s in place of 1 ns takes about 1 \% from the
+triangle (0.484 V$_{pp}$) and adds 8.5 \% at the output: the square wave of a bench generator
+has to be fast.
+
+\subsection{The transistor model}
+
+\begin{booktable}{The transistor with one thing changed (settled runs)}
+\label{tab:whatif-transistor}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_whatif_transistor}
+\end{center}
+\end{booktable}
+
+\textbf{$\beta$.} BF = 50 gives $\beta=52$ and $I_{C1}=1.82$ mA: the collector rises to 7.47 V,
+the gain of $Q_1$ falls to 11.81, and the output is 3.56 V$_{pp}$ with 8.87 \%. BF = 400
+($\beta=411$): $I_{C1}=2.23$ mA, $V_{C1}=6.37$ V, output 4.14 V$_{pp}$, 6.87 \%. The current gain
+moves the bias (Chapter~\ref{ch:results}): a higher $\beta$ raises every current, the gain of
+$Q_1$ rises a little (11.81 to 12.68) and so does the amplitude, and the emitter swing that
+$Q_4$ can produce, $I_E(R_{E5}+r_e)$, grows faster than the wave it is given: $Q_4$ clips less
+and the distortion falls. Across the BF range the amplitude moves from 3.56 to 4.14 V$_{pp}$
+and the distortion from 8.9 to 6.9 \%.
+
+\textbf{Temperature.} The same model at $-20\,{}^\circ$C has $\beta=160$: 3.94 V$_{pp}$,
+9.21 \%. At $100\,{}^\circ$C $\beta=284$: 4.13 V$_{pp}$, 5.72 \%. The temperature acts like
+$\beta$: a hotter transistor has a higher gain and also a lower $V_{BE}$, and both raise the
+currents.
+
+\textbf{Early effect.} With $V_{AF}\to\infty$ (no Early effect: the collector current is
+independent of $V_{CE}$) the output is 4.05 V$_{pp}$ with 7.35 \%; with $V_{AF}=50$ V it is
+4.05 V$_{pp}$ with 7.00 \%. The Early effect changes $I_C$ by a few per cent over the swing and
+the distortion by a few tenths of a point: it can be ignored in the hand calculation.
+
+\subsection{The stages}
+
+\begin{booktable}{One stage changed (settled runs)}
+\label{tab:whatif-stages}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_whatif_stages}
+\end{center}
+\end{booktable}
+
+\textbf{The emitter resistor $R_{E1}$ is the stage.} Short it: $|A_{v1}|$ rises from 12.55 to
+18.45, the triangle at TP3 is 4.87 V$_{pp}$ with 87.4 \% distortion (the stage clips at the
+bottom of the wave: $I_{C1,\min}$ falls to zero), and the output has 36.8 \%. Remove the bypass
+capacitor $C_E$ instead (so the full 580 $\Omega$ stays in the signal path): $|A_{v1}|$ falls to
+3.47, the output is 1.22 V$_{pp}$ with 3.9 \%. The pair of experiments is the whole idea of
+degeneration: 150 $\Omega$ with 430 $\Omega$ bypassed is the middle point that gives a gain of
+12.6 with 1.2 \% of second harmonic.
+
+\textbf{The collector resistor $R_{C1}$ is the gain and the headroom.} 1 k$\Omega$: gain 5.46,
+output 1.90 V$_{pp}$ (3.9 \%). 4.7 k$\Omega$: gain 16.89, the triangle at TP3 is 7.14 V$_{pp}$
+with 8.7 \%, the filtered wave reaches 1.08 V$_{pp}$, and $Q_4$ clips on it: the output is
+4.79 V$_{pp}$ with 16.4 \%.
+
+\textbf{The follower $Q_2$ is a buffer, not a gain.} Bypassed (the filter fed from the collector
+of $Q_1$): $|A_{v1}|$ falls from 12.55 to 6.29 because the 2.3 k$\Omega$ of the filter now loads
+the collector with $R_{C1}$; the output is 2.19 V$_{pp}$ with 3.9 \%.
+
+\textbf{The bypass capacitor $C_{E1}$ of $Q_4$.} Removed: $|A_{v4}|$ falls from 5.23 to 1.51 and
+the output to 1.20 V$_{pp}$ with 3.7 \%, the cleanest sine of the table: the gain is gone, and
+with it the clipping.
+
+\subsection{The rules to carry into the viva}
+
+\begin{trap}[Five rules predict every row]
+(1) Every RC time constant scales the signal as $1/(RC)$ or $1/f$ for the integrator: a
+larger $R$ or $C$, or a higher frequency, means a smaller triangle. (2) A larger emitter
+resistor (more degeneration) means less gain and less distortion; a smaller one means more gain
+and the stage clips sooner. (3) A collector resistor changes the gain in proportion and moves
+the quiescent collector voltage the other way; whether it helps the distortion depends on
+whether the stage is current-limited ($Q_4$: it does not) or voltage-limited. (4) A larger
+supply capacitor means less ripple in proportion to $1/C$; a smaller $R_{S1}$ means more Zener
+current and more dissipation in it. (5) A higher $\beta$, from a higher BF or from a higher
+temperature, raises the dc currents and lowers $V_{C1}$ and $V_{C4}$, which changes the
+clipping.
+\end{trap}
+
+\begin{prob}{Drill}
+$C_1$ is changed from 470 $\mu$F to 220 $\mu$F. Predict the rail ripple and whether the Zener
+still regulates.
+\end{prob}
+\begin{soln}
+The ripple is roughly proportional to $1/C$: $0.566\times470/220=1.21$ V across $C_1$, so about
+$31.6\times470/220=67$ mV$_{pp}$ on the rail. The Zener margin shrinks but survives: between the measured
+$C_1=100\,\mu$F row ($I_{Z,\min}=7.6$ mA) and the as-built 470 $\mu$F row (16.2 mA), 220 $\mu$F
+keeps a minimum of about 11 to 12 mA: the Zener still regulates.
+\end{soln}
+
+\begin{prob}{Drill}
+Why does removing $D_6$ double the ripple on $C_1$?
+\end{prob}
+\begin{soln}
+With two diodes $C_1$ is recharged every 10 ms (twice per mains cycle); with one it is
+recharged every 20 ms. The capacitor discharges with the same current $I_L$ for twice as long,
+so $\Delta V=I_L\Delta t/C$ doubles. Measured: 0.566 V becomes 1.098 V.
+\end{soln}
+
+\begin{prob}{Drill}
+What would happen if the mains frequency were 400 Hz, as in an aircraft supply?
+\end{prob}
+\begin{soln}
+The ripple across $C_1$ would fall in proportion to $1/f$: about $0.566\times50/400=0.07$ V,
+and the rail ripple would be about $31.6/8=4$ mV. The regulator would behave better at no cost.
+\end{soln}
+

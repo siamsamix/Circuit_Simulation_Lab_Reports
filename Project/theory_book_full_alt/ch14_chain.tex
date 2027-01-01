@@ -1,0 +1,310 @@
+% =====================================================================
+\section{The whole chain: every node, every gain, every level}
+\label{ch:chain}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The six stages have been met one at a time; the viva will move between them. This chapter puts
+the whole run in one place: the waveform at every node (dc level, amplitude, harmonics, phase),
+the gain and phase bookkeeping from TP2 to TP5, the three rules that fix the dc level of a node,
+how the ripple of the supply reaches the output, how much current each stage takes from the
+Zener, and a one-minute Kirchhoff check that tells whether a run has settled. The numbers:
+10.70 from TP2 to TP5 ($-75.7\degr$), 8.34 peak-to-peak, 11.79 mA from the rail.
+\end{snapshot}
+
+\subsection{The five test points}
+
+\begin{bookfig}{test_point_waveforms_full_alt.png}{1.0}
+\figcap{The report's run at the five test points, four periods (the figure of the report). From the
+top: the $\pm5$ V square wave at TP1; the triangle at TP2, $0.4898$ V$_{pp}$ about zero; the
+amplified triangle at TP3, $6.009$ V$_{pp}$ about 6.239 V and inverted with respect to TP2; the
+sine at TP4, $0.799$ V$_{pp}$ about 4.005 V; the output at TP5, $4.087$ V$_{pp}$ about 6.393 V.}
+\label{fig:test-points}
+\end{bookfig}
+
+Read the figure from the top down, saying one sentence per trace. TP1 is the external square
+wave, $\pm5$ V, 1 kHz, 50 \% duty. TP2 is its integral: the capacitor charges while the source is
+positive and discharges while it is negative, so the triangle rises during the first half-period
+and has a mean of zero. TP3 is the same triangle 12.4 times larger, sitting on the emitter of
+$Q_2$, and upside down, because a common-emitter stage inverts. TP4 has the corners rounded off
+(the third harmonic is down from 10.6 to 3.6 \%) and is six times smaller. TP5 is TP4 five times
+larger, upside down again, with its positive peaks slightly flattened by the approach to cutoff
+of $Q_4$ (Chapter~\ref{ch:q4}). The two inversions make the output the right way up with respect
+to TP2: the triangle and the sine rise together, apart from the filter's lag.
+
+\subsection{Every node in one table}
+
+\begin{booktable}{The report's run at every node of the signal path (four-period window)}
+\label{tab:nodes-book}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_nodes}
+\end{center}
+\end{booktable}
+
+The table is the book in miniature; four things to notice in it.
+
+\textbf{Each coupling capacitor hands the ac on and resets the dc.} The signal through $C_4$
+(base of $Q_1$), $C_5$ (base of $Q_2$), $C_6$ (base of $Q_4$) and $C_7$ (base of $Q_5$) keeps its
+peak-to-peak value to the third decimal, while the dc level jumps from 0.000 to 1.925 V, from
+6.598 to 6.916 V, from 4.005 to 1.968 V and from 10.150 to 7.077 V. The amplifiers see only the
+ac; the bias network behind each capacitor sets the dc.
+
+\textbf{The harmonics tell the story of each stage.} The square wave at TP1 carries 33.3, 20.0,
+14.3 and 11.1 \% in its odd harmonics (42.9 \% in all, which is what a perfect square wave must
+measure); the integrator turns the $1/n$ series into $1/n^2$ (11.12, 4.00, 2.04, 1.23 \%, and
+the value is the ideal one to the second decimal); the first amplifier adds 1.5 \% of second
+harmonic, which the follower reduces to 1.2 \%; the filter divides the odd harmonics by another
+$1/n$; the second amplifier adds 4.3 \% of second harmonic and sharpens the third.
+
+\textbf{The phases are those of the stages.} With TP1's fundamental at $0\degr$: TP2 at
+$-87.9\degr$ (the integrator), the base of $Q_1$ the same (a coupling capacitor of 10 $\mu$F
+shifts a 1 kHz signal by $0.1\degr$), the collector of $Q_1$ at $+92.8\degr$ (another
+$179.5\degr$), TP4 at $+15.8\degr$ (the filter's $-77\degr$), the output at $-163.6\degr$ (a
+second inversion).
+
+\textbf{The dc level of each node has a reason} (next section), and the four test points other
+than TP1 sit at 0.000, 6.239, 4.005 and 6.393 V: only TP2 is centred on zero.
+
+\subsection{Gain and phase bookkeeping}
+
+\begin{booktable}{Gain and phase along the chain (fundamental, report run)}
+\label{tab:gains-book}
+\begin{center}
+\small
+\input{tables/tab_gains}
+\end{center}
+\end{booktable}
+
+The gain of the whole chain from TP2 to TP5 is the product of the nine elements:
+\begin{equation}
+12.5508\times0.9884\times0.9987\times0.1647\times1.0004\times5.2694\times0.9999\times0.9954\times1.0000=10.71,
+\label{eq:chain-product}
+\end{equation}
+against 10.70 measured directly from TP2 to TP5, and the phases add to
+$0.1-179.5+0.1+0.4-77.4+0.1-179.6+0.1=-435.7\degr\equiv-75.7\degr$, against $-75.7\degr$
+measured. A chain of linear stages multiplies magnitudes and adds phases; when the product of
+the parts equals the whole, no stage is loading another in a way the table has missed.
+
+\begin{booktable}{The chain in three steps}
+\label{tab:gains-chain-steps}
+\begin{center}
+\small
+\input{tables/tab_gains_chain}
+\end{center}
+\end{booktable}
+
+\begin{trap}[Peak-to-peak gain and fundamental gain are different numbers]
+From TP2 to TP5 the fundamental is multiplied by 10.70 and the peak-to-peak value by only
+$4.087/0.490=8.34$. Both are right. The triangle's peak-to-peak value is its fundamental's plus
+its harmonics', and the filter removes the harmonics: a triangle of 1 V$_{pp}$ has a fundamental
+of $8/\pi^2=0.81$ V$_{pp}$, and a near sine has a fundamental equal to itself. So the
+peak-to-peak ratio is $10.70\times0.81=8.7$ (8.34 with the clipping at the output), and the
+fundamental ratio is the product of the gains. When you say ``the gain of the chain is 10.7'',
+say ``for the fundamental''; when you divide the output by the integrator's output, say 8.3.
+\end{trap}
+
+\subsection{The dc level of every node: three rules}
+
+Every node in the signal path obeys one of three rules, and any ``why is this point at that
+voltage?'' question is answered by naming the rule.
+
+\textbf{Rule 1: a node with a dc path through a divider or an emitter resistor takes the voltage
+of that path.} The bases of $Q_1$ and $Q_4$: $12.386\times9.1/56.1=2.009$ V from the divider,
+less $I_BR_{TH}=10.45\,\mu\mathrm{A}\times7.62\,\mathrm{k}\Omega=0.08$ V, gives 1.93 V (1.925
+and 1.968 measured). The bases of $Q_2$ and $Q_5$: $12.386\times22/38=7.17$ V less the loading
+(6.92 and 7.08 V in the report's run, 7.02 and 7.03 V settled, Chapter~\ref{ch:settling}). The
+emitters: 0.67 V below their bases. The collectors: the rail less the drop across the collector
+resistor, $12.386-2.153\,\mathrm{mA}\times2.7\,\mathrm{k}\Omega=6.57$ V for $Q_1$ (6.60
+measured) and $12.386-2.223\,\mathrm{mA}\times1\,\mathrm{k}\Omega=10.16$ V for $Q_4$ (10.15).
+And TP2: the source's mean is zero and $C_{int}$ blocks whatever is not.
+
+\textbf{Rule 2: a node between two capacitors takes the charge-weighted average of its
+neighbours.} TP4 is connected to $C_3$ (to ground), $C_6$ (to the base of $Q_4$) and $C_{sh}$ (to
+TP3) and to nothing else. With all three uncharged at switch-on, the charge on the node is zero
+and stays zero:
+\begin{equation}
+V_{TP4}=\frac{C_6V_{B4}+C_{sh}V_{TP3}}{C_3+C_6+C_{sh}}
+=\frac{10\times1.968+10\times6.239}{0.47+10+10}=4.01\,\mathrm{V}\qquad(4.005\text{ measured}),
+\label{eq:tp4-level}
+\end{equation}
+as in Chapter~\ref{ch:signals}. That is why TP4 sits at 4 V and not at 0 V or at the base
+voltage of $Q_4$.
+
+\textbf{Rule 3: a node with no dc path at all keeps the voltage it was given at switch-on.} TP5
+is connected only to $C_{sh1}$; with \report{uic} the capacitor starts with zero volts across it,
+so TP5 follows the emitter of $Q_5$ in dc as in ac: 6.39 V (Chapter~\ref{ch:q5out}).
+
+\begin{booktable}{Where each node sits, and why (report run)}
+\label{tab:levels-book}
+\begin{tabularx}{\linewidth}{@{}lYl@{}}
+\toprule
+\headtab \textbf{Node} & \textbf{Set by} & \textbf{dc (V)}\\
+\midrule
+TP2 & mean of the source through $C_{int}$ (rule 1) & 0.000\\
+base of $Q_1$ & divider $R_{B1}$, $R_{B2}$ less $I_BR_{TH}$ (rule 1) & 1.925\\
+emitter of $Q_1$ & base less $V_{BE}$; $I_E(R_{E1}+R_{E2})=1.25$ V (rule 1) & 1.253\\
+collector of $Q_1$ & rail less $I_CR_{C1}$ (rule 1) & 6.598\\
+base of $Q_2$ & divider $R_{B3}$, $R_{B4}$, 7.17 V unloaded (rule 1, still settling) & 6.916\\
+TP3 & base less $V_{BE}$ (rule 1) & 6.239\\
+TP4 & charge on $C_3$, $C_6$, $C_{sh}$ (rule 2) & 4.005\\
+base of $Q_4$ & divider less $I_BR_{TH}$ (rule 1) & 1.968\\
+emitter of $Q_4$ & base less $V_{BE}$ (rule 1) & 1.309\\
+collector of $Q_4$ & rail less $I_CR_{C2}$ (rule 1) & 10.150\\
+base of $Q_5$ & divider $R_{B9}$, $R_{B10}$ (rule 1, still settling) & 7.077\\
+TP5 & emitter of $Q_5$ through $C_{sh1}$, which started uncharged (rule 3) & 6.393\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+\subsection{How the ripple of the supply reaches the output}
+
+The rail carries 31.7 mV$_{pp}$ of ripple, 21.4 mV$_{pp}$ of it at 100 Hz (Chapter~\ref{ch:supply}).
+Every collector resistor and every upper divider resistor is connected to the rail, so every
+stage lets a little of it through. The base of $Q_1$ is the exception: $C_4$ ties it to the output
+of the integrator, whose impedance at 100 Hz is that of $C_{int}$, 16 $\Omega$, so the ripple
+arriving through $R_{B1}$ is shorted and the base carries 0.3 mV$_{pp}$ of it: nothing is
+amplified in the first stage. What reaches TP3 is the rail's own ripple, passed by $R_{C1}$
+and by the divider $R_{B3}$ and simply followed by $Q_2$: about the size of the rail's and in
+phase with it. The filter attenuates it by $|H(100\,\mathrm{Hz})|=0.69$ only, because 100 Hz is
+not far below its corner of 224 Hz, and lags it by 21$\degr$. The second amplifier inverts and
+multiplies what arrives at its base, while $R_{C2}$ passes the rail's ripple to the same
+collector uninverted: the two are in opposition and partly cancel. The 100 Hz components of the
+report's window, with their phase against the rail's:
+The 100 Hz components of the report's window:
+
+\begin{booktable}{The 100 Hz ripple along the signal path (report run, one 10 ms record)}
+\label{tab:ripple-path}
+\begin{tabularx}{\linewidth}{@{}lrrY@{}}
+\toprule
+\headtab \textbf{Point} & \textbf{100 Hz ripple (mV$_{pp}$)} & \textbf{In \% of the fundamental} & \textbf{Made by}\\
+\midrule
+rail & 21.4 & -- & the Zener regulator: $0.404$ V$_{pp}$ on $C_1$ times $r_z/(R_{S1}+r_z)$\\
+TP3 & 23.4 & 0.47 & the rail's ripple through $R_{C1}$ and the divider $R_{B3}$, followed by $Q_2$: $+6\degr$\\
+TP4 & 14.8 & 1.83 & TP3 times $|H(100\,\mathrm{Hz})|=0.69$, lagging: $-15\degr$\\
+collector of $Q_4$ & 39.7 & 0.93 & TP4 times about 5, inverted, against the rail's 19 mV through $R_{C2}$: they partly cancel; $+160\degr$\\
+TP5 & 41.8 & 0.98 & the collector of $Q_4$ times 0.995: $+163\degr$, in antiphase with the rail\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+The output therefore carries about 42 mV$_{pp}$ of mains ripple, twice the rail's own and 1 \%
+of the signal: invisible on the plot of Fig.~\ref{fig:test-points}, and the reason the Zener
+regulator is part of the project at all. Without it the rail would follow $C_1$'s 0.566
+V$_{pp}$, the output would carry about 0.8 V$_{pp}$ of ripple, a fifth of the signal, and the sine
+would be unrecognisable.
+
+\subsection{The current budget: what the Zener has to hold}
+
+The chain draws a constant current from the rail: the signal moves current between the collector
+resistor and the transistor of each stage, so the sum is steady. Per stage: the collector
+current of the transistor, plus the current of its upper divider resistor.
+
+\begin{booktable}{Current taken from the rail, branch by branch}
+\label{tab:current-budget}
+\begin{tabularx}{\linewidth}{@{}lYrrr@{}}
+\toprule
+ & & \textbf{Design (mA)} & \textbf{Report run (mA)} & \textbf{Settled (mA)}\\
+\midrule
+$Q_1$ & collector $R_{C1}$ & 1.88 & 2.142 & 2.157\\
+ & divider $R_{B1}$ & 0.217 & 0.223 & 0.222\\
+$Q_2$ & collector (at the rail) & 2.96 & 3.109 & 3.156\\
+ & divider $R_{B3}$ & 0.333 & 0.341 & 0.335\\
+$Q_4$ & collector $R_{C2}$ & 1.88 & 2.243 & 2.187\\
+ & divider $R_{B8}$ & 0.217 & 0.222 & 0.222\\
+$Q_5$ & collector (at the rail) & 2.96 & 3.181 & 3.160\\
+ & divider $R_{B9}$ & 0.333 & 0.332 & 0.335\\
+\midrule
+signal chain & total & 10.80 & 11.79 & 11.77\\
+$R_{S1}$ & $(V_{C1}-V_{rail})/120\,\Omega$ & 32.5 & 30.22 & 30.21\\
+Zener & what is left & 21.7 & 18.42 & 18.44\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+The chain takes 9 \% more than designed, for the reason of Chapter~\ref{ch:results}: the
+transistor model's $\beta$ is 206, the dividers are loaded less, the emitters sit higher and the
+currents with them: 14 \% in $Q_1$, 19 \% in $Q_4$ and 5 to 7 \% in the followers. The Zener gets
+the remainder: 18.4 mA instead of 21.7, still far above its knee of 1 mA (its minimum over the
+ripple cycle is 16.2 mA), and it dissipates $12.386\,\mathrm{V}\times18.42\,\mathrm{mA}=228$ mW,
+against 258 mW in the design calculation and within the 300 mW of the BZX84C12L
+(Chapter~\ref{ch:diodes}). One per cent of change in the chain's current moves
+the rail by $\Delta V=r_z\Delta I=7.5\,\Omega\times0.12\,\mathrm{mA}=0.9$ mV.
+
+\subsection{A one-minute check: Kirchhoff at a base node}
+
+At the base of a transistor the current through the upper divider resistor must equal the sum
+of the current through the lower resistor and the base current, plus whatever flows into the
+coupling capacitor. In a settled run the capacitor carries no dc and the three currents balance
+to a tenth of a microampere. In the report's run they do not:
+
+\begin{booktable}{Current balance at the base nodes: divider current in, less divider current out, against the base current ($\mu$A)}
+\label{tab:kcl-base}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Report run (490 ms)}} & \multicolumn{3}{c}{\textbf{Settled run (1.5 s)}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\headtab \textbf{Base of} & \textbf{Divider} & \textbf{$I_B$} & \textbf{Into the capacitor} & \textbf{Divider} & \textbf{$I_B$} & \textbf{Into the capacitor}\\
+\midrule
+$Q_1$ & 10.97 & 10.45 & $+0.5$ & 10.47 & 10.47 & $+0.0$\\
+$Q_2$ & 26.58 & 15.08 & $+11.5$ & 15.23 & 15.32 & $-0.1$\\
+$Q_4$ & 5.14 & 10.52 & $-5.4$ & 10.30 & 10.27 & $+0.0$\\
+$Q_5$ & 11.13 & 15.32 & $-4.2$ & 15.65 & 15.21 & $+0.4$\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+In the report's run the coupling capacitors $C_5$, $C_7$ and $C_6$ are still charging: 11.5
+$\mu$A flow from the divider of $Q_2$ into $C_5$ towards the collector of $Q_1$, which pulls the
+base of $Q_2$ down from its divider value of 7.17 V to 6.92 V; the bases of $Q_4$ and $Q_5$ are
+pulled up for the same reason. In the settled run every row balances. This is the fingerprint of
+the start-up transient, and Chapter~\ref{ch:settling} follows it over time.
+
+\begin{tip}[The sentence to say]
+``The chain is: integrate, amplify by 12, filter, amplify by 5. The fundamental is multiplied by
+$12.4\times0.164\times5.25=10.7$ from TP2 to TP5, and the two inversions cancel, so the output
+lags the triangle by the filter's $76\degr$. The peak-to-peak ratio is only 8.3 because the
+filter removes the harmonics that made up the triangle's peak-to-peak value. Each node sits at
+the dc of its own bias network because the coupling capacitors pass only the ac; TP4 is at 4 V
+by charge conservation and TP5 at 6.4 V because it has no dc path at all.''
+\end{tip}
+
+\begin{prob}{Drill}
+The examiner puts a dc meter on TP4 and asks why it reads 4 V.
+\end{prob}
+\begin{soln}
+TP4 has no resistor to anywhere: it is a meeting point of three capacitors, $C_3$ to ground,
+$C_6$ to the base of $Q_4$ (1.97 V) and $C_{sh}$ to TP3 (6.24 V). They started uncharged, so the
+net charge on the node is zero and stays zero, and the node's voltage is the weighted mean of
+its neighbours: $(10\times1.97+10\times6.24)/(0.47+10+10)=4.0$ V. With a 1 M$\Omega$ meter the
+node would drift towards 0 V with the time constant $1\,\mathrm{M}\Omega\times20.5\,\mu$F
+$=20$ s.
+\end{soln}
+
+\begin{prob}{Drill}
+Predict the gain from TP2 to TP5 from the design values and account for the difference from
+the measured 10.70.
+\end{prob}
+\begin{soln}
+By hand: $12.6\times0.992\times0.1669\times5.50\times0.996=11.43$. Measured 10.70, 6.4 \%
+lower. Four small shortfalls, each known: $Q_4$ gives 5.27 instead of 5.50 (its drive runs into
+cutoff and its $r_e$ is larger than $V_T/I_C$ over the swing), the filter gives 0.1644 instead
+of 0.1669 (the loading of $Q_4$), $Q_2$ gives 0.988 instead of 0.992 (the filter loads it),
+$Q_1$ gives 12.55 instead of 12.6. The product of the four ratios is 0.935, and
+$11.43\times0.935=10.69$.
+\end{soln}
+
+\begin{prob}{Drill}
+If the Zener were shorted (the rail tied to $C_1$), what would the output look like?
+\end{prob}
+\begin{soln}
+The rail would carry the 0.404 V$_{pp}$ at 100 Hz of $C_1$, 19 times today's 21 mV$_{pp}$, so
+the output would carry roughly $19\times42=0.8$ V$_{pp}$ of ripple on top of the 4.1 V sine: a
+visible thick band, and with no regulation the rail would also sit at 16 V instead of 12.4 V,
+moving every operating point. In the what-if of Chapter~\ref{ch:whatif} the Zener is removed
+rather than shorted: the rail rises to 14.46 V and the output is 4.41 V$_{pp}$ with 4.8 \%
+distortion, better in distortion but with no over-voltage protection and a rail that moves with
+the mains.
+\end{soln}
+

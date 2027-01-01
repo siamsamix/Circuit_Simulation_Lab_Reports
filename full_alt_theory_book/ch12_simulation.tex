@@ -1,0 +1,114 @@
+\chapter{LTspice methodology: how the numbers were made}
+\markboth{LTspice methodology: how the numbers were made}{LTspice methodology: how the numbers were made}
+
+\begin{keybox}[Why an examiner asks about the simulator]
+They want to know that you did not just press ``run'' and read a screen. You must be able to say: what source was used, what analysis was run, why the saved window is 10~ms, why \texttt{uic} was used, how the 512 points were processed, and why the simulation agrees with (or differs from) your hand calculation.
+\end{keybox}
+
+\section{The schematic and the models}
+
+The circuit is \texttt{Project/ltspice\_data/full\_alt.asc}, simulated in LTspice~26 (XVII). The five functional blocks are drawn in five coloured rectangles with the same order as the report: (1) supply, (2) integrator, (3) $Q_1$--$Q_2$, (4) RC filter, (5) $Q_4$--$Q_5$. The LTspice screenshot is reproduced in Fig.~\ref{fig:ltspicesch}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.74\textheight,keepaspectratio]{full_alt.pdf}
+\caption{LTspice schematic \texttt{full\_alt.asc} with its five numbered stages.}
+\label{fig:ltspicesch}
+\end{figure}
+
+\subsection*{Sources}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Source} & \textbf{Definition} & \textbf{Meaning}\\
+\midrule
+$V_9$ & \texttt{SINE(0 311.13 50)} & 220~V RMS, 50~Hz mains; 311.13~V peak\\
+$V_1$ & \texttt{PULSE(0 10 0 1n 1n .5m 1m)} & 0--10~V square, 1~ns edges, 0.5~ms on, 1~ms period\\
+$V_7$ & \texttt{-5} & series DC offset: $V_1+V_7$ gives $\pm5$~V at TP1\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Why 1~ns edges? A real bench generator has fast but finite edges; 1~ns keeps the waveform a clean square for the simulation and puts the edge energy far above the 1~kHz fundamental so the FFT of the first four periods sees no edge artifacts. The 50~\% duty ($0.5$~ms on-time of a 1~ms period) is what makes the triangle symmetric and suppresses even harmonics.
+
+\subsection*{Transformer}
+\texttt{K1 L1 L2 L3 1} couples $L_1=100$~mH to $L_2=L_3=0.3$~mH with perfect coupling $k=1$. The ratio $\sqrt{0.3/100}=0.05477$ gives 17.04~V peak per half-winding from 311.13~V, matching the 12~V RMS specification within 0.4~\%. Each winding has $R_{ser}=1$~m$\Omega$. The centre tap is grounded; the two outer ends are antiphase.
+
+\subsection*{Device models}
+\begin{itemize}
+\item \textbf{1N4007} (rectifier $D_5,D_6$): \texttt{Is=90p Rs=40m Cjo=30p N=1.4 TT=5u Iave=1 Vpk=1000}. The 1000~V PIV rating is far above the 34~V required; the forward drop at the 0.53~A peak is about 0.75--0.8~V, which matches the simulated $C_1$ peak 16.29~V.
+\item \textbf{2N2222} ($Q_1,Q_2,Q_4,Q_5$): \texttt{Is=1E-14 VAF=100 BF=200 IKF=0.3 XTB=1.5 BR=3 CJC=8p CJE=25p TR=100n TF=400p \ldots RB=10 RC=.3 RE=.2}. The DC parameters that matter are $BF=200$ (design assumed 100), $VAF=100$~V, $IKF=0.3$~A and $I_S=10^{-14}$~A. At 2~mA the measured $I_C/I_B$ is 206--211.
+\item \textbf{BZX84C12L} (Zener $D_{z1}$): \texttt{Is=.6n Rs=.5 Cjo=150p nbv=5 bv=12 Ibv=1m Vpk=12}. The 12~V Zener of the design, 1N4742A (1~W), is not in the LTspice library; the 12~V, 300~mW BZX84C12L is used instead. At the operating point it dissipates 228~mW, within its 300~mW rating; at the no-load worst case it would go above it, which is why the 1N4742A remains the built-circuit choice.
+\end{itemize}
+All devices run at the default temperature 27~$^\circ$C (\texttt{tnom=27}, \texttt{temp=27}).
+
+\section{The transient analysis}
+
+\subsection*{The command}
+\begin{center}
+\small\ttfamily
+.tran 0 500m 490m uic
+\end{center}
+This means:
+\begin{itemize}
+\item run the transient from $t=0$ to $t=500$~ms;
+\item start saving data at $t=490$~ms;
+\item \texttt{uic} = use initial conditions: skip the DC operating-point solution and start with the capacitors uncharged (node voltages from the \texttt{uic} state, effectively zero).
+\end{itemize}
+
+\subsection*{Why 500~ms and why save the last 10~ms?}
+The circuit has slow start-up transients: the supply filter $C_1$ charges over tens of milliseconds, the coupling capacitors charge through kilohm paths with time constants of a few hertz to tens of hertz, and the integrator capacitor settles in a few milliseconds. Discarding 490~ms (490 signal periods) guarantees steady state. The saved record is the last 10~ms:
+\[
+10~\mathrm{ms}=10\text{ periods of }1~\mathrm{kHz}=1\text{ period of }100~\mathrm{Hz\ ripple}.
+\]
+So every signal average can be taken over whole 1~kHz periods and every supply average over exactly one ripple period. If you saved 9~ms or 11~ms, the 100~Hz average would be taken over a fraction of a ripple cycle and the supply mean would depend on the window.
+
+\subsection*{Why \texttt{uic}?}
+With \texttt{uic}, all capacitors start at 0~V and the circuit has a well-defined initial state. Without \texttt{uic}, LTspice first solves a DC operating point, which tries to set every node voltage from the resistors and treats capacitors as open; the floating nodes (TP4 and the internal node \texttt{n007}) have no DC path, and that can make the operating point singular or give an arbitrary initial charge. \texttt{uic} is the natural choice for a circuit whose capacitor dc levels are set by charge history rather than by a resistive divider. The price is that the first few hundred milliseconds contain the start-up transient, which is exactly why the run is 500~ms long and the display starts at 490~ms.
+
+\subsection*{Why 512 points?}
+LTspice compresses the transient record when the waveform is smooth between solver steps (default waveform compression). The actual solver takes many more internal steps; the saved file contains 512 time points over the 10~ms. Those points are not uniformly spaced: near the switching edges and the diode conduction pulse the steps are closer. This matters for FFT and for averaging; the processing script resamples onto a uniform grid before using FFT or window averages. (The time-domain peak-to-peak values are read from the saved points and are accurate to the solver tolerance; 512 points is enough to resolve the 1~kHz waveform with about 20 points per period, and the script interpolates are only needed for FFT.)
+
+\section{Reading the data and computing the report numbers}
+
+\subsection*{The raw file}
+\texttt{full\_alt.raw} is an LTspice binary ``real forward'' file: a UTF-16 header lists 84 variables, then each of the 512 points is stored as a little-endian float64 time followed by 83 float32 values. Variables include \texttt{V(...)} node voltages, \texttt{I(...)} currents, and the currents of each device; the report's test points are \texttt{V(tp1)}, \texttt{V(triangular\_wave)}, \texttt{V(tp3)}, \texttt{V(sin\_wave)}, \texttt{V(amplified\_sin\_wave)}.
+
+\subsection*{The processing script}
+\texttt{Project/graphs\_full\_alt/make\_graphs\_full\_alt.py} reads the raw file directly and produces the four report graphs (supply, test points, spectrum, filter response). Its \texttt{EXPECTED} dictionary holds every number printed in the report tables; the script asserts each computed value against it, so a figure and a table cannot drift apart. The report describes these graphs as OriginPro graphs made from the exported LTspice waveform data; the same numbers are computed and checked by the script from the raw file.
+
+\subsection*{Averaging windows}
+\begin{itemize}
+\item \textbf{Supply}: average over the full 10~ms record (one 100~Hz period). This gives $C_1=16.012$~V, rail $=12.386$~V, $I_{R_S}=30.22$~mA, $I_Z=18.42$~mA, $P_Z=228.2$~mW.
+\item \textbf{Signal chain}: average, peak-to-peak and FFT over the first 4~ms (four 1~kHz periods), after uniform resampling to 4000 points. This gives TP1--TP5 amplitudes and means, and harmonics 2--9.
+\item Why 4~ms and not 10~ms? Four periods are enough for the FFT resolution (fundamental bin 4, 2nd to 9th up to bin 36) and keep the window inside the settled part of the record; the 1~kHz waveform is periodic, so four periods are as valid as ten and reduce the effect of any slow supply ripple. The report follows the same convention as the original design.
+\end{itemize}
+
+\subsection*{FFT normalization}
+The script removes the mean, resamples uniformly, takes the real FFT and multiplies by $2/N$ to get peak amplitudes. The fundamental is at 1~kHz; the harmonic percentage is $100|V_n|/|V_1|$. Because the window contains an integer number of periods, no window function is needed and there is no spectral leakage between bins.
+
+\section{Validation checks you can quote}
+
+\begin{enumerate}
+\item \textbf{KCL at the rail:} $I_{R_S}=I_Z+I_L$: $30.22=18.42+11.79$~mA (rounding; the script's values sum to 30.21). This checks the supply currents against each other.
+\item \textbf{DC current budget:} the sum of transistor and divider currents 11.79~mA matches $I_{R_S}-I_Z$; the estimate 10.8~mA is 9~\% low because $\beta$ is higher.
+\item \textbf{Amplitude chain:} TP2 0.4898~V$_{pp}$ matches the integrator formula 0.490; TP3/TP2=12.27, close to the predicted 12.6×0.99; TP4/TP3 in fundamental gives 0.164 vs 0.1669; TP5≈0.995×$Q_4$ collector.
+\item \textbf{Harmonic law:} TP2 harmonics match $1/n^2$ to 0.01~\%, TP4 odd harmonics match the RC prediction within 0.2 points, TP4 third is about one-third of TP3 third. These are independent checks that the FFT and the circuit are doing what the theory says.
+\item \textbf{Power:} $P_Z=V_{rail}I_Z=228$~mW; $P_{R_S}=I_{R_S}^2R_S=30.22^2\times10^{-6}\times120=109.6$~mW (nominal), both within ratings.
+\item \textbf{Settling:} the FFT of the first four periods and the last four periods give the same harmonic percentages to within 0.05 points; the supply mean over two consecutive 10~ms records (if available) would be the same to millivolts; the simulation ran 490~ms before saving.
+\end{enumerate}
+
+\begin{trapbox}[Simulation traps and false explanations]
+\begin{enumerate}
+\item \textbf{``The simulation gives 6.239~V for $Q_2$ emitter, so the theory is wrong.''} No: the theory used $\beta=100$, $V_{BE}=0.7$~V, $V_{CC}=12$~V. With the model's $\beta\approx206$, $V_{BE}\approx0.68$~V and rail 12.386~V, the bias equation predicts 3.18~mA vs the simulated 3.12~mA. The model is the right explanation.
+\item \textbf{``The rail is 12.386~V, so the Zener is faulty.''} No: the BZX84C12L has $BV=12$~V at 1~mA and $N_{BV}=5$; at 18.4~mA the logarithmic rise is 0.386~V. The model's $I$--$V$ curve predicts 12.386~V.
+\item \textbf{``The output mean is 6.39~V, so the circuit has a DC fault.''} No: the output is open; $C_{sh1}$ blocks DC and there is no DC return. Add 10~k$\Omega$ and it centres at 0~V.
+\item \textbf{``FFT the raw 512 points directly.''} The time steps are not uniform; interpolate first. The script does.
+\item \textbf{``Use a window function for the FFT.''} Not needed with an integer number of periods; a window would actually distort the harmonic amplitudes.
+\item \textbf{``The first 4~ms of the saved record includes the start-up transient.''} No: the record starts at 490~ms; start-up is long over. The first 4~ms are simply the first four of the ten saved steady-state cycles.
+\end{enumerate}
+\end{trapbox}
+
+\begin{vivabox}[Simulation answers in one breath]
+\textbf{Schematic:} five blocks, sources $V_1$ PULSE plus $-5$~V, $V_9$ SINE 311.13~V, coupled inductors $100/0.3/0.3$~mH with $K=1$; models 1N4007, 2N2222 ($BF=200$), BZX84C12L. \textbf{Analysis:} \texttt{.tran 0 500m 490m uic}; last 10~ms saved, which is 10 signal periods and one 100~Hz ripple period; \texttt{uic} avoids the DC operating point and starts capacitors at zero. \textbf{Processing:} 512 non-uniform raw points; supply averages over 10~ms; signals and FFT over the first 4~ms resampled uniformly to 4000 points (1~MHz); no window because the window is an integer number of periods; harmonics normalized to the fundamental. \textbf{Validation:} KCL at the rail, amplitude chain, $1/n^2$ and $1/n^3$ laws, all asserted against the report's \texttt{EXPECTED} values.
+\end{vivabox}

@@ -1,0 +1,328 @@
+\chapter{The language of circuits}
+\markboth{The language of circuits}{The language of circuits}
+
+\begin{keybox}[What this chapter is for]
+Everything later in the book is built from six tools: complex impedance, the RC time constant, Fourier series, Thevenin loading, the small-signal $r_e$ model, and the definitions of RMS, decibel and THD. If you can derive these six from scratch, no viva question can surprise you.
+\end{keybox}
+
+\section{DC, AC and superposition}
+
+A transistor circuit has two lives at the same time.
+
+\begin{itemize}
+\item \textbf{The DC life (quiescent point, Q point):} set all signal sources to zero (keep their DC offsets); capacitors are open circuits in the DC steady state; inductors are short circuits. This fixes the bias currents and node voltages ($I_E$, $V_C$, $V_{CE}$).
+\item \textbf{The AC life (small signal):} treat the DC sources as AC grounds; capacitors are short circuits at mid-band; replace each transistor by a linear small-signal model around its Q point. This gives gains, input and output resistances.
+\end{itemize}
+
+The two lives are analysed separately and added (superposition): $v(t)=V_Q+v_{ac}(t)$. This works because the circuit is linearised around the Q point. It fails when the signal is large, as in $Q_4$, and that failure is exactly what Chapter 10 explains as distortion.
+
+\begin{formulabox}[DC steady state: the capacitor rule]
+At DC (after transients have died):
+\[
+I_C=0,\qquad \text{so a capacitor is an open circuit.}
+\]
+A capacitor between two nodes blocks DC and stores whatever voltage difference existed when it charged. This single rule explains why TP4 and TP5 sit at strange DC levels (Chapter 9).
+\end{formulabox}
+
+\section{Resistance, reactance and impedance}
+
+For a resistor, $v=Ri$ always. For a capacitor,
+\[
+q=Cv,\qquad i=\frac{dq}{dt}=C\frac{dv}{dt},\qquad
+v(t)=\frac{1}{C}\int_{-\infty}^{t} i(\tau)\,d\tau + v(0).
+\]
+A capacitor opposes sudden changes in voltage; its current is proportional to the \emph{rate of change} of voltage. This is why it integrates a square wave: a constant input current charges it linearly.
+
+For a sinusoid $v(t)=V_p\cos\omega t$, the steady-state current is
+\[
+i(t)=C\frac{dv}{dt}=-\omega C V_p\sin\omega t
+=\omega C V_p\cos(\omega t+90^\circ).
+\]
+The current leads the voltage by $90^\circ$. In phasor form,
+\[
+Z_C=\frac{1}{j\omega C}=-jX_C,\qquad X_C=\frac{1}{\omega C}=\frac{1}{2\pi fC}.
+\]
+The magnitude $X_C$ falls with frequency: a capacitor is nearly open at low frequency and nearly short at high frequency. The phasor $j=\sqrt{-1}$ carries the $90^\circ$ phase shift.
+
+\begin{formulabox}[Impedance toolbox]
+\[
+Z_R=R,\qquad Z_C=\frac{1}{j\omega C},\qquad
+|Z_C|=\frac{1}{2\pi fC},\qquad
+\omega=2\pi f.
+\]
+Series: $Z=Z_1+Z_2$. Parallel: $Z=(Z_1^{-1}+Z_2^{-1})^{-1}$, or $Z_1Z_2/(Z_1+Z_2)$ for two elements. For a voltage divider,
+\[
+\frac{V_{out}}{V_{in}}=\frac{Z_2}{Z_1+Z_2}.
+\]
+The ratio is a complex number: its magnitude is the gain, its angle is the phase shift.
+\end{formulabox}
+
+\section{The RC time constant and the exponential response}
+
+A resistor in series with a capacitor, driven by a step from $0$ to $V_s$, gives
+\[
+v_C(t)=V_s\left(1-e^{-t/\tau}\right),\qquad \tau=RC,
+\]
+with the current $i(t)=(V_s/R)e^{-t/\tau}$. After one time constant the capacitor has reached $1-e^{-1}=63.2$~\% of its final value; after $5\tau$ it is within 0.7~\%. A step down from $V_0$ decays as $V_0e^{-t/\tau}$, reaching $36.8$~\% after $\tau$.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[scale=1.0,
+  dot/.style={circle,fill=accent,inner sep=1.5pt}]
+\draw[->,thick] (0,0) -- (6.4,0) node[below left] {$t$};
+\draw[->,thick] (0,0) -- (0,3.5) node[left] {$v$};
+\draw[thick,color=slate] (0,0) -- (0,3.0) -- (6.0,3.0);
+\node[above,font=\small] at (5.1,3.0) {$V_s$};
+\draw[thick,color=accent,domain=0:6,samples=120] plot (\x,{3*(1-exp(-1.0*\x))});
+\draw[dashed,color=rust] (1,0) -- (1,1.896) -- (0,1.896);
+\node[left,font=\small] at (0,1.896) {$0.632V_s$};
+\node[below,font=\small] at (1,0) {$\tau$};
+\draw[dashed,color=rust] (2,0) -- (2,2.595);
+\draw[dashed,color=rust] (3,0) -- (3,2.851);
+\node[below,font=\scriptsize] at (2,0) {$2\tau$};
+\node[below,font=\scriptsize] at (3,0) {$3\tau$};
+\end{tikzpicture}}
+\caption{Step response of a series RC circuit. The tangent at $t=0$ reaches $V_s$ after one time constant; the curve reaches 63.2~\% at $t=\tau$.}
+\label{fig:rcstep}
+\end{figure}
+
+\begin{keybox}[Why $\tau$ matters in this project]
+The integrator needs $RC\gg T/2$ so that only the first, almost straight, part of the exponential is used. The coupling and bypass capacitors need their high-pass cutoffs far \emph{below} 1~kHz, so that at the signal frequency they behave as short circuits. Same law, opposite design direction.
+\end{keybox}
+
+\section{Sinusoids, RMS, average and decibels}
+
+A sinusoid $v(t)=V_p\sin(\omega t+\phi)$ has:
+\begin{itemize}
+\item peak value $V_p$, peak-to-peak $2V_p$;
+\item average (mean) value zero over a whole number of periods;
+\item RMS value $V_{rms}=V_p/\sqrt2$.
+\end{itemize}
+The RMS value of a periodic waveform is the square root of the mean of the square:
+\[
+V_{rms}=\sqrt{\frac{1}{T}\int_0^T v^2(t)\,dt}.
+\]
+It is the DC voltage that would deliver the same average power to a resistor. For a square wave ±$A$, $V_{rms}=A$; for a triangle of peak $A$, $V_{rms}=A/\sqrt3$.
+
+The mains specification is RMS: 220~V RMS has peak
+\[
+V_p=\sqrt2\times220=311.13~\mathrm{V}.
+\]
+That number appears in the LTspice source \texttt{SINE(0 311.13 50)}. Similarly a 12~V RMS half-winding has peak $12\sqrt2=16.97$~V (the simulation gives 17.04~V because the inductor ratio is slightly rounded).
+
+For a full-wave rectified sine, the average is $2V_m/\pi$ and the RMS is $V_m/\sqrt2$; these matter for the ripple factor in Chapter 3.
+
+\subsection*{Decibels}
+For a voltage or current ratio,
+\[
+G_{\mathrm{dB}}=20\log_{10}\left|\frac{V_2}{V_1}\right|,
+\]
+and for a power ratio, $10\log_{10}(P_2/P_1)$. A factor 2 in voltage is $+6$~dB, a factor 10 is $+20$~dB, and $1/\sqrt2=0.707$ is $-3$~dB (half power).
+
+Examples from this project:
+\[
+|H(1~\mathrm{kHz})|=0.1669\quad\Rightarrow\quad 20\log_{10}(0.1669)=-15.6~\mathrm{dB}.
+\]
+The filter's $1/2$ in power at its cutoff is the origin of the term ``$-3$~dB frequency''.
+
+\section{Fourier series: the bridge between time and frequency}
+
+Any periodic waveform $v(t)$ of period $T$ can be written as a sum of sinusoids at integer multiples of the fundamental $f_0=1/T$:
+\[
+v(t)=a_0+\sum_{n=1}^{\infty}\left(a_n\cos n\omega_0t+b_n\sin n\omega_0t\right),
+\qquad \omega_0=\frac{2\pi}{T}.
+\]
+$a_0$ is the DC average; the pair at $n$ is the $n$th harmonic. For the waveforms in this project the series are well known.
+
+\begin{formulabox}[Three series you must know]
+\textbf{Square wave}, zero mean, amplitude $A$ (peak, so $2A$ peak-to-peak), odd symmetry:
+\[
+v_{\square}(t)=\frac{4A}{\pi}\sum_{\substack{n=1\\ n\ \mathrm{odd}}}^{\infty}\frac{1}{n}\sin(n\omega_0t).
+\]
+The harmonics are $1/n$ of the fundamental: the third is 33.33~\%, the fifth 20~\%, the seventh 14.29~\%, and so on.
+
+\textbf{Triangle wave}, zero mean, peak amplitude $A=V_{pp}/2$:
+\[
+v_{\triangle}(t)=\frac{8A}{\pi^2}\sum_{\substack{n=1\\ n\ \mathrm{odd}}}^{\infty}
+\frac{(-1)^{(n-1)/2}}{n^2}\sin(n\omega_0t).
+\]
+The harmonics are $1/n^2$: third 11.11~\%, fifth 4.00~\%, seventh 2.04~\%, ninth 1.23~\%. The fundamental peak is $4V_{pp}/\pi^2=0.4053V_{pp}$; the fundamental is 81.06~\% of the peak-to-peak triangle, hence the factor $8/\pi^2=0.8106$ used in the filter calculation.
+
+\textbf{Full-wave rectified sine} of peak $V_m$ and period $T/2$:
+\[
+v_{fw}(t)=\frac{2V_m}{\pi}-\frac{4V_m}{\pi}\sum_{k=1}^{\infty}\frac{1}{4k^2-1}\cos(2k\omega t),
+\]
+so its average is $2V_m/\pi$ and its ripple fundamental is at $2f$.
+\end{formulabox}
+
+\subsection*{Why symmetry matters}
+Two symmetries do most of the work in this project:
+\begin{itemize}
+\item \textbf{Half-wave symmetry} ($v(t+T/2)=-v(t)$) kills every even harmonic. A symmetric square or triangle has only odd harmonics. This is why an ideal triangle has no 2nd, 4th, 6th\ldots{} harmonic, and why any measured 2nd harmonic (1.18~\% at TP3, 4.27~\% at TP5) is evidence of \emph{asymmetry} introduced by a real transistor, not of the ideal waveform.
+\item \textbf{Odd symmetry} ($v(-t)=-v(t)$) leaves only sine terms. A phase shift changes the mix of sine and cosine but not the amplitudes.
+\end{itemize}
+
+\subsection*{A note on phase conventions}
+The triangle series above has alternating signs $(-1)^{(n-1)/2}$, which shifts every other harmonic by $180^\circ$. When we talk about \emph{harmonic amplitudes as a percentage of the fundamental}, the sign and phase disappear: only the magnitudes $|V_n|/|V_1|$ are quoted. The filter multiplies each harmonic by $|H(nf_0)|$ and shifts its phase by $\angle H(nf_0)$; the amplitudes follow the magnitude ratio only.
+
+\subsection*{THD}
+Total harmonic distortion is the RMS sum of all harmonics relative to the fundamental:
+\[
+\mathrm{THD}=\frac{\sqrt{\sum_{n=2}^{\infty}V_n^2}}{V_1}\times100\%
+=\sqrt{\sum_{n=2}^{\infty}h_n^2},
+\]
+where $h_n=V_n/V_1$ in percent. In this project the sum runs from the 2nd to the 9th harmonic, matching the report and the FFT table. The 10th and higher are negligible for this chain.
+
+\section{Thevenin equivalent and loading}
+
+Any two-terminal linear network can be replaced by a voltage source $\Vth$ in series with a resistance $\Rth$:
+\begin{itemize}
+\item $\Vth$ is the open-circuit voltage;
+\item $\Rth$ is the resistance seen looking into the terminals with independent sources set to zero.
+\end{itemize}
+This is the single most used trick in the book: it turns a transistor bias divider into one source and one resistor, and it turns the loaded integrator into a simple RC circuit.
+
+\begin{formulabox}[Voltage divider with loading]
+If a stage with output resistance $R_{out}$ drives an input resistance $R_{in}$,
+\[
+\frac{v_{in}}{v_{out,\mathrm{open}}}=\frac{R_{in}}{R_{out}+R_{in}}.
+\]
+For the gain to be accurate, $R_{in}\gg R_{out}$. In this project:
+\begin{itemize}
+\item $Q_1$ output $\sim2$~k$\Omega$ drives $Q_2$ input 8.5~k$\Omega$: ratio $4.2$, so loading is included in the gain formula $R_{C1}\parallel Z_{in2}$;
+\item $Q_2$ output 29~$\Omega$ drives the filter $\sim2$~k$\Omega$: ratio 70, loading negligible;
+\item $Q_4$ output 1~k$\Omega$ drives $Q_5$ input 8.7~k$\Omega$: included as $R_{C2}\parallel Z_{in5}$.
+\end{itemize}
+\end{formulabox}
+
+For complex impedances the same idea holds with $Z$:
+\[
+H(j\omega)=\frac{V_{out}}{V_{in}}=\frac{Z_2}{Z_1+Z_2}.
+\]
+The RC low-pass filter is exactly this formula with $Z_1=R_1$ and $Z_2=Z_C$. The RC high-pass coupling is the same with the positions swapped.
+
+\section{Small-signal linearisation and the BJT $r_e$ model}
+
+\subsection*{The exponential device}
+In the active region an NPN transistor obeys, to a very good approximation,
+\[
+I_C=I_S\,e^{V_{BE}/V_T},\qquad V_T=\frac{kT}{q}\approx25~\mathrm{mV\ at\ room\ temperature}.
+\]
+The base current is $I_B=I_C/\beta$, the emitter current is $I_E=I_C+I_B=I_C/\alpha$, and
+\[
+\alpha=\frac{\beta}{\beta+1},\qquad \beta=\frac{\alpha}{1-\alpha}.
+\]
+For $\beta=100$, $\alpha=0.9901$; for the 2N2222 model $\beta$ is about 200 and $\alpha\approx0.995$.
+
+\subsection*{Deriving $r_e$}
+Differentiate the exponential at the Q point:
+\[
+\frac{dI_C}{dV_{BE}}=\frac{I_C}{V_T}\equiv g_m,\qquad
+r_e=\frac{V_T}{I_E}\approx\frac{V_T}{I_C}=\frac{\alpha}{g_m}.
+\]
+In words: the base-emitter junction behaves, for small changes, like a resistor $r_e=V_T/I_E$ between base and emitter. At $I_E=1.9$~mA, $r_e=25~\mathrm{mV}/1.9~\mathrm{mA}=13.1~\Omega$; at $I_E=3.0$~mA, $r_e=8.4~\Omega$.
+
+\begin{formulabox}[The $r_e$ model at a glance]
+For a common-emitter stage with unbypassed emitter resistance $R_E$ and collector load $R_C'$ (collector resistor in parallel with the next stage input):
+\[
+\Av=-\frac{R_C'}{r_e+R_E},\qquad
+Z_{in}=R_{B1}\parallel R_{B2}\parallel\beta(r_e+R_E),\qquad
+Z_{out}\approx R_C.
+\]
+The base sees the emitter resistance multiplied by $\beta$: $Z_{in}$ is large because $i_b$ is $\beta$ times smaller than $i_e$.
+\end{formulabox}
+
+\begin{keybox}[Why an unbypassed emitter resistor stabilises the gain]
+If $R_E\gg r_e$, then $\Av\approx-R_C'/R_E$: the $r_e$ (which depends on temperature and current) drops out. For $Q_1$, $R_{E1}=150~\Omega$ against $r_e=13~\Omega$, so the gain is set mostly by a resistor ratio: $2.05~\mathrm{k}\Omega/163~\Omega=12.6$. That is why the measured gain stays close to the design value even though $\beta$ is twice the assumed value.
+\end{keybox}
+
+\subsection*{Emitter follower}
+For the emitter follower the output is taken at the emitter; the emitter voltage follows the base with
+\[
+\Av=\frac{r_{ac}}{r_e+r_{ac}}\approx1,\qquad
+Z_{in}=R_{B1}\parallel R_{B2}\parallel\beta(r_e+r_{ac}),
+\]
+\[
+Z_{out}\approx r_e+\frac{R_{source}}{\beta},
+\]
+where $r_{ac}$ is the AC load at the emitter and $R_{source}$ is the Thevenin resistance driving the base. The $\beta$ in the denominator of $Z_{out}$ is the reason the follower has such a low output impedance.
+
+\subsection*{What the simple model ignores}
+\begin{itemize}
+\item \textbf{Early effect:} $I_C$ rises slightly with $V_{CE}$, giving a finite output resistance $r_o=V_A/I_C$. The 2N2222 model has $V_A=100$~V, so $r_o\approx50~\mathrm{k}\Omega$ at 2~mA, much larger than $R_C$, and it can be ignored in the gain calculation.
+\item \textbf{Base resistance $r_b$ (model RB=10~$\Omega$):} negligible compared with $\beta r_e$ but it adds a little noise and loss.
+\item \textbf{Capacitances $C_\pi,C_\mu$:} set the high-frequency response (tens of MHz here); irrelevant at 1~kHz.
+\item \textbf{Large signals:} the exponential is not linear; this gives the harmonic distortion of Chapters 8 and 10.
+\end{itemize}
+
+\section{Bode plots and first-order filters}
+
+A first-order low-pass filter has
+\[
+H(jf)=\frac{1}{1+jf/f_c},\qquad
+|H|=\frac{1}{\sqrt{1+(f/f_c)^2}},\qquad
+\angle H=-\arctan(f/f_c).
+\]
+At $f=f_c$, $|H|=1/\sqrt2=-3~\mathrm{dB}$ and the phase is $-45^\circ$. For $f\gg f_c$, $|H|\approx f_c/f$ and the phase approaches $-90^\circ$; on a log-frequency plot the magnitude is a straight line with slope $-20$~dB/decade. Below $f_c$ the gain is nearly 1 and the phase nearly 0.
+
+A first-order high-pass (a coupling capacitor with an equivalent resistance) is the mirror image:
+\[
+H(jf)=\frac{jf/f_c}{1+jf/f_c},\qquad
+|H|=\frac{f/f_c}{\sqrt{1+(f/f_c)^2}},\qquad
+f_c=\frac{1}{2\pi R_{eq}C}.
+\]
+At $f=10f_c$ the gain is 0.995 ($-0.04$~dB), which is why all coupling capacitors in this project are chosen with $f_c$ of a few hertz: at 1~kHz they are transparent.
+
+\section{How the numbers are defined and measured}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Quantity} & \textbf{Definition} & \textbf{Example here}\\
+\midrule
+DC mean & $\frac1T\int_0^T v(t)\,dt$ over whole periods & TP3 mean 6.239~V; rail 12.386~V\\
+Peak-to-peak & $V_{\max}-V_{\min}$ & TP5 4.087~V$_{pp}$\\
+RMS & $\sqrt{\frac1T\int_0^T v^2dt}$ & 220~V mains; 12~V secondary\\
+Gain & $V_{out}/V_{in}$ (same units, same waveform) & $Q_1$: $6.11/0.490=12.5$ incl. follower\\
+Attenuation & $|H|=V_{out}/V_{in}$ of a linear two-port & filter 0.1669 at 1~kHz\\
+dB & $20\log_{10}$ of a voltage ratio & $-15.6$~dB at 1~kHz\\
+Harmonic $h_n$ & $|V_n|/|V_1|\times100$ & 3rd at TP4: 3.56~\%\\
+THD & $\sqrt{\sum_{n\ge2}h_n^2}$ & TP4: 3.69~\%\\
+\% error & $|(\text{theory}-\text{sim})/\text{theory}|\times100$ & TP5 amplitude: 9.24~\%\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{trapbox}[RMS versus average versus peak-to-peak]
+An oscilloscope shows peak-to-peak; a DMM on AC shows RMS; a DC meter shows the mean. They are not interchangeable. For a sine, $V_{pp}=2\sqrt2 V_{rms}$; for the 10~V$_{pp}$ square, $V_{pp}=10$~V but $V_{rms}=5$~V and the mean is 0. The LTspice waveforms are read with max, min and average over whole periods; the report's ``mean'' is always the arithmetic average over an integer number of 1~kHz periods (or over the 10~ms supply record).
+\end{trapbox}
+
+\begin{formulabox}[Chapter 2 formula card]
+\begin{multicols}{2}
+\begin{itemize}
+\item $Z_C=1/(j\omega C)=-j/(2\pi fC)$
+\item $\tau=RC$; $63.2~\%$ at $\tau$
+\item $V_{rms}=V_p/\sqrt2$ (sine)
+\item $V_p=\sqrt2 V_{rms}$
+\item $G_{\mathrm{dB}}=20\log_{10}|V_2/V_1|$
+\item square: odd harmonics, $1/n$, coefficient $4A/\pi$
+\item triangle: odd harmonics, $1/n^2$, coeff. $8A/\pi^2$
+\item $h_n=|V_n|/|V_1|$
+\item $\mathrm{THD}=\sqrt{\sum h_n^2}$
+\item $\Vth$ open circuit; $\Rth$ sources zeroed
+\item divider $Z_2/(Z_1+Z_2)$
+\item $I_C=I_Se^{V_{BE}/V_T}$; $V_T=25$~mV
+\item $r_e=V_T/I_E$; $g_m=I_C/V_T$
+\item $\alpha=\beta/(\beta+1)$
+\item CE: $A_v=-R_C'/(r_e+R_E)$
+\item CE: $Z_{in}=R_{B1}\parallel R_{B2}\parallel\beta(r_e+R_E)$
+\item EF: $A_v=r_{ac}/(r_e+r_{ac})$
+\item EF: $Z_{out}=r_e+R_{source}/\beta$
+\item LPF: $H=1/(1+jf/f_c)$; $f_c=1/(2\pi RC)$
+\item HPF: $H=(jf/f_c)/(1+jf/f_c)$
+\item $-3$~dB $=0.707$; $-20$~dB/decade
+\end{itemize}
+\end{multicols}
+\end{formulabox}

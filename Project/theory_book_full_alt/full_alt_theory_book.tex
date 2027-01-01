@@ -1,0 +1,241 @@
+% =====================================================================
+%  THEORY BOOK FOR THE PROJECT DEMONSTRATION
+%  EEE-2102 Circuit Simulation Laboratory, project A-3
+%  Multi-Waveform Analog Signal Generator, RC-filter variant (full_alt)
+%
+%  Compile from this directory:
+%     env pdflatex -interaction=nonstopmode full_alt_theory_book.tex
+%     env pdflatex -interaction=nonstopmode full_alt_theory_book.tex
+% =====================================================================
+\input{preamble}
+
+\graphicspath{{figures/}{../graphs_full_alt/}{../latex_codes/figures_full_alt/}}
+
+\newcommand{\Vpp}{V_{pp}}
+\newcommand{\Vpk}{V_{pk}}
+\newcommand{\Vrms}{V_{\mathrm{rms}}}
+\newcommand{\Vdc}{V_{\mathrm{dc}}}
+\newcommand{\IZ}{I_Z}
+\newcommand{\VZ}{V_Z}
+\newcommand{\rz}{r_z}
+\newcommand{\re}{r_e}
+\newcommand{\Vt}{V_T}
+\newcommand{\VBE}{V_{BE}}
+\newcommand{\VCE}{V_{CE}}
+\newcommand{\IC}{I_C}
+\newcommand{\IE}{I_E}
+\newcommand{\IB}{I_B}
+\newcommand{\VTH}{V_{TH}}
+\newcommand{\RTH}{R_{TH}}
+\newcommand{\Zin}{Z_{\mathrm{in}}}
+\newcommand{\Zout}{Z_{\mathrm{out}}}
+\newcommand{\THD}{\mathrm{THD}}
+\newcommand{\uu}{\,\mu}
+\newcommand{\kO}{\,\mathrm{k}\Omega}
+\newcommand{\Ome}{\,\Omega}
+\newcommand{\mA}{\,\mathrm{mA}}
+\newcommand{\uA}{\,\mu\mathrm{A}}
+\newcommand{\mV}{\,\mathrm{mV}}
+\newcommand{\nF}{\,\mathrm{nF}}
+\newcommand{\uF}{\,\mu\mathrm{F}}
+\newcommand{\kHz}{\,\mathrm{kHz}}
+\newcommand{\Hz}{\,\mathrm{Hz}}
+\newcommand{\ms}{\,\mathrm{ms}}
+\newcommand{\us}{\,\mu\mathrm{s}}
+\newcommand{\report}[1]{\texttt{#1}}
+\newcommand{\trapmarker}{\textcolor{rust}{\textbf{[trap]}}}
+\newcommand{\Vtp}{V_{\mathrm{TP}}}
+\newenvironment{booktable}[1]
+  {\par\medskip\noindent\begin{minipage}{\linewidth}\centering\captionof{table}{#1}\vspace{3pt}\datatab}
+  {\end{minipage}\par\medskip}
+\newenvironment{bookfig}[2]
+  {\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=#2\linewidth]{#1}\par\vspace{2pt}}
+  {\end{minipage}\par\medskip}
+\newcommand{\figcap}[1]{\captionof{figure}{#1}}
+
+\titleformat{\part}
+  {\normalfont\huge\bfseries\color{accent}\raggedright}
+  {\partname\ \thepart}{0.8em}{}
+  [\vspace{-6pt}{\color{rulegray}\rule{\linewidth}{1.2pt}}]
+\titlespacing*{\part}{0pt}{6pt}{14pt}
+
+\begin{document}
+\raggedbottom
+
+% ---------------------------------------------------------------------
+%  TITLE PAGE
+% ---------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ink] (current page.north west) rectangle ([yshift=-74mm]current page.north east);
+  \fill[accent] ([yshift=-74mm]current page.north west) rectangle ([yshift=-78mm]current page.north east);
+  \node[anchor=north west,text=white,font=\small\scshape]
+    at ([xshift=18mm,yshift=-15mm]current page.north west)
+    {Department of Electrical and Electronic Engineering};
+  \node[anchor=north west,text=white,font=\footnotesize,text opacity=0.85]
+    at ([xshift=18mm,yshift=-22mm]current page.north west)
+    {University of Dhaka \quad$\cdot$\quad Course 0714-EEE-2102 \quad$\cdot$\quad 2nd Year 1st Semester};
+  \node[anchor=north west,text=white,font=\footnotesize,text opacity=0.65]
+    at ([xshift=18mm,yshift=-29mm]current page.north west)
+    {Project A-3, Multi-Waveform Analog Signal Generator: prepared for the demonstration and the viva};
+\end{tikzpicture}
+
+\vspace*{64mm}
+{\color{ink}\fontsize{27}{31}\selectfont\bfseries The RC-Filter Signal\\[1mm] Generator: Theory Book\par}
+\vspace{6mm}
+{\color{accent}\fontsize{13.5}{17}\selectfont\bfseries Everything behind the full\_alt simulation, stage by stage,\\ with the numbers to quote and the questions to expect\par}
+
+\vspace{7mm}
+{\color{slate}\large From the 220 V mains to a 4 V sine: rectifier and Zener regulator, RC integrator,\\ common-emitter amplifiers, emitter followers and the low-pass filter that rounds a triangle into a sine.\par}
+
+\vspace{11mm}
+\begin{tcolorbox}[colback=sand,colframe=slate!45,boxrule=0.6pt,arc=2pt,
+                  left=8pt,right=8pt,top=7pt,bottom=7pt]
+\small
+\begin{tabularx}{\linewidth}{@{}r@{\hspace{4mm}}X@{}}
+\textbf{I} & Foundations: the signal chain, signals and decibels, Fourier series and distortion, RC circuits, diodes, transistors, the simulator\\
+\textbf{II} & The circuit stage by stage: what each part does, how it was designed, what the simulation shows, why they differ\\
+\textbf{III} & The results: every error explained, 62 what-if experiments, the start-up transient, improvements that work\\
+\textbf{IV} & The viva: 180 questions with model answers, the demonstration script, the formula sheet, numbers to memorise\\
+\end{tabularx}
+\end{tcolorbox}
+
+\vfill
+\begin{tcolorbox}[colback=white,colframe=accent,boxrule=0.8pt,arc=2pt,
+                  left=8pt,right=8pt,top=7pt,bottom=7pt]
+\small
+\textbf{Every number in this book was measured in LTspice} on the schematic of the report
+(\texttt{ltspice\_data/full\_alt.asc}), either on the report run itself or on the what-if runs of
+Chapter~16, and each is labelled with its source. The report's values are quoted exactly as they
+appear there; where a longer run gives a slightly different value, both are shown and the reason
+is given (Chapter~17).
+\end{tcolorbox}
+\end{titlepage}
+
+% ---------------------------------------------------------------------
+%  HOW TO USE
+% ---------------------------------------------------------------------
+\pagenumbering{roman}
+\pagestyle{plain}
+
+\section*{How to use this book}
+\addcontentsline{toc}{section}{How to use this book}
+
+This is a study companion for one specific circuit: the version of the multi-waveform analog
+signal generator in which a passive RC low-pass filter turns the triangle into a sine. In the
+project folder it is the \report{full\_alt} design; its report is
+\report{signal\_generator\_project\_full\_alt.pdf}. The book has one job: when a question comes
+in the viva, you should recognise which stage it is about, know the formula, the number and the
+reason behind the number. It is not a lab report and it does not replace the report: the report
+says what was built and measured, this book says why it behaves that way.
+
+\subsection*{Where each kind of answer lives}
+
+\begin{center}
+\datatab
+\begin{tabularx}{\linewidth}{@{}l Y l@{}}
+\toprule
+\headtab \textbf{If the question begins with} & \textbf{You need} & \textbf{Go to}\\
+\midrule
+``What is the theory of \ldots'' & the derivation and the formula card & Chapters 2 to 6, then the stage chapter\\
+``Why did you choose \ldots'' & the design calculation with numbers & the ``Design'' subsection of the stage chapter\\
+``What is the value at \ldots'' & the measured number and the error & Chapter 15, and the ``What the simulation shows'' subsection\\
+``Why is the error so large?'' & the named cause, with the simulation that proves it & Chapters 10, 12 and 15\\
+``What happens if you change \ldots'' & the what-if table of Chapter 16 & Chapter 16, with the rule that predicts the direction\\
+``Show me in the simulator'' & the demonstration steps & Chapter 20\\
+``What is THD / dB / $f_c$ / $r_e$ \ldots'' & the definition in one sentence and the formula & Chapter 21 (formula sheet), then the chapter that uses it\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Three reading routes}
+
+\begin{description}[leftmargin=*,style=nextline,itemsep=3pt]
+\item[Three days out.] Read Chapter 1 and Chapters 2 to 7 once, doing the drills. Then one stage
+chapter per sitting (8 to 14): after each, close the book and reproduce its formula card and its
+five key numbers on blank paper. Read Chapters 15 to 17 on the third day, then the viva bank aloud
+with a partner. Finish with the demonstration script at the simulator.
+\item[One day out.] Chapter 1, the snapshot box and the traps of Chapters 8 to 14, Chapter 15 (the
+error table), Chapter 16 (what-if tables), the demonstration script, the formula sheet and the
+numbers to memorise. Skip derivations on this pass.
+\item[Two hours out.] The formula sheet (Chapter 21), the numbers to memorise (Chapter 21), the
+twenty traps of the viva bank (the questions marked \trapmarker), and nothing else.
+\end{description}
+
+\subsection*{Three conventions}
+
+\begin{enumerate}
+\item \textbf{Which numbers are quoted.} The label \emph{report run} means the simulation the
+report is built on (\texttt{.tran 0 500m 490m uic}, last 10 ms saved, signals measured over four
+periods, supply over the whole 10 ms). The label \emph{settled run} means the same circuit run
+for 1.5 s with the same settings, which removes the last remnant of the start-up transient
+(Chapter 17). The what-if experiments all use the settled run so that the effect of the change is
+not mixed with the start-up. The two runs differ by at most 2.3 \% in any quantity; the report's
+values are the ones to quote unless you are asked about the start-up.
+\item \textbf{Distortion.} THD is the root-sum-square of the harmonics from the 2nd to the 9th,
+in per cent of the fundamental, measured with a rectangular-window FFT over exactly four
+1 kHz periods. LTspice's own \report{.four} instruction and its FFT window give slightly different
+numbers; Chapter 3 and Chapter 7 explain the differences so that you are not caught out by them.
+\item \textbf{Percentage errors} are absolute values, $|\text{theory}-\text{simulated}|/\text{theory}$,
+as in the report. A positive error in the text means the simulation is larger than the theory.
+\end{enumerate}
+
+\begin{trap}[One thing to settle before you read on]
+The output of this circuit sits at a dc level of 6.39 V, not 0 V; its distortion is 6.70 \%, not the
+1.94 \% of the diode-shaper design; its second amplifier runs into cutoff at every peak; and the
+report's run is about 90 \% settled, not 100 \%. None of these is a mistake in the report, each has a
+clean physical reason, and an examiner who has read the report can ask about any of them. They are
+explained in Chapters 12, 13 and 17, and they are the questions most likely to separate a
+well-prepared student from one who has only read the report.
+\end{trap}
+
+\newpage
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+% ---------------------------------------------------------------------
+%  PART I
+% ---------------------------------------------------------------------
+\part{Foundations}
+\input{ch01_overview}
+\input{ch02_signals}
+\input{ch03_fourier}
+\input{ch04_rc}
+\input{ch05_diodes}
+\input{ch06_bjt}
+\input{ch07_spice}
+
+% ---------------------------------------------------------------------
+%  PART II
+% ---------------------------------------------------------------------
+\part{The circuit stage by stage}
+\input{ch08_supply}
+\input{ch09_integrator}
+\input{ch10_q1_q2}
+\input{ch11_filter}
+\input{ch12_q4}
+\input{ch13_q5_output}
+\input{ch14_chain}
+
+% ---------------------------------------------------------------------
+%  PART III
+% ---------------------------------------------------------------------
+\part{The results, the errors and the experiments}
+\input{ch15_results}
+\input{ch16_whatif}
+\input{ch17_settling}
+\input{ch18_improve}
+
+% ---------------------------------------------------------------------
+%  PART IV
+% ---------------------------------------------------------------------
+\part{The viva and the demonstration}
+\input{ch19_viva}
+\input{ch20_demo}
+\input{ch21_formulas}
+
+\end{document}

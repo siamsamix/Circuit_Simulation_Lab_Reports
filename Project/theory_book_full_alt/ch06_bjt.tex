@@ -1,0 +1,283 @@
+% =====================================================================
+\section{Bipolar junction transistors: bias, gain, followers and distortion}
+\label{ch:bjt}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+Four 2N2222 transistors do all the amplifying and buffering: $Q_1$ and $Q_4$ are common-emitter
+amplifiers (gain, inversion), $Q_2$ and $Q_5$ are emitter followers (buffering). The viva asks how
+each is biased, where its gain comes from, why the gain does not depend on $\beta$, how the follower
+loads the stage before it, and why $Q_4$ distorts. All of that follows from two models: the dc model
+($I_C=\beta I_B$, $V_{BE}\approx0.7$ V) for the operating point, and the small-signal model
+($r_e=V_T/I_E$) for the gain.
+\end{snapshot}
+
+\subsection{The transistor in one page}
+
+An npn transistor has three terminals: emitter, base and collector. The base-emitter junction is a
+diode; a small base current $I_B$ flowing through it allows a much larger collector current $I_C$ to
+flow from collector to emitter. The three currents satisfy
+\begin{equation}
+I_E=I_C+I_B,\qquad I_C=\beta I_B,\qquad I_E=(\beta+1)I_B,\qquad \alpha=\frac{I_C}{I_E}=\frac{\beta}{\beta+1}.
+\label{eq:bjt-currents}
+\end{equation}
+In the \emph{active} region the collector current is set by the base-emitter voltage, exponentially,
+\begin{equation}
+I_C=I_S\,e^{V_{BE}/V_T}\,\left(1+\frac{V_{CE}}{V_A}\right),
+\label{eq:bjt-exponential}
+\end{equation}
+and hardly depends on $V_{CE}$ (the small dependence is the Early effect, $V_A$ the Early voltage).
+At the currents of this generator, 2 to 3 mA, $V_{BE}$ is 0.66 to 0.68 V for the model; the hand
+calculation uses 0.7 V.
+
+\begin{booktable}{The three regions of a transistor and how to recognise them in a simulation}
+\label{tab:regions}
+\begin{tabularx}{\linewidth}{@{}lYYl@{}}
+\toprule
+\headtab \textbf{Region} & \textbf{Condition} & \textbf{What it does} & \textbf{In this circuit}\\
+\midrule
+cutoff & $V_{BE}<0.5$ V, $I_B\approx0$ & no collector current; the collector is pulled to the rail by $R_C$ & $Q_4$ reaches it at every negative peak of the output (Chapter~\ref{ch:q4})\\
+active & $V_{BE}\approx0.7$ V, $V_{CE}>0.2$ V & $I_C=\beta I_B$; a controlled current source & all four transistors, most of the time\\
+saturation & both junctions forward biased, $V_{CE}\approx0.1$ to 0.3 V & $I_C$ limited by the external circuit, not by $I_B$ & never in this circuit ($V_{CE}$ never drops below 2 V for $Q_1$)\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+\subsection{Voltage-divider bias with an emitter resistor}
+
+\begin{bookfig}{theory_ce.png}{0.86}
+\figcap{Common-emitter amplifier with voltage-divider bias (Floyd, p. 281, Fig. 6-8): the output is
+larger than the input and inverted.}
+\end{bookfig}
+
+The bias network of $Q_1$ (and of $Q_4$) is the same: a divider $R_{B1}$ = 47 k$\Omega$,
+$R_{B2}$ = 9.1 k$\Omega$ across the rail sets the base voltage, and the emitter goes to ground through
+$R_{E1}+R_{E2}=580\,\Omega$. The exact analysis replaces the divider by its Thevenin equivalent:
+\begin{equation}
+V_{TH}=V_{CC}\frac{R_{B2}}{R_{B1}+R_{B2}},\qquad R_{TH}=R_{B1}\parallel R_{B2},
+\label{eq:vth-book}
+\end{equation}
+then writes Kirchhoff's voltage law around the base-emitter loop, remembering that the emitter
+current is $(\beta+1)$ times the base current:
+\begin{equation}
+\begin{aligned}
+I_B&=\frac{V_{TH}-V_{BE}}{R_{TH}+(\beta+1)R_E},\qquad
+I_E=\frac{V_{TH}-V_{BE}}{R_E+R_{TH}/(\beta+1)},\\
+V_E&=I_ER_E,\qquad V_B=V_E+V_{BE},\qquad V_C=V_{CC}-I_CR_C.
+\end{aligned}
+\label{eq:ie-book}
+\end{equation}
+With the numbers of the report ($V_{CC}$ = 12 V, $V_{BE}$ = 0.7 V, $\beta$ = 100):
+$V_{TH}=12\times9.1/56.1=1.95$ V, $R_{TH}=7.62$ k$\Omega$,
+$I_E=(1.95-0.7)/(580+76)=1.90$ mA, $I_B=18.7\,\mu$A, $V_E=1.10$ V, $V_B=1.80$ V,
+$I_C=1.88$ mA, $V_C=12-1.88\times2.7=6.92$ V.
+
+\begin{tip}[The stiff-divider approximation]
+If the divider current ($12\,\mathrm{V}/56.1\,\mathrm{k}\Omega=214\,\mu$A here) is at least ten times
+the base current, the base sits at $V_{TH}$ and $V_E=V_{TH}-V_{BE}$. Here the ratio is only
+$214/18.7=11$, so the approximation gives $V_E=1.25$ V against the exact 1.10 V: an 11 \% error. For the hand
+calculation the exact formula is needed. (The simulation lands at 1.25 V for its own reasons, a larger
+$\beta$ and a higher rail, Chapter~\ref{ch:results}.)
+\end{tip}
+
+\textbf{Why this bias is stable.} The emitter resistor closes a negative feedback loop: if $I_C$ tries to
+rise (a transistor with a larger $\beta$, a warmer junction, a larger rail), $V_E$ rises, $V_{BE}$
+falls, $I_B$ falls and $I_C$ comes back. The larger $R_E$ against $R_{TH}/(\beta+1)$, the stronger the
+loop. The price is a loss of gain, which the bypass capacitor recovers (Section~\ref{subsec:split}).
+
+\begin{booktable}{Operating points: hand calculation ($\beta$ = 100, $V_{BE}$ = 0.7 V, 12 V) against the report run}
+\label{tab:dc-theory-sim}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{\textbf{Theoretical (report, Section 1.3.9)}} & \multicolumn{4}{c}{\textbf{Simulated (report run)}}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+ & $V_B$ (V) & $V_E$ (V) & $V_C$ (V) & $I_C$ or $I_E$ (mA) & $V_B$ (V) & $V_E$ (V) & $V_C$ (V) & $I_C$ or $I_E$ (mA)\\
+\midrule
+$Q_1$ & 1.80 & 1.10 & 6.92 & 1.88 & 1.925 & 1.253 & 6.598 & 2.153\\
+$Q_2$ & 6.68 & 5.98 & -- & 2.99 & 6.916 & 6.239 & -- & 3.124\\
+$Q_4$ & 1.80 & 1.10 & 10.12 & 1.88 & 1.968 & 1.309 & 10.150 & 2.223\\
+$Q_5$ & 6.68 & 5.98 & -- & 2.99 & 7.077 & 6.393 & -- & 3.196\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{booktable}
+
+The simulated base and emitter voltages are all higher and the currents larger than the hand values.
+Chapter~\ref{ch:results} separates the causes: $\beta$ is 206 to 211 instead of 100 (the dividers are
+loaded less), the rail is 12.39 V instead of 12 V, and $V_{BE}$ is 0.66 to 0.68 V instead of 0.7 V.
+
+\subsection{The small-signal model}
+
+Around the operating point the transistor is almost linear, and the exponential turns into a
+resistance. Differentiating Eq.~\eqref{eq:bjt-exponential} gives the \emph{emitter resistance}
+\begin{equation}
+r_e=\frac{\dd V_{BE}}{\dd I_E}\approx\frac{V_T}{I_E}=\frac{25.9\,\mathrm{mV}}{I_E},
+\label{eq:re-book}
+\end{equation}
+11 to 13 $\Omega$ at the currents of this generator. With $r_e$ the transistor becomes a resistor
+$r_e$ in the emitter and a controlled current source $\beta i_b$ in the collector (the T model), from
+which everything follows:
+
+\begin{formulabox}[Common-emitter stage with an unbypassed emitter part $R_E$ and a collector load $R_C\parallel R_L$]
+Gain: $\displaystyle A_v=-\frac{R_C\parallel R_L}{r_e+R_E}$ \qquad
+Input resistance: $\displaystyle Z_{in}=R_{B1}\parallel R_{B2}\parallel\beta(r_e+R_E)$ \qquad
+Output resistance: $\displaystyle Z_{out}=R_C$
+\end{formulabox}
+
+\begin{formulabox}[Emitter follower with emitter resistor $R_E$ and ac load $r_{ac}=R_E\parallel R_L$]
+Gain: $\displaystyle A_v=\frac{r_{ac}}{r_e+r_{ac}}\approx1-\frac{r_e}{r_{ac}}$ \qquad
+Input resistance (transistor alone): $\displaystyle \beta(r_e+r_{ac})$ \qquad
+Output resistance: $\displaystyle Z_{out}\approx r_e+\frac{R_{\mathrm{source}}}{\beta}$
+\end{formulabox}
+
+The gain of the common-emitter stage is the ratio of two resistances: a collector resistance against
+an emitter resistance. The 150 $\Omega$ of $R_{E1}$ against the 12 $\Omega$ of $r_e$ is what makes the
+gain stable: $r_e$ changes with current and temperature, $R_{E1}$ does not, so the gain is set by
+resistors to within 10 \%. Without $R_{E1}$ the gain would be $R_C/r_e$, large and unpredictable.
+
+\begin{booktable}{The two configurations used in the generator}
+\label{tab:configs}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+\headtab & \textbf{Common emitter ($Q_1$, $Q_4$)} & \textbf{Emitter follower ($Q_2$, $Q_5$)}\\
+\midrule
+gain & $-(R_C\parallel R_L)/(r_e+R_{E1})$: $-12.6$ and $-5.5$ by design, $-12.55$ and $-5.27$ measured & $r_{ac}/(r_e+r_{ac})$: 0.988 ($Q_2$) and 0.995 ($Q_5$) measured\\
+phase & inverted (180$\degr$) & in phase\\
+input resistance & moderate: 5.2 k$\Omega$ by design ($\beta(r_e+R_E)$ in parallel with the divider) & high for the transistor, 400 k$\Omega$; but the stage's divider 16 k$\parallel$22 k = 9.2 k$\Omega$ dominates\\
+output resistance & $R_C$: 2.7 k$\Omega$ and 1 k$\Omega$ & low: $r_e+R_{source}/(\beta+1)$, 12 to 18 $\Omega$ here (29 $\Omega$ with $\beta=100$)\\
+use & voltage gain & buffering: high input resistance to the previous stage, low output resistance to the next\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+\subsection{The split emitter resistor, the load lines and the headroom}
+\label{subsec:split}
+
+The emitter resistor is split into $R_{E1}$ = 150 $\Omega$ (unbypassed) and $R_{E2}$ = 430 $\Omega$
+(bypassed by $C_E$). For dc the transistor sees $R_{E1}+R_{E2}=580\,\Omega$, which makes the bias
+stable; for the signal it sees only $R_{E1}$, which keeps the gain high. The two resistances draw two
+load lines on the output characteristics:
+\begin{equation}
+\text{dc load line: } I_C=\frac{V_{CC}-V_{CE}}{R_C+R_{E1}+R_{E2}},\qquad
+\text{ac load line: } i_c=-\frac{v_{ce}}{R_{ac}},\quad R_{ac}=(R_C\parallel R_L)+R_{E1},
+\label{eq:loadlines}
+\end{equation}
+the first through the supply voltage and the dc resistance, the second through the Q-point with the
+ac resistance. The signal moves the operating point along the ac load line; the excursion stops
+where the line meets $I_C=0$ (cutoff) or the saturation region.
+
+\begin{bookfig}{loadlines.png}{0.98}
+\figcap{The dc and ac load lines of $Q_1$ and $Q_4$ with the trajectory that the simulated signal
+follows through them (four periods). $Q_1$ has room on both sides; the trajectory of $Q_4$ reaches
+the $V_{CE}$ axis, where $I_C$ falls to 0.05 mA: cutoff at every peak.}
+\label{fig:loadlines}
+\end{bookfig}
+
+\begin{formulabox}[Headroom of a common-emitter stage]
+Maximum signal collector current before cutoff: $i_{c,pk}<\IC$ (quiescent).\quad
+Maximum signal collector voltage before saturation: $v_{c,pk}<V_{CE}-0.2\,\mathrm{V}$.\quad
+Symmetrical swing available at the collector: $\pm\min(\IC R_C',\,V_{CE}-0.2\,\mathrm{V})$ with $R_C'=R_C\parallel R_L$.
+\end{formulabox}
+
+For $Q_1$: $\IC R_{ac}=1.88\,\mathrm{mA}\times2.05\,\mathrm{k}\Omega=3.85$ V against a signal peak of
+3.1 V: adequate. For $Q_4$: $V_{CE}=10.12-1.10=9.0$ V on one side and only 1.88 V to the rail on the
+other, against a signal peak of 2.27 V: the top of the collector wave is cut off. The report predicts
+this in its calculation of $Q_4$ and the simulation confirms it (Chapter~\ref{ch:q4}).
+
+\subsection{Beyond the small-signal model: the second-harmonic rule}
+
+The exponential of Eq.~\eqref{eq:bjt-exponential} is not linear. For an input $x=X\cos\omega t$ at the
+base of a degenerated stage, the emitter current $i_e=I_E(1+m)$ obeys, to second order,
+\begin{equation}
+\ln(1+m)+\frac{R_E}{r_e}\,m=\frac{x}{V_T}
+\quad\Longrightarrow\quad
+m=\underbrace{\frac{x}{I_E(R_E+r_e)}}_{u}+\frac{r_e}{R_E+r_e}\,\frac{m^2}{2}+\cdots,
+\qquad u_{pk}=m=\frac{X}{I_E(R_E+r_e)} .
+\label{eq:hd2-derive}
+\end{equation}
+Expanding $\ln(1+m)=m-m^2/2+\cdots$ and keeping terms up to $u^2$ gives a fundamental of amplitude
+$u$ and a second harmonic of amplitude $u^2/4\cdot r_e/(R_E+r_e)$, hence
+\begin{equation}
+\boxed{\;\mathrm{HD2}\approx\frac14\,m\,\frac{r_e}{R_E+r_e},\qquad m=\frac{X}{I_E(R_E+r_e)}\;}
+\label{eq:hd2-rule}
+\end{equation}
+where $X$ is the peak of the base drive. Two conclusions follow.
+
+\begin{itemize}
+\item \textbf{The clipping rule.} The current $I_E(1+m)$ cannot be negative, so when $m$ reaches 1
+the transistor cuts off at the peak of the drive. The stage clips whenever
+$X>I_E(R_E+r_e)$. For $Q_1$: $I_E(R_E+r_e)=2.164\,\mathrm{mA}\times162\,\Omega=0.350$ V against a
+drive of 0.1985 V peak: $m=0.57$, no clipping. For $Q_4$: $2.234\,\mathrm{mA}\times161.6\,\Omega=0.361$ V
+against 0.405 V: $m=1.12$, cutoff at every peak.
+\item \textbf{The distortion.} For $Q_1$, Eq.~\eqref{eq:hd2-rule} predicts
+$\mathrm{HD2}=0.25\times0.57\times11.96/162=1.05\,\%$; the simulation shows 1.5 \% at the collector of
+$Q_1$ (the rest is the intermodulation of the second harmonic with the large third harmonic of the
+triangle). For $Q_4$ the formula gives 2.0 \%, but the clipping adds more: 4.3 \% measured.
+\end{itemize}
+
+\begin{trap}[It is not the Early effect]
+A plausible explanation of the second harmonic is the Early voltage ($V_{AF}$ = 100 V in the model),
+because it makes the gain depend on $V_{CE}$, which swings. The simulation rules it out: with
+$V_{AF}=10^6$ V (no Early effect) the second harmonic of the output stays at 4.9 \%, and with
+$V_{AF}=50$ V it is 4.6 \%. The distortion comes from the exponential junction with the finite
+emitter degeneration, and for $Q_4$ from the cutoff clipping.
+\end{trap}
+
+\begin{trap}[Why the average $V_{BE}$ of $Q_4$ is lower than that of $Q_1$]
+The table of operating points shows $V_{BE}=0.659$ V for $Q_4$ and 0.672 V for $Q_1$, although $Q_4$
+carries the larger current. These are averages over a period. Since $V_{BE}=V_T\ln(I_C/I_S)$, the
+average of $V_{BE}$ is $V_T$ times the average of $\ln I_C$, and the average of a logarithm is lower
+than the logarithm of the average when the current swings widely. For $Q_4$, whose current falls from
+4.6 mA to 0.07 mA, the difference is 15 mV; for $Q_1$, with a much smaller swing, 2 mV. The dc
+operating point itself follows the exponential exactly.
+\end{trap}
+
+\subsection{The 2N2222 model card}
+
+\begin{codebox}{2N2222 in the library of the simulation}
+.model NPN NPN(IS=1E-14 VAF=100 BF=200 IKF=0.3 XTB=1.5 BR=3 CJC=8E-12
++ CJE=25E-12 TR=100E-9 TF=400E-12 ITF=1 VTF=2 XTF=3 RB=10 RC=.3 RE=.2)
+\end{codebox}
+
+\begin{booktable}{What the parameters of the card mean}
+\label{tab:bjt-card}
+\begin{tabularx}{\linewidth}{@{}lYl@{}}
+\toprule
+\headtab \textbf{Parameter} & \textbf{Meaning} & \textbf{Effect here}\\
+\midrule
+IS = $10^{-14}$ A & saturation current of the junctions & sets $V_{BE}$: 0.67 V at 2.2 mA\\
+BF = 200 & ideal forward current gain & $\beta$ of the model is about 200 (data sheet: 100 to 300)\\
+VAF = 100 V & Early voltage: $I_C$ grows as $1+V_{CE}/V_A$ & raises the dc $\beta$ to 206 ($Q_1$) and 211 ($Q_4$); negligible effect on the distortion\\
+IKF = 0.3 A & current where $\beta$ starts to fall (high injection) & inactive at 2 to 3 mA\\
+BR = 3 & reverse gain & matters only in saturation\\
+RB, RC, RE = 10, 0.3, 0.2 $\Omega$ & ohmic resistances of the regions & 0.1 mV at the base, negligible\\
+CJE, CJC = 25, 8 pF & junction capacitances & limit the bandwidth at hundreds of kHz; irrelevant at 1 kHz\\
+TF, TR = 0.4, 100 ns & transit times (stored charge) & the gain-bandwidth product: $f_T\approx1/(2\pi T_F)=400$ MHz; irrelevant at 1 kHz\\
+XTB = 1.5 & temperature exponent of $\beta$ & $\beta$ rises with temperature: 160 at $-20\,{}^\circ$C, 284 at $100\,{}^\circ$C in the simulation\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+\begin{prob}{Drill}
+$Q_1$ has $I_E$ = 2.164 mA, $R_{E1}$ = 150 $\Omega$, $R_{C1}$ = 2.7 k$\Omega$ and the input resistance
+of $Q_2$'s stage is 9.0 k$\Omega$. Compute $r_e$, the gain and the input resistance seen at the base of $Q_1$.
+\end{prob}
+\begin{soln}
+$r_e=25.9\,\mathrm{mV}/2.164\,\mathrm{mA}=12.0\,\Omega$. $R_C\parallel R_L=2.7\parallel9.0=2.07$ k$\Omega$.
+$A_v=-2070/162=-12.8$ (simulated 12.55: the follower's own gain of 0.988 is included in the measured
+path). $Z_{in}$ of the transistor $=207\times162=33.5$ k$\Omega$; with the divider,
+$33.5\parallel7.62=6.2$ k$\Omega$.
+\end{soln}
+
+\begin{prob}{Drill}
+Why is the gain of $Q_4$ (5.3) smaller than that of $Q_1$ (12.6) although both have the same emitter
+resistors and the same current?
+\end{prob}
+\begin{soln}
+Only the collector resistor differs: 1 k$\Omega$ against 2.7 k$\Omega$. With the 9 k$\Omega$ load of
+the follower, $R_C\parallel R_L$ is 0.90 k$\Omega$ against 2.07 k$\Omega$, in the ratio 0.435, and
+$5.27/12.55=0.42$. The designer chose the smaller $R_{C2}$ because the filtered wave is small and a
+large collector resistor would have put the collector too close to the rail for the swing needed.
+\end{soln}

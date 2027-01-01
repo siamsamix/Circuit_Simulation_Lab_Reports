@@ -1,0 +1,160 @@
+% =====================================================================
+\section{Improvements: what works, what does not, and why}
+\label{ch:improve}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+An examiner who has heard the weaknesses (``the second amplifier clips'', ``one RC section
+cannot go below 3.7 \%'') will ask what you would change. The answers are measured, not guessed:
+re-biasing $Q_4$ with $R_{E5}=220\,\Omega$ and $R_{C2}=1.5\,\mathrm{k}\Omega$ gives 4.24 V$_{pp}$
+at 4.38 \%; a second RC section gives 1.54 \% but only 0.73 V$_{pp}$; a 10 k$\Omega$ load is
+needed to centre the output; the Zener needs a larger rating for a 10 \% high mains. Know what
+each improvement costs and what it cannot fix.
+\end{snapshot}
+
+\subsection{What would count as an improvement}
+
+The brief of the project asks for a 1 kHz square of 10 V$_{pp}$, a triangle of about 6 V$_{pp}$,
+a sine of about 4 V$_{pp}$ and a 12 V regulated rail; it does not state a distortion target.
+Measured against a commercial function generator the waveform is poor: 7.2 \% THD in the
+settled run (Chapter~\ref{ch:settling}), an output on a 6.35 V dc level, a fixed frequency, a
+12.4 V rail that is within rating only at nominal mains. Each of those is a separate improvement
+with its own price.
+
+\subsection{Improvement 1: re-bias $Q_4$ so that it does not clip}
+
+This is the one with the best return for the fewest parts. The clipping rule of
+Chapter~\ref{ch:q4} is $m=X/[I_E(R_{E5}+r_e)]$; the drive is $X=0.405$ V and the stage can
+produce $I_E(R_{E5}+r_e)=2.234\,\mathrm{mA}\times(150+11.6)\,\Omega=0.361$ V, so it clips at
+every peak. Two changes bring the margin back:
+
+\begin{booktable}{$Q_4$ re-biased (settled runs, Chapter~\ref{ch:whatif})}
+\label{tab:improve-q4}
+\begin{tabularx}{\linewidth}{@{}lYrrrr@{}}
+\toprule
+\headtab \textbf{Change} & \textbf{What it does} & \textbf{$I_{C4,min}$ (mA)} & \textbf{$|A_{v4}|$} & \textbf{TP5 (V$_{pp}$)} & \textbf{THD (\%)}\\
+\midrule
+as built & $R_{E5}=150\,\Omega$, $R_{C2}=1\,\mathrm{k}\Omega$ & 0.05 & 5.23 & 4.05 & 7.16\\
+$R_{E5}=220\,\Omega$ & more degeneration: $I_E$ 2.18 $\to$ 1.94 mA, swing $I_E(R_{E5}+r_e)$ 0.35 $\to$ 0.45 V & 0.31 & 3.77 & 2.97 & 4.42\\
+$R_{E5}=220\,\Omega$, $R_{C2}=1.5\,\mathrm{k}\Omega$ & the gain comes back to 5.38 and the amplitude is restored & 0.31 & 5.38 & 4.24 & 4.38\\
+$R_{E5}=220\,\Omega$, $R_{C2}=2.2\,\mathrm{k}\Omega$ & even more gain: 7.40 & 0.31 & 7.40 & 5.81 & 4.38\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+The second and third rows are the proposal: $R_{E5}=220\,\Omega$ raises the emitter swing above
+the drive ($I_{C,\min}$ 0.31 mA, no clipping), the second harmonic falls from 4.7 to 1.7 \%, and
+$R_{C2}=1.5\,\mathrm{k}\Omega$ brings the gain back to 5.38 so that the amplitude is 4.24 V$_{pp}$
+with 4.38 \%. The price: one resistor changes value and one is added; the operating point moves
+($V_{C4}$ 10.21 $\to$ 9.47 V, $I_{C4}$ 2.17 $\to$ 1.94 mA), so the dc comparison of
+Chapter~\ref{ch:results} must be recomputed. What it does not do: it cannot remove the 3.7 \%
+that the filter leaves at TP4 (the third harmonic is 3.95 \% in the last column); the
+distortion below 4.38 \% needs Improvement 2.
+
+\subsection{Improvement 2: a second RC section}
+
+A first-order section far above its corner turns the triangle's $1/n^2$ into $1/n^3$ and can go
+no further (Chapter~\ref{ch:filter}). A second identical section multiplies the harmonics by
+another $1/n$: the ideal prediction (Eq.~\eqref{eq:rc-hn-book} applied twice) is 1.3 \%, and the
+simulation gives 1.71 \%, the loading of the filter and of the second amplifier adding a little.
+The price is amplitude: the fundamental passes the second section with 0.165, so the node after it
+carries only 0.135 V$_{pp}$ (measured; 1.71 \%) and the chain gives 0.73 V$_{pp}$ with 1.54 \%.
+
+To restore the 4 V the second amplifier must then give about 25 instead of 5: $R_{E5}=27\,\Omega$
+(a stage that is hardly degenerated any more). It does give 23.4 and the amplitude comes back
+to 2.95 V$_{pp}$, but the nearly undegenerated $Q_4$ adds 4.4 \% of second harmonic of its own
+and the output ends at 4.68 \%, worse than the one-section design. The lesson: a second section
+needs a third amplifier (or an active filter stage) to make it worthwhile; the passive variant
+has traded distortion for gain that it cannot recover.
+
+\begin{booktable}{The second-section experiments (settled runs, Chapter~\ref{ch:whatif})}
+\label{tab:improve-2sec}
+\begin{tabularx}{\linewidth}{@{}lYrrr@{}}
+\toprule
+\headtab \textbf{Circuit} & \textbf{What the second section does} & \textbf{Its output (V$_{pp}$)} & \textbf{Its THD (\%)} & \textbf{TP5 (V$_{pp}$) / THD}\\
+\midrule
+as built & one section $R_1C_3$ & 0.801 (at TP4) & 3.70 & 4.05 / 7.16\\
+two sections & $R_1C_3$ then another 2 k$\Omega$, 470 nF & 0.135 & 1.71 & 0.73 / 1.54\\
+two sections, $R_{E5}=27\,\Omega$ & the second amplifier gives 23.4 to restore the amplitude & -- & -- & 2.95 / 4.68\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+\subsection{Improvement 3: centre the output}
+
+TP5 sits at 6.35 V because it has no dc path (Chapter~\ref{ch:q5out}). A 10 k$\Omega$ resistor
+from TP5 to ground is all it takes: the capacitor charges to 6.35 V with $\tau=RC=0.1$ s, the
+output becomes centred on 0.004 V, and the amplitude is 4.046 V$_{pp}$ with 7.15 \% (the load
+takes 0.15 \% of the amplitude: Table~\ref{tab:whatif-load}). The original project brief
+specified a 10 k$\Omega$ load at the output for exactly this reason. A 1 k$\Omega$ load still
+gives 3.932 V$_{pp}$ but the follower's gain drops to 0.980; 50 $\Omega$ is out of reach
+(Chapter~\ref{ch:q5out}).
+
+\subsection{Improvement 4: the Zener rating}
+
+The simulated BZX84C12L is a 300 mW part. At the nominal mains it dissipates 228 mW, within
+rating; with the mains 10 \% high it reaches 386 mW (Chapter~\ref{ch:whatif}), above the 300 mW
+of the part. A real build should use a 0.5 or 1 W Zener (a BZX79C12 or a 1N4742) with the same
+12 V: the circuit does not change, only the part number. Nothing else in the supply needs
+attention: the ripple is 31.6 mV$_{pp}$ on the rail and the Zener current never falls below
+16 mA at nominal mains.
+
+\subsection{What cannot be improved without a redesign}
+
+\textbf{Frequency.} The integrator multiplies by $1/f$ and the filter has a fixed corner: the
+output is 1.12 V$_{pp}$ at 2 kHz and 0.17 V$_{pp}$ at 5 kHz, and 7.55 V$_{pp}$ with 33.7 \% at
+200 Hz (Chapter~\ref{ch:whatif}, Fig.~\ref{fig:frequency}). A variable-frequency generator needs
+switched ranges of $R_{int}C_{int}$ and of $R_1C_3$ simultaneously, or an oscillator in place of
+the bench square wave.
+
+\textbf{The 3.70 \% floor.} One RC section on a triangle cannot go below $h_3'=1/27$; the circuit
+is already at 3.85 \% predicted (3.70 \% measured). Below that needs a second section and
+more gain (Improvement 2), or a different shaper.
+
+\textbf{The clipping of $Q_4$ and the headroom.} The output swing is limited by the current of
+$Q_4$; Improvement 1 is the cheapest repair. Raising the supply would do it too but the Zener
+rating then becomes the limit.
+
+\subsection{The comparison with the two other designs}
+
+Chapter~\ref{ch:overview} set the three reports side by side: the original \report{full} uses a
+diode-resistor shaper and reaches 3.83 V$_{pp}$ with 1.94 \% on a 12.01 V rail; the NE555
+variant reaches 4.59 V$_{pp}$ with 8.08 \%; \report{full\_alt} as built is 4.09 V$_{pp}$ and
+6.69 \% (7.16 \% settled). The RC variant is in between: fewer parts than the diode ladder and
+a distortion floor of its own. With Improvement 1 it reaches 4.24 V$_{pp}$ and 4.38 \%, which is
+the number to quote for ``what would you improve''.
+
+\begin{tip}[The sentence to say]
+``The cheapest improvement is $R_{E5}=220\,\Omega$ with $R_{C2}=1.5\,\mathrm{k}\Omega$: it stops
+$Q_4$ clipping and gives 4.24 V$_{pp}$ at 4.38 \% instead of 4.05 at 7.16 \%. A second RC
+section would give 1.5 \% but leaves 0.73 V$_{pp}$, and restoring the gain with a nearly
+undegenerated $Q_4$ brings the distortion back to 4.7 \%; it needs a third amplifier to pay
+off. A 10 k$\Omega$ load centres the output, and the Zener should be a 0.5 W part.''
+\end{tip}
+
+\begin{prob}{Drill}
+With $R_{E5}=220\,\Omega$ the gain falls to 3.77. What $R_{C2}$ restores 5.5?
+\end{prob}
+\begin{soln}
+The gain is $(R_{C2}\parallel R_{in5})/(R_{E5}+r_e)$ with the loaded collector resistance
+($R_{C2}\parallel9\,\mathrm{k}\Omega\approx R_{C2}$ for small $R_{C2}$) and
+$R_{E5}+r_e\approx220+13=233\,\Omega$. For 5.5: $R_{C2}\parallel9\,\mathrm{k}\Omega=1.28\,\mathrm{k}\Omega$,
+so $R_{C2}=1.5\,\mathrm{k}\Omega$ (which gave 5.38 in the table). 1.5 k$\Omega$ is a standard
+value and the amplitude 4.24 V$_{pp}$ is within 6 \% of the 4.5 V of the original.
+\end{soln}
+
+\begin{prob}{Drill}
+Why is the second harmonic of the two-section design only 1.7 \% at the second section's output,
+but 4.7 \% at the output of the whole chain?
+\end{prob}
+\begin{soln}
+The second section is linear: a second RC section cannot create a harmonic, it only attenuates
+(it takes about half again off the second harmonic relative to the fundamental, since
+$|H(2f)|/|H(f)|\approx0.51$). The second harmonic of the output comes from $Q_4$, which now has
+to give 23.4. With $R_{E5}=27\,\Omega$ the stage is hardly degenerated: the drive is $X=0.065$ V
+peak against $I_E(R_{E5}+r_e)=2.67\,\mathrm{mA}\times(27+9.7)\,\Omega=0.098$ V, so $m=0.66$ and
+the exponential $r_e$ gives $\mathrm{HD2}\approx\frac14m\,r_e/(R_E+r_e)=\frac14(0.66)(9.7/36.7)
+=4.4$ \%. It is not clipping ($I_C$ stays between 1.08 and 4.50 mA): it is the smooth curvature
+of an undegenerated emitter. The distortion is made where the gain is made.
+\end{soln}
+

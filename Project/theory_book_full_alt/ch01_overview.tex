@@ -1,0 +1,185 @@
+% =====================================================================
+\section{The project in one chapter}
+\label{ch:overview}
+% =====================================================================
+
+\begin{snapshot}[What this project is really about]
+A function generator has to deliver three waveforms from one source: a square wave, a triangle and a
+sine. The square wave is easy to make; the other two are made from it. A \emph{passive RC
+integrator} turns the square into a triangle, and a \emph{shaping network} rounds the triangle into a
+sine. In the original design of the project the shaper is a diode-resistor network; in this variant,
+\report{full\_alt}, it is a single RC low-pass filter, which does the same job with two components
+and no diodes. Because the filter also attenuates the wanted fundamental by a factor of six, a second
+common-emitter amplifier restores the amplitude. The whole circuit runs from the 220 V mains through a
+centre-tapped transformer, a full-wave rectifier and a Zener regulator that make a 12 V rail.
+\end{snapshot}
+
+\subsection{The specification and the block diagram}
+
+The project brief asks for a multi-waveform analog signal generator built from the circuits of the
+course, simulated and compared with hand calculations. The targets of the report are a 1 kHz square
+wave of 10 V$_{pp}$, a triangle of about 6 V$_{pp}$ after amplification, a sine of about 4 V$_{pp}$
+after re-amplification with a distortion of a few per cent, and a 12 V regulated rail with less than
+60 mV$_{pp}$ of ripple that supplies up to 20 mA.
+
+\begin{bookfig}{theory_block.png}{0.80}
+\figcap{Block diagram of a function generator: an oscillator feeds an integrator and a shaping
+network, and an output stage drives the load (Theraja, vol. IV, p. 2726, Fig. 73.52). In this variant
+the shaping network is the passive RC low-pass filter.}
+\label{fig:block}
+\end{bookfig}
+
+The generator of Fig.~\ref{fig:block} is realised in five stages (Fig.~\ref{fig:chain-levels}):
+
+\begin{enumerate}
+\item \textbf{Supply.} A 220 V : 12-0-12 V transformer, two 1N4007 diodes, a 470 $\mu$F capacitor
+$C_1$, the series resistor $R_{S1}$ = 120 $\Omega$, a 12 V Zener and a 100 $\mu$F capacitor $C_2$
+make the rail. Simulated: 12.39 V with 31.7 mV$_{pp}$ of ripple.
+\item \textbf{Integrator.} The bench square wave of $\pm$5 V passes through $R_{int}$ = 510 $\Omega$
+into $C_{int}$ = 10 $\mu$F. Simulated: a triangle of 0.49 V$_{pp}$ at TP2.
+\item \textbf{First amplifier and buffer.} The common-emitter stage $Q_1$ (gain about $-12.6$) and
+the emitter follower $Q_2$. Simulated: 6.01 V$_{pp}$ at TP3, still a triangle, inverted.
+\item \textbf{Low-pass filter.} $R_1$ = 2 k$\Omega$ and $C_3$ = 470 nF, $f_c$ = 169 Hz. Simulated:
+0.80 V$_{pp}$ at TP4, the closest to a sine in the circuit (3.69 \% distortion).
+\item \textbf{Second amplifier and output buffer.} The common-emitter stage $Q_4$ (gain about $-5.3$)
+and the follower $Q_5$. Simulated: 4.09 V$_{pp}$ at TP5, 6.69 \% distortion.
+\end{enumerate}
+
+\begin{bookfig}{chain_levels.png}{0.98}
+\figcap{The whole chain on one picture: the dc level and the peak-to-peak swing at every test point of
+the report run (TP1 and TP2 to one scale, the transistor nodes to another). Each stage sets the dc
+level of its output through its bias and passes the ac signal on.}
+\label{fig:chain-levels}
+\end{bookfig}
+
+\subsection{Every component and its job}
+
+Tables~\ref{tab:components-book} and~\ref{tab:components-book2} are the map of the circuit. If you can say what each row does and what value it has, you can
+answer ``what does this component do?'' for any part the examiner points at.
+
+\begin{booktable}{Components of the \report{full\_alt} generator and the job of each}
+\label{tab:components-book}
+\begin{tabularx}{\linewidth}{@{}L{3.6cm}L{2.2cm}Y@{}}
+\toprule
+\headtab \textbf{Part} & \textbf{Value} & \textbf{Job}\\
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Supply}}\\
+$V_9$, $L_1$, $L_2$, $L_3$ & 220 V : 12-0-12 V & the mains and the centre-tapped transformer ($K_1$ couples the three windings); each half-winding peaks at 17.0 V\\
+$D_5$, $D_6$ & 1N4007 & full-wave rectifier: $D_6$ conducts on one half-cycle of the mains, $D_5$ on the other\\
+$C_1$ & 470 $\mu$F & reservoir capacitor: charges to the peak of the secondary, supplies the load between peaks (ripple 0.57 V)\\
+$R_{S1}$ & 120 $\Omega$ & series resistor of the regulator: drops the 3.6 V between $C_1$ and the rail and limits the Zener current\\
+$D_{Z1}$ & BZX84C12L & Zener diode: holds the rail at 12.4 V by absorbing the current the chain does not draw\\
+$C_2$ & 100 $\mu$F & decouples the rail: halves the ripple the Zener leaves (60 to 32 mV)\\
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Square source and integrator}}\\
+$V_1$, $V_7$ & PULSE(0 10), $-5$ V & a 0 to 10 V pulse in series with a $-5$ V level shift gives the $\pm$5 V, 1 kHz square wave at TP1\\
+$R_{int}$, $C_{int}$ & 510 $\Omega$, 10 $\mu$F & passive integrator ($\tau$ = 4.6 ms, about nine half-periods): the capacitor voltage is nearly the integral of the square\\
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{First common-emitter stage $Q_1$ and follower $Q_2$}}\\
+$C_4$ & 10 $\mu$F & couples the triangle into the base of $Q_1$ and blocks its dc level\\
+$R_{B1}$, $R_{B2}$ & 47 k$\Omega$, 9.1 k$\Omega$ & voltage divider that biases the base of $Q_1$ at 1.9 V\\
+$Q_1$ & 2N2222 & common-emitter amplifier: gain $-12.6$, inverts the triangle\\
+$R_{C1}$ & 2.7 k$\Omega$ & collector load of $Q_1$; with $\IC$ = 2.15 mA it puts the collector at 6.6 V, the middle of the rail\\
+$R_{E1}$ & 150 $\Omega$ & unbypassed emitter resistor: sets the gain as $R_C/(R_{E1}+r_e)$ and linearises the stage\\
+$R_{E2}$, $C_E$ & 430 $\Omega$, 100 $\mu$F & bypassed part of the emitter resistance: stabilises the bias without costing gain\\
+$C_5$ & 10 $\mu$F & couples the collector of $Q_1$ to the base of $Q_2$\\
+$R_{B3}$, $R_{B4}$ & 16 k$\Omega$, 22 k$\Omega$ & bias the base of $Q_2$ at 6.9 V, the middle of the rail, so the emitter can swing equally up and down\\
+$Q_2$, $R_{E3}$ & 2N2222, 2 k$\Omega$ & emitter follower: gain 0.99, high input resistance (loads $Q_1$ only a little), low output resistance (drives the filter)\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+\begin{booktable}{Components of the \report{full\_alt} generator (continued): filter, second amplifier and output}
+\label{tab:components-book2}
+\begin{tabularx}{\linewidth}{@{}L{3.6cm}L{2.2cm}Y@{}}
+\toprule
+\headtab \textbf{Part} & \textbf{Value} & \textbf{Job}\\
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Low-pass filter}}\\
+$C_{sh}$ & 10 $\mu$F & couples TP3 to the filter; the filter output then sits at the dc level of the following bias, 4.0 V\\
+$R_1$, $C_3$ & 2 k$\Omega$, 470 nF & first-order low-pass filter, $f_c$ = 169 Hz: keeps the 1 kHz fundamental, removes most of its harmonics\\
+\midrule
+\multicolumn{3}{@{}l@{}}{\textbf{Second common-emitter stage $Q_4$ and output follower $Q_5$}}\\
+$C_6$ & 10 $\mu$F & couples TP4 into the base of $Q_4$\\
+$R_{B8}$, $R_{B7}$ & 47 k$\Omega$, 9.1 k$\Omega$ & bias the base of $Q_4$ at 1.97 V (same divider as $Q_1$)\\
+$Q_4$ & 2N2222 & second common-emitter amplifier: gain $-5.3$, restores the amplitude and inverts again\\
+$R_{C2}$ & 1 k$\Omega$ & collector load of $Q_4$; the collector rests at 10.15 V, close to the rail\\
+$R_{E5}$ & 150 $\Omega$ & unbypassed emitter resistor of $Q_4$\\
+$R_{E6}$, $C_{E1}$ & 430 $\Omega$, 100 $\mu$F & bypassed emitter resistance of $Q_4$\\
+$C_7$ & 10 $\mu$F & couples the collector of $Q_4$ to the base of $Q_5$\\
+$R_{B9}$, $R_{B10}$, $Q_5$, $R_{E7}$ & as for $Q_2$ & output follower: delivers the sine from a source of about 12 $\Omega$ (20 $\Omega$ at 1 kHz through $C_{sh1}$)\\
+$C_{sh1}$ & 10 $\mu$F & output coupling capacitor; with no load connected, TP5 floats to the emitter level of $Q_5$\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+\subsection{Ten numbers to know by heart}
+
+\begin{snapshot}[The ten numbers]
+\begin{tabularx}{\linewidth}{@{}rY L{4.6cm}@{}}
+\textbf{1} & Rail: \textbf{12.39 V} with \textbf{31.7 mV$_{pp}$} of ripple & Chapter 8\\
+\textbf{2} & Triangle at TP2: \textbf{0.49 V$_{pp}$} from a 10 V$_{pp}$ square & Chapter 9\\
+\textbf{3} & Collector currents of $Q_1$ and $Q_4$: \textbf{2.2 mA}; emitter currents of $Q_2$ and $Q_5$: \textbf{3.2 mA} & Chapters 10 and 12\\
+\textbf{4} & Gain of $Q_1$: \textbf{$-12.6$}; of $Q_4$: \textbf{$-5.3$}; both set by $R_C/(R_E+r_e)$ with $R_E$ = 150 $\Omega$ & Chapters 6, 10, 12\\
+\textbf{5} & Amplified triangle at TP3: \textbf{6.01 V$_{pp}$}, distortion 11.5 \% (the 1/n$^2$ series of a triangle) & Chapter 10\\
+\textbf{6} & Filter: $f_c$ = \textbf{169 Hz}, $|H|$ = \textbf{0.165} at 1 kHz, phase $-77\degr$ & Chapter 11\\
+\textbf{7} & Filtered wave at TP4: \textbf{0.80 V$_{pp}$}, distortion \textbf{3.7 \%} (the floor a single RC section can reach is 3.70 \%) & Chapter 11\\
+\textbf{8} & Output at TP5: \textbf{4.09 V$_{pp}$} on a dc level of \textbf{6.39 V}, distortion \textbf{6.69 \%} & Chapters 12 and 13\\
+\textbf{9} & Chain draws \textbf{11.8 mA}; Zener carries \textbf{18.4 mA} and dissipates \textbf{228 mW} & Chapter 8\\
+\textbf{10} & The run: \texttt{.tran 0 500m 490m uic}, $f$ = 1 kHz, $T$ = 1 ms & Chapter 7\\
+\end{tabularx}
+\end{snapshot}
+
+\subsection{How this variant differs from the other two reports}
+
+The project folder holds three designs of the same generator. They share the supply, the integrator,
+the first amplifier and the output follower; they differ in how the triangle becomes a sine and in
+where the square wave comes from. An examiner may ask why the variants give different distortions;
+Table~\ref{tab:three-designs} has the answer, and Chapter 18 explains the reasons.
+
+\begin{booktable}{The three designs of the project side by side}
+\label{tab:three-designs}
+\begin{tabularx}{\linewidth}{@{}L{3.5cm}YYY@{}}
+\toprule
+\headtab & \textbf{Original (\report{full})} & \textbf{This variant (\report{full\_alt})} & \textbf{NE555 variant (\report{full\_alt\_555})}\\
+\midrule
+Square-wave source & bench generator, 10 V$_{pp}$, 1 kHz & bench generator, 10 V$_{pp}$, 1 kHz & NE555 astable, 11.9 V$_{pp}$, 716 Hz, run from the rail\\
+Triangle-to-sine shaper & diode-resistor ladder, 3 segments per side & passive RC low-pass filter, $R_1$ = 2 k$\Omega$, $C_3$ = 470 nF & the diode ladder of the original\\
+Re-amplification & none: the follower $Q_3$ delivers the shaped wave & a second common-emitter stage $Q_4$ of gain 5, same bias as $Q_1$ & as the original\\
+Parts beyond the common chain & the shaper: 4 diodes (1N4148), 12 resistors and the tap capacitors & $R_1$, $C_3$ and the second stage $Q_4$ with its bias, coupling and bypass capacitors & the timer with 2 resistors and 1 capacitor\\
+Distortion at the output & 1.94 \% & 6.69 \% & 8.08 \%\\
+Output amplitude & 3.83 V$_{pp}$ & 4.09 V$_{pp}$ & 4.59 V$_{pp}$\\
+Main strength & lowest distortion & simplest shaper, the cleanest illustration of Fourier filtering & self-contained, runs from the rail\\
+Main weakness & many parts, diode thresholds drift & 3.7 \% distortion floor of one RC section; $Q_4$ clips at its peaks & the 555 overdrives $Q_1$; heavy load on the Zener\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+The numbers for the other two designs are those of their own reports. Only \report{full\_alt} is
+covered in this book.
+
+\subsection{The four ideas that explain everything}
+
+Every result of the simulation follows from four ideas. The rest of the book is their consequences.
+
+\begin{enumerate}
+\item \textbf{A periodic wave is a sum of harmonics.} A triangle contains a fundamental and odd
+harmonics that fall as $1/n^2$; a filter multiplies each harmonic by its own factor. The distortion
+after the filter is therefore predictable on one line (Chapters 3 and 11).
+\item \textbf{A transistor amplifier is linear only for small signals.} The gain is
+$-R_C/(R_{E1}+r_e)$ while the collector current does not approach zero or its ceiling; when the
+signal drives $Q_4$ towards cutoff at every peak, the wave is flattened and a second harmonic appears
+(Chapter 12).
+\item \textbf{dc and ac can be analysed separately.} The capacitors block dc, so the bias of each
+stage is fixed by its divider, and the ac signal rides on that bias. The output of this generator sits
+at 6.39 V because no load resistor gives the output node a dc path to ground (Chapter 13).
+\item \textbf{The hand calculation assumes $\beta$ = 100, $V_{BE}$ = 0.7 V and a 12 V rail; the
+simulation uses the real model.} Nearly every dc error in the comparison table comes from those three
+assumptions, and they can be separated by simulation (Chapter 15).
+\end{enumerate}
+
+\begin{trap}[Do not confuse the two filter capacitors]
+$C_1$ (470 $\mu$F) smooths the rectified mains in the supply: its job is energy storage and its
+ripple is 100 Hz. $C_3$ (470 nF) is the sine shaper: its job is frequency selectivity at 1 kHz. They
+differ by a factor of a thousand in capacitance and have nothing else in common.
+\end{trap}

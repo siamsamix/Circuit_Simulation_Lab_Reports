@@ -1,0 +1,186 @@
+% =====================================================================
+\section{Formula sheet, numbers to memorise, glossary and references}
+\label{ch:formulas}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+Three things for the last hour before the viva: every formula of the book on two pages, the
+forty numbers you must know without looking, and the words an examiner uses, in one sentence
+each. The references at the end are the sources the theory chapters lean on.
+\end{snapshot}
+
+\subsection{The formula sheet}
+
+\begin{multicols}{2}
+{\small
+\textbf{Waves and Fourier}\\
+$V_{pp}=2V_{pk}$, $V_{rms}=V_{pk}/\sqrt2$ (sine), $V_{pk}$ (square), $V_{pk}/\sqrt3$ (triangle)\\
+Square: $v=\frac{4A}{\pi}\sum_{n\ \text{odd}}\frac{\sin n\omega t}{n}$; harmonics $1/n$: 33.3, 20.0, 14.3, 11.1 \%, THD 42.9 \%.\\
+Triangle: $v=\frac{8A}{\pi^2}\sum_{n\ \text{odd}}\frac{(-1)^{(n-1)/2}}{n^2}\sin n\omega t$; $1/n^2$: 11.11, 4.00, 2.04, 1.23 \%, THD 12.05 \%.\\
+Fundamental of a triangle: $8/\pi^2=0.8106$ of its $V_{pp}$.\\
+THD $=\sqrt{h_2^2+h_3^2+\cdots+h_9^2}$ (\,\% of fundamental).\\
+$\mathrm{dB}=20\log_{10}(V_2/V_1)$; $-3$ dB at $1/\sqrt2$.
+
+\medskip
+\textbf{RC circuits}\\
+$\tau=RC$; $v_C=V_{th}+(v_C(0)-V_{th})e^{-t/\tau}$\\
+$H=\dfrac{1}{1+jf/f_c}$, $|H|=\dfrac{1}{\sqrt{1+(f/f_c)^2}}$, $\varphi=-\arctan(f/f_c)$\\
+$f_c=\dfrac{1}{2\pi RC}$; rise time $t_r=2.2\tau$\\
+Integrator ($f\gg f_c$): $v_C\approx\frac{1}{RC}\int v\,\dd t$\\
+$V_{pp}=\dfrac{A\,T}{2R_{int}C_{int}}$ (exact $2V_{th}\tanh\frac{T}{4\tau}$)\\
+Curvature $\delta=\dfrac{(V_{th}+V_p)(T/2\tau)^2}{8V_{pp}}$\\
+Coupling: $f_c=1/(2\pi RC)$ with $R$ the resistance it sees.
+
+\medskip
+\textbf{Diodes and supply}\\
+$I_D=I_S(e^{V_D/nV_T}-1)$, $V_T=25.9$ mV at 27 \degr C\\
+$V_D=nV_T\ln(I_D/I_S)+I_DR_s$\\
+$V_r\approx\dfrac{I_L}{2fC_1}$ ($f$ = mains, 2 pulses per cycle)\\
+$V_{dc}\approx V_m-V_D-\dfrac{V_r}{2}$; PIV $=2V_m$\\
+$I_Z=\dfrac{V_{in}-V_Z}{R_S}-I_L$; $P_Z=V_ZI_Z$\\
+$R_S\le\dfrac{V_{in,min}-V_Z}{I_{L,max}+I_{Z,min}}$\\
+Zener model: $V_Z=b_v+n_{bv}V_T\ln\dfrac{I_Z}{I_{bv}}+R_sI_Z$;\quad
+$r_z=\dfrac{n_{bv}V_T}{I_Z}+R_s$\\
+Rail ripple $=V_{r,C_1}\dfrac{r_z}{R_{S1}+r_z}$.
+
+\medskip
+\textbf{Transistors}\\
+$I_E=I_B+I_C$, $\alpha=I_C/I_E$, $\beta=I_C/I_B$\\
+$I_C=I_Se^{V_{BE}/V_T}$; $r_e=V_T/I_E$; $r_\pi=\beta r_e$; $g_m=I_C/V_T$\\
+$V_{TH}=V_{CC}\dfrac{R_2}{R_1+R_2}$, $R_{TH}=R_1\parallel R_2$\\
+$I_E=\dfrac{V_{TH}-V_{BE}}{R_E+R_{TH}/(\beta+1)}$, $I_B=\dfrac{I_E}{\beta+1}$\\
+$V_E=I_ER_E$, $V_B=V_E+V_{BE}$, $V_C=V_{CC}-I_CR_C$\\
+CE gain: $A_v=-\dfrac{R_C\parallel R_L}{r_e+R_E}$, $Z_{in}=R_1\parallel R_2\parallel\beta(r_e+R_E)$\\
+Follower: $A_v=\dfrac{r_{ac}}{r_{ac}+r_e}$, $Z_{in}=R_1\parallel R_2\parallel\beta(r_e+r_{ac})$,\\
+\hspace*{1em}$Z_{out}=r_e+\dfrac{R_{source}}{\beta+1}$\\
+Clipping: $m=\dfrac{X}{I_E(R_E+r_e)}$; HD2 $\approx\frac14m\dfrac{r_e}{R_E+r_e}$.
+
+\medskip
+\textbf{The filter}\\
+$x=f/f_c$; $|H_n|=\dfrac{1}{\sqrt{1+n^2x^2}}$\\
+$h_n'=\dfrac{1}{n^2}\sqrt{\dfrac{1+x^2}{1+n^2x^2}}$ (one section); as $x\to\infty$: $h_n'=1/n^3$\\
+floor: $h_3'=1/27=3.70$ \%\\
+$V_{pp4}=\dfrac{8}{\pi^2}|H_1|V_{pp3}$\\
+Loaded by $R_L$: gain $R_L/(R_1+R_L)$, $f_c=1/[2\pi(R_1\parallel R_L)C_3]$.
+
+\medskip
+\textbf{Bookkeeping}\\
+Charge node: $V=\dfrac{\sum C_iV_i}{\sum C_i}$\\
+Percentage error $=\dfrac{|\text{theory}-\text{simulated}|}{\text{theory}}\times100$\\
+Gain chain: magnitudes multiply, phases add.
+}
+\end{multicols}
+
+\subsection{Numbers to know by heart}
+
+\begin{booktable}{The numbers the viva will ask for (report run unless marked settled)}
+\label{tab:numbers-book}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+\headtab \textbf{Stage} & \textbf{Quantity} & \textbf{Value}\\
+\midrule
+Supply & $V_m$; $C_1$ mean; $C_1$ ripple; rail; rail ripple & 17.04 V; 16.012 V; 0.566 V$_{pp}$; 12.386 V; 31.7 mV$_{pp}$\\
+ & $I_{R_{S1}}$; $I_Z$; $P_Z$; chain & 30.22 mA; 18.42 mA; 228 mW; 11.79 mA\\
+ & recharge peak; conduction; attenuation; $r_z$ & 529 mA; 12.5 \%; 0.056; 7.5 $\Omega$\\
+Source & TP1 square wave & 10.000 V$_{pp}$, $\pm5$ V\\
+Integrator & TP2 triangle; lag & 0.4898 V$_{pp}$; $-87.9\degr$\\
+ & $R_{int}C_{int}$; $\tau$ loaded; curvature & 5.1 ms; 4.64 ms; 1.3 \%\\
+$Q_1$ & $V_B$; $V_E$; $V_C$; $I_C$; $V_{BE}$; $\beta$ & 1.925 V; 1.253 V; 6.598 V; 2.153 mA; 0.672 V; 206\\
+ & gain; input resistance; $R_{E1}$; $R_{C1}$ & $-12.55$; 6.2 k$\Omega$; 150 $\Omega$; 2.7 k$\Omega$\\
+$Q_2$ & $V_E$; $I_E$; gain; $Z_{out}$ & 6.239 V; 3.124 mA; 0.988; 18 $\Omega$\\
+TP3 & amplified triangle; THD; $h_3$; $h_2$ & 6.009 V$_{pp}$; 11.55 \%; 10.62 \%; 1.18 \%\\
+Filter & $f_c$; $x$; $|H|$; phase; $V_{pp}$ at TP4; THD & 169.3 Hz; 5.906; 0.165; $-77.4\degr$; 0.799 V$_{pp}$; 3.69 \%\\
+ & $h_3$; $h_5$ at TP4; floor & 3.56 \%; 0.76 \%; 3.70 \%\\
+$Q_4$ & $V_B$; $V_E$; $V_C$; $I_C$; $\beta$ & 1.968 V; 1.309 V; 10.150 V; 2.223 mA; 211\\
+ & gain; $I_{C,\min}$; $m$; $V_{C,\max}$ & $-5.27$; 0.07 mA; 1.11; 12.09 V\\
+TP5 & output; dc level; THD; $h_2$; $h_3$ & 4.087 V$_{pp}$; 6.393 V; 6.69 \%; 4.27 \%; 5.02 \%\\
+ & settled: $V_{pp}$; THD; dc; $V_{B2}$ & 4.052 V$_{pp}$; 7.16 \%; 6.350 V; 7.024 V\\
+Chain & gain TP2 to TP5; phase; $V_{pp}$ ratio & 10.70; $-75.7\degr$; 8.34\\
+Comparison & rail error; $I_{C1}$ error; $I_{C4}$ error; TP5 error; last row & 3.21 \%; 14.53 \%; 18.25 \%; 9.24 \%; 32.73 \%\\
+What-if & $C_1=100\,\mu$F rail ripple; $C_1=1000\,\mu$F & 122 mV$_{pp}$; 17.8 mV$_{pp}$\\
+ & mains 10 \% low; 10 \% high & 12.246 V; 12.459 V (386 mW)\\
+ & $R_1=1\,\mathrm{k}\Omega$ output; $R_{E5}=100\,\Omega$ & 5.53 V$_{pp}$, 26.2 \%; 5.12 V$_{pp}$, 16.1 \%\\
+ Improvement & $R_{E5}=220\,\Omega$; $R_{E5}=220$, $R_{C2}=1.5\,\mathrm{k}\Omega$ & 2.97 V$_{pp}$, 4.42 \%; 4.24 V$_{pp}$, 4.38 \%\\
+ & second RC section; with $R_{E5}=27\,\Omega$ & 0.73 V$_{pp}$, 1.54 \%; 2.95 V$_{pp}$, 4.68 \%\\
+Constants & $V_T$ at 27 \degr C; $V_{BE}$ model; $\beta$ model & 25.865 mV; 0.66 to 0.68 V; 206\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{booktable}
+
+\subsection{Glossary}
+
+\begin{description}[leftmargin=1.4em,style=nextline,itemsep=1pt]
+\item[AC, dc] The varying part of a signal and its average. Coupling capacitors separate them:
+the bias is dc, the signal is ac.
+\item[Active region] A transistor with $V_{BE}\approx0.7$ V and $V_{CE}$ between saturation and
+cutoff: it amplifies.
+\item[Bandwidth, $-3$ dB point] The frequency where $|H|$ is $1/\sqrt2$ of its maximum: for the
+filter $f_c=1/(2\pi RC)=169$ Hz.
+\item[Biasing] Setting the dc operating point of a transistor with a resistor divider and an
+emitter resistor.
+\item[Bypass capacitor] A capacitor across an emitter resistor that shorts it for ac: it keeps
+the dc stability of the resistor without its gain loss.
+\item[Clipping] Flattening of the top or bottom of a wave when a transistor runs out of current
+(cutoff) or voltage (saturation).
+\item[Coupling capacitor] A series capacitor between stages: passes the ac, blocks the dc.
+\item[Cutoff] A transistor with $V_{BE}<0.5$ V: no collector current.
+\item[Decibel (dB)] $20\log_{10}(V_2/V_1)$; the filter at 1 kHz is $-15.6$ dB.
+\item[Dynamic resistance $r_z$] The slope of the Zener's voltage-current curve at its operating
+point: 7.5 $\Omega$.
+\item[Early effect] The rise of $I_C$ with $V_{CE}$, modelled by $V_{AF}=100$ V.
+\item[Emitter follower] Common-collector stage: gain just below 1, high input resistance, low
+output resistance: the buffers $Q_2$ and $Q_5$.
+\item[FFT] Fast Fourier transform: the harmonic spectrum of a stored waveform.
+\item[Forward bias] A diode with its anode positive: it conducts at about 0.7 V.
+\item[Fundamental] The component at the signal frequency; the harmonics are at 2, 3, \ldots\
+times it.
+\item[Harmonic] A component at an integer multiple of the fundamental; its amplitude as a
+percentage of the fundamental is $h_n$.
+\item[Hybrid-$\pi$ model] The small-signal transistor model: $r_\pi=\beta r_e$, $g_mv_{be}$,
+$r_o$.
+\item[Impedance] The ac resistance: $1/(j\omega C)$ for a capacitor.
+\item[Integrator] A circuit whose output is the integral of its input: an RC low-pass with
+$\tau\gg T/2$.
+\item[Load line] The line $V_{CE}=V_{CC}-I_CR_C$ on which the operating point must lie.
+\item[Operating point (Q-point)] The dc values $V_B$, $V_E$, $V_C$, $I_C$ with no signal.
+\item[PIV] Peak inverse voltage: the largest reverse voltage across a diode, $2V_m$ here.
+\item[Quiescent] At rest, with no signal: the operating point quantities.
+\item[Ripple] The ac variation left on a dc voltage: 0.566 V$_{pp}$ on $C_1$, 31.7 mV$_{pp}$ on
+the rail.
+\item[Saturation] A transistor fully on: $V_{CE}\approx0.2$ V; in the supply, a Zener fully
+conducting.
+\item[Small-signal model] The linear description of a device around its operating point.
+\item[Thevenin equivalent] A network reduced to $V_{th}$ and $R_{th}$: used for the bias
+dividers and the integrator.
+\item[THD] Total harmonic distortion: root-sum-square of the harmonics 2 to 9, in per cent.
+\item[Transconductance $g_m$] $I_C/V_T=\beta/r_\pi$: the collector current per volt of
+$v_{be}$.
+\item[uic] ``Use initial conditions'': start the transient with all capacitors uncharged, no
+operating-point solution.
+\item[Zener diode] A diode operated in reverse breakdown: its voltage stays near $V_Z$ while the
+current varies.
+\end{description}
+
+\subsection{References}
+
+\begin{itemize}
+\item The report: \report{signal\_generator\_project\_full\_alt.tex}/\report{.pdf} in
+\report{Project/latex\_codes/}; the schematic \report{full\_alt.asc} and the simulation data in
+\report{Project/ltspice\_data/}.
+\item B. L. Theraja and A. K. Theraja, \emph{A Textbook of Electrical Technology}, vol. IV:
+block diagram of the function generator, p. 2726, Fig. 73.52 (Fig.~\ref{fig:block}).
+\item T. L. Floyd, \emph{Electronic Devices, Global Edition}, 10th ed.: diode models (p. 65),
+the zener regulator (p. 130), the DC load line (p. 281), the common-emitter amplifier (p. 294),
+small-signal analysis (p. 773).
+\item R. L. Boylestad and L. Nashelsky, \emph{Electronic Devices and Circuit Theory}: biasing,
+transistor models, amplifier configurations.
+\item A. S. Sedra and K. C. Smith, \emph{Microelectronic Circuits}: small-signal models, the
+emitter follower, current mirrors.
+\item Analog Devices, \emph{LTspice} user guide; the model parameter reference for the level-1
+BJT and diode models.
+\end{itemize}
+

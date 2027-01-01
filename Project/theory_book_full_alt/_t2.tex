@@ -1,0 +1,49 @@
+\input{preamble}
+
+\graphicspath{{figures/}{../graphs_full_alt/}{../latex_codes/figures_full_alt/}}
+
+\newcommand{\Vpp}{V_{pp}}
+\newcommand{\Vpk}{V_{pk}}
+\newcommand{\Vrms}{V_{\mathrm{rms}}}
+\newcommand{\Vdc}{V_{\mathrm{dc}}}
+\newcommand{\IZ}{I_Z}
+\newcommand{\VZ}{V_Z}
+\newcommand{\rz}{r_z}
+\newcommand{\re}{r_e}
+\newcommand{\Vt}{V_T}
+\newcommand{\VBE}{V_{BE}}
+\newcommand{\VCE}{V_{CE}}
+\newcommand{\IC}{I_C}
+\newcommand{\IE}{I_E}
+\newcommand{\IB}{I_B}
+\newcommand{\VTH}{V_{TH}}
+\newcommand{\RTH}{R_{TH}}
+\newcommand{\Zin}{Z_{\mathrm{in}}}
+\newcommand{\Zout}{Z_{\mathrm{out}}}
+\newcommand{\THD}{\mathrm{THD}}
+\newcommand{\uu}{\,\mu}
+\newcommand{\kO}{\,\mathrm{k}\Omega}
+\newcommand{\Ome}{\,\Omega}
+\newcommand{\mA}{\,\mathrm{mA}}
+\newcommand{\uA}{\,\mu\mathrm{A}}
+\newcommand{\mV}{\,\mathrm{mV}}
+\newcommand{\nF}{\,\mathrm{nF}}
+\newcommand{\uF}{\,\mu\mathrm{F}}
+\newcommand{\kHz}{\,\mathrm{kHz}}
+\newcommand{\Hz}{\,\mathrm{Hz}}
+\newcommand{\ms}{\,\mathrm{ms}}
+\newcommand{\us}{\,\mu\mathrm{s}}
+\newcommand{\report}[1]{\texttt{#1}}
+\newcommand{\trapmarker}{\textcolor{rust}{\textbf{[trap]}}}
+\newcommand{\Vtp}{V_{\mathrm{TP}}}
+\newenvironment{booktable}[1]
+  {\par\medskip\noindent\begin{minipage}{\linewidth}\centering\captionof{table}{#1}\vspace{3pt}\datatab}
+  {\end{minipage}\par\medskip}
+\newenvironment{bookfig}[2]
+  {\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=#2\linewidth]{#1}\par\vspace{2pt}}
+  {\end{minipage}\par\medskip}
+\newcommand{\figcap}[1]{\captionof{figure}{#1}}
+
+\begin{document}
+\input{ch02_signals}
+\end{document}

@@ -1,0 +1,119 @@
+\chapter{Glossary and symbol index}
+\markboth{Glossary and symbol index}{Glossary and symbol index}
+
+\begin{keybox}[How to use the glossary]
+Use this when a term appears in a question and you want a one-line definition plus the place where the project uses it. Each term is bold; the definition follows on the next line. Notation follows the report and the LTspice schematic.
+\end{keybox}
+
+{\small
+\begin{description}[style=nextline,leftmargin=0pt,itemsep=2pt,topsep=4pt]
+\item[\textbf{AC}] Alternating current; the signal part of a waveform after the DC bias is removed. In analysis, the sinusoidal steady state at a given frequency.
+\item[\textbf{DC}] Direct current; the quiescent operating value (capital letters or capital subscripts: $I_C$, $V_{CE}$, $V_{CC}$).
+\item[\textbf{Bias / Q point}] The DC voltages and currents with the signal source set to zero: $(I_C,V_{CE})$ on the load line.
+\item[\textbf{Small signal}] A signal small enough that the circuit is linear about its Q point; in this project the 1~kHz amplitudes are treated as small signal for AC gain calculations even when a stage then compresses.
+\item[\textbf{Superposition}] Treat DC and AC separately because the circuit is linearised: capacitors open at DC and short at the signal frequency.
+\item[\textbf{$\alpha$}] Common-base current gain, $\alpha=\beta/(\beta+1)\approx0.99$--0.995; $I_C=\alpha I_E$.
+\item[\textbf{$\beta$}] Common-emitter current gain, $I_C/I_B$. Design 100; 2N2222 model $\texttt{BF}=200$; measured 206--211.
+\item[\textbf{$V_T$}] Thermal voltage $kT/q\approx25$~mV at room temperature (25.85~mV at 300~K in SPICE). Used in $r_e$ and in the diode/Zener equations.
+\item[\textbf{$V_{BE}$}] Base-emitter voltage in forward bias. Design assumption 0.7~V; simulated 0.66--0.68~V.
+\item[\textbf{$V_{CE}$}] Collector-emitter voltage; the voltage across the transistor's controlled channel.
+\item[\textbf{$r_e$}] Small-signal emitter resistance $V_T/I_E$; 13.1~$\Omega$ at 1.9~mA, 8.4~$\Omega$ at 3~mA.
+\item[\textbf{$g_m$}] Transconductance $I_C/V_T=1/r_e$; the BJT's small-signal voltage-to-current gain.
+\item[\textbf{$r_o$}] Small-signal collector-emitter output resistance from the Early effect, $V_A/I_C$; about 53~k$\Omega$ at 1.9~mA for $V_A=100$~V.
+\item[\textbf{$V_A$ (VAF)}] Early voltage; 100~V in the 2N2222 model.
+\item[\textbf{$I_S$}] Diode saturation current; 1N4007 model $I_S=90$~pA; 2N2222 $I_S=10^{-14}$~A.
+\item[\textbf{Active region}] Forward-biased base-emitter, reverse-biased base-collector; the linear amplifying region.
+\item[\textbf{Cutoff}] $I_C\approx0$, $V_{CE}\approx V_{CC}$; the transistor is off. The top of $Q_4$'s collector swing hits cutoff.
+\item[\textbf{Saturation}] Both junctions forward-biased; $V_{CE}\approx0.1$--0.2~V; the transistor cannot pass more current.
+\item[\textbf{Headroom}] Voltage distance from the Q point to cutoff or saturation; $Q_4$ has 2.24~V upward, while its wave wants 2.27~V.
+\item[\textbf{Clipping / compression}] Flattening of a waveform peak when the transistor reaches cutoff or saturation; asymmetric clipping creates even and odd harmonics.
+\item[\textbf{Common emitter (CE)}] Amplifier with base input, collector output, emitter at AC ground (or through an unbypassed resistor); inverting, voltage gain. Used in $Q_1$ and $Q_4$.
+\item[\textbf{Emitter follower (EF)}] Common-collector stage with base input and emitter output; non-inverting, gain slightly below one, high input resistance, low output resistance. Used in $Q_2$ and $Q_5$.
+\item[\textbf{Emitter degeneration}] Unbypassed emitter resistor $R_{E1}$ or $R_{E5}$; provides negative feedback, stabilises gain, linearises the base-emitter junction, raises input resistance.
+\item[\textbf{Bypass capacitor}] Capacitor across an emitter resistor ($C_E$, $C_{E1}$) that makes it a short at signal frequency while leaving DC bias intact.
+\item[\textbf{Coupling capacitor}] Capacitor in series with the signal ($C_4,C_5,C_{sh},C_6,C_7,C_{sh1}$) that passes AC and blocks DC.
+\item[\textbf{Decoupling capacitor}] Capacitor from a supply rail to ground ($C_2$) that shunts ripple and supplies transient currents.
+\item[\textbf{Reservoir / filter capacitor}] $C_1$ after the rectifier; stores charge between 100~Hz peaks and smooths the rectified waveform.
+\item[\textbf{Voltage divider bias}] Base bias by $R_{B1}$ from $V_{CC}$ to base and $R_{B2}$ base to ground; sets a stable $V_B$ with Thevenin $(\Vth,\Rth)$.
+\item[\textbf{Thevenin equivalent}] A linear source network reduced to an ideal source $\Vth$ in series with $\Rth$; used for the bias divider, the integrator and the filter source.
+\item[\textbf{$Z_{in}$, $Z_{out}$}] Small-signal input and output resistance of a stage (impedance magnitude at 1~kHz).
+\item[\textbf{Loading}] Connecting a finite input resistance across a stage's output, reducing its gain or shifting its operating point. The filter is loaded by $Q_4$'s 5.2~k$\Omega$ input.
+\item[\textbf{$R_C'$}] Effective AC collector load, $R_C\parallel Z_{in,\mathrm{next}}$ (and indirectly $r_o$). $Q_1$: 2.05~k$\Omega$; $Q_4$: 0.90~k$\Omega$.
+\item[\textbf{$r_{ac}$}] AC load at an emitter follower's emitter, $R_E\parallel$ driven branch. $Q_2$: 1.08~k$\Omega$; $Q_5$ unloaded: 2~k$\Omega$.
+\item[\textbf{$\Vpp$}] Peak-to-peak voltage, maximum minus minimum over one period.
+\item[\textbf{$V_p$}] Peak amplitude about zero, half of $V_{pp}$ for a symmetric wave.
+\item[\textbf{RMS}] Root-mean-square value; for a sine $V_p/\sqrt2$. Used for transformer rating and power, not for the peak-to-peak report values.
+\item[\textbf{Average / mean}] DC component, $\bar v=(1/T)\int v\,dt$; taken over an integer number of periods.
+\item[\textbf{$f_0,T,\omega$}] Signal frequency 1~kHz, period 1~ms, angular frequency $2\pi f_0$.
+\item[\textbf{$f_c$}] Cutoff frequency of a first-order RC section, where $|H|=1/\sqrt2$ ($-3$~dB) and $\angle H=-45^\circ$ for a low-pass.
+\item[\textbf{Transfer function $H(jf)$}] Complex ratio $V_{out}/V_{in}$; magnitude gives attenuation and angle gives phase.
+\item[\textbf{First-order}] A circuit with one energy-storage element (one pole); slope 20~dB/decade, phase approaching $-90^\circ$. Both the integrator and the filter are first-order.
+\item[\textbf{Bode plot}] Logarithmic-frequency plot of magnitude in dB and phase in degrees.
+\item[\textbf{Decade}] A factor of ten in frequency; a first-order low-pass falls 20~dB per decade above $f_c$.
+\item[\textbf{dB}] $20\log_{10}$ of a voltage ratio; for power $10\log_{10}$. $|H|=0.1669$ is $-15.6$~dB.
+\item[\textbf{Integrator}] A circuit whose output is proportional to the time integral of the input. The RC integrator works as one when $T/2\ll\tau$.
+\item[\textbf{Time constant $\tau=RC$}] Time for a first-order exponential to fall to $1/e$ (36.8~\%) of an initial step. Integrator loaded $\tau=4.64$~ms.
+\item[\textbf{Curvature ($\delta$)}] Fractional bow of the exponential integrator output compared with an ideal straight ramp; 1.4~\% here, mostly third harmonic.
+\item[\textbf{Charge sharing}] Final voltage when isolated capacitors connect, $V_f=\sum C_iV_i/\sum C_i$; explains TP4's 4.005~V mean.
+\item[\textbf{Floating node}] A node with no DC path, whose DC voltage is fixed by capacitor charge history rather than a resistor divider. TP4 and \texttt{n007} are floating; LTspice warns about them.
+\item[\textbf{Fourier series}] Expansion of a periodic waveform into sine/cosine harmonics at $f_0,2f_0,\ldots$. Square $1/n$; triangle $1/n^2$; RC-filtered triangle $1/n^3$.
+\item[\textbf{Fundamental}] The $n=1$ component at the signal frequency; all harmonic percentages are relative to it.
+\item[\textbf{Harmonic}] A component at an integer multiple $nf_0$ of the fundamental. Odd harmonics preserve half-wave symmetry; even harmonics require asymmetry.
+\item[\textbf{$h_n$}] Harmonic distortion percentage, $100\,V_n/V_1$.
+\item[\textbf{THD}] Total harmonic distortion, $\sqrt{\sum_{n\ge2}h_n^2}$; 3.85~\% predicted and 3.69~\% measured at TP4; 6.70~\% at TP5.
+\item[\textbf{Half-wave symmetry}] $v(t+T/2)=-v(t)$; the waveform contains only odd harmonics. The ideal square and triangle have it.
+\item[\textbf{$1/n^2$ law}] Triangle harmonic amplitudes relative to the fundamental.
+\item[\textbf{$1/n^3$ law}] First-order RC low-pass response to a triangle when $f_0\gg f_c$; gives the 3.7~\% third-harmonic floor.
+\item[\textbf{Spectral leakage}] Spreading of FFT energy across bins when the window is not an integer number of periods; avoided here by using 4~ms.
+\item[\textbf{FFT}] Fast Fourier transform; the script removes the mean, resamples to a uniform grid and normalises to the fundamental.
+\item[\textbf{Resampling}] Interpolating the non-uniform LTspice time points onto a uniform grid before FFT or averaging.
+\item[\textbf{Windowing}] Multiplying a record by a window function to reduce leakage; not used because the record contains whole periods.
+\item[\textbf{Transient analysis}] Time-domain simulation from initial conditions; \texttt{.tran 0 500m 490m uic}.
+\item[\textbf{\texttt{uic}}] ``Use initial conditions'': skip the DC operating point and start with capacitor voltages zero/initialised. Avoids the singular DC solution of floating nodes.
+\item[\textbf{\texttt{.raw} file}] LTspice binary waveform file: UTF-16 header, then float64 time plus float32 values for each saved point.
+\item[\textbf{Ripple}] Unwanted 100~Hz variation on a DC supply; 0.566~V$_{pp}$ on $C_1$, 31.7~mV$_{pp}$ on the rail.
+\item[\textbf{PIV}] Peak inverse voltage across a non-conducting rectifier diode; about 33~V here, far below the 1N4007's 1000~V rating.
+\item[\textbf{Zener breakdown}] Reverse operation beyond the knee, where voltage stays nearly constant while current varies.
+\item[\textbf{Dynamic resistance $r_z$}] Slope $\Delta V_Z/\Delta I_Z$ near the operating point; 7.5~$\Omega$ for the BZX84C12L at 18.4~mA.
+\item[\textbf{Line regulation}] Change of regulated output for a change of input line voltage; set here by the divider $r_z/(R_{S1}+r_z)$.
+\item[\textbf{Load regulation}] Change of regulated output for a change of load current; same $r_z$ mechanism.
+\item[\textbf{Shunt regulator}] Zener in parallel with the load, fed through a series resistor $R_{S1}$; the Zener absorbs current the load does not use.
+\item[\textbf{Headroom (amplifier)}] See clipping: maximum undistorted swing before cutoff or saturation.
+\item[\textbf{Compression near cutoff}] A soft form of clipping where the collector current approaches zero and the top of the wave flattens; adds third and second harmonics.
+\item[\textbf{Open output}] TP5 has no load resistor; $C_{sh1}$ has no DC return, so TP5 mean equals 6.393~V. With a 10~k$\Omega$ load, mean 0~V.
+\item[\textbf{Charge history}] The initial capacitor voltages established during start-up; because $R=0$ paths do not exist for DC, it determines floating-node means.
+\item[\textbf{Error percentage}] Unsigned $|(\text{theory}-\text{sim})/\text{theory}|\times100$; used consistently in the report.
+\item[\textbf{Model vs design}] The hand design uses $\beta=100$, $V_{BE}=0.7$~V, $V_{CC}=12$~V; the SPICE model uses BF=200, measured $\beta\approx206$--$211$, $V_{BE}\approx0.66$--$0.68$~V, rail 12.386~V. This explains most DC errors.
+\end{description}
+}
+
+\section*{Symbols at a glance}
+\addcontentsline{toc}{section}{Symbols at a glance}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Value in \fullalt{}}\\
+\midrule
+$A$ & square-wave amplitude about zero & 5~V\\
+$T$ & signal period & 1~ms\\
+$f_0$ & signal frequency & 1~kHz\\
+$f_c$ & filter cutoff & 169.3~Hz\\
+$f_r$ & supply ripple frequency & 100~Hz\\
+$V_m$ & transformer half-winding peak & 16.97~V ideal; 17.04~V sim\\
+$V_{CC}$ & regulated rail & 12.386~V sim (12~V nominal)\\
+$C_1$ & reservoir capacitor & 470~$\mu$F\\
+$R_{S1}$ & Zener series resistor & 120~$\Omega$\\
+$R_{int},C_{int}$ & integrator components & 510~$\Omega$, 10~$\mu$F\\
+$\Vth,\Rth,\tau$ & integrator Thevenin values & 4.55~V, 464~$\Omega$, 4.64~ms\\
+$R_1,C_3$ & low-pass filter components & 2.0~k$\Omega$, 470~nF\\
+$R_{E1},R_{E2}$ & $Q_1$ emitter resistors & 150~$\Omega$, 430~$\Omega$\\
+$R_{E5},R_{E6}$ & $Q_4$ emitter resistors & 150~$\Omega$, 430~$\Omega$\\
+$R_{C1},R_{C2}$ & collector loads & 2.7~k$\Omega$, 1.0~k$\Omega$\\
+$R_{E3},R_{E7}$ & follower emitter resistors & 2~k$\Omega$, 2~k$\Omega$\\
+$Z_{in},Z_{out}$ & small-signal input/output resistance & per stage, in k$\Omega$/$\Omega$\\
+$A_v$ & small-signal voltage gain & $-12.6$, 0.992, $-5.50$, 0.996\\
+\bottomrule
+\end{tabular}
+\end{center}

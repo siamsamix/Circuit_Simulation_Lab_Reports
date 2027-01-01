@@ -1,0 +1,20 @@
+\begin{tabularx}{\linewidth}{@{}lrY@{}}
+\toprule
+Quantity & Simulated & Remark \\
+\midrule
+Peak of each half-winding, $V_m$ & 17.042 V & $\sqrt{2}\times 12$ V (12-0-12 V transformer, 220 V mains) \\
+Voltage across $C_1$, mean & 16.012 V & filtered but unregulated \\
+Ripple across $C_1$ & 0.566 V$_{pp}$ & minimum 15.726 V, maximum 16.292 V \\
+Diode forward drop & 0.72 V / 0.84 V & 0.72 V as $C_1$ reaches its top (37 mA), 0.84 V at the current peak (529 mA): the drop grows with the logarithm of the current \\
+Top of $C_1$ against the secondary peak & 0.750 V & 16.29 V against 17.04 V: the secondary has already fallen and the diode still drops 0.72 V when charging stops \\
+Regulated rail, mean & 12.3857 V & Zener model at the operating current \\
+Ripple on the rail & 31.7 mV$_{pp}$ & 100 Hz component 21.4 mV$_{pp}$; the rest is the recharge edge and a 1 kHz component \\
+Current through $R_{S1}$ & 30.22 mA & $(16.012-12.386)/120$ \\
+Zener current & 18.42 mA & between 16.18 and 20.35 mA with the ripple \\
+Current drawn by the signal chain & 11.79 mA & $I_{R_{S1}}-I_Z$ \\
+Power in the Zener & 228.2 mW & $V_{rail}I_Z$; rating 300 mW for the simulated BZX84C12L \\
+Rectified current, peak / mean & 529 mA / 30.22 mA & narrow recharge pulses once every 10 ms \\
+Conduction time of the diodes & 12.5 \% & one diode at a time, about 1.25 ms per 10 ms \\
+Ripple attenuation $r_z/(R_{S1}+r_z)$ & 0.0560 & $r_z$ = 7.1 $\Omega$ from this ratio, 7.5 $\Omega$ from the model card \\
+\bottomrule
+\end{tabularx}

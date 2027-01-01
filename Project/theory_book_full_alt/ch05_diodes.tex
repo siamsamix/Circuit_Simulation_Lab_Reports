@@ -1,0 +1,206 @@
+% =====================================================================
+\section{Diodes: rectifier and Zener regulator}
+\label{ch:diodes}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The supply turns 220 V ac into a 12 V dc rail in three steps: the transformer sets the amplitude, the
+diodes rectify, the capacitor smooths and the Zener regulates. The viva questions on this part are
+about the diode equation, the peak inverse voltage, the ripple formula, the Zener knee and why the
+simulated rail is 12.39 V and not 12 V.
+\end{snapshot}
+
+\subsection{The diode equation}
+
+A pn junction conducts current in one direction. In the forward direction the current rises
+exponentially with the voltage (Shockley's equation),
+\begin{equation}
+I_D=I_S\left(e^{V_D/(nV_T)}-1\right),\qquad V_T=\frac{kT}{q}=25.9\,\mathrm{mV}\text{ at }27\,{}^\circ\mathrm{C},
+\label{eq:shockley}
+\end{equation}
+and in the reverse direction it blocks with only the saturation current $I_S$ until breakdown. The
+rule of thumb ``a conducting diode has 0.7 V'' is the exponential seen through a coarse grid: the
+voltage rises by only $nV_T\ln10=60n$ mV per decade of current, so from 1 mA to 1 A (three decades)
+the drop grows by about 0.25 V with $n=1.4$. The drop also falls by about 2 mV per $\degr$C as the
+junction warms.
+
+\begin{booktable}{The diode models of the simulation and what each parameter does}
+\label{tab:diode-models}
+\begin{tabularx}{\linewidth}{@{}L{4.5cm}YY@{}}
+\toprule
+\headtab \textbf{Card} & \textbf{Parameters} & \textbf{Consequence in this circuit}\\
+\midrule
+\report{.model D 1N4007 D(Is=90p Rs=40m Cjo=30p N=1.4 TT=5u)} & $I_S$ = 90 pA, $n$ = 1.4: the exponential; $R_s$ = 40 m$\Omega$: the resistance of the silicon; $C_{jo}$ = 30 pF: the junction capacitance; $T_T$ = 5 $\mu$s: the stored charge (reverse recovery) & drop of 0.72 V at 37 mA and 0.84 V at the 529 mA recharge peak; the simulation reproduces both from Eq.~\eqref{eq:shockley}\\
+\report{.model D BZX84C12L D(Is=.6n Rs=.5 Cjo=150p nbv=5 bv=12 Ibv=1m)} & breakdown at $b_v$ = 12 V measured at $I_{b_v}$ = 1 mA; $n_{b_v}$ = 5: the steepness of the breakdown knee; $R_s$ = 0.5 $\Omega$ & the rail sits at 12.39 V at 18.4 mA, not 12.00 V (Eq.~\ref{eq:zener-model})\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+\begin{formulabox}[The drop of the 1N4007 from its card]
+$V_D=nV_T\ln(I_D/I_S)+I_DR_s$. At 37 mA: $1.4\times0.025865\times\ln(0.037/90\,\mathrm{pA})+0.0015=0.720$ V. At 529 mA:
+$1.4\times0.025865\times\ln(0.529/90\,\mathrm{pA})+0.021=0.836$ V. The simulation gives 0.72 and 0.84 V.
+\end{formulabox}
+
+\subsection{The centre-tapped full-wave rectifier}
+
+\begin{bookfig}{theory_rectifier.png}{0.92}
+\figcap{Centre-tap full-wave rectifier: the diodes conduct on alternate half-cycles, and the
+capacitor charges to the peak of the secondary and discharges between peaks (Floyd, p. 65, Fig. 2-33).}
+\end{bookfig}
+
+The transformer secondary has two equal halves of 12 V rms. On one half-cycle of the mains the top
+end is positive and $D_5$ (fed from the top of the secondary) conducts; on the other half-cycle the
+bottom end is positive and $D_6$ conducts. Current therefore flows through the load on every half-cycle: \emph{full-wave}
+rectification, with a ripple frequency of twice the mains frequency, 100 Hz. The peak of each half is
+\begin{equation}
+V_m=\sqrt2\,V_{\mathrm{rms}}=\sqrt2\times12=16.97\,\mathrm{V},
+\label{eq:vm-book}
+\end{equation}
+and the rectified peak is $V_m-V_D$. In the simulation each half-winding peaks at 17.04 V: the
+inductances were rounded to 100 mH and 0.3 mH, whose ratio gives 18.26 instead of 18.33 turns, a
+difference of 0.4 \%.
+
+\begin{trap}[Peak inverse voltage of the centre-tap rectifier]
+When $D_5$ conducts, its anode is at $+V_m$ and the cathode, shared with $D_6$, is at about $V_m$. The
+anode of $D_6$ is then at $-V_m$ (the other half of the secondary). So $D_6$ sees $V_m-(-V_m)=2V_m=33.9$ V
+across it in the reverse direction. A bridge rectifier needs four diodes but each sees only $V_m$;
+the centre tap saves two diodes at the price of a doubled PIV and a heavier transformer. The 1N4007
+(1000 V) covers both with a wide margin.
+\end{trap}
+
+\subsection{The reservoir capacitor and the ripple}
+
+$C_1$ charges to the peak of the secondary whenever a diode conducts and supplies the load current
+$I_L$ when no diode conducts. If $I_L$ is nearly constant, the capacitor discharges linearly,
+$\Delta v=I_L\,\Delta t/C_1$, and the discharge lasts almost a half-period of the rectified wave,
+$1/(2f)$:
+\begin{equation}
+V_{r(pp)}\approx\frac{I_L}{2fC_1},\qquad
+V_{\mathrm{dc}}\approx V_m-V_D-\frac{V_{r(pp)}}{2},\qquad
+r=\frac{V_{r(\mathrm{rms})}}{V_{\mathrm{dc}}}=\frac{V_{r(pp)}}{2\sqrt3\,V_{\mathrm{dc}}}.
+\label{eq:ripple-book}
+\end{equation}
+The design uses $I_L$ = 35 mA (the current through $R_{S1}$, which feeds both the Zener and the
+chain) and $C_1$ = 470 $\mu$F: $V_{r(pp)}=35\,\mathrm{mA}/(100\times470\,\mu\mathrm{F})=0.745$ V,
+$V_{\mathrm{dc}}=16.27-0.37=15.9$ V, $r=1.35$ \%. The simulation gives 0.566 V and 16.01 V
+(Chapter~\ref{ch:supply}).
+
+\begin{tip}[Reading the ripple with the tangent rule]
+During the discharge the capacitor loses $\Delta V=I_L\,t/C_1$. With $I_L$ = 30.2 mA, $t$ = 8.75 ms
+(the 10 ms between two peaks minus the 1.25 ms of conduction) and $C_1$ = 470 $\mu$F:
+$\Delta V=30.2\,\mathrm{mA}\times8.75\,\mathrm{ms}/470\,\mu\mathrm{F}=0.56$ V, which is the 0.566 V
+of the simulation. The design value 0.745 V is larger because it uses the full 10 ms and the larger
+design current.
+\end{tip}
+
+\textbf{The diode current.} The capacitor only draws current while the secondary voltage exceeds
+$V_{C1}+V_D$, a short interval around each peak: the diodes conduct for 12.5 \% of the time, and the
+current during that time must replace in 1.25 ms the charge drawn during 10 ms. The peak current is
+therefore high (529 mA in the simulation) while its average equals the load current (30.2 mA). Over a
+full 20 ms period of the mains each diode carries the load for one half of the time, so the average
+current per diode is 15 mA; the saved 10 ms window contains one diode's pulse only. The ratio of peak
+to average current grows with $C_1$: a larger capacitor gives less ripple but a larger surge current.
+
+\subsection{The Zener diode}
+
+\begin{bookfig}{theory_zener.png}{0.66}
+\figcap{Zener voltage regulator: the series resistor absorbs the difference between the filtered input
+and the regulated output, and the Zener carries the current the load does not take (Floyd, p. 130, Fig. 3-11).}
+\end{bookfig}
+
+A Zener diode is a junction designed to work in reverse breakdown, where the voltage across it stays
+almost constant while the current varies over decades. Below the knee (a few milliamps) the voltage
+falls; in the flat region the slope of the characteristic is the \emph{dynamic resistance}
+$r_z=\dd V/\dd I$, a few ohms for a 12 V device. The Zener is always connected in reverse (cathode to
+the positive rail, as $D_{Z1}$ in the schematic, whose anode is at ground).
+
+With a load $I_L$ across it and a series resistor $R_S$ fed by $V_{in}$,
+\begin{equation}
+I_{R_S}=\frac{V_{in}-V_Z}{R_S}=I_Z+I_L,\qquad I_Z=\frac{V_{in}-V_Z}{R_S}-I_L,\qquad P_Z=V_ZI_Z,
+\label{eq:zener-reg}
+\end{equation}
+and the resistor must satisfy two conditions: $I_Z$ must stay above a few milliampere at the lowest
+input and the heaviest load (otherwise the Zener leaves breakdown and the rail sags), and $P_Z$ must
+stay within the rating at the highest input and no load (then $I_Z=I_{R_S}$ is largest):
+\begin{equation}
+R_S\le\frac{V_{in(\min)}-V_Z}{I_{L(\max)}+I_{Z(\min)}},\qquad
+P_{Z(\max)}=V_Z\,\frac{V_{in(\max)}-V_Z}{R_S}\le P_{\mathrm{rating}}.
+\label{eq:rs-cond}
+\end{equation}
+The design takes $V_{in(\min)}$ = 15.53 V, $I_{L(\max)}$ = 20 mA, $I_{Z(\min)}$ = 5 mA, which gives
+$R_S\le141\,\Omega$ and the choice 120 $\Omega$.
+
+\begin{formulabox}[Two regulations of the Zener]
+\textbf{Ripple attenuation:} the ripple at the input is divided by $R_S$ and $r_z$:
+$\dfrac{v_{r(out)}}{v_{r(in)}}=\dfrac{r_z}{R_S+r_z}=\dfrac{7.5}{127.5}=0.059$ (measured 0.056: 0.566 V becomes 31.7 mV).\\[4pt]
+\textbf{Load regulation:} a change $\Delta I_L$ of the load current is absorbed by the Zener and
+moves the rail by $\Delta V_{rail}=\Delta I_L\,r_z$: 8 mA gives 60 mV, 0.5 \% of 12 V.\\[4pt]
+\textbf{Line regulation:} for small changes, $\Delta V_{rail}=\Delta V_{in}\,r_z/(R_S+r_z)$.
+\end{formulabox}
+
+\subsection{Why the rail is 12.39 V: the Zener model}
+
+The library Zener is not an ideal 12 V source. Its model card makes the breakdown voltage grow with
+the logarithm of the current and with the series resistance:
+\begin{equation}
+V_Z(I_Z)=b_v+n_{b_v}V_T\ln\frac{I_Z}{I_{b_v}}+R_sI_Z
+      =12+5(25.9\,\mathrm{mV})\ln\frac{I_Z}{1\,\mathrm{mA}}+0.5\,I_Z,
+\label{eq:zener-model}
+\end{equation}
+\begin{equation}
+r_z=\frac{\dd V_Z}{\dd I_Z}=\frac{n_{b_v}V_T}{I_Z}+R_s=\frac{129.3\,\mathrm{mV}}{I_Z}+0.5\,\Omega.
+\label{eq:rz-model}
+\end{equation}
+At the operating current of 18.42 mA these give $V_Z=12+0.377+0.009=12.386$ V (simulated 12.3857 V)
+and $r_z=7.0+0.5=7.5\,\Omega$ (7.1 $\Omega$ from the measured ripple ratio). So the ``3.21 \%
+error'' of the rail is the physics of a real Zener, not a fault: the data-sheet value 12 V is
+specified at the test current of 1 mA for the card, and the device sits 0.39 V higher at 18 mA.
+
+\begin{bookfig}{zener_graph.png}{0.98}
+\figcap{The Zener characteristic of the model card (left), with the load lines of $R_{S1}$ drawn from
+the minimum, mean and maximum of $V_{C1}$; the operating point is their intersection with the
+characteristic, and it moves along the curve as $C_1$ discharges and recharges. Right: the dynamic
+resistance $r_z$ of Eq.~\eqref{eq:rz-model} against current.}
+\label{fig:zener-graph}
+\end{bookfig}
+
+The same equation explains the what-if experiments of Chapter~\ref{ch:whatif} without running them.
+With the mains 10 \% low, $I_Z$ falls to 6.5 mA and $V_Z$ to $12+0.129\ln6.5+0.003=12.25$ V (simulated
+12.246 V). With the mains 10 \% high, $I_Z$ = 31 mA and $V_Z$ = 12.46 V (simulated 12.459 V). The
+line regulation formula with a constant $r_z$ would predict only $\pm0.1$ V; the logarithm does the
+rest.
+
+\begin{trap}[The rating of the simulated Zener]
+The component list of the report names the 1N4742A (1 W). The library has no such model, so the
+BZX84C12L (300 mW) stands in for it. At the operating point it dissipates 228 mW, within its rating,
+but with the mains 10 \% high the dissipation reaches 386 mW, above the rating. In a real build the
+1 W part would be used; say so if asked.
+\end{trap}
+
+\subsection{The three designs compared on the supply}
+
+All three reports use the same supply. Its simulated figures are 12.39 V and 31.7 mV$_{pp}$ of ripple
+here, 12.01 V and 16.5 mV$_{pp}$ in the NE555 design, whose heavier and faster load current is drawn
+through $C_2$ rather than through the Zener's knee. The 100 Hz component of the ripple (21.4 mV$_{pp}$)
+is the rectifier's; the rest is the recharge edge and a small 1 kHz component that the signal chain
+injects into the rail through the 1.5 $\Omega$ impedance of $C_2$ in parallel with the Zener.
+
+\begin{prob}{Drill}
+$V_{C1}$ = 16.01 V, the rail is 12.39 V, $R_{S1}$ = 120 $\Omega$ and the chain draws 11.79 mA. Find
+$I_{R_{S1}}$, $I_Z$ and $P_Z$.
+\end{prob}
+\begin{soln}
+$I_{R_{S1}}=(16.01-12.39)/120=30.2$ mA. $I_Z=30.2-11.79=18.4$ mA. $P_Z=12.39\times18.4\,\mathrm{mA}=228$ mW.
+These are the simulated values: the supply equations hold to three digits.
+\end{soln}
+
+\begin{prob}{Drill}
+What is the lowest $V_{C1}$ at which the Zener still regulates if $I_{Z(\min)}$ = 5 mA and the chain
+draws 11.8 mA?
+\end{prob}
+\begin{soln}
+$I_{R_{S1}}$ must be at least $5+11.8=16.8$ mA, so $V_{C1(\min)}=V_Z+16.8\,\mathrm{mA}\times120\,\Omega
+=12.39+2.02=14.4$ V. The simulated minimum of $V_{C1}$ is 15.73 V, so the margin is 1.3 V. In the
+mains 20 \% low experiment the minimum of $V_{C1}$ falls below this and the rail sags to 11.19 V
+(Chapter~\ref{ch:whatif}).
+\end{soln}

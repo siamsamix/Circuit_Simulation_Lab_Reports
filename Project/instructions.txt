@@ -133,3 +133,100 @@ Repo root: /mnt/G/Circuit Simulation Laboratory, branch main.
 reference_books/Electronic_Devices_and_Circuits_by_David_Bell.pdf is ignored on
 purpose and must never be committed or pushed (125.9 MB, over GitHub's limit).
 Do not commit or push unless the user asks.
+
+10. OTHER REPORT VARIANTS
+(a) NE555 source (2026-12-26): Project/latex_codes/signal_generator_project_alt_555.tex
+    and .pdf (32 pp, clean); figures in latex_codes/figures_alt_555/;
+    graphs in graphs_alt_555/make_graphs_alt_555.py (reads 4_alt_555.raw);
+    data 4_alt_555.*. Report keeps the diode-resistor shaper and adds the 555
+    astable (U1, R1=10k, R2=1M, C11=1n) in place of the bench source; values and
+    findings are recorded in the session memory (alt-555-report-task).
+
+(b) Passive RC low-pass filter shaper (2026-12-31): Project/latex_codes/
+    signal_generator_project_full_alt.tex and .pdf (28 pp, clean: 0 Overfull/
+    Underfull, 0 undefined, 0 em-dashes); figures in latex_codes/
+    figures_full_alt/ (theory_block/rectifier/zener/ce/follower copied from
+    figures/, theory_lowpass.png = Floyd Electronic Devices p.773 Fig.15-1(a)(b)
+    crop, complete_schematic_full_alt.pdf circuitikz redraw + .tex source, and
+    full_alt.pdf = PDF-1.7 copy (via gs) of the user's re-exported portrait
+    ltspice_data/PDF/full_alt.pdf (351x686 pt, five blocks stacked; included
+    as Fig. 8 at height=0.74\textheight, keepaspectratio; Fig. 9 at
+    width=0.85\textwidth); the older landscape copy
+    ltspice_schematic_full_alt.pdf is still in the folder but unused);
+    graphs in graphs_full_alt/make_graphs_full_alt.py (reads full_alt.raw;
+    supply_waveforms_full_alt.png, test_point_waveforms_full_alt.png,
+    output_spectrum_full_alt.png, filter_response_full_alt.png; EXPECTED block
+    asserts the report values; re-run 2026-12-31 07:20 gave identical values).
+    Compile log clean: 0 errors, 0 Overfull/Underfull, 0 undefined, no hyperref
+    warnings; only the benign page.1 duplicate-anchor warning shared by all the
+    reports. (Fixes 2026-12-31: \SI{0.1669} single-arg typo inside math; \texorpdfstring
+    in the Q1/Q2/Q4/Q5 headings; Fig. 8 size.) Data: ltspice_data/full_alt.asc/.net/.raw/.txt/
+    .emf/.fft and PDF/full_alt.pdf (.tran 0 500m 490m uic, last 10 ms saved,
+    512 points; the netlist also warns n005 and sin_wave floating: the primary
+    and the RC filter node are isolated at dc).
+    Circuit: same supply, integrator, Q1/Q2 front end as the main design; the
+    diode shaper + ladder is replaced by Csh -> R1=2k/C3=470n low-pass
+    (fc=169.3 Hz) -> C6 -> Q4 CE amp (RB7/RB8 9.1k/47k, RC2=1k, RE5/RE6
+    150/430, CE1=100u) -> C7 -> Q5 follower (RB9/RB10 16k/22k, RE7=2k) ->
+    Csh1 -> TP5 (no load resistor). TP4 = sin_wave (filter node), TP5 =
+    amplified_sin_wave.
+    Measured (4 ms window for signals, 10 ms for supply): rail 12.386 V /
+    31.7 mVpp; C1 16.012 V / 0.566 Vpp; IRS 30.22 mA, IZ 18.42 mA, PZ 228 mW;
+    chain 11.79 mA; TP1 10.000 Vpp; TP2 0.4898 Vpp; TP3 6.009 Vpp mean 6.239 V;
+    TP4 0.799 Vpp mean 4.005 V; TP5 4.087 Vpp mean 6.393 V. Harmonics (%, 2nd-9th):
+    TP3 1.18 10.62 0.30 3.75 0.12 1.89 0.06 1.13 (THD 11.54);
+    TP4 0.49 3.56 0.03 0.76 0.01 0.29 0.02 0.15 (THD 3.69 vs 3.85 predicted);
+    TP5 4.27 5.02 0.68 0.90 0.06 0.30 0.02 0.16 (THD 6.70, odd 5.11).
+    Filter: |H(1 kHz)| = 0.1669, predicted h3 3.75, h5 0.81, h7 0.30, h9 0.14.
+    Key findings: Q4 collector sits at 10.15 V (2.24 V below rail) so its top
+    peaks compress near cutoff (Ic min 0.07 mA), the Q4 base-emitter nonlinearity
+    adds ~4.3 % 2nd and raises the 3rd to 5.02 %; TP4 and TP5 dc means are
+    floating (ac coupled, no load resistor on TP5). Q1/Q4 dc errors 14.5/19 %
+    from 2N2222 beta ~206-210 vs 100 assumed. full_alt_555.* is an unfinished
+    separate variant (do not use). full.* is a copy/rename of the main run.
+
+(c) Report built directly from the `full.*` files (2026-12-31): Project/
+    latex_codes/signal_generator_project_full.tex and .pdf (28 pp, clean:
+    0 errors, 0 Overfull/Underfull, 0 undefined; only the benign page.1
+    duplicate-anchor warning); figures in latex_codes/figures_full/ (theory_*
+    pngs copied from figures/, full_schematic_emf_export.pdf = Inkscape
+    --export-area-drawing conversion of ltspice_data/full.emf, 481.8x774 pt,
+    included as Fig. 7 at height=0.74\textheight, keepaspectratio;
+    dc_supply_emf_export.pdf = PDF-1.7 gs copy; ltspice_waveforms.png);
+    graphs in graphs_full/make_graphs_full.py (reads ltspice_data/full.raw;
+    supply_waveforms_full.png, test_point_waveforms_full.png,
+    output_spectrum_full.png, c1_sweep_full.png; EXPECTED block asserts the
+    main-design values; the c1_sweep runs now carry a 5th rail-channel field).
+    Data: ltspice_data/full.asc/.net/.raw/.txt/.log/.emf — full.asc md5 equals
+    4.asc; full.net names the wave nodes Triangular_wave (TP2),
+    Amplified_triangular_wave (after Csh), Sinusoidal_wave (TP4), and the ladder
+    taps +7.33V/+6.57V/+6.19V/+5.81V/+5.04V; full.raw values equal 4.raw
+    (rail 12.3767 V / 32.51 mVpp; TP3 6.083 Vpp; TP4 3.853 Vpp; TP5 3.831 Vpp;
+    THD TP3 11.69, TP5 1.94/odd 1.50). Report text adds one sentence in 1.4.2
+    naming those nodes; \texorpdfstring added to all 7 math headings.
+
+(c1) Simulated tuning experiments for better graphs (LTspice, full.net base):
+    R12/R13 (RP2) 910 -> 620 ohm: TP5 THD 1.94 -> 1.65 % (h3 1.19 -> 0.96,
+    h5 0.71 -> 0.24), amplitude 3.83 -> 3.73 Vpp. Combined with Q1 emitter
+    degeneration RE1 150 -> 200, RE2 430 -> 390, Rint 510 -> 390 and
+    R12/R13 -> 620: THD 1.56 % (h2 0.99, h3 1.09, h5 0.26, h7 0.17, h9 0.41),
+    3.727 Vpp. Supply: C2 100 -> 470 uF cuts rail ripple 32.5 -> 12.9 mVpp
+    (1000 uF: 6.5 mVpp; C1 1000 + C2 470: 6.58 mVpp, C1 16.128 V/0.281 Vpp,
+    IZ 18.18 mA, PZ 225 mW). Did not help: cap at Sinusoidal_wave (10n/22n/47n
+    -> THD 2.14/3.91/6.10), Rint 470 (3.97 Vpp but THD 2.18), RC1 3.3k shift,
+    3-branch shaper redesign (1.73 %).
+
+(d) Theory book for the full_alt demonstration/viva (2027-01-01): Project/theory_book_full_alt/
+    full_alt_theory_book.tex -> .pdf (96 pp, 0 errors, 0 Overfull/Underfull, 0 undefined refs,
+    no em-dashes; only hyperref bookmark warnings from math in headings). 21 chapters in 4
+    parts; ch19_viva.tex inputs ch19_viva_b/c/d.tex (180 Q&A, 20 marked [trap]); ch20_demo.tex
+    the demonstration script; ch21_formulas.tex formula sheet + numbers + glossary. Code:
+    code/fa_raw.py, fa_measure.py, fa_variants.py (72 what-if variants -> variants.json,
+    settled .tran 0 1.5 1.49 uic unless base_report/stop_*), book_values.json (report run),
+    four_results.json, make_book_figures.py (figures/), make_tables.py (tables/ fragments;
+    converts degree/micro/ohm to LaTeX). Findings recorded: the report run is ~98 % settled
+    (settled TP5 4.052 Vpp, 7.16 %; V_B2 7.024 V); the report's RC2/RE5 fix idea is wrong
+    (RC2 does not reduce THD; RE5=220 + RC2=1.5k -> 4.24 Vpp, 4.38 %); Q5 output resistance
+    is 12.4 ohm simulated (report quotes 29 ohm = Q2 design figure); Zener 386 mW at mains
+    10 % high > 300 mW rating; vm_242 variant is mains 22 % low; .four 6.50 vs 4-period FFT
+    6.69 at TP5. Memory note: theory-book-full-alt-task.

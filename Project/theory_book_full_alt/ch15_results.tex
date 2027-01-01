@@ -1,0 +1,161 @@
+% =====================================================================
+\section{Theory against simulation: every error explained}
+\label{ch:results}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The report ends its calculation with a table that puts every theoretical value beside its
+simulated one and prints the error. The examiner will look at that table and ask why one row is
+0.04 \% and another 19 \%. There are four answers, and they cover every row: the transistor
+model's $\beta$ is 206 instead of 100; the rail is 12.386 V instead of 12.00 V; $V_{BE}$ is 0.66
+to 0.68 V instead of 0.70 V; and $Q_4$ clips. This chapter assigns each row to its cause. The
+three largest errors are $Q_4$'s emitter voltage (19 \%), its collector current (18 \%) and the
+output amplitude (9.2 \%); the smallest are the triangle (0.04 \%) and $Q_4$'s collector voltage
+(0.30 \%, two errors cancelling).
+\end{snapshot}
+
+\subsection{The table}
+
+\begin{booktable}{The report's comparison of theory and simulation (percent errors are absolute)}
+\label{tab:report-compare-book}
+\begin{center}
+\small
+\input{tables/tab_report_compare}
+\end{center}
+\end{booktable}
+
+Read the table by groups. Everything the hand calculation does well agrees to a few per cent:
+the square wave (exactly), the triangle (0.04 \%, the loading of the integrator cancels,
+Chapter~\ref{ch:integrator}), the filter attenuation (1.5 \%), the filtered wave (3.4 \%) and the
+distortion of the filtered wave (4.2 \%). Everything that passes through a transistor's dc
+operating point is 5 to 19 \% off. The output amplitude is 9.2 \% low for a reason of its own.
+
+\subsection{The three numbers behind every dc error}
+
+The hand calculation of Chapter~\ref{ch:bjt} assumes $V_{CC}=12$ V, $V_{BE}=0.70$ V and
+$\beta=100$. The simulation has a rail of 12.386 V, a model $V_{BE}$ of 0.66 to 0.68 V, and a
+model $\beta$ of 206 to 211. Take $Q_1$'s emitter current and change one assumption at a time:
+
+\begin{booktable}{$Q_1$'s emitter current built up from the design value}
+\label{tab:ledger-book}
+\begin{tabularx}{\linewidth}{@{}lYrr@{}}
+\toprule
+\headtab \textbf{Step} & \textbf{Changed} & \textbf{$I_E$ (mA)} & \textbf{Change}\\
+\midrule
+design & $V_{CC}$ 12 V, $V_{BE}$ 0.70 V, $\beta$ 100 & 1.907 & --\\
+rail & $V_{CC}$ 12.386 V: $V_{TH}$ 1.95 $\to$ 2.013 V & 2.003 & $+5.0$ \%\\
+$V_{BE}$ & 0.70 $\to$ 0.672 V (the model at 2.2 mA) & 2.045 & $+2.1$ \%\\
+$\beta$ & 100 $\to$ 206: $R_{TH}/(\beta+1)$ 75 $\to$ 37 $\Omega$ & 2.174 & $+6.3$ \%\\
+\midrule
+& simulated (report run) & 2.164 & $+13.5$ \% from design\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+The three steps multiply: $1.050\times1.021\times1.063=1.139$, against $2.164/1.907=1.135$. The
+biggest single contributor is $\beta$: the base current is half what the design assumed, so the
+divider is loaded less, the base sits higher, and the emitter current is higher. The rail adds a
+little of everything: every divider voltage scales with it. $V_{BE}$ is a smaller term but works
+the same way: a lower drop across the base-emitter junction leaves more of $V_{TH}$ across the
+emitter resistors. The design equations of Chapter~\ref{ch:bjt} show where each one enters:
+$V_{TH}$ in the numerator, $V_{BE}$ in the numerator, $\beta$ in the denominator of the emitter
+resistor.
+
+The same three factors explain $Q_4$'s 18 \% error: its divider is identical to $Q_1$'s, its
+emitter resistor is the same 580 $\Omega$, and its simulated $V_{BE}$ is the lowest of the four
+(0.659 V):
+
+\begin{booktable}{The same ledger for the other three transistors}
+\label{tab:ledger2-book}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\headtab & \textbf{Design $I_E$ (mA)} & \textbf{$V_{BE}$ model (V)} & \textbf{$\beta$ model} & \textbf{Build-up (mA)} & \textbf{Simulated (mA)}\\
+\midrule
+$Q_1$ & 1.907 & 0.672 & 206 & 2.174 & 2.164\\
+$Q_2$ & 2.99 & 0.678 & 206 & 3.18 & 3.124\\
+$Q_4$ & 1.90 & 0.659 & 211 & 2.20 & 2.234\\
+$Q_5$ & 2.99 & 0.684 & 208 & 3.17 & 3.196\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+The followers show a smaller error (4.5 and 6.9 \%) than the common-emitter stages (14.5 and
+18.3 \%) because their emitter resistors are 2 k$\Omega$: $R_{TH}/(\beta+1)$ is only 45 $\Omega$
+against 2000 $\Omega$, so $\beta$ hardly enters the calculation, and their $V_{TH}$ is 7 V
+instead of 1.95 V, so the same few tenths of a volt of $V_{BE}$ matters less.
+
+\subsection{The one error that is not a dc error}
+
+The output amplitude is 4.087 V$_{pp}$ against 4.50 V predicted, 9.24 \% low, and no change of
+$\beta$ or $V_{BE}$ can repair it: the small-signal gain of every stage is set by resistor
+ratios, not by $\beta$. The reason is not in the biases but in the swing: $Q_4$ cuts off at
+every peak (Chapter~\ref{ch:q4}), so its wave is not the $5.50$ times amplified sine the linear
+calculation assumes. The prediction $V_{pp5}=0.99\times5.50\times0.827=4.50$ V has a linear
+$Q_4$ in it and an ideal 0.827 V at TP4. Put in the amplitudes the simulation actually has and
+the picture splits: $4.50\times0.799/0.827=4.35$ V from the 3.4 \% low TP4, and the remaining
+gap to 4.087 V from $Q_4$ itself (its gain averaged over the wave is 5.27 instead of 5.50, and
+the tops are flat). Of the 9.2 points, 3.4 are the lower input and about 5.8 are the clipping.
+
+\subsection{The 33 \% error on the last row}
+
+The last row of the report's table is the odd-harmonic distortion of the output, predicted 3.85 \%
+from linear stages and measured 5.11 \%, an error of 32.73 \%. It is not a failure of the
+calculation: the prediction is the filtered wave's distortion (3.85 \%) carried through two
+linear stages, and the measurement is $\sqrt{h_3^2+h_5^2+h_7^2+h_9^2}=5.11\%$ from the output's
+harmonics 5.02, 0.90, 0.30 and 0.16 \%. The difference is the second amplifier: it adds odd
+harmonics along with the second (third 3.56 $\to$ 5.02 \%, fifth 0.76 $\to$ 0.90 \%) because the
+flattened top sharpens the wave. Quote it as ``the row that shows the one nonlinear stage'', not
+as a calculation error.
+
+\subsection{Two errors that cancel}
+
+The row with the smallest error among the dc quantities is $Q_4$'s collector voltage: 10.151 V
+against 10.12 V, 0.30 \%. The agreement is partly luck. The collector sits at
+$V_{\mathrm{rail}}-I_CR_{C2}$; the rail is 3.2 \% high and the current is 18.3 \% high, and
+\[
+12.386-2.223\times1=10.163\ \mathrm{V}\quad\text{against}\quad12.00-1.88\times1=10.12\ \mathrm{V}.
+\]
+With the simulated current and the design rail it would be 9.78 V, 3.4 \% low. If an examiner
+asks ``why is $Q_4$'s collector so accurate when its current is 18 \% off?'', the answer is that
+the two errors are in opposite directions in this sum.
+
+\begin{tip}[The sentence to say]
+``The small-signal quantities agree to a few per cent; the dc ones are 5 to 19 \% off, and the
+reason is the transistor model: $\beta$ is 206 rather than 100, so the dividers are loaded less
+and the currents 14 to 18 \% higher; the rail adds 3.2 \%, and $V_{BE}$ is 0.66 to 0.68 V instead
+of 0.70 V. The output is 9.2 \% low because $Q_4$ clips, and the 33 \% in the last row is the
+harmonics the clipping adds, not an error of the formula.''
+\end{tip}
+
+\begin{prob}{Drill}
+The report predicts $I_{C1}=1.88$ mA and the simulation gives 2.153 mA. How much of the
+difference is due to the rail being 12.386 V instead of 12 V?
+\end{prob}
+\begin{soln}
+The rail raises $V_{TH}$ from 1.95 to $1.95\times12.386/12=2.013$ V, so the numerator
+$V_{TH}-V_{BE}$ goes from 1.25 to 1.313 V: 5.0 \%. That is 0.095 mA of the 0.27 mA gap. The
+rest is $V_{BE}$ (0.672 instead of 0.70: another 2 \%) and $\beta$ (206: 6 \%).
+\end{soln}
+
+\begin{prob}{Drill}
+The $Q_2$ emitter current is 3.124 mA against 2.99 mA predicted, 4.5 \%, while $Q_4$'s is
+18.25 \% off. Why are the errors so different when the same three causes act on both?
+\end{prob}
+\begin{soln}
+The follower's emitter resistor is 2 k$\Omega$ against 580 $\Omega$, so $\beta$ moves the
+emitter current hardly at all: the term $R_{TH}/(\beta+1)$ is 45 $\Omega$ in 2045 (2 \%) instead
+of 37 in 617 (6 \%). And $V_{TH}$ is 7.17 V: a 0.02 V change of $V_{BE}$ is 0.3 \% of
+$V_{TH}-V_{BE}=6.5$ V, not 2 \%. The smaller $\beta$ sensitivity and the larger $V_{TH}$ are
+why the followers follow the design better.
+\end{soln}
+
+\begin{prob}{Drill}
+If the simulator used a transistor with $\beta=100$, what would the comparison table look like?
+\end{prob}
+\begin{soln}
+Table~\ref{tab:numeric-book} of Chapter~\ref{ch:spice} has half the answer: the BF = 100
+simulation (with the real rail and $V_{BE}$) gives $I_{C1}=2.03$ mA against 1.88 predicted, 8 \%
+instead of 14.5 \%; the rail and $V_{BE}$ remain. So the comparison table's dc errors would be
+roughly halved, and its output amplitude (3.88 V$_{pp}$ in that run) a little lower still.
+\end{soln}
+

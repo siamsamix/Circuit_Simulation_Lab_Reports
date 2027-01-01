@@ -1,0 +1,150 @@
+\contentsline {section}{How to use this book}{i}{Doc-Start}%
+\contentsline {section}{Symbols, constants and default assumptions}{ii}{Item.4}%
+\contentsline {part}{I\hspace {1em}Foundations}{1}{part.1}%
+\contentsline {chapter}{\numberline {1}The project in one picture}{2}{chapter.1}%
+\contentsline {section}{\numberline {1.1}What this version is}{2}{section.1.1}%
+\contentsline {section}{\numberline {1.2}The two chains}{2}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}The signal chain}{3}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}The power chain}{3}{subsection.1.2.2}%
+\contentsline {section}{\numberline {1.3}The five test points}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}The complete circuit in one drawing}{3}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Design targets and what was actually achieved}{5}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Three pitches for the demonstration}{5}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Map of the viva}{6}{section.1.7}%
+\contentsline {section}{\numberline {1.8}One more mental model: the amplitude budget}{6}{section.1.8}%
+\contentsline {chapter}{\numberline {2}The language of circuits}{8}{chapter.2}%
+\contentsline {section}{\numberline {2.1}DC, AC and superposition}{8}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Resistance, reactance and impedance}{8}{section.2.2}%
+\contentsline {section}{\numberline {2.3}The RC time constant and the exponential response}{9}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Sinusoids, RMS, average and decibels}{9}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Fourier series: the bridge between time and frequency}{10}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Thevenin equivalent and loading}{11}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Small-signal linearisation and the BJT $r_e$ model}{12}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Bode plots and first-order filters}{13}{section.2.8}%
+\contentsline {section}{\numberline {2.9}How the numbers are defined and measured}{13}{section.2.9}%
+\contentsline {part}{II\hspace {1em}Stage-by-stage theory}{16}{part.2}%
+\contentsline {chapter}{\numberline {3}The DC supply: from 220~V mains to a 12~V rail}{17}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Block diagram and the four jobs}{17}{section.3.1}%
+\contentsline {section}{\numberline {3.2}The transformer}{17}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Full-wave centre-tapped rectifier}{18}{section.3.3}%
+\contentsline {section}{\numberline {3.4}The capacitor filter}{19}{section.3.4}%
+\contentsline {section}{\numberline {3.5}The Zener shunt regulator}{20}{section.3.5}%
+\contentsline {section}{\numberline {3.6}The complete supply calculation, step by step}{24}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Simulated against calculated: supply summary}{24}{section.3.7}%
+\contentsline {chapter}{\numberline {4}Square to triangle: the RC integrator}{25}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Circuit and the idea of integration}{25}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Loading by $Q_1$: Thevenin at TP2}{26}{section.4.2}%
+\contentsline {section}{\numberline {4.3}The exact exponential and the curvature}{26}{section.4.3}%
+\contentsline {section}{\numberline {4.4}The Fourier picture: why a square integrated is a triangle}{27}{section.4.4}%
+\contentsline {section}{\numberline {4.5}What the simulation gives}{27}{section.4.5}%
+\contentsline {chapter}{\numberline {5}The first amplifier: $Q_1$ common emitter}{30}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Topology and component roles}{30}{section.5.1}%
+\contentsline {section}{\numberline {5.2}DC analysis: the Q point}{30}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Why the emitter resistor is split}{31}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Small-signal analysis}{32}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Coupling capacitors and low-frequency response}{33}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Large-signal behaviour and the origin of the 1.18~\% second harmonic}{33}{section.5.6}%
+\contentsline {section}{\numberline {5.7}Simulated against calculated for $Q_1$}{35}{section.5.7}%
+\contentsline {chapter}{\numberline {6}The buffer: $Q_2$ emitter follower}{36}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Why a buffer is needed}{36}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Topology and DC bias}{36}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Small-signal analysis}{37}{section.6.3}%
+\contentsline {section}{\numberline {6.4}What the follower does and does not do}{38}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Simulated against calculated for $Q_2$}{39}{section.6.5}%
+\contentsline {chapter}{\numberline {7}Triangle to sine: the RC low-pass filter}{41}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Why a low-pass filter turns a triangle into a sine}{41}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Circuit and transfer function}{41}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Harmonic attenuation: from $1/n^2$ to $1/n^3$}{42}{section.7.3}%
+\contentsline {section}{\numberline {7.4}The time-domain view and phase}{45}{section.7.4}%
+\contentsline {section}{\numberline {7.5}Why $R_1=2$~k$\Omega $ and $C_3=470$~nF?}{45}{section.7.5}%
+\contentsline {section}{\numberline {7.6}Loading by the following stage}{46}{section.7.6}%
+\contentsline {section}{\numberline {7.7}Simulated against calculated for the filter}{46}{section.7.7}%
+\contentsline {chapter}{\numberline {8}Restoring the amplitude: $Q_4$ and the output follower $Q_5$}{49}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Why two more stages?}{49}{section.8.1}%
+\contentsline {section}{\numberline {8.2}$Q_4$: topology and DC bias}{49}{section.8.2}%
+\contentsline {section}{\numberline {8.3}$Q_4$ small-signal gain and the headroom problem}{50}{section.8.3}%
+\contentsline {section}{\numberline {8.4}What the simulation shows}{52}{section.8.4}%
+\contentsline {section}{\numberline {8.5}Where the output distortion comes from}{52}{section.8.5}%
+\contentsline {section}{\numberline {8.6}The output follower $Q_5$}{53}{section.8.6}%
+\contentsline {section}{\numberline {8.7}Simulated against calculated for $Q_4$ and $Q_5$}{54}{section.8.7}%
+\contentsline {section}{\numberline {8.8}How to fix $Q_4$: the design lesson}{54}{section.8.8}%
+\contentsline {chapter}{\numberline {9}Capacitors, coupling and the frequency response}{56}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Inventory: every capacitor and why it is there}{56}{section.9.1}%
+\contentsline {section}{\numberline {9.2}The high-pass cutoff of a coupling or bypass capacitor}{56}{section.9.2}%
+\contentsline {section}{\numberline {9.3}What happens to the DC levels: coupling capacitors as DC blocks}{57}{section.9.3}%
+\contentsline {section}{\numberline {9.4}The frequency response of the whole chain}{58}{section.9.4}%
+\contentsline {section}{\numberline {9.5}The ``floating node'' warnings in the simulation log}{59}{section.9.5}%
+\contentsline {chapter}{\numberline {10}Distortion, harmonics and Fourier accounting}{61}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Linear and nonlinear circuits}{61}{section.10.1}%
+\contentsline {section}{\numberline {10.2}Harmonic distortion metrics}{62}{section.10.2}%
+\contentsline {section}{\numberline {10.3}The complete harmonic table}{62}{section.10.3}%
+\contentsline {section}{\numberline {10.4}Harmonic accounting, node by node}{62}{section.10.4}%
+\contentsline {section}{\numberline {10.5}Why the third harmonic is so hard to remove}{64}{section.10.5}%
+\contentsline {section}{\numberline {10.6}How the FFT is computed from the simulation}{65}{section.10.6}%
+\contentsline {section}{\numberline {10.7}How to reduce distortion in this design}{65}{section.10.7}%
+\contentsline {part}{III\hspace {1em}Synthesis and defence}{67}{part.3}%
+\contentsline {chapter}{\numberline {11}The complete chain: numbers, errors and explanations}{68}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Signal flow with numbers}{68}{section.11.1}%
+\contentsline {section}{\numberline {11.2}Amplitude budget: theory against simulation}{70}{section.11.2}%
+\contentsline {section}{\numberline {11.3}DC operating points: design against simulation}{70}{section.11.3}%
+\contentsline {section}{\numberline {11.4}Current budget}{71}{section.11.4}%
+\contentsline {section}{\numberline {11.5}The master error table: every discrepancy and its cause}{71}{section.11.5}%
+\contentsline {section}{\numberline {11.6}The ten numbers to know cold}{72}{section.11.6}%
+\contentsline {section}{\numberline {11.7}Two-minute final walkthrough script}{72}{section.11.7}%
+\contentsline {chapter}{\numberline {12}LTspice methodology: how the numbers were made}{74}{chapter.12}%
+\contentsline {section}{\numberline {12.1}The schematic and the models}{74}{section.12.1}%
+\contentsline {section}{\numberline {12.2}The transient analysis}{76}{section.12.2}%
+\contentsline {section}{\numberline {12.3}Reading the data and computing the report numbers}{77}{section.12.3}%
+\contentsline {section}{\numberline {12.4}Validation checks you can quote}{77}{section.12.4}%
+\contentsline {chapter}{\numberline {13}The viva arena: questions, answers and tactics}{79}{chapter.13}%
+\contentsline {section}{\numberline {13.1}The four-beat answer, and five ways to lose marks}{79}{section.13.1}%
+\contentsline {section}{\numberline {13.2}Rapid fire: 70 questions in one line each}{79}{section.13.2}%
+\contentsline {section}{\numberline {13.3}Explain-this-graph questions}{82}{section.13.3}%
+\contentsline {section}{\numberline {13.4}Design-decision questions}{83}{section.13.4}%
+\contentsline {section}{\numberline {13.5}Error and troubleshooting questions}{84}{section.13.5}%
+\contentsline {section}{\numberline {13.6}Killer questions: the ones that separate understanding from memory}{84}{section.13.6}%
+\contentsline {section}{\numberline {13.7}Compare-and-critique questions}{86}{section.13.7}%
+\contentsline {section}{\numberline {13.8}Last-minute checklist (read 30 minutes before)}{86}{section.13.8}%
+\contentsline {chapter}{\numberline {14}Numerical what-if drills with worked solutions}{88}{chapter.14}%
+\contentsline {section}{\numberline {14.1}Signal-chain drills}{88}{section.14.1}%
+\contentsline {section}{\numberline {14.2}Filter and distortion drills}{89}{section.14.2}%
+\contentsline {section}{\numberline {14.3}Supply and bias drills}{90}{section.14.3}%
+\contentsline {part}{IV\hspace {1em}Reference}{92}{part.4}%
+\contentsline {chapter}{\numberline {15}The last-minute revision card}{93}{chapter.15}%
+\contentsline {section}{Front: the chain, the numbers, the reasons}{93}{section*.27}%
+\contentsline {section}{Back: formulas, traps, answers}{94}{section*.27}%
+\contentsline {chapter}{\numberline {A}Formula sheet}{95}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Supply: transformer, rectifier, filter, regulator}{95}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Integrator}{96}{section.A.2}%
+\contentsline {section}{\numberline {A.3}Common-emitter stage (Q1, Q4)}{96}{section.A.3}%
+\contentsline {section}{\numberline {A.4}Emitter follower (Q2, Q5)}{97}{section.A.4}%
+\contentsline {section}{\numberline {A.5}RC filter and coupling capacitors}{97}{section.A.5}%
+\contentsline {section}{\numberline {A.6}Distortion, Fourier and measurement}{98}{section.A.6}%
+\contentsline {section}{\numberline {A.7}Quick numerical reference for this design}{98}{section.A.7}%
+\contentsline {chapter}{\numberline {B}Derivations from first principles}{99}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Fourier series of a square and a triangle}{99}{section.B.1}%
+\contentsline {section}{\numberline {B.2}The integrator: exact exponential, load invariance, curvature}{100}{section.B.2}%
+\contentsline {section}{\numberline {B.3}Bias equation of a voltage-divider BJT stage}{101}{section.B.3}%
+\contentsline {section}{\numberline {B.4}Small-signal gain of a degenerated common emitter}{102}{section.B.4}%
+\contentsline {section}{\numberline {B.5}Emitter-follower gain and output resistance}{102}{section.B.5}%
+\contentsline {section}{\numberline {B.6}Rectifier ripple and the Zener model}{103}{section.B.6}%
+\contentsline {section}{\numberline {B.7}Low-pass transfer function and the $1/n^3$ law}{104}{section.B.7}%
+\contentsline {section}{\numberline {B.8}THD and the harmonic table}{105}{section.B.8}%
+\contentsline {section}{\numberline {B.9}Large-signal exponential and the origin of the second harmonic}{105}{section.B.9}%
+\contentsline {section}{\numberline {B.10}Charge sharing at the floating TP4 node}{106}{section.B.10}%
+\contentsline {section}{\numberline {B.11}High-pass cutoff of a coupling capacitor}{106}{section.B.11}%
+\contentsline {section}{\numberline {B.12}Why the bridge is full-wave and why the ripple is 100~Hz}{106}{section.B.12}%
+\contentsline {section}{\numberline {B.13}The output amplitude budget as a derivation}{107}{section.B.13}%
+\contentsline {chapter}{\numberline {C}Reference tables}{108}{appendix.C}%
+\contentsline {section}{\numberline {C.1}Component list}{108}{section.C.1}%
+\contentsline {section}{\numberline {C.2}Test points and signal levels}{109}{section.C.2}%
+\contentsline {section}{\numberline {C.3}DC operating points}{110}{section.C.3}%
+\contentsline {section}{\numberline {C.4}Small-signal design values}{110}{section.C.4}%
+\contentsline {section}{\numberline {C.5}Measured waveform numbers}{110}{section.C.5}%
+\contentsline {section}{\numberline {C.6}Harmonic table}{111}{section.C.6}%
+\contentsline {section}{\numberline {C.7}Capacitor cutoffs}{111}{section.C.7}%
+\contentsline {section}{\numberline {C.8}Master error summary}{112}{section.C.8}%
+\contentsline {section}{\numberline {C.9}Simulation settings and checks}{112}{section.C.9}%
+\contentsline {section}{\numberline {C.10}Design-fix reference}{112}{section.C.10}%
+\contentsline {chapter}{\numberline {D}Glossary and symbol index}{113}{appendix.D}%
+\contentsline {section}{Symbols at a glance}{116}{section*.28}%

@@ -1,0 +1,217 @@
+% =====================================================================
+\section{Stage 3: the first amplifier $Q_1$ and its follower $Q_2$}
+\label{ch:q1q2}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The triangle leaving the integrator is half a volt peak to peak; the filter will divide its
+fundamental by six and the second amplifier will multiply it by five. Something has to multiply it by
+twelve first, and it must do so without loading the integrator and without being loaded by the
+filter. That is the job of the common-emitter stage $Q_1$ (the gain) and the emitter follower $Q_2$
+(the buffer). The numbers: gain $-12.55$, input resistance 6.2 k$\Omega$, output resistance about
+20 $\Omega$, 6.009 V$_{pp}$ at TP3, 1.2 \% of second harmonic.
+\end{snapshot}
+
+\subsection{The amplitude budget}
+
+\begin{booktable}{Where the amplitude comes from and goes (fundamental peak, then peak-to-peak, report run)}
+\label{tab:budget-signal}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\headtab \textbf{Point} & \textbf{Fundamental (V peak)} & \textbf{$V_{pp}$ (V)} & \textbf{Made by}\\
+\midrule
+TP2, triangle & 0.199 & 0.490 & the integrator: $A\,T/(2R_{int}C_{int})$\\
+TP3, amplified triangle & 2.463 & 6.009 & $\times12.4$: $Q_1$ ($-12.55$) and $Q_2$ (0.988)\\
+TP4, filtered wave & 0.405 & 0.799 & $\times0.164$: the filter $R_1C_3$ at 1 kHz\\
+TP5, output & 2.125 & 4.087 & $\times5.25$: $Q_4$ ($-5.27$) and $Q_5$ (0.995)\\
+\midrule
+TP2 to TP5 & $\times10.7$ & $\times8.3$ & $12.4\times0.164\times5.25=10.7$\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+The peak-to-peak ratio along the chain (8.3) is smaller than the fundamental ratio (10.7) because
+the triangle's peak-to-peak value contains its harmonics (a triangle's fundamental peak is 0.81 of
+its own peak), which the filter removes. State which one you quote.
+
+\subsection{The circuit of $Q_1$}
+
+A 2N2222 with its collector to the 12 V rail through $R_{C1}=2.7\,\mathrm{k}\Omega$, its base biased by
+$R_{B1}=47\,\mathrm{k}\Omega$ and $R_{B2}=9.1\,\mathrm{k}\Omega$, its emitter to ground through
+$R_{E1}=150\,\Omega$ in series with $R_{E2}=430\,\Omega$, and $R_{E2}$ bypassed by $C_E=100\,\mu$F.
+The input arrives through $C_4=10\,\mu$F, the output leaves the collector through $C_5=10\,\mu$F.
+Every value has a reason:
+
+\begin{itemize}
+\item $I_E\approx1.9$ mA puts the collector at mid-rail: $V_{C1}=12-1.9\,\mathrm{mA}\times2.7\,\mathrm{k}\Omega\approx6.9$ V,
+which leaves nearly equal room upward (to cutoff) and downward (to saturation).
+\item The emitter resistor total, 580 $\Omega$, against $R_{TH}/(\beta+1)=75\,\Omega$ makes the bias
+almost independent of $\beta$ (Chapter~\ref{ch:bjt}): a transistor with $\beta=50$ instead of 100
+moves $I_C$ by a few per cent, not a factor of two.
+\item The split: $R_{E1}=150\,\Omega$ is left unbypassed so that the gain is
+$-(R_C\parallel R_L)/(r_e+R_{E1})$, a ratio of resistors; $R_{E2}$ is bypassed so that the dc
+stability of 580 $\Omega$ costs no gain.
+\item The coupling capacitors of 10 $\mu$F give cut-offs of 3 Hz ($C_4$, seeing 5.7 k$\Omega$) and
+1.4 Hz ($C_5$, seeing 11.2 k$\Omega$), and $C_E$ gives 10 Hz (seeing $R_{E2}\parallel(R_{E1}+r_e+R_{TH}/(\beta+1))=152\,\Omega$):
+all at least a factor of 100 below 1 kHz (the ten-times rule of Chapter~\ref{ch:rc}).
+\end{itemize}
+
+\begin{formulabox}[The design of $Q_1$ in eight lines (the report's calculation)]
+$V_{TH}=V_{CC}\dfrac{R_{B2}}{R_{B1}+R_{B2}}=12\times\dfrac{9.1}{56.1}=1.95$ V,\qquad
+$R_{TH}=R_{B1}\parallel R_{B2}=47\parallel9.1=7.62\,\mathrm{k}\Omega$\\[6pt]
+$I_E=\dfrac{V_{TH}-V_{BE}}{R_{E1}+R_{E2}+R_{TH}/(\beta+1)}=\dfrac{1.95-0.70}{580+75.4}=1.90$ mA,\qquad
+$I_B=\dfrac{I_E}{\beta+1}=18.7\,\mu\mathrm{A}$,\qquad $I_C=\alpha I_E=1.88$ mA\\[6pt]
+$V_E=I_E(R_{E1}+R_{E2})=1.10$ V,\qquad $V_B=V_{TH}-I_BR_{TH}=1.95-0.14=1.80$ V,\qquad
+$V_C=V_{CC}-I_CR_{C1}=6.92$ V\\[6pt]
+$r_e=\dfrac{V_T}{I_E}=\dfrac{25\,\mathrm{mV}}{1.90\,\mathrm{mA}}=13.1\,\Omega$,\qquad
+$Z_{in}=R_{B1}\parallel R_{B2}\parallel\beta(r_e+R_{E1})=5.2\,\mathrm{k}\Omega$\\[6pt]
+$A_{v1}=-\dfrac{R_{C1}\parallel R_{in2}}{r_e+R_{E1}}=-\dfrac{2.7\,\mathrm{k}\Omega\parallel8.5\,\mathrm{k}\Omega}{163\,\Omega}=-12.6$
+\end{formulabox}
+
+$R_{in2}=8.5\,\mathrm{k}\Omega$ is the input resistance of the $Q_2$ stage: its divider
+16 k$\Omega\parallel$22 k$\Omega$ = 9.2 k$\Omega$ in parallel with the transistor's
+$\beta(r_e+R_{E3}\parallel R_{filter})\approx108\,\mathrm{k}\Omega$.
+
+\begin{booktable}{$Q_1$ and $Q_2$: hand calculation against the simulation (report run)}
+\label{tab:q1q2-dc}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{$V_B$ (V)}} & \multicolumn{2}{c}{\textbf{$V_E$ (V)}} & \multicolumn{2}{c}{\textbf{$I_E$ (mA)}} & \textbf{$V_C$ (V)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-8}
+ & hand & sim. & hand & sim. & hand & sim. & sim.\\
+\midrule
+$Q_1$ & 1.80 & 1.925 & 1.10 & 1.253 & 1.90 & 2.164 & 6.598\\
+$Q_2$ & 6.68 & 6.916 & 5.98 & 6.239 & 2.99 & 3.124 & (at the rail)\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+The simulated currents are 14 \% higher than the hand values and the voltages follow. The cause is the
+current gain of the model, 206 instead of the assumed 100: the base current is halved, so the
+dividers are loaded less (the base and emitter sit higher), and with $V_E$ higher $I_E$ is higher.
+Chapter~\ref{ch:results} takes the three causes apart quantitatively; the stage was designed to be
+insensitive to $\beta$ in its \emph{bias}, and a 14 \% shift of current is what ``insensitive'' looks
+like when $\beta$ doubles.
+
+\subsection{Where the gain comes from}
+
+\begin{booktable}{The signal inside the first amplifier (fundamental peak and peak-to-peak, report run)}
+\label{tab:q1-signal}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\headtab \textbf{Node} & \textbf{Fundamental (V peak)} & \textbf{$V_{pp}$ (V)} & \textbf{Ratio to the base}\\
+\midrule
+base of $Q_1$ & 0.1985 & 0.4897 & 1.000 (through $C_4$: 1.0000, $+0.1\degr$)\\
+emitter of $Q_1$ & 0.1815 & 0.4448 & 0.914 $=R_{E1}/(R_{E1}+r_{e,\mathrm{eff}})$: the emitter follows the base\\
+collector of $Q_1$ & 2.4919 & 6.1156 & 12.55, inverted ($-179.5\degr$)\\
+base of $Q_2$ & 2.4919 & 6.1109 & 1.000 (through $C_5$)\\
+TP3, emitter of $Q_2$ & 2.4631 & 6.0092 & 0.988, in phase ($+0.1\degr$)\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+The stage can be read in two halves. The first half is an emitter follower: the emitter voltage is
+the base voltage minus the drop across $r_e$, so the emitter follows with gain
+$R_{E1}/(R_{E1}+r_e)=0.92$ (0.914 measured, the effective $r_e$ being a little larger than
+$V_T/I_E$ because $r_e$ varies over the swing). The second half is a common-base stage: the same
+emitter current flows through the collector load, so the collector moves $R_C'/R_{E1}$ times as much
+as the emitter, $2.06\,\mathrm{k}\Omega/150\,\Omega=13.7$. The product, $0.914\times13.75=12.57$, is
+the gain of the stage (12.55 measured), and the collector moves against the emitter, which is the inversion. This is
+the cleanest way to explain ``why 180 degrees'': the emitter follows the base, the collector is
+$R_C'/R_{E1}$ times the emitter, and the collector current flows from the rail, so the collector
+voltage goes down when the emitter goes up.
+
+\begin{tip}[The gain is a ratio of resistors, and that is the point]
+$A_v=-(R_C\parallel R_L)/(r_e+R_{E1})$ contains $\beta$ nowhere. The hand value $-12.6$ (with
+$\beta=100$, $r_e=13.1\,\Omega$) and the simulated value $-12.55$ (with $\beta=206$, $r_e=12\,\Omega$)
+agree to 0.4 \%, although the operating point moved by 14 \%. Without $R_{E1}$ the gain would be
+$R_C/r_e$, proportional to the current and to the temperature: the what-if of Chapter~\ref{ch:whatif}
+shows 18.5 and 87 \% distortion. This is emitter degeneration doing exactly what it is meant to do.
+\end{tip}
+
+\subsection{The follower $Q_2$}
+
+$Q_2$ is the same transistor as $Q_1$ used differently: collector straight to the rail, output at
+the emitter, biased by 16 k$\Omega$ and 22 k$\Omega$ so that $V_{TH}=12\times22/38=6.95$ V and
+$I_E=(6.95-0.70)/(2000+9.26\,\mathrm{k}\Omega/101)=2.99$ mA, which places the emitter at 5.98 V
+(simulated 6.24 V), in the middle of the 6 V swing that has to pass. Its gain is
+\begin{equation}
+A_{v2}=\frac{r_{ac}}{r_{ac}+r_e}=\frac{R_{E3}\parallel Z_{filter}}{R_{E3}\parallel Z_{filter}+r_e}
+=\frac{2\,\mathrm{k}\Omega\parallel2.0\,\mathrm{k}\Omega}{1008\,\Omega}=0.992
+\qquad(0.988\text{ measured}),
+\label{eq:av2-book}
+\end{equation}
+where $Z_{filter}=R_1+1/(j\omega C_3)=2.0-0.34j\,\mathrm{k}\Omega$ at 1 kHz. Its input resistance,
+$\beta(r_e+r_{ac})=206\times(8.3+1011)\approx210\,\mathrm{k}\Omega$ (the filter's 2 k$\Omega$, in parallel
+with $R_{E3}$, halves the 400 k$\Omega$ of the unloaded follower), is what $Q_1$ sees in parallel with
+the 9.2 k$\Omega$ divider: 8.8 k$\Omega$ in all. Its output resistance is $r_e+R_{source}/(\beta+1)=8.3+(2.7\,\mathrm{k}\Omega\parallel9.2\,\mathrm{k}\Omega)/207\approx18\,\Omega$
+(29 $\Omega$ with $\beta=100$), which is why the filter's 2 k$\Omega$ does not load it: the loading
+factor is $2000/(2018)=0.991$.
+
+\begin{booktable}{What the follower does for the circuit (settled runs, Chapter~\ref{ch:whatif})}
+\label{tab:follower-value}
+\begin{tabularx}{\linewidth}{@{}L{4.6cm}L{1.0cm}L{1.6cm}Y@{}}
+\toprule
+\headtab \textbf{Circuit} & \textbf{$|A_{v1}|$} & \textbf{TP3 (V$_{pp}$)} & \textbf{What happened}\\
+\midrule
+as built: $Q_2$ between $Q_1$ and the filter & 12.55 & 6.02 & $Q_1$ sees 8.8 k$\Omega$\\
+$Q_2$ removed, the filter fed from the collector of $Q_1$ & 6.29 & 3.04 & $Q_1$ sees $2.7\,\mathrm{k}\Omega\parallel2.3\,\mathrm{k}\Omega=1.2\,\mathrm{k}\Omega$: the gain halves and the output falls to 2.19 V$_{pp}$\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+\subsection{The distortion added by the pair}
+
+The amplified triangle at TP3 has 11.55 \% distortion against 12.05 \% at TP2 and 12.05 \% for the
+ideal triangle; its harmonics are 10.62, 3.76, 1.90 and 1.14 \% (third to ninth) against the ideal
+11.11, 4.00, 2.04 and 1.23 \%, and it has a second harmonic of 1.18 \% that the triangle at TP2 did
+not have (0.00 \%). Two things happened.
+
+\textbf{Odd harmonics fell slightly.} The amplifier is not a pure multiplier: its gain is larger when
+the current is large (smaller $r_e$), so it stretches the half of the wave in which the collector is
+low and compresses the other half. The third harmonic of a triangle is ``missing'' from its peak
+(the peak of a triangle is lower than the peak of its fundamental); a stage that sharpens one half
+and flattens the other changes the third harmonic by a few per cent of itself: 11.11 becomes
+10.6 \%.
+
+\textbf{A second harmonic appeared.} The same asymmetry is a nonlinearity of the form
+$v_{out}=a_1v+a_2v^2$, and the square term produces a second harmonic. Chapter~\ref{ch:bjt} gives the
+rule: $\mathrm{HD2}\approx\frac14m\,r_e/(R_E+r_e)$ with $m=X/[I_E(R_E+r_e)]=0.57$ for $Q_1$, that is
+1.05 \% predicted against 1.54 \% measured at the collector of $Q_1$ and 1.18 \% at TP3. The number
+at TP3 is smaller than at the collector because the follower bends the wave the other way: $Q_1$
+amplifies more when its collector is low, $Q_2$ follows better when its emitter is high, so the
+follower's own second harmonic partly cancels that of $Q_1$. Quote 1.2 \% for the pair and 11.55 \%
+for the total at TP3, both measured at the test point.
+
+\begin{trap}[The dc level at the base of $Q_2$ is not what the divider gives]
+The divider 16 k$\Omega$ and 22 k$\Omega$ from 12.386 V gives 7.17 V, and the base sits at 6.92 V in
+the report run: 0.25 V lower, of which only 0.14 V is the drop $I_BR_{TH}$. The other 0.1 V is the
+charging current of $C_5$ (11.5 $\mu$A), which flows through the divider at 490 ms because the
+coupling capacitor has not finished charging (Chapter~\ref{ch:settling}). In the settled run the
+base sits at 7.02 V, as the hand calculation says. If an examiner asks you to verify Kirchhoff's law
+at that node, use the settled run.
+\end{trap}
+
+\begin{prob}{Drill}
+Compute the gain of $Q_1$ from the simulated operating point, with $r_e=V_T/I_E$, and compare with
+the measured 12.55.
+\end{prob}
+\begin{soln}
+$r_e=25.86\,\mathrm{mV}/2.164\,\mathrm{mA}=12.0\,\Omega$. The collector load is
+$R_{C1}$ in parallel with the 9.2 k$\Omega$ divider and the 210 k$\Omega$ of the follower's
+transistor: $2.7\,\mathrm{k}\Omega\parallel8.8\,\mathrm{k}\Omega=2.06\,\mathrm{k}\Omega$. So
+$A_v=-2060/(12+150)=-12.7$. The measured 12.55 is 1 \% lower: $r_e$ is larger at the low-current end
+of the swing than at the average current, and the average gain follows the average of $1/I_E$.
+\end{soln}
+
+\begin{prob}{Drill}
+Why is $Q_1$ not loaded significantly by $Q_2$, and would it be if $Q_2$ were replaced by a wire?
+\end{prob}
+\begin{soln}
+The input resistance of the $Q_2$ stage is 9.2 k$\Omega$ (the divider) in parallel with about
+210 k$\Omega$ (the transistor): 8.8 k$\Omega$, against the 2.7 k$\Omega$ of $R_{C1}$; the loading
+factor is $8.8/(8.8+2.7)=0.77$, which the gain formula already includes through
+$R_C\parallel R_L$. A wire would put the filter's 2 k$\Omega$ on the collector: the load would be
+1.2 k$\Omega$, the gain 6.3 (measured in the what-if), and the output would fall from 4.05 to
+2.19 V$_{pp}$.
+\end{soln}

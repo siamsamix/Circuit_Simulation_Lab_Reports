@@ -1,0 +1,203 @@
+% =====================================================================
+\section{Stage 1: the power supply}
+\label{ch:supply}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The supply feeds everything else, and it is the stage an examiner uses to start: ``Walk me through
+your circuit from the mains.'' The answer is four sentences (transformer, rectify, smooth, regulate)
+backed by the six design numbers (16.97 V, 0.745 V, 15.9 V, 470 $\mu$F, 120 $\Omega$, 12 V) and the
+four simulated ones (16.01 V, 0.566 V, 12.39 V, 31.7 mV). The theory behind them is in
+Chapter~\ref{ch:diodes}; this chapter applies it to the actual components and shows what the
+simulation produced.
+\end{snapshot}
+
+\begin{bookfig}{complete_schematic_full_alt.pdf}{1.0}
+\figcap{The complete circuit as drawn for the report. The supply (top left: transformer, two diodes,
+$C_1$, $R_{S1}$, Zener, $C_2$) feeds the 12 V rail of the four transistor stages; the signal path runs
+along the bottom from TP1 (square wave in) through the integrator, $Q_1$ and $Q_2$ (TP3), the filter
+$R_1C_3$ (TP4), $Q_4$ and $Q_5$ to TP5. Chapters~\ref{ch:supply} to~\ref{ch:q5out} take the blocks in
+this order.}
+\label{fig:schematic}
+\end{bookfig}
+
+\subsection{The stage at a glance}
+
+\begin{booktable}{The seven components of the supply and the job of each}
+\label{tab:supply-parts}
+\begin{tabularx}{\linewidth}{@{}lL{3.1cm}Y@{}}
+\toprule
+\headtab \textbf{Part} & \textbf{Value} & \textbf{Job}\\
+\midrule
+$V_9$ & SINE(0 311.13 50) & the 220 V mains: $220\sqrt2=311.13$ V peak at 50 Hz\\
+$L_1$, $L_2$, $L_3$ & 100 mH, 0.3 mH, 0.3 mH, $K=1$ & the 220 V : 12-0-12 V transformer. Inductance grows as the square of the turns, so the ratio of turns is $\sqrt{0.3/100}=1/18.26$ (ideal 1/18.33) and each half of the secondary peaks at $311.13/18.26=17.04$ V\\
+$D_5$, $D_6$ & 1N4007 & the centre-tap full-wave rectifier: $D_5$ on the top half of the secondary, $D_6$ on the bottom half, cathodes joined at the top of $C_1$\\
+$C_1$ & 470 $\mu$F & the reservoir: charges to the peak, supplies the load between peaks (ripple 0.566 V$_{pp}$)\\
+$R_{S1}$ & 120 $\Omega$ & drops the difference between $C_1$ (16.0 V) and the rail (12.4 V): 30.2 mA flows through it\\
+$D_{Z1}$ & BZX84C12L & holds the rail at 12.39 V by conducting the 18.4 mA the chain does not take\\
+$C_2$ & 100 $\mu$F & bypasses the rail for the signal currents of the amplifiers (1.6 $\Omega$ at 1 kHz), so that they do not flow through $R_{S1}$ and the Zener\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+\begin{trap}[How the transformer is modelled]
+There is no transformer symbol in the netlist, only three inductors and one coupling statement,
+\report{K1 L1 L2 L3 1}. The coefficient 1 means that all the flux of one winding passes through the
+others, an ideal transformer; the voltage ratio follows from the inductances because $L\propto N^2$.
+The simulated secondary peak is 17.04 V, 0.4 \% above the 16.97 V of the data-sheet ratio, because
+0.3 mH and 100 mH give 18.26 instead of 18.33. If asked ``why not 18.33?'', the answer is that
+standard inductance values were chosen; the error is far below the tolerance of a real transformer.
+\end{trap}
+
+\subsection{The design calculation, step by step}
+
+These are the numbers of the report's calculation (Section 1.3.9 of the report). Every one of them
+can be written on the board in a minute.
+
+\begin{enumerate}
+\item \textbf{Peak of the secondary.} $V_m=\sqrt2\times12=16.97$ V. The rectified peak is
+$V_m-V_D=16.97-0.70=16.27$ V.
+\item \textbf{Diode rating.} Each diode sees $2V_m=33.9$ V when the other conducts
+(Chapter~\ref{ch:diodes}); the 1N4007 is rated 1000 V.
+\item \textbf{Reservoir capacitor.} The load is the whole signal chain plus the Zener, designed as
+$I_L=35$ mA. For a ripple of about 1 V, Eq.~\eqref{eq:ripple-book} rearranged gives
+\begin{equation}
+C_1\ge\frac{I_L}{2fV_r}=\frac{35\,\mathrm{mA}}{100\times1\,\mathrm{V}}=350\,\mu\mathrm{F},
+\label{eq:c1-book}
+\end{equation}
+so the standard value 470 $\mu$F is chosen. With it the ripple is
+$V_{r(pp)}=35\,\mathrm{mA}/(100\times470\,\mu\mathrm{F})=0.745$ V and the average
+$V_{\mathrm{dc}}=16.27-0.745/2=15.9$ V; the ripple factor is $0.745/(2\sqrt3\times15.9)=1.35$ \%.
+\item \textbf{Series resistor.} The lowest input to the regulator is $V_{in(\min)}=15.9-0.37=15.53$ V.
+With the heaviest load 20 mA and a minimum Zener current of 5 mA,
+Eq.~\eqref{eq:rs-cond} gives $R_S\le(15.53-12)/(25\,\mathrm{mA})=141\,\Omega$, so 120 $\Omega$ is chosen.
+\item \textbf{Zener check.} The three conditions of Table~\ref{tab:zener-conditions}: the Zener
+current stays above 5 mA at the worst low input and the dissipation stays below 1 W at the worst high
+input.
+\end{enumerate}
+
+\begin{booktable}{The Zener operating conditions of the design (report) and of the simulation}
+\label{tab:zener-conditions}
+\begin{tabularx}{\linewidth}{@{}Yrrrl@{}}
+\toprule
+\headtab \textbf{Condition} & \textbf{$I_{R_S}$ (mA)} & \textbf{$I_Z$ (mA)} & \textbf{$P_Z$ (mW)} & \textbf{Verdict}\\
+\midrule
+Design, nominal (15.9 V, 11 mA load) & 32.5 & 21.5 & 258 & within 1 W\\
+Design, worst low (15.53 V, 20 mA load) & 29.4 & 9.4 & 113 & above 5 mA\\
+Design, worst high, no load (16.27 V) & 35.6 & 35.6 & 427 & within 1 W\\
+\midrule
+Simulated, as built (16.01 V, 11.79 mA load) & 30.2 & 18.4 & 228 & the chain draws less than the 20 mA design load\\
+Simulated, mains 10 \% low & 18.1 & 6.5 & 80 & still above 5 mA\\
+Simulated, mains 10 \% high & 42.8 & 31.0 & 386 & above the 300 mW of the simulated part (Chapter~\ref{ch:diodes})\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+The dissipation of the worst-low case follows from $P_Z=12\times9.4\,\mathrm{mA}=113$ mW; the report
+lists only the current for that case.
+
+\subsection{What the simulation shows}
+
+\begin{bookfig}{supply_window.png}{0.98}
+\figcap{One 10 ms window of the supply (490 to 500 ms of the report run). (a) The voltage across $C_1$:
+a linear discharge and a fast recharge in the shaded interval. (b) The rail, 12.386 V on average with
+31.7 mV$_{pp}$ of ripple: it follows the shape of $C_1$'s ripple reduced by the Zener, plus a small
+1 kHz component. (c) The current through $R_{S1}$ (left axis), the Zener current (right axis, in mA)
+and the rectifier current (right axis): a 529 mA pulse once every 10 ms.}
+\label{fig:supply-window}
+\end{bookfig}
+
+\begin{booktable}{The supply of the report run, quantity by quantity}
+\label{tab:supply-book}
+\begin{center}
+\small
+\input{tables/tab_supply}
+\end{center}
+\end{booktable}
+
+\begin{booktable}{Design against simulation for the supply}
+\label{tab:supply-design-sim}
+\begin{tabularx}{\linewidth}{@{}lrrY@{}}
+\toprule
+\headtab \textbf{Quantity} & \textbf{Design} & \textbf{Simulated} & \textbf{Why they differ}\\
+\midrule
+Peak of each half-winding & 16.97 V & 17.04 V & turns ratio 18.26 instead of 18.33\\
+Top of $C_1$ & 16.27 V & 16.29 V & the larger peak and the 0.72 V diode drop cancel\\
+Mean voltage across $C_1$ & 15.90 V & 16.01 V & smaller ripple; the error of the comparison table is 0.70 \%\\
+Ripple across $C_1$ & 0.745 V$_{pp}$ & 0.566 V$_{pp}$ & the chain draws 30.2 mA, not the 35 mA design current, and the discharge lasts 8.75 ms, not 10 ms: $30.2\,\mathrm{mA}\times8.75\,\mathrm{ms}/470\,\mu\mathrm{F}=0.56$ V\\
+Ripple factor of $C_1$ & 1.35 \% & 1.02 \% & follows from the ripple\\
+Rail voltage & 12.00 V & 12.39 V & the Zener model sits 0.39 V above 12 V at 18 mA (Eq.~\ref{eq:zener-model})\\
+Current through $R_{S1}$ & 32.5 mA & 30.2 mA & $V_{C1}$ is higher and the Zener takes more\\
+Zener current & 21.5 mA & 18.4 mA & the difference of the two rows above\\
+Power in the Zener & 258 mW & 228 mW & $12.39\,\mathrm{V}\times18.4\,\mathrm{mA}$\\
+Ripple on the rail & 52 mV$_{pp}$ ($r_z=9\,\Omega$ assumed) & 31.7 mV$_{pp}$ & the smaller ripple on $C_1$ and the smaller $r_z$ of the model (7.5 $\Omega$)\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+\subsection{Reading the three panels}
+
+\textbf{Panel (a): the reservoir.} $C_1$ discharges for 8.75 ms, almost linearly because the current is
+nearly constant, and recharges in 1.25 ms, the interval in which the secondary is higher than the
+capacitor plus one diode drop; the diodes conduct for 12.5 \% of the period. The current is not
+exactly constant, because $R_{S1}$ sets it: $(V_{C1}-V_{rail})/120\,\Omega$ is 32 mA at the top of
+the ripple and 28 mA at the bottom, so the discharge is slightly steeper at its start. The recharge
+ends at 5.19 ms, just after the secondary's peak at 5.00 ms: $C_1$ reaches 16.29 V, which is 0.75 V
+below the 17.04 V of the secondary, 0.72 V lost in the diode at the end of the pulse and 0.03 V
+because the secondary has already begun to fall when the current dies.
+
+\textbf{Panel (b): the rail.} The rail's ripple is the ripple of $C_1$ passed through the divider
+$R_{S1}$ and $r_z$: a factor $7.5/127.5=0.059$ (measured 0.056). The shape is the same, 0.566 V
+becomes 31.7 mV. Of these, 21.4 mV$_{pp}$ are at 100 Hz; the rest is the sharp edge at the recharge
+and a 1 kHz component: the collector and emitter currents of the four transistors, between 2 and
+5 mA$_{pp}$ each, flow through the rail, and $C_2$ (1.6 $\Omega$ at 1 kHz) takes most of them, so
+only a few millivolts are left on the rail.
+
+\textbf{Panel (c): the currents.} The current through $R_{S1}$ is set by the voltage difference across
+it: $(V_{C1}-V_{rail})/120\,\Omega$, so it has the shape of $C_1$'s ripple scaled by 1/120 $\Omega$:
+$0.566\,\mathrm{V}/120\,\Omega=4.7$ mA$_{pp}$, which is the 28 to 32 mA swing of the green trace. The
+Zener takes what the chain leaves: $I_Z=I_{R_{S1}}-I_{chain}$, and since the chain's current is
+almost constant (11.79 mA), the Zener current swings by the same 4.7 mA (16.2 to 20.3 mA). The orange
+pulse is the rectifier current: 529 mA at the peak, 30.2 mA on average, the same average as the load
+because the capacitor passes on exactly what it receives.
+
+\begin{trap}[The Zener current is what is left over]
+A common mistake is to compute the Zener current from the load alone, or to forget that the load
+current varies. The correct order is: $I_{R_{S1}}$ from the resistor, then $I_Z=I_{R_{S1}}-I_L$. The
+Zener must absorb every change of the load and of the mains, and that is why its current is designed
+in the middle of its range (about 20 mA here): the chain 11.8 mA, the Zener 18.4 mA, the resistor
+30.2 mA.
+\end{trap}
+
+\subsection{The supply as the first line of the viva}
+
+The thirty-second version: ``The 220 V mains is stepped down by a centre-tapped transformer to
+12-0-12 V rms, rectified by two 1N4007 diodes in a full-wave centre-tap arrangement with a peak
+inverse voltage of 33.9 V, filtered by a 470 $\mu$F reservoir capacitor chosen from
+$C=I_L/(2fV_r)$ for a ripple below 1 V, and regulated by a 12 V Zener behind a 120 $\Omega$ series
+resistor chosen so that the Zener keeps at least 5 mA at the lowest mains. The simulation gives
+16.0 V across the capacitor with 0.57 V of ripple and a rail of 12.39 V with 32 mV of ripple; the rail
+is above 12 V because the real Zener sits above its rated voltage at 18 mA.''
+
+\begin{prob}{Drill}
+The mains falls by 10 \%. Estimate the Zener current with the design formulas and compare with the
+simulation (Chapter~\ref{ch:whatif}, Table~\ref{tab:whatif-supply}).
+\end{prob}
+\begin{soln}
+$V_m$ falls to 15.3 V, $V_{C1}$ to about 14.4 V, so $I_{R_{S1}}=(14.4-12.39)/120=16.8$ mA and
+$I_Z=16.8-11.8=5.0$ mA: on the edge of regulation. The simulation gives $V_{C1}=14.42$ V,
+$I_{R_{S1}}=18.1$ mA, $I_Z=6.5$ mA and a rail of 12.246 V. The rail drops by 0.14 V because the
+Zener's logarithm moves with its current (Eq.~\ref{eq:zener-model}), not because it leaves breakdown.
+\end{soln}
+
+\begin{prob}{Drill}
+Why is the rectifier current a 529 mA pulse when the load draws only 30 mA? Is the diode overloaded?
+\end{prob}
+\begin{soln}
+The capacitor is charged only during the 1.25 ms when the secondary exceeds $V_{C1}+V_D$, so the
+charge drawn during 10 ms (30.2 mA $\times$ 10 ms = 0.30 mC) must be replaced in 1.25 ms: an average
+of 241 mA during the pulse and a peak of 529 mA. The 1N4007 is rated 1 A average and 30 A surge for a
+half-cycle (8.3 ms), so it is not overloaded; but this is the reason why the reservoir capacitor is
+not made larger than necessary: doubling $C_1$ halves the ripple and doubles the peak current
+(Chapter~\ref{ch:whatif}).
+\end{soln}

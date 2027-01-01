@@ -1,0 +1,216 @@
+\chapter{Triangle to sine: the RC low-pass filter}
+\markboth{Triangle to sine: the RC low-pass filter}{Triangle to sine: the RC low-pass filter}
+
+\begin{keybox}[The job of the filter]
+Attenuate the harmonics of the 6~V$_{pp}$ triangle relative to its fundamental so that TP4 is a recognizable sine of about 0.8~V$_{pp}$ with distortion below 4~\%. It is the heart of the \fullalt{} design.
+\end{keybox}
+
+\section{Why a low-pass filter turns a triangle into a sine}
+
+A triangle is already close to a sine: its fundamental is 81.06~\% of its peak-to-peak amplitude and its largest unwanted component, the third harmonic, is only 11.11~\% of the fundamental. The higher harmonics fall as $1/n^2$: 4.00~\%, 2.04~\%, 1.23~\% for $n=5,7,9$. If a circuit attenuates the third harmonic three times more than the fundamental, the fifth five times more, and so on, the residual harmonics fall as
+\[
+\frac{1}{n^2}\times\frac{1}{n}=\frac{1}{n^3}:
+\quad 3.70,\ 0.80,\ 0.29,\ 0.14\%,
+\]
+and the wave is a very good sine.
+
+A first-order RC low-pass filter does exactly this when the signal frequency lies well above its cutoff: it attenuates a frequency $f$ by about $f_c/f$, so at frequency $nf_0$ the attenuation is $n$ times larger than at $f_0$. It is a \emph{linear} circuit: it cannot create new harmonics; it only scales the existing ones. That is the entire theory of the \fullalt{} shaper.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{theory_lowpass.png}
+\caption{A first-order RC low-pass filter: (a) ideal and actual magnitude responses with the critical frequency $f_c$, and (b) the series-$R$, shunt-$C$ circuit. (Floyd, \emph{Electronic Devices}, 10th global ed., Fig.~15-1, p.~773; same source figure as the report.)}
+\label{fig:theorylpf}
+\end{figure}
+
+\section{Circuit and transfer function}
+
+The filter is $R_1=2.0~\mathrm{k}\Omega$ in series and $C_3=470$~nF from TP4 to ground. The input is coupled from TP3 by $C_{sh}=10~\mu$F (negligible at 1~kHz: 15.9~$\Omega$); the output is coupled to $Q_4$'s base by $C_6=10~\mu$F. First analyse the unloaded filter; loading is added in Section 7.6.
+
+Using the complex voltage divider with $Z_1=R_1$ and $Z_2=Z_C=1/(j\omega C_3)$:
+\[
+H(j\omega)=\frac{V_{out}}{V_{in}}=\frac{Z_C}{R_1+Z_C}
+=\frac{1}{1+j\omega R_1C_3}.
+\]
+The time constant is
+\[
+\tau_f=R_1C_3=(2.0\times10^3)(470\times10^{-9})=940~\mu\mathrm{s}.
+\]
+The cutoff frequency is where $\omega R_1C_3=1$:
+\[
+\boxed{\;f_c=\frac{1}{2\pi R_1C_3}
+=\frac{1}{2\pi(940~\mu\mathrm{s})}=169.3~\mathrm{Hz}.\;}
+\]
+The magnitude and phase are
+\[
+|H(f)|=\frac{1}{\sqrt{1+(f/f_c)^2}},\qquad
+\angle H(f)=-\arctan\left(\frac{f}{f_c}\right).
+\]
+
+At the 1~kHz fundamental, $f/f_c=5.906$, so
+\[
+|H(1~\mathrm{kHz})|=\frac{1}{\sqrt{1+(5.906)^2}}
+=\frac{1}{5.990}=0.1669\quad(-15.6~\mathrm{dB}),
+\]
+\[
+\angle H(1~\mathrm{kHz})=-\arctan(5.906)=-80.4^\circ.
+\]
+The filter passes only one-sixth of the fundamental and lags it by 80$^\circ$. That is the price of filtering; $Q_4$ restores the amplitude afterwards.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{fig_bode_rc.png}
+\caption{Bode plot of the filter: magnitude in dB (top) and phase (bottom). The cutoff is 169.3~Hz at $-3$~dB and $-45^\circ$; at 1~kHz the magnitude is $-15.6$~dB and the phase $-80.4^\circ$. The markers at $f_0,3f_0,5f_0,7f_0,9f_0$ show where each triangle harmonic falls.}
+\label{fig:bode}
+\end{figure}
+
+\begin{formulabox}[First-order low-pass filter card]
+\[
+H=\frac{1}{1+jf/f_c},\qquad
+|H|=\frac{1}{\sqrt{1+(f/f_c)^2}},\qquad
+\angle H=-\arctan(f/f_c),
+\]
+\[
+f_c=\frac{1}{2\pi RC},\qquad \tau=RC.
+\]
+At $f=f_c$: $-3$~dB, $-45^\circ$. For $f\gg f_c$: $|H|\approx f_c/f$, $-20$~dB/decade, phase $\to-90^\circ$.
+\end{formulabox}
+
+\section{Harmonic attenuation: from $1/n^2$ to $1/n^3$}
+
+The triangle at TP3 has harmonics $h_n=1/n^2$ relative to the fundamental (odd $n$ only). The filter multiplies the fundamental by $|H(f_0)|$ and the $n$th harmonic by $|H(nf_0)|$, so the new harmonic content as a percentage of the new fundamental is
+\[
+\boxed{\;
+h_n'=\frac{V_n'}{V_1'}
+=\frac{1}{n^2}\frac{|H(nf_0)|}{|H(f_0)|}
+=\frac{1}{n^2}\sqrt{\frac{1+(f_0/f_c)^2}{1+(nf_0/f_c)^2}}.\;}
+\]
+Let $\beta=f_0/f_c=5.906$. For large $n$, the square root tends to $1/n$ (because $n\beta\gg1$ and $\beta\gg1$), giving $h_n'\approx1/n^3$.
+
+Numerical substitution:
+\begin{align*}
+h_3'&=\frac{1}{9}\sqrt{\frac{1+5.906^2}{1+(3\times5.906)^2}}
+=\frac{1}{9}\sqrt{\frac{35.88}{314.9}}
+=\frac{0.3376}{9}=3.75\%, \\
+h_5'&=\frac{1}{25}\sqrt{\frac{35.88}{1+25(34.88)}}
+=\frac{1}{25}(0.2027)=0.81\%, \\
+h_7'&=\frac{1}{49}\sqrt{\frac{35.88}{1+49(34.88)}}=0.30\%, \\
+h_9'&=\frac{1}{81}\sqrt{\frac{35.88}{1+81(34.88)}}=0.14\%.
+\end{align*}
+The predicted THD of the filtered wave is
+\[
+\mathrm{THD}=\sqrt{3.75^2+0.81^2+0.30^2+0.14^2}=3.85\%.
+\]
+The ideal triangle's own harmonic distortion, for comparison, is
+\[
+\sqrt{11.11^2+4.00^2+2.04^2+1.23^2}=12.05\%.
+\]
+The filter therefore reduces the distortion by a factor of about 3.1, while reducing the amplitude by a factor of 6.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{fig_triangle_sine.png}
+\caption{Top: ideal triangle and the RC-filtered version, both normalised to the same fundamental amplitude, with a pure sine reference. The filtered wave is already very close to a sine. Bottom: harmonic percentages before and after the filter, $1/n^2$ to $1/n^3$; the numbers are the predictions of Eq.~(7.3).}
+\label{fig:trisine}
+\end{figure}
+
+\begin{keybox}[The single most important limitation of one RC section]
+As $f_0/f_c\to\infty$, the ratio $|H(nf_0)|/|H(f_0)|\to1/n$ regardless of how small $f_c$ is made. Therefore a first-order RC filter on a triangle always leaves at least
+\[
+h_2=0,\quad h_3\to\frac{1}{9}\cdot\frac{1}{3}=3.70\%,\quad h_5\to\frac{1}{25}\cdot\frac{1}{5}=0.80\%,
+\]
+and so on, i.e.\ a THD floor of about 3.8~\%. Making $f_c$ smaller only attenuates the fundamental further; it does not remove more harmonics relative to the fundamental. To go substantially below 3.7~\% third harmonic with this class of shaper you need a second RC section (giving $1/n^4$) or a different nonlinear shaper.
+\end{keybox}
+
+\begin{trapbox}[``If I lower $f_c$, the sine gets purer'']
+Only barely. At $f_0/f_c=1$ (that is, $f_c=1$~kHz) the third harmonic would be
+\[
+h_3'=\frac{1}{9}\sqrt{\frac{2}{10}}=4.97\%,
+\]
+and at $f_0/f_c=5.9$ it is 3.75~\%, with an asymptote of 3.70~\%. Lowering $f_c$ from 1~kHz to 169~Hz improves the third harmonic from 4.97~\% to 3.75~\% (a modest 1.2 points) but costs a factor $0.167/0.707=4.2$ in amplitude. The real reason for $f_c=169$~Hz is that it sets the filter well into its $f\gg f_c$ region, gives TP4 about 0.8~V$_{pp}$ (a convenient level for $Q_4$), and keeps the stop-band slope simple. Purity beyond 3.7~\% needs a second-order filter, not a lower $f_c$.
+\end{trapbox}
+
+\section{The time-domain view and phase}
+
+The frequency-domain calculation is exact for the steady-state periodic signal. In the time domain, the same result says: the capacitor charges and discharges a little on each slope of the triangle, rounding the sharp peak, while its average follows the slow fundamental. The highest harmonics (sharpest parts) are smoothed most because their frequency is far above $f_c$.
+
+Phase is the second half of the filter's action. At 1~kHz the fundamental is delayed by 80.4$^\circ$, which is
+\[
+\Delta t=\frac{80.4}{360}\frac{1}{1~\mathrm{kHz}}=0.223~\mathrm{ms}
+\]
+(about 22~\% of a period). The third harmonic at 3~kHz is delayed by $-\arctan(3\times5.906)=-86.8^\circ$, only 6.4$^\circ$ more; the fifth by $-88.1^\circ$. Because all harmonics above the cutoff are shifted almost equally toward $-90^\circ$, the relative phases of the harmonics barely change. That is why the filtered waveform in Fig.~\ref{fig:trisine} keeps its symmetric sine-like shape and why the amplitude calculation with $|H|$ alone gives the correct THD. If the phases changed very differently between harmonics, the peak amplitude could change even at the same THD; here they do not.
+
+\begin{keybox}[Group delay versus phase]
+For a single sinusoid, the $-80^\circ$ phase shift is just a shift in time. For a complex wave, the relevant quantity is how the phase varies between harmonics (group delay). Here the phase at 1~kHz is $-80.4^\circ$ and at 3~kHz $-86.8^\circ$; the difference is small, so the waveform is not dispersed much, only delayed. The 0.22~ms delay is invisible on the oscilloscope against a 1~ms period unless you trigger on both channels and compare edges.
+\end{keybox}
+
+\section{Why $R_1=2$~k$\Omega$ and $C_3=470$~nF?}
+
+The cutoff is the only design quantity: $f_c=1/(2\pi R_1C_3)$. Once $f_c=169.3$~Hz is chosen, the product $R_1C_3=940~\mu$s is fixed. The split between $R$ and $C$ is chosen for loading and component practicality:
+\begin{itemize}
+\item $R_1$ must be much larger than the source resistance (29~$\Omega$) so the filter is driven by a voltage source, and much smaller than $Q_4$'s input resistance (5.2~k$\Omega$) so it is not loaded. $2~\mathrm{k}\Omega$ sits comfortably between: 70 times the source, 2.6 times smaller than the load. (The 2.6 ratio is why loading still costs 1.3~\% of gain; see next section.)
+\item $C_3=470$~nF is a standard value and its reactance at 1~kHz is 339~$\Omega$, much smaller than $R_1$'s 2~k$\Omega$, putting the harmonic frequencies well into the capacitive region.
+\item A smaller $C_3$ with a larger $R_1$ would load $Q_4$ more; a larger $C_3$ with a smaller $R_1$ would demand excessive current from $Q_2$ and reduce the filter's input impedance. The selected pair is a good compromise.
+\end{itemize}
+
+\section{Loading by the following stage}
+
+The filter is not completely isolated. Its output node TP4 sees:
+\begin{itemize}
+\item back through $R_1$: the emitter of $Q_2$ (source resistance about 29~$\Omega$ in series with $R_1$);
+\item $C_3=470$~nF to ground;
+\item forward through $C_6=10~\mu$F: the input resistance of $Q_4$, $Z_{in4}\approx5.2~\mathrm{k}\Omega$ (with the base bias network included).
+\end{itemize}
+At 1~kHz, $X_{C6}=15.9~\Omega$ is negligible, so the load in parallel with $C_3$ is about 5.2~k$\Omega$. Combining the shunt branch:
+\[
+Z_{sh}=Z_{C3}\parallel(5.2~\mathrm{k}\Omega)
+=(-j338.6)\parallel(5200)
+\approx21.9-j337.1~\Omega,
+\]
+which has magnitude 337.8~$\Omega$ instead of 338.6~$\Omega$. The loaded transfer function is
+\[
+|H_{loaded}|=\frac{|Z_{sh}|}{|R_1+Z_{sh}|}
+=\frac{337.8}{|2000+21.9-j337.1|}
+=\frac{337.8}{2049.9}=0.1648,
+\]
+only 1.3~\% below the unloaded 0.1669. The report rounds this to ``0.167 to 0.165''. The source resistance 29~$\Omega$ in series with $R_1$ lowers the gain by another $\sim1.4$~\%, giving about 0.1625; the simulation's measured $|H_1|=0.164$ sits between the two estimates, confirming that the loading is small and understood.
+
+\begin{simbox}[Measured filter performance]
+\begin{itemize}
+\item $|H(1~\mathrm{kHz})|=V_1(TP4)/V_1(TP3)=0.164$ (theory 0.1669, error 1.48~\%).
+\item $V_{pp}(TP4)=0.799$~V against 0.827~V predicted (error 3.39~\%).
+\item THD at TP4 = 3.69~\% against 3.85~\% predicted (error 4.16~\%).
+\item Harmonics at TP4 (2nd--9th): 0.49, 3.56, 0.03, 0.76, 0.01, 0.29, 0.02, 0.15~\%.
+\end{itemize}
+\end{simbox}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{filter_response_full_alt.png}
+\caption{Report figure: (a) theoretical magnitude response with the fundamental and harmonics marked, the square giving the measured 1~kHz attenuation; (b) harmonic amplitudes of the triangle after the filter, comparing the RC prediction with the measured values at TP4.}
+\label{fig:filterresp}
+\end{figure}
+
+\section{Simulated against calculated for the filter}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l l l X@{}}
+\toprule
+\textbf{Quantity} & \textbf{Theory} & \textbf{Simulated} & \textbf{Error} & \textbf{Cause}\\
+\midrule
+$f_c$ & 169.3~Hz & (design) & -- & $R_1C_3=940~\mu$s\\
+$|H_1|$ at 1~kHz & 0.1669 & 0.164 & 1.48~\% & loading + source resistance\\
+$V_{pp}$ TP4 & 0.827~V & 0.799~V & 3.39~\% & lower TP3 (6.009 vs 6.11) and lower $|H_1|$\\
+THD & 3.85~\% & 3.69~\% & 4.16~\% & slightly different harmonic ratios; loading\\
+$h_3$ & 3.75~\% & 3.56~\% & -- & phase/loading and source spectrum\\
+$h_5$ & 0.81~\% & 0.76~\% & -- & same\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The amplitude error decomposes neatly: the input to the filter was 6.009~V$_{pp}$ instead of 6.11~V$_{pp}$ ($-1.7$~\%) and the actual attenuation was 0.164 instead of 0.1669 ($-1.5$~\%); multiplying gives $-3.2$~\%, essentially the observed $-3.4$~\%. The remaining small difference is the source resistance and the exact complex load. That is the kind of explanation an examiner wants: not ``the simulation is slightly different'', but ``the two factors that make it different are these''.
+
+\begin{vivabox}[Filter answers in one breath]
+\textbf{What:} a first-order passive RC low-pass filter, $R_1=2$~k$\Omega$, $C_3=470$~nF, $f_c=169.3$~Hz. \textbf{Why:} the triangle has odd harmonics $1/n^2$; for $f\gg f_c$ the filter attenuates the $n$th harmonic $n$ times more than the fundamental, turning $1/n^2$ into $1/n^3$; this is the sine shaper. \textbf{Numbers:} at 1~kHz $|H|=1/\sqrt{1+5.906^2}=0.1669$ ($-15.6$~dB), phase $-80.4^\circ$; it predicts $h_3=3.75\%$, $h_5=0.81\%$, THD 3.85\%; measured $|H|=0.164$, $V_{pp}=0.799$~V, THD 3.69\%. \textbf{Caveat:} one RC section has a 3.7~\% third-harmonic floor; lowering $f_c$ cannot remove it, only a second section or a different shaper can; loading by $Q_4$ costs about 1.3~\% of gain.
+\end{vivabox}

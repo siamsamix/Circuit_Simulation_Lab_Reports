@@ -1,0 +1,164 @@
+% =====================================================================
+\section{Start-up and settling: is the report's run finished?}
+\label{ch:settling}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The report's transient command is \report{.tran 0 500m 490m uic}: the simulator starts with
+every capacitor uncharged and the report reads the circuit 490 ms later. This chapter asks
+whether 490 ms is long enough for all the coupling capacitors to charge, shows that it is not
+quite, and measures what the difference is: the settled output is 4.052 V$_{pp}$ with 7.16 \%
+distortion against the report's 4.087 V$_{pp}$ and 6.69 \%. The distortion at TP3 and TP4 and
+the whole supply are unaffected. Nothing in the report's conclusions changes; the numbers of
+the report are those of a run that is 98 \% settled. Know why, know the fingerprint, and know
+how to run it properly.
+\end{snapshot}
+
+\subsection{What \report{uic} does}
+
+Without \report{uic} a SPICE simulator first solves the dc operating point: it replaces every
+capacitor by an open circuit and every inductor by a short, and computes the steady state. The
+transient then starts from that state, as if the circuit had been switched on long ago. With
+\report{uic} (\emph{use initial conditions}) it skips that step and starts from zero: every node
+voltage is 0 V at $t=0$ except the sources' own waveforms, every capacitor is uncharged. That is
+the physical switch-on of the bench: the supply capacitors charge from 0 V, the coupling
+capacitors are initially short circuits for the bias and take tens of milliseconds to charge.
+
+\begin{booktable}{What the report's run is reading: the circuit at the end of runs of different lengths (uic, last 10 ms analysed)}
+\label{tab:settling-book}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_settling}
+\end{center}
+\end{booktable}
+
+\begin{bookfig}{settling.png}{0.98}
+\figcap{The start-up after \report{uic}: the 1 ms average of the dc level of six nodes against
+time on a logarithmic axis (settled run, 1.5 s). The stages settle one after another: the
+collector of $Q_4$ overshoots to 11.9 V at 40 ms and returns; the base of $Q_2$ rises to 10.1 V
+at 25 ms before falling to its 7.02 V. The shaded window is the one the report's run saves, 490
+to 500 ms: several traces are still visibly moving.}
+\label{fig:settling}
+\end{bookfig}
+
+\subsection{The stages settle one after another}
+
+Read the figure from the left. At $t=0$ all the capacitors are at 0 V, so every bias node is at 0 V
+as well. The base of $Q_2$ and the collector of $Q_1$ rise together in the first 25 ms as $C_5$
+charges through the divider; the collector of $Q_4$ overshoots to 11.9 V at 40 ms because its
+base divider is still coming up; the output (TP5) follows the emitter of $Q_5$ through $C_{sh1}$
+(10 $\mu$F, $\tau$ = 20 ms) so it rises quickly to 11 V and then follows the slow fall of
+$Q_5$'s bias. Between 100 and 400 ms the coupling capacitors finish their exponential tails:
+the base voltages approach 7.02 and 1.93 V from above and below, the collector of $Q_4$ from
+11.9 V back to 10.21 V, and TP4 from 3.71 V (at 100 ms) to 4.04 V. After about 1 s nothing
+moves at the tenth of a millivolt level; the 1.5 s and 3 s runs agree to four decimals.
+
+\subsection{The time constants}
+
+The slowest nodes are the bases behind the 10 $\mu$F coupling capacitors. Each coupling
+capacitor sees the resistance of the stage driving it in series with the input resistance of the
+stage it drives:
+
+\begin{booktable}{The time constants of the coupling capacitors (10 $\mu$F each)}
+\label{tab:tau-book}
+\begin{tabularx}{\linewidth}{@{}lYrr@{}}
+\toprule
+\headtab \textbf{Capacitor} & \textbf{Sees} & \textbf{$R$ (k$\Omega$)} & \textbf{$\tau$ (ms)}\\
+\midrule
+$C_4$ & integrator $R_{int}$ 0.51 + input of $Q_1$ 5.7 & 6.2 & 62\\
+$C_5$ & collector of $Q_1$ 2.7 + divider of $Q_2$ 9.3 & 12.0 & 120\\
+$C_{sh}$ & emitter of $Q_2$ 0.02 + filter 2.0 & 2.0 & 20\\
+$C_6$ & filter 2.0 + input of $Q_4$ 6.2 & 8.2 & 82\\
+$C_7$ & collector of $Q_4$ 1.0 + divider of $Q_5$ 9.3 & 10.3 & 103\\
+$C_{sh1}$ & emitter of $Q_5$ 0.02 + $R_{E7}$ 2.0 & 2.0 & 20\\
+$C_E$, $C_{E1}$ & $R_{E2}\parallel(R_{E1}+r_e+\ldots)$ & 0.15 & 15\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+After $t$ seconds a transient has fallen to $e^{-t/\tau}$: $C_5$'s with $\tau=120$ ms is still
+at $e^{-490/120}=1.7\%$ after 490 ms, $C_7$'s at 0.9 \%. That is exactly the 0.1 V by which the
+base of $Q_2$ is still low at 490 ms (6.92 V against 7.02 V settled) and the 0.05 V by which the
+bases of $Q_4$ and $Q_5$ are still high. Of all the nodes the base of $Q_2$ and the collector of
+$Q_1$ settle slowest.
+
+\subsection{What the difference does to the numbers}
+
+The first four columns of Table~\ref{tab:settling-book} show the report run (490 ms) against the
+settled run. In the output: 4.087 V$_{pp}$ becomes 4.052 V$_{pp}$ (0.9 \% lower), 6.69 \%
+becomes 7.16 \%, the second harmonic 4.27 \% becomes 4.72 \%, the third 5.02 becomes 5.24 \%,
+the dc level 6.393 becomes 6.350 V. The cause is the state of $Q_4$: at 490 ms its base is
+still 1.968 V instead of 1.928 V and its emitter 1.309 V instead of 1.271 V, so its quiescent
+current is 2.223 mA against 2.172 mA settled (2 \% higher), the emitter swing it can produce,
+$I_E(R_{E5}+r_e)$, is 0.361 V against 0.353 V, the collector rests 0.06 V lower (10.15 against
+10.21 V) and the clipping is slightly less advanced; hence the distortion is 0.5 points lower
+than in the settled circuit. Table~\ref{tab:numeric-book} of Chapter~\ref{ch:spice} shows the same thing from the
+\report{.four} side: the \report{.four} distortion at TP5 is 6.50 \% in the report run and
+6.91 \% settled.
+
+The distortion at TP3 and TP4 is unaffected: 11.54 against 11.58 \% and 3.69 against 3.70 \%.
+Those nodes are driven by the integrator, which is a true steady state from 5 ms on (its time
+constant is 4.6 ms), and neither stage's distortion depends on a slow bias.
+
+\subsection{The fingerprint: a run that is not settled does not balance at the base}
+
+There is a one-minute way to know whether a run is settled without a stop-time sweep: Kirchhoff's
+current law at the base of a transistor (Table~\ref{tab:kcl-base}). In a settled run the current
+through the upper divider resistor equals the lower resistor's plus the base current. At 490 ms
+it does not: 11.5 $\mu$A is flowing into $C_5$ at the base of $Q_2$ (and out of $C_7$ and $C_6$
+at the bases of $Q_5$ and $Q_4$). The clue is a residual current into a capacitor that is not
+supposed to carry dc.
+
+\subsection{What to do about it}
+
+The report's own numbers are consistent and its conclusions unchanged: a 0.9 \% amplitude
+difference and 0.5 points of distortion do not touch the comparison with theory (the differences
+between theory and simulation are 9 \% and several points, Chapter~\ref{ch:results}). For the
+viva, say ``the report's run started with \report{uic} and saved 490 to 500 ms; the coupling
+capacitors of 10 $\mu$F with time constants up to 120 ms are 98 \% charged by then. The settled
+run gives 4.052 V$_{pp}$ and 7.16 \%.'' If you re-run it yourself, either drop \report{uic}
+(\report{.tran 0 500m 490m uic} supplies the operating point: the \report{nopuic} run gives
+exactly the settled numbers) or give the circuit time: \report{.tran 0 1.5 1.49 uic} is the
+recipe used for every table of this book.
+
+\begin{trap}[``Start-saving late'' does not mean ``settled'']
+The instruction \report{.tran 0 500m 490m uic} has three numbers: the stop time, the time from
+which to start saving, and the maximum step. The second number, 490 ms, only delays the saving:
+the simulation still starts at $t=0$ with every capacitor uncharged. 490 ms is a choice of
+where to look, not a guarantee that the transient is over. The check is the stop-time sweep of
+Table~\ref{tab:settling-book}: change the stop time, and see whether the answer changes.
+\end{trap}
+
+\begin{prob}{Drill}
+Why does \report{uic} make a difference here at all? Would it for a single-transistor amplifier?
+\end{prob}
+\begin{soln}
+\report{uic} starts the circuit from 0 V. Here the supply's reservoir is 470 $\mu$F and the
+coupling capacitors 10 $\mu$F into dividers of several k$\Omega$: charging them takes 50 to 120
+ms. A single amplifier with one 10 $\mu$F coupling capacitor into a 10 k$\Omega$ bias would have
+$\tau=0.1$ s as well, and the same difficulty; a circuit with no capacitors would show no
+difference at all.
+\end{soln}
+
+\begin{prob}{Drill}
+The base of $Q_2$ in the report run is 6.916 V against 7.024 V settled: it is rising. Explain
+the direction and estimate the time constant.
+\end{prob}
+\begin{soln}
+$C_5$ must charge through the divider from the collector of $Q_1$ before the base reaches its
+final value. At 490 ms the error $6.916-7.024=-0.108$ V is 1.7 \% of the initial separation
+(about $0$ to $7$ V: $(7.024-6.916)/(7.024-0)\approx0.015$). The error decays as $e^{-t/\tau}$: $\tau=-t/\ln(0.015)=490/4.2=117$ ms, close to the $C_5\times(2.7+9.3)\,\mathrm{k}\Omega=120$ ms estimated in Table~\ref{tab:tau-book}.
+\end{soln}
+
+\begin{prob}{Drill}
+The 3 s run and the 1.5 s run agree exactly. Is there anything in the circuit that is still
+settling after 1.5 s?
+\end{prob}
+\begin{soln}
+Nothing visible: the fastest remaining time constant is $C_5$ (120 ms), after 1.5 s $e^{-12.5}=4\times10^{-6}$.
+The only state that changes on a longer time scale is the charge of $C_1$ recharged every 10 ms
+by the mains (a periodic steady state from 0.1 s) and the average of $C_1$ through the Zener.
+Both are at their steady state in all runs after 100 ms.
+\end{soln}
+

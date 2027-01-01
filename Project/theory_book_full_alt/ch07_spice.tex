@@ -1,0 +1,240 @@
+% =====================================================================
+\section{The simulator: what LTspice does and how to drive it}
+\label{ch:spice}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The report's numbers come from one instruction, \report{.tran 0 500m 490m uic}. The viva asks what it
+means, what \report{uic} does, why the circuit was run for half a second to look at a 1 kHz wave,
+what the warnings in the log are, how accurate the numbers are, and how to show all of it live at
+the simulator. This chapter gives the minimum of SPICE that answers those questions; Chapter~\ref{ch:demo}
+turns it into a demonstration script.
+\end{snapshot}
+
+\subsection{What a circuit simulator does}
+
+SPICE (Simulation Program with Integrated Circuit Emphasis) reads a description of the circuit, the
+\emph{netlist}, and solves Kirchhoff's equations for every node voltage and branch current. For a
+transient analysis it marches through time in small steps: at each step it linearises the nonlinear
+devices (the exponentials of the junctions) with Newton's method, solves the linearised equations
+(modified nodal analysis), and advances the capacitors and inductors with a numerical integration rule
+(trapezoidal by default in LTspice, Gear as an option). The step is \emph{adaptive}: short where the
+waveforms change quickly (the edges of the square wave) and long where they change slowly (about
+40 $\mu$s in this circuit). Everything the simulator reports (voltages, currents, the FFT, the
+\report{.four} table) is computed from these steps.
+
+\subsection{The netlist}
+
+The schematic is drawn with the mouse, but what the simulator receives is text. \emph{View $\rightarrow$
+SPICE Netlist} shows it. These are the lines of the \report{full\_alt} schematic (the node numbers are
+assigned by the program; the named nodes are the labels on the schematic):
+
+\begin{codebox}{full\_alt.sp (abridged): the netlist of the generator}
+* full_alt.asc
+V1 TP1 N006 PULSE(0 10 0 1n 1n .5m 1m)
+Rint triangular_wave TP1 510
+Cint triangular_wave 0 10u
+C4 N009 triangular_wave 10u
+RB2 N009 0 9.1k
+RB1 +12Vrail N009 47k
+Q1 N007 N009 N010 0 2N2222
+RC1 +12Vrail N007 2.7k
+RE1 N010 N011 150
+RE2 N011 0 430
+CE N011 0 100u
+RB3 +12Vrail N008 16k
+RB4 N008 0 22k
+C5 N008 N007 10u
+Q2 +12Vrail N008 TP3 0 2N2222
+RE3 TP3 0 2k
+V7 N006 0 -5
+Csh amplified_triangular_wave TP3 10u
+V9 N001 N004 SINE(0 311.13 50)
+L1 N001 N004 100m Rser=1m
+L2 N002 0 .3m Rser=1m
+L3 0 N005 .3m Rser=1m
+D5 N002 N003 1N4007
+D6 N005 N003 1N4007
+C1 N003 0 470u
+RS1 +12Vrail N003 120
+Dz1 0 +12Vrail BZX84C12L
+C2 +12Vrail 0 100u
+R1 sin_wave amplified_triangular_wave 2k
+C3 sin_wave 0 470n
+C6 N015 sin_wave 10u
+RB7 N015 0 9.1k
+RB8 +12Vrail N015 47k
+Q4 N012 N015 N016 0 2N2222
+RC2 +12Vrail N012 1k
+RE5 N016 N017 150
+RE6 N017 0 430
+CE1 N017 0 100u
+RB9 +12Vrail N013 16k
+RB10 N013 0 22k
+C7 N013 N012 10u
+Q5 +12Vrail N013 N014 0 2N2222
+RE7 N014 0 2k
+Csh1 amplified_sin_wave N014 10u
+.tran 0 500m 490m uic
+.lib C:\...\LTspice\lib\cmp\standard.dio
+.lib C:\...\LTspice\lib\cmp\standard.bjt
+K1 L1 L2 L3 1
+.backanno
+.end
+\end{codebox}
+
+\begin{booktable}{The grammar of a netlist line, with the lines above as examples}
+\label{tab:netlist-grammar}
+\begin{tabularx}{\linewidth}{@{}lYL{5.2cm}@{}}
+\toprule
+\headtab \textbf{Element} & \textbf{Form} & \textbf{Example and meaning}\\
+\midrule
+title & \report{* text}, always the first line & \report{* full\_alt.asc}; a line starting with \report{*} is a comment\\
+resistor & \report{Rname n+ n- value} & \report{Rint triangular\_wave TP1 510}: 510 $\Omega$ between TP1 and the integrator node\\
+capacitor & \report{Cname n+ n- value} & \report{C3 sin\_wave 0 470n}: 470 nF to ground\\
+inductor & \report{Lname n+ n- value [Rser=]} & \report{L1 N001 N004 100m Rser=1m}: 100 mH with 1 m$\Omega$ of winding resistance\\
+diode & \report{Dname anode cathode model} & \report{D5 N002 N003 1N4007}: anode N002, cathode N003\\
+Zener & a diode with a breakdown model & \report{Dz1 0 +12Vrail BZX84C12L}: cathode on the rail (reverse biased)\\
+transistor & \report{Qname collector base emitter [substrate] model} & \report{Q1 N007 N009 N010 0 2N2222}\\
+voltage source & \report{Vname n+ n- value-or-function} & \report{V7 N006 0 -5}: a dc source of $-5$ V; \report{V9 N001 N004 SINE(0 311.13 50)}: a sine of 311.13 V peak at 50 Hz\\
+pulse source & \report{PULSE(V1 V2 Tdelay Trise Tfall Ton Tperiod)} & \report{PULSE(0 10 0 1n 1n .5m 1m)}: 0 to 10 V, no delay, 1 ns edges, 0.5 ms on, 1 ms period\\
+coupling & \report{Kname L1 L2 ... coefficient} & \report{K1 L1 L2 L3 1}: the three windings are perfectly coupled (the transformer)\\
+model & \report{.model name type(parameters)} & in the library files, not in the schematic: the cards of Table~\ref{tab:diode-models} and Table~\ref{tab:bjt-card}\\
+library & \report{.lib file} & the files \report{standard.dio} and \report{standard.bjt} that hold the cards of 1N4007, BZX84C12L and 2N2222\\
+analysis & \report{.tran}, \report{.ac}, \report{.op}, \report{.four}, \report{.meas} & \report{.tran 0 500m 490m uic}, explained below\\
+end & \report{.end} & everything after it is ignored; \report{.backanno} is a note for the schematic editor\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+Units are written with scale letters: \report{k} = $10^3$, \report{m} = $10^{-3}$, \report{u} (or
+$\mu$) = $10^{-6}$, \report{n} = $10^{-9}$, \report{p} = $10^{-12}$, \report{meg} = $10^6$; a
+letter that is not a scale (\report{F}, \report{H}, \report{V}, \report{A}) is ignored, so
+\report{10uF} and \report{10u} are the same. Node \report{0} is ground. The node numbers \report{N001},
+\report{N002}, \ldots\ are given to the unnamed wires in the order in which the schematic stores them,
+which is why they change when the drawing is re-laid out; the labels (TP1, \report{triangular\_wave},
+\ldots) do not.
+
+\begin{trap}[The first line is the title]
+The first line of a netlist is always its title and is never a component. If you write a netlist by
+hand and forget the title, the simulator silently drops your first component (here it would drop
+\report{V1}, the source) and every node number shifts. The schematic editor adds the title
+automatically; the trap bites only with hand-written netlists, which is how the what-if studies of
+Chapter~\ref{ch:whatif} were first gone wrong.
+\end{trap}
+
+\subsection{The transient analysis instruction}
+
+\begin{formulabox}[\report{.tran} and its four numbers]
+\report{.tran Tstep Tstop [Tstart [Tmaxstep]] [uic]}\\[2pt]
+\report{.tran 0 500m 490m uic} means: run until 500 ms; start saving data at 490 ms; save at whatever
+steps the solver takes (Tstep = 0); skip the operating point (uic).\\[2pt]
+\report{Tstep} is the suggested saving interval, not the solver step (0 = every solver step).\quad
+\report{Tstart} is when to start saving; nothing before it is kept.\quad
+\report{Tmaxstep}, if given, caps the solver step (used in Chapter~\ref{ch:whatif} to test accuracy).
+\end{formulabox}
+
+\textbf{Why save only the last 10 ms?} The run is long because the circuit has to settle; the saved
+window is short because the FFT needs an integer number of periods and the file stays small. Ten
+milliseconds are ten periods of the 1 kHz signal and exactly one period of the 100 Hz supply ripple, so
+every reading (peak-to-peak, average, harmonics, ripple) is taken over a whole number of periods of
+everything in the circuit.
+
+\textbf{What \report{uic} does.} Without \report{uic}, LTspice first computes the dc operating point
+(capacitors open, inductors short) and starts the transient from it: the circuit begins already
+settled. With \report{uic} (\emph{use initial conditions}) the operating point is skipped and every
+capacitor starts at 0 V and every inductor at 0 A. The start-up transient is then simulated too: the
+coupling capacitors charge one after another (Chapter~\ref{ch:settling}), and the saved window at
+490 ms is about 90 \% settled. The two runs agree to 0.3 points of distortion and 1 \% of amplitude;
+both are shown in this book.
+
+\begin{trap}[The two warnings of the log are harmless]
+The log (\emph{View $\rightarrow$ SPICE Error Log}) of this schematic shows
+\report{WARNING: Node N004 is floating} and \report{WARNING: Node sin\_wave is floating}. The first is the
+transformer primary: the source $V_9$ and the winding $L_1$ form a closed loop with no connection to
+ground, so their absolute potential is undefined; LTspice ties such a node to ground through a very
+large resistor (gmin). The second is TP4, which sits between three capacitors and has no dc path
+either; its dc level is set by charge (Eq.~\ref{eq:charge-node}). Neither affects the result. The
+other line to know, \report{Per .tran options, skipping operating point for transient analysis}, is
+the confirmation that \report{uic} was honoured.
+\end{trap}
+
+\subsection{Other instructions worth knowing}
+
+\begin{itemize}
+\item \report{.op} lists the dc operating point of every node and device in the log: the way to read
+the quiescent values of Table~\ref{tab:dc-theory-sim} directly (with \report{uic} absent).
+\item \report{.ac dec 100 1 100k} sweeps a sine source in frequency and gives the Bode plots; it
+would show the response of Fig.~\ref{fig:filter-bode} directly, but it linearises the transistors and
+therefore cannot show distortion.
+\item \report{.four 1k V(tp3) V(sin\_wave) V(amplified\_sin\_wave)} prints the Fourier analysis of the
+last period into the log (Chapter~\ref{ch:fourier}, Table~\ref{tab:four}).
+\item \report{.meas} measures a quantity from a run and prints it in the log, for example
+\report{.meas TRAN vpp3 PP V(tp3) from 490m to 500m} for the peak-to-peak value at TP3, or
+\report{.meas TRAN vc4 AVG V(n012) from 490m to 500m} for a dc level.
+\item \report{.options method=gear} selects the Gear integration rule (Chapter~\ref{ch:whatif}).
+\item \report{.temp 100} sets the junction temperature.
+\item \report{.step param R list 1k 1.5k 2.2k} repeats the run for several values of a parameter; the
+what-if tables of Chapter~\ref{ch:whatif} were made this way, one run per row.
+\end{itemize}
+
+\subsection{Reading the results}
+
+\emph{Cursors} on a trace give the value at a point; \emph{.meas} or a short script gives
+peak-to-peak, average and harmonic values that do not depend on where you clicked. The exported data
+(\emph{File $\rightarrow$ Export data as text}) is a table of time and node voltages; the plot
+scripts of the project read it to draw the report's graphs. The raw file (\report{.raw}) holds the
+same data in binary with a text header that lists the variables; the header is read to find the
+columns, and the time values are resampled on a uniform grid before any FFT because the solver steps
+are not uniform.
+
+\subsection{How accurate are the numbers?}
+
+The solver step and the integration rule are numerical choices; a third check is whether the circuit
+had settled. Table~\ref{tab:numeric-book} shows the effect on the harmonic percentages.
+
+\begin{booktable}{Numerical settings against the measured distortion (all on the same circuit)}
+\label{tab:numeric-book}
+\begin{center}
+\input{tables/tab_numeric}
+\end{center}
+\end{booktable}
+
+The conclusions: the trapezoidal rule with the default step is accurate to about 0.2 points of
+distortion on this circuit (forcing steps of 5 $\mu$s or 1 $\mu$s changes the total from 7.16 to
+7.35 \%, and the Gear rule gives 7.12 \%); the settling of the circuit changes it by 0.5 points; the
+physics (the clipping of $Q_4$) changes it by 3 points. Know the order of these effects: physics first,
+settling second, numerics last.
+
+\begin{booktable}{LTspice against PSpice: the same circuit in the two dialects}
+\label{tab:ltspice-pspice}
+\begin{tabular}{@{}L{2.1cm}L{3.5cm}L{3.8cm}L{4.6cm}@{}}
+\toprule
+\headtab \textbf{Item} & \textbf{LTspice} & \textbf{PSpice (OrCAD)} & \textbf{Remark}\\
+\midrule
+transient & \report{.tran 0 500m 490m uic} & \report{.TRAN 0 500m 490m 1u UIC} & the same fields; PSpice prints the maximum step explicitly\\
+square source & \report{PULSE(0 10 0 1n 1n .5m 1m)} & \report{PULSE(0 10 0 1n 1n .5m 1m)} & identical syntax\\
+sine source & \report{SINE(0 311.13 50)} & \report{SIN(0 311.13 50)} & one letter differs\\
+transistor & \report{Q1 c b e 0 2N2222} with \report{.lib standard.bjt} & \report{Q1 c b e Q2N2222} with \report{.LIB nom.lib} & PSpice names its model \report{Q2N2222}\\
+Fourier & \report{.four 1k V(tp3)} & \report{.FOUR 1k V(TP3)} & both print to the output file\\
+the $\mu$ & \report{u} or $\mu$ & \report{u} & never \report{m}, which is milli\\
+waveform display & the waveform viewer, \emph{View $\rightarrow$ FFT} & Probe, \emph{Trace $\rightarrow$ Fourier} & the same FFT rules (Chapter~\ref{ch:fourier})\\
+operating point & \report{.op}, in the error log & \report{.OP}, in the output file & \\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+The experiments of the course were simulated in the PSpice dialect and the projects in LTspice; the
+circuit theory, and every number in this book, is the same in both. Say which simulator was used for
+the project (LTspice), and why: its library contains the three devices needed, it runs the half-second
+transient of the whole generator in about one second, and its FFT and \report{.four} are built in.
+
+\begin{prob}{Drill}
+A netlist begins with the line \report{V1 in 0 PULSE(0 10 0 1n 1n .5m 1m)} and nothing above it.
+What happens?
+\end{prob}
+\begin{soln}
+The line is taken as the title. The circuit has no source, the node \report{in} does not exist, and
+the simulation either fails or computes a dead circuit. The fix is a title line, for example
+\report{* full\_alt what-if: larger RC2}, above everything else.
+\end{soln}

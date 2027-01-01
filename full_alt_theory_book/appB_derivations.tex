@@ -1,0 +1,447 @@
+\chapter{Derivations from first principles}
+\markboth{Derivations from first principles}{Derivations from first principles}
+
+\begin{keybox}[Why keep a derivation chapter]
+An examiner who asks ``where does that formula come from?'' is testing whether the formula is understood or memorised. Each section below is short enough to reproduce on a whiteboard in two minutes, and ends with the number it predicts for \fullalt{}. You do not need every algebra step in the viva, but you should be able to start from the circuit and reach the boxed result.
+\end{keybox}
+
+\section{Fourier series of a square and a triangle}
+
+\subsection*{The square wave}
+Take a zero-mean square wave of amplitude $A$ (so it swings $\pm A$, i.e.\ $2A$ peak-to-peak) and period $T=2\pi/\omega$. It has half-wave symmetry, so only odd sine terms appear:
+\[
+v_{sq}(t)=\sum_{n\ \mathrm{odd}} b_n\sin(n\omega t),
+\qquad
+b_n=\frac{2}{T}\int_0^T v_{sq}(t)\sin(n\omega t)\,dt.
+\]
+For $n$ odd, the positive half-cycle contributes
+\[
+b_n=\frac{4A}{T}\int_0^{T/2}\sin(n\omega t)\,dt
+=\frac{4A}{T}\left[-\frac{\cos(n\omega t)}{n\omega}\right]_0^{T/2}
+=\frac{4A}{n\pi}.
+\]
+Therefore
+\[
+\boxed{\;v_{sq}(t)=\frac{4A}{\pi}\sum_{n\ \mathrm{odd}}\frac{\sin(n\omega t)}{n}\;}
+\]
+and the $n$th harmonic is $1/n$ of the fundamental: 33.33~\%, 20.00~\%, 14.29~\%, 11.11~\% for $n=3,5,7,9$. For $A=5$~V, the fundamental peak is $4(5)/\pi=6.366$~V, so the fundamental is 12.73~V$_{pp}$; the square itself is 10~V$_{pp}$. The extra comes from the harmonics.
+
+\subsection*{The triangle by integrating the square}
+An ideal inverting integrator multiplies the $n$th harmonic by $-1/(j n\omega R_{int}C_{int})$: it divides by $n$ and shifts the phase by $-90^\circ$. Integrating term by term,
+\[
+v_{tri}(t)=\frac{4A}{\pi\omega R_{int}C_{int}}
+\sum_{n\ \mathrm{odd}}\frac{\cos(n\omega t)}{n^2}
+\quad(\text{up to a constant}).
+\]
+The odd sum $\sum_{n\ \mathrm{odd}}1/n^2=\pi^2/8$, so the peak of the triangle is
+\[
+V_{p}=\frac{4A}{\pi\omega R_{int}C_{int}}\cdot\frac{\pi^2}{8}
+=\frac{\pi A}{2(2\pi f)R_{int}C_{int}}
+=\frac{AT}{4R_{int}C_{int}},
+\]
+and
+\[
+\boxed{\;V_{pp}=2V_p=\frac{AT}{2R_{int}C_{int}}=\frac{A}{2f_0R_{int}C_{int}}.\;}
+\]
+For $A=5$~V, $f_0=1$~kHz, $R_{int}=510~\Omega$, $C_{int}=10~\mu$F:
+\[
+V_{pp}=\frac{5}{2(1000)(510)(10\times10^{-6})}=0.490~\mathrm{V}.
+\]
+Relative to the fundamental, the $n$th harmonic of the triangle is $1/n^2$ in magnitude: the third is $1/9=11.11$~\%, the fifth $1/25=4.00$~\%, the seventh $1/49=2.04$~\%, the ninth $1/81=1.23$~\%.
+
+\begin{trapbox}[Sign and phase of the triangle harmonics]
+The cosine series above has all terms in phase at $t=0$ (the triangle peak). Written as a sine series, the signs alternate:
+\[
+v_{tri}\propto \sin\omega t-\frac{1}{9}\sin3\omega t+\frac{1}{25}\sin5\omega t-\cdots.
+\]
+The magnitudes are still $1/n^2$. In this project the integrator is inverting and the following stages invert again, so the final phase is set by the whole chain; harmonic percentages are phase-insensitive by definition.
+\end{trapbox}
+
+\section{The integrator: exact exponential, load invariance, curvature}
+
+\subsection*{Thevenin equivalent at the integrator output}
+The integrator is $R_{int}$ from the source to the capacitor node, with $C_{int}$ from that node to ground. The next stage $Q_1$ presents a small-signal input resistance $Z_{in1}=R_{B1}\parallel R_{B2}\parallel\beta(r_e+R_{E1})=5.2~\mathrm{k}\Omega$. The node therefore sees the divider
+\[
+\Rth=R_{int}\parallel Z_{in1}=510\parallel5200=464~\Omega,
+\]
+\[
+\Vth=A\frac{Z_{in1}}{R_{int}+Z_{in1}}=5\frac{5200}{5710}=4.55~\mathrm{V}.
+\]
+The time constant that governs the exponential approach is
+\[
+\tau=\Rth C_{int}=(464)(10~\mu\mathrm{F})=4.64~\mathrm{ms}.
+\]
+
+\subsection*{Why loading does not change the ideal ramp amplitude}
+The ideal triangle slope is set by the current into the ideal capacitor. In the Thevenin circuit the initial current is $(\Vth-0)/\Rth$ (taking the switching instant at zero crossing, up to sign), and
+\[
+\frac{\Vth}{\Rth}
+=\frac{A Z_{in1}}{R_{int}+Z_{in1}}\cdot\frac{R_{int}+Z_{in1}}{R_{int}Z_{in1}}
+=\frac{A}{R_{int}}.
+\]
+The load cancels exactly: the node is loaded, but the current is also supplied through a correspondingly smaller resistance. Hence the ideal ramp slope is $A/(R_{int}C_{int})$, and $\Vpp=AT/(2R_{int}C_{int})$ is unchanged. Loading changes only the \emph{curvature} through $\tau$, because it changes the ratio $T/(2\tau)$.
+
+\subsection*{Exact solution over one half-cycle}
+During a half-period with input $+A$, the capacitor voltage aims at $\Vth$:
+\[
+v(t)=\Vth+\left(-\Vp-\Vth\right)e^{-t/\tau}
+=\Vth\left(1+e^{-t/\tau}\right)-\Vp e^{-t/\tau},
+\]
+where the half-cycle starts at $v=-\Vp$ and ends at $v=+\Vp$ at $t=T/2$. Substituting $t=T/2$:
+\[
+\Vp=\Vth-(\Vth+\Vp)e^{-T/(2\tau)}.
+\]
+Let $x=T/(2\tau)$. Then
+\[
+\Vp(1+e^{-x})=\Vth(1-e^{-x})
+\quad\Longrightarrow\quad
+\boxed{\;\Vp=\Vth\tanh\frac{x}{2}.\;}
+\]
+For small $x$, $\tanh(x/2)\approx x/2$, so
+\[
+\Vp\approx\Vth\frac{T}{4\tau}
+=\frac{A Z_{in1}}{R_{int}+Z_{in1}}\cdot\frac{T(R_{int}+Z_{in1})}{4R_{int}Z_{in1}C_{int}}
+=\frac{AT}{4R_{int}C_{int}},
+\]
+which is the ideal result. For this design $x=T/(2\tau)=1~\mathrm{ms}/(2\cdot4.64~\mathrm{ms})=0.1078$ and $\tanh(x/2)=0.0539$, giving $\Vp=4.55(0.0539)=0.245$~V, i.e.\ 0.490~V$_{pp}$.
+
+\subsection*{Curvature}
+Compare the exponential with the straight chord from $-\Vp$ to $+\Vp$ over the half-cycle. Put $x=T/(2\tau)=h/\tau$ with $h=T/2$. The exact midpoint value is easiest to find using the identity $1+\tanh y=e^{y}/\cosh y$. Since $\Vp=\Vth\tanh(x/2)$,
+\[
+\Vth+\Vp=\Vth\left(1+\tanh\frac{x}{2}\right)
+=\Vth\frac{e^{x/2}}{\cosh(x/2)}.
+\]
+At the midpoint $t=h/2$, the exponential is
+\[
+v_{\mathrm{mid}}=\Vth-(\Vth+\Vp)e^{-x/2}
+=\Vth-\frac{\Vth}{\cosh(x/2)}
+=\Vth\left[1-\operatorname{sech}\frac{x}{2}\right].
+\]
+The straight chord passes through $0$ at the midpoint (it runs from $-\Vp$ to $+\Vp$), so the bow is exactly
+\[
+\boxed{\;d_{\mathrm{mid}}=\Vth\left[1-\operatorname{sech}\frac{x}{2}\right]
+\approx\frac{\Vth x^2}{8}.\;}
+\]
+As a fraction of $\Vpp=2\Vp$,
+\[
+\delta\approx\frac{\Vth x^2}{8\Vpp}
+=\frac{(4.55)(0.1078)^2}{8(0.4898)}=0.0135=1.35\%,
+\]
+i.e.\ a bow of 6.6~mV. The convenient second-order estimate used in the report and Chapter~4 is
+\[
+\delta\approx\frac{(\Vth+\Vp)(T/2\tau)^2}{8\Vpp}
+=\frac{(4.55+0.245)(0.1078)^2}{8(0.490)}=1.42\%,
+\]
+which gives 6.96~mV; the small difference (about 5~\%) is the price of replacing the exact exponential by its first two terms. Both estimates round to the quoted 1.4~\%. The bow is symmetric about the midpoint and therefore produces mainly odd harmonics, not even ones; its amplitude is too small to alter the 11.11~\% third harmonic at the 0.01~\% level.
+
+\section{Bias equation of a voltage-divider BJT stage}
+
+Let the base divider be $R_{B1}$ from $V_{CC}$ to base and $R_{B2}$ from base to ground. Replace it by its Thevenin equivalent:
+\[
+\Vth=V_{CC}\frac{R_{B2}}{R_{B1}+R_{B2}},
+\qquad
+\Rth=R_{B1}\parallel R_{B2}.
+\]
+The base current $I_B$ flows through $\Rth$, the base-emitter drop is $V_{BE}$, and the emitter current $I_E$ flows through $R_E=R_{E1}+R_{E2}$:
+\[
+\Vth=I_B\Rth+V_{BE}+I_ER_E.
+\]
+With $I_B=I_E/(\beta+1)$,
+\[
+\Vth-V_{BE}=I_E\left(R_E+\frac{\Rth}{\beta+1}\right),
+\]
+\[
+\boxed{\;I_E=\frac{\Vth-V_{BE}}{R_E+\Rth/(\beta+1)}.\;}
+\]
+For $Q_1$: $\Vth=1.95$~V, $\Rth=7.62~\mathrm{k}\Omega$, $R_E=580~\Omega$, $\beta=100$, $V_{BE}=0.7$~V:
+\[
+I_E=\frac{1.25}{580+75.45}=1.90~\mathrm{mA}.
+\]
+The rest follows: $I_C=\alpha I_E\approx I_E$, $V_E=I_ER_E$, $V_B=V_E+V_{BE}$, $V_C=V_{CC}-I_CR_C$.
+
+\subsection*{Why $\beta=206$ changes the result}
+With the LTspice model $\beta\approx206$, $V_{BE}\approx0.67$~V and $V_{CC}=12.386$~V:
+\[
+\Vth=12.386\frac{9.1}{56.1}=2.009~\mathrm{V},\quad
+I_E=\frac{2.009-0.67}{580+7620/207}
+=\frac{1.339}{616.8}=2.17~\mathrm{mA},
+\]
+against 2.164~mA simulated. The term $\Rth/(\beta+1)$ halves from 75.5~$\Omega$ to 36.8~$\Omega$, which is a 6~\% change in the denominator and a proportionally larger change in $I_E$ because the numerator is only about 1.3~V.
+
+\section{Small-signal gain of a degenerated common emitter}
+
+Model the transistor by $r_e=V_T/I_E$ at the emitter, a current source $g_mv_{be}$ at the collector, and a large output resistance $r_o=V_A/I_C$. The unbypassed emitter resistor $R_{E1}$ is in series with $r_e$; $R_{E2}$ is bypassed by $C_E$ and is at AC ground.
+
+\begin{enumerate}
+\item The base-emitter voltage divides: $v_{be}=v_b\,\dfrac{r_e}{r_e+R_{E1}}$ (ignoring the small base current through $\Rth$).
+\item The emitter current is $i_e=v_b/(r_e+R_{E1})$.
+\item The collector current is $i_c=\alpha i_e\approx i_e$.
+\item The collector voltage is $v_c=-i_cR_C'$, where $R_C'=R_C\parallel Z_{in,\mathrm{next}}\parallel r_o$.
+\end{enumerate}
+Therefore
+\[
+\boxed{\;A_v=\frac{v_c}{v_b}=-\frac{R_C'}{r_e+R_{E1}},\qquad
+Z_{in}=R_{B1}\parallel R_{B2}\parallel\beta(r_e+R_{E1}).\;}
+\]
+For $Q_1$: $r_e=13.1~\Omega$, $R_{E1}=150~\Omega$, $R_C'=2.7~\mathrm{k}\parallel8.5~\mathrm{k}=2.05~\mathrm{k}\Omega$:
+\[
+A_v=-\frac{2050}{163.1}=-12.6,\qquad
+V_{pp,out}=12.6(0.490)=6.17~\mathrm{V_{pp}}.
+\]
+The minus sign is inversion: a positive-going base reduces $v_{CE}$ and pulls the collector down.
+
+\begin{keybox}[Why the gain is stable]
+The voltage gain is set by the ratio of two resistors, $R_C'/(r_e+R_{E1})$, and $R_{E1}=150~\Omega$ is ten times $r_e=13.1~\Omega$. A 10~\% change in $r_e$ changes the gain by only about 1~\%. Without $R_{E1}$, the gain would be $R_C'/r_e\approx156$ and depend directly on $I_E$ and temperature. This is the engineering reason for splitting the emitter resistor.
+\end{keybox}
+
+\section{Emitter-follower gain and output resistance}
+
+For the follower, the output is at the emitter, so the AC emitter load $r_{ac}$ is not at ground: it is the parallel combination of $R_E$ and the driven branch. The base-emitter loop gives
+\[
+v_b=i_e(r_e+r_{ac}),\qquad v_e=i_er_{ac},
+\]
+\[
+\boxed{\;A_v=\frac{v_e}{v_b}=\frac{r_{ac}}{r_e+r_{ac}}<1.\;}
+\]
+For $Q_2$: $r_e=8.4~\Omega$, $r_{ac}=2~\mathrm{k}\parallel2.34~\mathrm{k}=1.08~\mathrm{k}\Omega$:
+\[
+A_v=\frac{1080}{1080+8.4}=0.992.
+\]
+
+Looking into the emitter with the base source zeroed, the transistor's emitter resistance appears as $r_e$ plus the base-side Thevenin resistance divided by $\beta+1$:
+\[
+\boxed{\;Z_{out}\approx r_e+\frac{R_{th}}{\beta+1}\approx r_e+\frac{R_{th}}{\beta},\;}
+\]
+with $R_{th}=R_{source}\parallel R_{B3}\parallel R_{B4}$. With $R_{th}\approx2.05~\mathrm{k}\Omega$ (the collector resistance of $Q_1$ in parallel with the bias divider), $Z_{out}\approx8.4+2050/101=28.7~\Omega\approx29~\Omega$. The input resistance is
+\[
+Z_{in}=R_{B3}\parallel R_{B4}\parallel\beta(r_e+r_{ac})
+\approx16~\mathrm{k}\parallel22~\mathrm{k}\parallel100(1088)
+=8.5~\mathrm{k}\Omega.
+\]
+
+\section{Rectifier ripple and the Zener model}
+
+\subsection*{The reservoir capacitor}
+In a full-wave rectifier the capacitor is recharged near every crest, i.e.\ every $T/2=1/(2f)=10$~ms for $f=50$~Hz. If the load current $I_L$ were constant for the whole interval $T_r=T/2$, the charge lost would be $\Delta Q=I_LT_r$ and
+\[
+\Vr=\frac{\Delta Q}{C_1}=\frac{I_L}{2fC_1}.
+\]
+For the design assumption $I_L=35$~mA, $C_1=470~\mu$F:
+\[
+\Vr=\frac{35\times10^{-3}}{2(50)(470\times10^{-6})}=0.745~\mathrm{V_{pp}}.
+\]
+In the actual circuit the diode conducts for $T_c\approx1.35$~ms of the 10~ms period, so the capacitor discharges only for $T_r\approx10-1.35=8.65$~ms and the average current through $R_{S1}$ is 30.22~mA rather than 35~mA:
+\[
+\Vr\approx\frac{(30.22~\mathrm{mA})(8.65~\mathrm{ms})}{470~\mu\mathrm{F}}=0.556~\mathrm{V_{pp}},
+\]
+close to the simulated 0.566~V$_{pp}$. The simple formula is an upper bound because it assumes discharge for the full half-period and the full design current.
+
+\subsection*{Zener breakdown with the SPICE model}
+The BZX84C12L model has $BV=12$~V, $N_{BV}=5$, $I_{BV}=1$~mA and $R_s=0.5~\Omega$. For reverse breakdown the current follows
+\[
+I_Z=I_{BV}\exp\!\left(\frac{V_Z-BV}{N_{BV}V_T}\right)
+\]
+(with $V_T\approx25.9$~mV at 300~K). Solving for $V_Z$ and including the ohmic drop:
+\[
+\boxed{\;V_Z=BV+N_{BV}V_T\ln\frac{I_Z}{I_{BV}}+I_ZR_s.\;}
+\]
+At $I_Z=18.42$~mA:
+\[
+V_Z=12+(5)(0.02585)\ln(18.42)+(0.01842)(0.5)
+=12+0.3767+0.0092=12.386~\mathrm{V}.
+\]
+Differentiate with respect to $I_Z$:
+\[
+\boxed{\;r_z=\frac{dV_Z}{dI_Z}=\frac{N_{BV}V_T}{I_Z}+R_s
+=\frac{5(0.02585)}{0.01842}+0.5=7.02+0.5=7.5~\Omega.\;}
+\]
+The ripple divider is then $r_z/(R_{S1}+r_z)=7.5/127.5=0.0588$, so 0.566~V$_{pp}$ on $C_1$ becomes about 33~mV$_{pp}$ at the rail; the simulated 31.7~mV$_{pp}$ is close (the difference is the extra shunting by $C_2$ and the exact conduction waveform).
+
+\section{Low-pass transfer function and the $1/n^3$ law}
+
+For the series $R_1$, shunt $C_3$ divider,
+\[
+H(j\omega)=\frac{Z_C}{R_1+Z_C}
+=\frac{1/(j\omega C_3)}{R_1+1/(j\omega C_3)}
+=\frac{1}{1+j\omega R_1C_3}
+=\frac{1}{1+jf/f_c},
+\]
+with
+\[
+\boxed{\;f_c=\frac{1}{2\pi R_1C_3}=\frac{1}{2\pi(2~\mathrm{k}\Omega)(470~\mathrm{nF})}=169.3~\mathrm{Hz}.\;}
+\]
+The magnitude and phase are
+\[
+|H(f)|=\frac{1}{\sqrt{1+(f/f_c)^2}},\qquad
+\angle H(f)=-\arctan(f/f_c).
+\]
+At $f_0=1$~kHz, $f_0/f_c=5.906$, so
+\[
+|H(f_0)|=\frac{1}{\sqrt{1+5.906^2}}=0.1669,\qquad
+20\log_{10}|H|=-15.6~\mathrm{dB},\qquad
+\angle H=-80.4^\circ.
+\]
+
+Now let the input be the triangle, whose $n$th harmonic is $1/n^2$ of the fundamental:
+\[
+V_{in,n}=\frac{V_{in,1}}{n^2}.
+\]
+A linear filter multiplies the $n$th harmonic by $|H(nf_0)|$, so
+\[
+h_n'=\frac{V_{out,n}}{V_{out,1}}
+=\frac{1}{n^2}\frac{|H(nf_0)|}{|H(f_0)|}
+=\frac{1}{n^2}\sqrt{\frac{1+(f_0/f_c)^2}{1+(nf_0/f_c)^2}}.
+\]
+Let $\beta_f=f_0/f_c$. For $\beta_f\gg1$ and $n\ge3$, $\sqrt{(1+\beta_f^2)/(1+n^2\beta_f^2)}\approx1/n$, so
+\[
+\boxed{\;h_n'\approx\frac{1}{n^3}.\;}
+\]
+Numerically, using the exact form at $\beta_f=5.906$:
+\[
+h_3'=\frac{1}{9}\sqrt{\frac{1+34.88}{1+9(34.88)}}=0.0375=3.75\%,
+\]
+\[
+h_5'=\frac{1}{25}\sqrt{\frac{35.88}{1+25(34.88)}}=0.0081=0.81\%,
+\]
+\[
+h_7'=0.30\%,\qquad h_9'=0.14\%,
+\]
+\[
+\mathrm{THD}=\sqrt{3.75^2+0.81^2+0.30^2+0.14^2}=3.85\%.
+\]
+As $\beta_f\to\infty$ the third-harmonic limit is $h_3\to(1/9)(1/3)=1/27=3.70$~\%, the floor of a single RC section on a triangle.
+
+\section{THD and the harmonic table}
+
+By Parseval's theorem the RMS of a periodic signal is the root-sum-square of the RMS of its harmonics. If $V_1$ is the fundamental RMS (or peak; the ratio is the same) and $V_n$ the $n$th harmonic,
+\[
+\mathrm{THD}=\frac{\sqrt{V_2^2+V_3^2+\cdots}}{V_1}
+=\sqrt{\left(\frac{V_2}{V_1}\right)^2+\left(\frac{V_3}{V_1}\right)^2+\cdots}
+=\sqrt{\sum_{n\ge2}h_n^2}.
+\]
+For the ideal triangle (only odd harmonics, $h_n=1/n^2$):
+\[
+\mathrm{THD}=\sqrt{\frac{1}{3^4}+\frac{1}{5^4}+\frac{1}{7^4}+\frac{1}{9^4}}
+=\sqrt{0.012345+0.0016+0.0004165+0.0001524}
+=0.1205=12.05\%.
+\]
+For the RC-filtered triangle with 3.75, 0.81, 0.30, 0.14~\%:
+\[
+\mathrm{THD}=\sqrt{0.0375^2+0.0081^2+0.0030^2+0.0014^2}
+=0.0385=3.85\%.
+\]
+The output THD 6.70~\% is not a filtered version of 3.69~\% because $Q_4$ creates new harmonics: $h_2=4.27$~\%, $h_3=5.02$~\%, $h_5=0.90$~\%, giving
+\[
+\sqrt{4.27^2+5.02^2+0.90^2+\cdots}=6.70\%.
+\]
+
+\section{Large-signal exponential and the origin of the second harmonic}
+
+For a BJT with an unbypassed emitter resistor $R_E$, the base-emitter loop at large signal is
+\[
+v_b=V_T\ln\frac{i_e}{I_{EQ}}+R_E(i_e-I_{EQ}).
+\]
+Write $i_e=I_{EQ}(1+x)$ and divide by $R_EI_{EQ}$:
+\[
+\frac{v_b}{R_EI_{EQ}}
+=x+\varepsilon\ln(1+x),
+\qquad
+\varepsilon=\frac{V_T}{R_EI_{EQ}}=\frac{r_e}{R_E}.
+\]
+For $Q_4$, $r_e\approx11.2~\Omega$, $R_{E5}=150~\Omega$, so $\varepsilon\approx0.075$. The exponential term is a modest perturbation on the linear resistor term. Expand the logarithm:
+\[
+\ln(1+x)=x-\frac{x^2}{2}+\frac{x^3}{3}-\cdots,
+\]
+so
+\[
+\frac{v_b}{R_EI_{EQ}}
+=(1+\varepsilon)x-\frac{\varepsilon}{2}x^2+\frac{\varepsilon}{3}x^3-\cdots.
+\]
+The quadratic term is the second-harmonic source: its sign is the same for positive and negative excursions, so it does not cancel over a cycle, while the cubic term is odd and contributes third harmonic. Inverting the series for $x(v)$ and collecting the $\cos2\omega t$ component gives a second-harmonic ratio of order
+\[
+h_2\sim\frac{\varepsilon X}{4(1+\varepsilon)^2},
+\qquad X=\frac{V_{b,p}}{R_EI_{EQ}},
+\]
+which is only an order-of-magnitude estimate; the exact point-by-point solution of the transcendental equation (including the variation of $r_e$ and the base current) gives the ~4~\% value quoted in Chapter~8. The important physics is the sign: $\varepsilon\ll1$ because the emitter resistor dominates, so the exponential distortion is suppressed by the negative feedback of $R_E$.
+
+For $Q_4$'s cutoff compression, the same expansion fails because the positive peaks push $i_e$ toward zero and the transistor leaves the active region. The collector current waveform is clipped on one side; Fourier analysis of a one-sided clipped wave has both a strong third harmonic and a second harmonic from the asymmetry. That is why $h_3$ jumps from the exponential prediction (~1.7~\%) to the measured 5.02~\% and $h_2$ rises slightly from 4.05 to 4.27~\%.
+
+\section{Charge sharing at the floating TP4 node}
+
+At DC, $C_{sh}$ connects TP4 to the emitter of $Q_2$ (mean 6.239~V), $C_3$ connects TP4 to ground, and $C_6$ connects TP4 to the base of $Q_4$ (mean 1.968~V). The filter node has no DC path of its own: it is isolated by capacitors. With no DC current, the net charge on the isolated node is conserved:
+\[
+C_{sh}(V_{TP4}-V_{TP3})+C_3(V_{TP4}-0)+C_6(V_{TP4}-V_{B4})=0.
+\]
+Solve for $V_{TP4}$:
+\[
+\boxed{\;V_{TP4}=\frac{C_{sh}V_{TP3}+C_6V_{B4}}{C_{sh}+C_3+C_6}.\;}
+\]
+Substituting $C_{sh}=C_6=10~\mu$F, $C_3=0.47~\mu$F:
+\[
+V_{TP4}=\frac{10(6.239)+10(1.968)}{20.47}
+=\frac{62.39+19.68}{20.47}=4.01~\mathrm{V},
+\]
+which matches the simulated 4.005~V. The 0.47~$\mu$F filter capacitor is small compared with the two 10~$\mu$F coupling capacitors, so it has little weight; the node sits close to the average of 6.239~V and 1.968~V. This is why the mean at TP4 is not 0~V and not 6.2~V: it is a capacitive charge-sharing level set at start-up.
+
+\section{High-pass cutoff of a coupling capacitor}
+
+Replace the rest of the network by its Thevenin resistance $R_{eq}$ seen by the capacitor. The capacitor and $R_{eq}$ form a voltage divider,
+\[
+H_{HP}(jf)=\frac{v_{out}}{v_{in}}
+=\frac{R_{eq}}{R_{eq}+1/(j\omega C)}
+=\frac{j\omega R_{eq}C}{1+j\omega R_{eq}C}
+=\frac{jf/f_c}{1+jf/f_c},
+\]
+with
+\[
+\boxed{\;f_c=\frac{1}{2\pi R_{eq}C}.\;}
+\]
+At $f=f_c$, $|H|=1/\sqrt2=-3$~dB; at $10f_c$, $|H|=0.995$ (0.5~\% error); at $100f_c$, $|H|=0.99995$.
+
+For $C_4=10~\mu$F, the source side has the integrator Thevenin resistance 464~$\Omega$ and the load side has $Z_{in1}=5.2~\mathrm{k}\Omega$:
+\[
+R_{eq}=464+5200=5.66~\mathrm{k}\Omega,
+\qquad
+f_c=\frac{1}{2\pi(10~\mu\mathrm{F})(5.66~\mathrm{k}\Omega)}=2.8~\mathrm{Hz}.
+\]
+The same method gives the cutoffs listed in Chapter~9 (1.4~Hz for $C_5$, 10.4~Hz for the two emitter bypasses, 7.8~Hz for $C_{sh}$, 2.2~Hz for $C_6$, 1.6~Hz for $C_7$ and $C_{sh1}$); all are far below 1~kHz, so the capacitors are effectively shorts at the signal frequency.
+
+\section{Why the bridge is full-wave and why the ripple is 100~Hz}
+
+The centre-tapped secondary has two half-windings of equal magnitude and opposite phase relative to the tap. During one mains half-cycle the upper end is positive and $D_5$ conducts; during the next the lower end is positive and $D_6$ conducts. The load therefore receives a pulse every half-cycle of the 50~Hz mains, so the fundamental of the ripple is
+\[
+f_r=2f_{\text{mains}}=100~\mathrm{Hz}.
+\]
+The peak inverse voltage on the non-conducting diode is the full secondary peak-to-peak: one half-winding reverse-biases it by $V_m$ while the other adds another $V_m$ through the conducting path, so
+\[
+\mathrm{PIV}\approx2V_m'-V_D\approx2(17.04)-0.75=33.3~\mathrm{V},
+\]
+which is why the 1N4007's 1000~V rating is enormous overkill but standard. The full-wave connection also doubles the ripple frequency compared with a half-wave rectifier, which halves the required capacitor for the same ripple.
+
+\section{The output amplitude budget as a derivation}
+
+Putting the stage gains in series gives a single line whose factors are each understood separately:
+\[
+V_{pp,5}
+=10~\mathrm{V_{pp}}
+\cdot \underbrace{\frac{AT}{2R_{int}C_{int}}\frac1A}_{0.0490}
+\cdot \underbrace{|A_{v1}|}_{12.6}
+\cdot \underbrace{A_{v2}}_{0.992}
+\cdot \underbrace{\frac{8}{\pi^2}|H(f_0)|}_{0.1353}
+\cdot \underbrace{|A_{v4}|}_{5.50}
+\cdot \underbrace{A_{v5}}_{0.996}.
+\]
+The factor $8/\pi^2=0.8106$ is the triangle's fundamental peak-to-peak as a fraction of its peak-to-peak value. For a triangle of peak $A_t=\Vpp/2$, the fundamental peak is $8A_t/\pi^2=4\Vpp/\pi^2$, so the fundamental peak-to-peak is $8\Vpp/\pi^2$. The filter multiplies that sine by $|H(f_0)|=0.1669$, giving $0.8106(0.1669)=0.1353$ at the filter output. Numerically
+\[
+10(0.0490)(12.6)(0.992)(0.1353)(5.50)(0.996)=4.50~\mathrm{V_{pp}}.
+\]
+The simulated output 4.087~V$_{pp}$ is 9.2~\% lower. The factor breakdown of that shortfall is derived in Chapter~11: the follower is 0.995, the filter and preceding stage account for about 3.4~\%, and the remaining 8.5~\% is the large-signal compression of $Q_4$ whose collector has only 2.24~V of headroom.
+
+\begin{trapbox}[The most common derivation mistakes]
+\begin{enumerate}
+\item Using $\Rth C_{int}$ for the integrator amplitude: the amplitude is set by $R_{int}C_{int}$, while $\Rth C_{int}$ sets the curvature.
+\item Forgetting the $0.8106$ triangle fundamental factor when converting the filter's sine gain to a peak-to-peak output.
+\item Using $R_E$ alone in the CE gain: the denominator must be $r_e+R_{E1}$, and the collector load must include the next stage ($R_C\parallel Z_{in}$).
+\item Writing $A_v=-R_C/r_e$ for a degenerated stage: that formula is only valid when the emitter is fully bypassed.
+\end{enumerate}
+\end{trapbox}

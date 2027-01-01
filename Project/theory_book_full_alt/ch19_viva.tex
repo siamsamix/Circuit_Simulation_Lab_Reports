@@ -1,0 +1,185 @@
+% =====================================================================
+\section{The viva bank: 180 questions with model answers}
+\label{ch:viva}
+% =====================================================================
+
+How to use the bank: cover the answer, say yours aloud, then check. The questions are grouped by
+the chapter they come from; the number runs from Q1 to Q180 through the whole bank. Questions
+marked \trapmarker\ are the twenty traps: the ones an examiner who has read the report can use
+to tell whether the circuit is understood or only remembered. Answers are deliberately short:
+they are what you say, not an essay. Each answer names the chapter where the full reason lives.
+
+\subsection{The project, the variants and the block diagram}
+
+\begin{viva}
+\item In one sentence, what does this project build? \ans A multi-waveform analog signal generator:
+from one 1 kHz square wave it makes a square (TP1), a triangle (TP2, TP3) and a sine (TP4, TP5),
+and it runs from a 12 V regulated supply made from the 220 V mains.
+\item What are the three designs in the project folder? \ans The original \report{full}, with a
+diode-resistor ladder as the shaper (3.83 V$_{pp}$, 1.94 \%); this variant \report{full\_alt},
+with a passive RC low-pass filter as the shaper (4.09 V$_{pp}$, 6.69 \%); and the NE555 variant
+\report{full\_alt\_555}, which uses a 555 timer as the source (4.59 V$_{pp}$, 8.08 \%). All three
+share the supply, the integrator, $Q_1$, $Q_2$ and the output follower.
+\item Why is this version called \report{full\_alt}? \ans It is the alternative ("alt") shaping
+of the full generator: the same chain with the diode network replaced by one RC section.
+\item What are the five test points and what is at each? \ans TP1 the square wave, $\pm5$ V,
+10 V$_{pp}$; TP2 the triangle at the integrator output, 0.4898 V$_{pp}$ on 0 V; TP3 the
+amplified triangle, 6.009 V$_{pp}$ on 6.239 V; TP4 the filtered wave, 0.799 V$_{pp}$ on
+4.005 V; TP5 the output, 4.087 V$_{pp}$ on 6.393 V.
+\item What were the design targets? \ans A 1 kHz square of 10 V$_{pp}$; a triangle of about
+6 V$_{pp}$ after amplification; a sine of about 4 V$_{pp}$ with a few per cent distortion; and a
+12 V regulated rail with less than 60 mV$_{pp}$ of ripple supplying up to 20 mA.
+\item What is the job of each of the six stages? \ans Supply: rectifies, filters and regulates
+the mains to 12.4 V; integrator $R_{int}C_{int}$: square to triangle; $Q_1$: common-emitter
+amplifier, gain $-12.6$; $Q_2$: emitter follower, a buffer; $R_1C_3$: low-pass filter,
+triangle to sine; $Q_4$: second common-emitter amplifier, gain $-5.3$; $Q_5$: emitter follower,
+output buffer.
+\item Why are there two amplifiers and not one? \ans The filter divides the fundamental by six
+($|H|=0.165$). $Q_1$ first raises the triangle to about 6 V$_{pp}$ so that the filtered wave is
+0.8 V$_{pp}$, enough for the second amplifier to work on; $Q_4$ then restores the amplitude by
+five. One amplifier cannot do both: it must give 12.6 before the filter and 5.3 after it, and
+the two stages have different collector resistors and different jobs.
+\item Why is the first amplifier before the filter and not after it? \ans The signal must be
+large before the filter so that the 0.8 V$_{pp}$ it leaves is large enough to drive $Q_4$ with a
+good signal-to-ripple ratio; and the filter itself needs a low-resistance source to drive it
+(hence the follower $Q_2$ on the emitter side).
+\item Which numbers would you quote as the headline of the circuit? \ans Rail 12.386 V with
+31.7 mV$_{pp}$ ripple; triangle 0.4898 V$_{pp}$; amplified triangle 6.009 V$_{pp}$; filtered
+wave 0.799 V$_{pp}$ with 3.69 \% distortion; output 4.087 V$_{pp}$ with 6.69 \% distortion
+(settled: 4.052 V$_{pp}$, 7.16 \%); the chain draws 11.8 mA and the Zener 18.4 mA.
+\item What is the biggest weakness of the design? \ans The second amplifier $Q_4$ clips at
+every peak of the wave (its collector current falls to 0.07 mA): the output is 9.2 \% below the
+linear prediction and the distortion is 6.7 \% instead of 3.7 \%. The cure is more degeneration:
+$R_{E5}=220\,\Omega$ with $R_{C2}=1.5\,\mathrm{k}\Omega$ gives 4.24 V$_{pp}$ at 4.38 \%.
+\end{viva}
+
+\subsection{Signals, amplitude and decibels}
+
+\begin{viva}
+\item Define $V_{pp}$, $V_{pk}$ and $V_{rms}$ for a sine. \ans $V_{pp}=2V_{pk}$ is the total
+swing; $V_{pk}$ is the peak from zero; $V_{rms}=V_{pk}/\sqrt2=V_{pp}/(2\sqrt2)$.
+\item What is the rms value of the output sine? \ans $4.087/(2\sqrt2)=1.44$ V.
+\item What is the rms value of a square and of a triangle of peak $V$? \ans Square $V$ (all the
+time at the peak), triangle $V/\sqrt3$.
+\item What does dB mean here, and how many dB is the filter? \ans $20\log_{10}(V_2/V_1)$;
+the filter at 1 kHz is $0.165$, $20\log_{10}0.165=-15.6$ dB.
+\item What is the $-3$ dB point? \ans The frequency at which the gain has fallen to $1/\sqrt2$
+(0.707) of its low-frequency value, the corner $f_c=1/(2\pi RC)$.
+\item What is the frequency, period and half-period of the generator? \ans 1 kHz, 1 ms, 0.5 ms.
+\item What is a time constant, and after how many $\tau$ is a transient over? \ans $\tau=RC$.
+After one $\tau$ the transient has fallen to $e^{-1}=37$ \%, after five $\tau$ to 0.7 \%, after
+seven to 0.1 \%.
+\item What is the dc component of the square wave at TP1? What is the mean at TP2? \ans TP1
+swings $\pm5$ V, mean 0. TP2 is the output of the integrator, which passes no dc: mean 0.
+\item What is the phase of TP2 relative to TP1, and why not exactly $-90\degr$? \ans $-87.9\degr$.
+An ideal integrator lags 90\degr; this one is a first-order low-pass at $f/f_c=29$, whose phase
+is $-90\degr+\arctan(1/29)=-88.0\degr$. The missing 2\degr\ is the sign that it attenuates.
+\item What is the fundamental peak at TP2? \ans 0.199 V: the fundamental of a triangle of
+0.490 V$_{pp}$ is $8/\pi^2=0.81$ of it, 0.397 V$_{pp}$ peak-to-peak, half of that in peak.
+\item Why is the output called a sine when it is 6.7 \% distorted? \ans Because its harmonics
+are 4.3, 5.0, 0.9 \% and so on of the fundamental: on an oscilloscope it looks like a sine, and
+as a function generator a THD of a few per cent is typical of simple circuits. The third harmonic
+is the largest harmonic in a perfect practical sense (5 \%), the second came from the clipping.
+\end{viva}
+
+\subsection{Fourier series, harmonics and THD}
+
+\begin{viva}
+\item State the Fourier idea in one sentence. \ans A periodic wave is the sum of a fundamental
+sine of the same period and harmonics at integer multiples of the frequency (Chapter 3).
+\item What is the Fourier series of a square wave? \ans Only odd harmonics, with amplitudes
+$4A/(n\pi)$: the harmonic amplitudes are $1/n$ of the fundamental (33.3, 20.0, 14.3, 11.1 \%
+for 3, 5, 7, 9); THD $=\sqrt{1/9+1/25+1/49+1/81}=42.9$ \%.
+\item What is the Fourier series of a triangle wave? \ans Only odd harmonics, amplitudes
+$8A/(n^2\pi^2)$: 11.11, 4.00, 2.04, 1.23 \% for 3, 5, 7, 9; THD 12.05 \%.
+\item Why do these waves have only odd harmonics? \ans Half-wave symmetry: $v(t+T/2)=-v(t)$.
+A harmonic with an even number has $v(t+T/2)=+v(t)$ and cannot be part of such a wave.
+\item Define THD. \ans The root-sum-square of the harmonics from the 2nd to the 9th, in per cent
+of the fundamental: $\THD=\sqrt{h_2^2+h_3^2+\cdots+h_9^2}$.
+\item What is the THD at each test point? \ans TP1 42.88 \%; TP2 12.05 \%; TP3 11.55 \%;
+TP4 3.69 \%; output 6.69 \% (settled 7.16 \%).
+\item Why does the filter lower the distortion? \ans The RC low-pass divides the $n$th harmonic
+by $\sqrt{1+(nf/f_c)^2}$, which is $n$ times the fundamental's factor when $f\gg f_c$: the
+$1/n^2$ harmonics of the triangle become $1/n^3$. The third harmonic falls from 11.1 \% to
+3.75 \%, the fifth from 4 to 0.8 \% of the fundamental.
+\item Why can one RC section not go below 3.7 \% distortion? \ans As $f/f_c\to\infty$ the formula
+$h_n'=\frac{1}{n^2}\sqrt{(1+x^2)/(1+n^2x^2)}$ gives $h_3'\to1/27=3.70\,\%$, $h_5'\to1/125=0.80\,\%$:
+the series of a triangle after a first-order section is $1/n^3$ at best. The total approaches
+3.8 \%. Lowering $f_c$ only lowers the amplitude.
+\item What are the harmonics of the output? \ans 2nd to 9th: 4.27, 5.02, 0.68, 0.90, 0.06,
+0.30, 0.01 and 0.16 \% of the fundamental.
+\item Where does the output's second harmonic come from? \ans From the clipping of $Q_4$: the
+filtered wave has 0.49 \%, $Q_4$ adds 3.8 points by flattening the top of the wave (asymmetric
+clipping means even harmonics).
+\item How do you compute THD from the measured harmonics? \ans Root-sum-square them all:
+6.69 \% for the output (the drill in Chapter 3 does the sum step by step:
+$\sqrt{4.27^2+5.02^2+\cdots+0.16^2}$).
+\item \trapmarker\ What does \report{.four 1k} print, and why does its THD differ from the four-period FFT?
+\ans It prints the harmonics of the last period only, whereas the report's FFT averages four
+periods (the first 4 ms of the window). The supply ripple moves $Q_4$'s bias slowly, so the
+clipping varies over the window: .four gives 6.50 \%, the FFT 6.69 \% in the report run.
+\item Why is TP3's THD (11.55 \%) slightly lower than the ideal triangle's (12.05 \%)?
+\ans The amplifier's gain is larger when the collector is low (smaller $r_e$), which straightens
+the descending ramp: the third harmonic falls from 11.11 to 10.62 \%, and the second harmonic
+1.18 \% adds to give 11.55 \% in total.
+\item What fundamental peak does a triangle of 1 V$_{pp}$ have? \ans $8/\pi^2\times1=0.81$
+V$_{pp}$ peak-to-peak, 0.405 V peak. The rest of the triangle's peak-to-peak value is in its
+harmonics.
+\item What is the ``$1/n^3$ series''? \ans The series of a triangle after one first-order RC
+section far above its corner: the harmonic of order $n$ is $1/n^3$ of the fundamental. It is
+the best a single RC section can do.
+\item Why is ``a few per cent distortion'' a meaningful target for a function generator? \ans It
+is what simple analog function generators achieve (the project's own diode shaper: 1.94 \%);
+distortion far below 1 \% needs active or switched-capacitor filters.
+\end{viva}
+
+\subsection{RC circuits}
+
+\begin{viva}
+\item Write the transfer function, magnitude and phase of an RC low-pass. \ans
+$H=1/(1+j\omega RC)$, $|H|=1/\sqrt{1+(\omega RC)^2}$, $\varphi=-\arctan(\omega RC)$
+(Eq.~\ref{eq:lowpass}).
+\item What is $f_c$ for $R_1C_3$ and for the integrator $R_{int}C_{int}$? \ans 169.3 Hz for
+2 k$\Omega$ and 470 nF; 34 Hz for the integrator loaded (31 Hz unloaded, 4.64 and 5.1 ms).
+\item What is the step response of an RC circuit? \ans $v_C=V_{th}+(v_C(0)-V_{th})e^{-t/\tau}$:
+the capacitor moves exponentially towards the Thevenin voltage with $\tau=R_{th}C$.
+\item When is an RC circuit an integrator? \ans When $\tau\gg T/2$ (or $f\gg f_c$): the
+capacitor moves only a small part of the way and the exponential is a straight line,
+$v_C\approx\frac{1}{RC}\int v_{in}\dd t$.
+\item Show that the triangle at TP2 is $V_{pp}=AT/(2R_{int}C_{int})$. \ans Over a half-period
+the capacitor charges at the slope $V_{th}/\tau$ for $T/2$: $V_{pp}=V_{th}T/(2\tau)$ with
+$V_{th}=A R_{in}/(R_{int}+R_{in})$ and $\tau=R_{int}R_{in}C/(R_{int}+R_{in})$, and $R_{in}$
+cancels: $V_{pp}=AT/(2R_{int}C_{int})=10\times1/(2\times510\times10\,\mu\mathrm{F})=0.490$ V.
+\item \trapmarker\ Why does the loading of the integrator cancel? \ans The load divides both $V_{th}$ and
+$\tau$ by the same factor $R_{in}/(R_{int}+R_{in})$, so their ratio is unchanged: the slope
+$A/(R_{int}C_{int})$ is the same unloaded or loaded. Measured 0.4898 V against 0.490 V.
+\item What is a coupling capacitor for, and how large must it be? \ans It passes the ac signal
+and blocks the dc level of the stage before from the bias of the stage after. Its cutoff
+$1/(2\pi RC)$ with the resistance it sees must be far below 1 kHz: the ten-times rule, 10 $\mu$F
+gives cutoffs of 1 to 3 Hz.
+\item What is a bypass capacitor, and why 100 $\mu$F? \ans It shorts the emitter resistor to
+ground for the ac signal only: $C_E$ bypasses $R_{E2}=430\,\Omega$, which would otherwise cut the
+gain from 12.6 to 3.5. 100 $\mu$F against about 150 $\Omega$ gives a cutoff of 10 Hz.
+\item What are the cut-off frequencies of the coupling capacitors? \ans $C_4$ about 3 Hz (sees
+5.7 k$\Omega$), $C_5$ and $C_7$ about 1 Hz, $C_{sh}$ 0.4 Hz; all far below 1 kHz.
+\item What does the loading of $Q_4$ do to the filter? \ans $Q_4$'s input resistance 6.2
+k$\Omega$ sits across $C_3$: the dc gain falls to $R_L/(R_1+R_L)=0.756$, the corner moves to
+$1/[2\pi(R_1\parallel R_L)C_3]=224$ Hz, $|H|$ at 1 kHz becomes 0.165 and the phase $-77.4\degr$
+(measured 0.1647 and $-77.4\degr$).
+\item How do you compute the output resistance of a divider, and the loading factor? \ans
+$R_{out}=R_{top}\parallel R_{load}$; the factor is $R_L/(R_L+R_{out})$. E.g. $Q_1$'s collector:
+2.7 k$\Omega$ against 8.8 k$\Omega$, 0.77.
+\item What is the time constant with which the coupling capacitors charge? \ans 10 $\mu$F times
+the resistance it sees: $C_4$ 62 ms, $C_5$ 120 ms, $C_6$ 82 ms, $C_7$ 103 ms, $C_{sh}$ and
+$C_{sh1}$ 20 ms (Chapter 17).
+\item What is the 10 to 90 \% rise time of a first-order low-pass? \ans $2.2\tau$
+($\ln9=2.2$): for the filter $\tau=0.94$ ms, 2.1 ms.
+\item Why is the phase of the filter at 1 kHz $-77\degr$ and not $-90\degr$? \ans $\varphi=
+-\arctan(f/f_c)=-\arctan(5.9)=-80.4\degr$ unloaded, $-77.4\degr$ with the loading of $Q_4$:
+the 90\degr\ is reached only as $f\gg f_c$, where the amplitude would be negligible.
+\end{viva}
+
+% =====================================================================
+\input{ch19_viva_b}
+\input{ch19_viva_c}
+\input{ch19_viva_d}

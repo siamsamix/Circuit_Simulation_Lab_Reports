@@ -1,0 +1,53 @@
+% =====================================================================
+\subsection{The results, the errors and the experiments}
+
+\begin{viva}
+\item What does the report's comparison table compare, and which rows are furthest off? \ans
+Theory against simulation for 23 quantities, with the absolute percentage error. The largest are
+$Q_4$'s emitter voltage 18.97 \%, its collector current 18.25 \%, $Q_1$'s emitter 13.94 \%, the
+output amplitude 9.24 \% and the distortion of the output's odd harmonics 32.73 \%, all explained
+by $\beta$, the rail, $V_{BE}$ and the clipping of $Q_4$.
+\item Why does the model's $\beta$ matter when the gain does not contain $\beta$? \ans The dc
+bias does: $I_E=(V_{TH}-V_{BE})/(R_E+R_{TH}/(\beta+1))$. With $\beta=206$ the term
+$R_{TH}/(\beta+1)$ falls from 75 to 37 $\Omega$, the base current is halved, the divider is
+loaded less: $I_E$ rises 6 \%. The gain, set by resistor ratios, changes only 0.4 \%.
+\item Build up $Q_1$'s emitter current from the design value to the simulation. \ans
+1.907 mA design; with the rail at 12.386 V and $V_{TH}=2.013$ V: 2.003 (+5.0 \%); with
+$V_{BE}=0.672$: 2.045 (+2.1 \%); with $\beta=206$: 2.174 (+6.3 \%); measured 2.164:
+$1.050\times1.021\times1.063=1.139$, and $2.164/1.907=1.135$.
+\item Why are the followers' errors (4.5 and 6.9 \%) smaller than the common-emitter stages'? \ans
+Their emitter resistor is 2 k$\Omega$: $R_{TH}/(\beta+1)=45\,\Omega$ is 2 \% of it (not 6 \%),
+and their $V_{TH}$ is 7 V so a 0.02 V change of $V_{BE}$ is 0.3 \%, not 2 \%.
+\item Why is the output amplitude 9.24 \% below the linear prediction? \ans $Q_4$ clips: its
+gain over the wave is 5.27 instead of 5.50 and the top of the wave is flat. Of the 9.2 points,
+3.4 are the 3.4 \% low TP4 (0.799 against 0.827 V$_{pp}$) and about 5.8 are the clipping.
+\item \trapmarker\ What is the 32.73 \% error in the last row of the table? \ans The row compares the
+3.85 \% odd-harmonic distortion predicted for a linear $Q_4$ with the 5.11 \% measured at the
+output: the difference is the odd harmonics $Q_4$'s clipping adds (third 3.56 $\to$ 5.02 \%,
+fifth 0.76 $\to$ 0.90 \%). It is not an error of the formula; it marks the one nonlinear stage.
+\item \trapmarker\ Why is $Q_4$'s collector voltage only 0.30 \% off when its current is 18 \% off? \ans
+$V_C=V_{\mathrm{rail}}-I_CR_{C2}$: the rail is 3.2 \% high and the current 18.3 \% high, and
+$12.386-2.223=10.163$ V against $12.00-1.88=10.12$ V. Two errors in opposite directions cancel;
+with the simulated current and the design rail it would be 9.78 V (3.4 \% low).
+\item What happens if $C_1$ is 100 $\mu$F? \ans Ripple on the rail rises from 31.6 to 122
+mV$_{pp}$; the Zener current minimum falls to 7.6 mA: still regulated but with little margin. At
+47 $\mu$F the minimum is 2.6 mA, at 10 $\mu$F 0.1 mA: the Zener drops out and the rail sags to
+11.98 V.
+\item What happens if the mains is 10 \% high? \ans $C_1$ 17.60 V, rail 12.459 V, Zener 31 mA
+and $P_Z=386$ mW, above the 300 mW of the simulated BZX84C12L. Ten per cent low: rail 12.246 V,
+Zener 6.5 mA (minimum 5.6): still in regulation.
+\item What happens if $R_{E5}$ is reduced to 100 $\Omega$? \ans The drive is twice what the
+stage can follow: $m\approx2.2$, the second harmonic reaches 13.6 \%, the total 16.1 \%: the
+opposite of an improvement. $R_{E5}=220\,\Omega$ gives 4.42 \% (2.97 V$_{pp}$), and with
+$R_{C2}=1.5\,\mathrm{k}\Omega$ 4.24 V$_{pp}$ at 4.38 \%.
+\item \trapmarker\ What is the settling problem of the report's run? \ans \report{uic} starts with every
+capacitor uncharged; the coupling capacitors charge with time constants up to 120 ms ($C_5$),
+so at 490 ms the run is about 98 \% settled: the base of $Q_2$ is 6.92 V against 7.02 V, the
+output 4.087 V$_{pp}$ and 6.69 \% against 4.052 V$_{pp}$ and 7.16 \% settled. The .four THD
+at TP5 moves from 6.50 to 6.91 \%.
+\item What improvement would you make first, and what does it cost? \ans $R_{E5}=220\,\Omega$
+and $R_{C2}=1.5\,\mathrm{k}\Omega$: 4.24 V$_{pp}$ and 4.38 \% instead of 4.05 V$_{pp}$ and
+7.16 \%, for one changed resistor and one extra resistor; the operating point moves ($V_{C4}$
+9.47 V, $I_{C4}$ 1.94 mA) so the calculation must be redone. A second RC section gives 1.54 \%
+but leaves 0.73 V$_{pp}$ and needs a third amplifier.
+\end{viva}

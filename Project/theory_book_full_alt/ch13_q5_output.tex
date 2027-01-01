@@ -1,0 +1,139 @@
+% =====================================================================
+\section{Stage 6: the output follower $Q_5$ and the output node}
+\label{ch:q5out}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The last stage is an emitter follower whose only job is to give the output a low source resistance
+and to take the load off $Q_4$. It is simple, but two things about the output node surprise
+people in the viva: the output sits on a dc level of 6.4 V instead of being centred on zero, and
+nothing would be different at TP5 if the stage were removed \emph{except} when a load is connected.
+The numbers: gain 0.995, output resistance about 12 $\Omega$ (20 $\Omega$ at 1 kHz through the
+coupling capacitor), 4.087 V$_{pp}$ on 6.39 V, 6.69 \% distortion.
+\end{snapshot}
+
+\subsection{The circuit}
+
+$Q_5$ repeats the design of $Q_2$: collector to the rail, divider 16 k$\Omega$ and 22 k$\Omega$
+($V_{TH}=6.95$ V, $R_{TH}=9.26\,\mathrm{k}\Omega$), emitter resistor $R_{E7}=2\,\mathrm{k}\Omega$,
+$I_E=(6.95-0.70)/(2000+9.26\,\mathrm{k}\Omega/101)=2.99$ mA by hand (3.20 mA simulated), so the
+emitter rests at 5.98 V (6.39 V simulated) with room for the $\pm2$ V of the signal on either side.
+The output is taken from the emitter through $C_{sh1}=10\,\mu$F to TP5.
+
+\begin{booktable}{$Q_5$: hand calculation against the simulation}
+\label{tab:q5-dc}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \textbf{$V_B$ (V)} & \textbf{$V_E$ (V)} & \textbf{$V_{BE}$ (V)} & \textbf{$I_E$ (mA)} & \textbf{$r_e=V_T/I_E$ ($\Omega$)} & \textbf{Gain $v_E/v_B$}\\
+\midrule
+hand calculation & 6.68 & 5.98 & 0.70 & 2.99 & 8.4 & 0.996\\
+simulated, report run & 7.077 & 6.393 & 0.684 & 3.196 & 8.1 & 0.9953\\
+simulated, settled & 7.034 & 6.350 & 0.684 & 3.175 & 8.1 & 0.9954\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+The gain is $r_{ac}/(r_{ac}+r_e)=2000/(2000+r_e)$ with no load, 0.996 by hand and 0.9954 measured:
+the effective $r_e$ is 9.3 $\Omega$ rather than 8.1 because $r_e$ is larger at the low-current end of
+the swing. Through $C_{sh1}$ the signal passes with a gain of 1.0000 ($+0.0\degr$): the 10 $\mu$F
+against the open output is no attenuation at all. The output wave is therefore the emitter wave to
+the last digit (the largest difference in the saved window is 0.000 V), and the output table is the
+collector table of $Q_4$ scaled by $0.9954\times0.9999$.
+
+\subsection{Why the follower is there: the load}
+
+\begin{booktable}{What a load at TP5 does (settled runs, Chapter~\ref{ch:whatif})}
+\label{tab:whatif-load}
+\begin{center}
+\small
+\input{tables/tab_whatif_load}
+\end{center}
+\end{booktable}
+
+With no load the follower does nothing visible. With a load it earns its place: a 10 k$\Omega$ load
+takes 4.046 V$_{pp}$ from the follower (0.15 \% less than open circuit) but only 3.737 V$_{pp}$ from
+the collector of $Q_4$ when $Q_5$ is taken out of the path (8 \% less), because the 10 k$\Omega$
+then comes in parallel with $Q_4$'s 1 k$\Omega$ collector resistor and its 9.2 k$\Omega$ divider and
+the gain of $Q_4$ falls from 5.23 to 4.80. A 1 k$\Omega$ load still gets 3.93 V$_{pp}$ (3 \% less),
+the loss being the follower's own gain change: its ac load becomes $2\,\mathrm{k}\Omega\parallel1\,\mathrm{k}\Omega$
+and its gain falls to 0.980. The original design of the project specified a 10 k$\Omega$ load
+resistor at the output, and the output stage is sized for it.
+
+\subsection{The dc level of the output}
+
+TP5 is connected to the emitter of $Q_5$ through $C_{sh1}$ and to nothing else: there is no load
+resistor in this variant, so the node has no dc path to ground. Its dc voltage is therefore whatever
+charge conservation gives it (Eq.~\ref{eq:charge-node}): the coupling capacitor started uncharged
+(\report{uic}), so it keeps the emitter's dc level, and the output is a sine of 4.09 V$_{pp}$
+\emph{riding on} 6.39 V. With a load resistor the capacitor charges to the emitter voltage and the
+output is centred on zero: the 10 k$\Omega$ row of the table shows 0.004 V. The report states this
+explicitly, and the examiner may ask ``why is your output not centred?''.
+
+\begin{trap}[An oscilloscope probe takes ten seconds to centre the output]
+The 1 M$\Omega$ row of the table shows a dc level of 5.45 V after 1.5 s, not 0 V: the probe
+discharges $C_{sh1}$ with a time constant $R_{Load}C_{sh1}=1\,\mathrm{M}\Omega\times10\,\mu\mathrm{F}=10$ s,
+so the level falls as $6.35\,e^{-t/10\,\mathrm{s}}$, which is 5.45 V at 1.5 s. On a real bench the
+trace would slide down to the centre over half a minute after the generator is switched on. With the
+10 k$\Omega$ load the time constant is 0.1 s and the output is centred almost at once.
+\end{trap}
+
+\subsection{The output resistance}
+
+The follower's output resistance, seen at its emitter, is
+\begin{equation}
+Z_{out}\approx r_e+\frac{R_{\mathrm{source}}}{\beta+1}
+=8.1\,\Omega+\frac{1\,\mathrm{k}\Omega\parallel16\,\mathrm{k}\Omega\parallel22\,\mathrm{k}\Omega}{209}
+=8.1+4.3=12.4\,\Omega
+\label{eq:zout5-book}
+\end{equation}
+(17 $\Omega$ with the hand calculation's $\beta=100$; the report quotes 29 $\Omega$, the figure of
+$Q_2$, for both followers). Through $C_{sh1}$, 15.9 $\Omega$ at 1 kHz, a load at TP5 sees
+$|Z|=12.4-j15.9\,\Omega$, 20 $\Omega$ in magnitude. The next stage is the load itself, and 10 k$\Omega$
+against 20 $\Omega$ is a loading factor of 0.998. The signal was delivered by a 2 k$\Omega$ filter
+and a 1 k$\Omega$ collector resistor on its way; the follower is what makes the generator a source
+rather than a network.
+
+\begin{booktable}{The output of the report run}
+\label{tab:output-summary}
+\begin{tabularx}{\linewidth}{@{}lrY@{}}
+\toprule
+headtab & \textbf{Value} & \textbf{Remark}\\
+\midrule
+Waveform & 4.087 V$_{pp}$ on 6.393 V & against 4.50 V$_{pp}$ expected from the small-signal calculation: the clipping of $Q_4$\\
+Fundamental & 2.125 V peak (4.250 V$_{pp}$) & more than the wave itself: the flattened tops take 0.16 V$_{pp}$ off the peak-to-peak while the fundamental keeps its size\\
+Phase & $-163.6\degr$ against TP1 & $-179.6\degr$ from $Q_4$, $-0.0\degr$ from $Q_5$, $+16\degr$ inherited from TP4\\
+Harmonics 2nd to 9th & 4.27, 5.02, 0.68, 0.90, 0.06, 0.30, 0.01, 0.16 \% & the third from the filter, the second from the clipping of $Q_4$\\
+Distortion (2nd to 9th) & 6.69 \% & 3.69 \% at TP4: the second amplifier doubled it\\
+Settled run & 4.052 V$_{pp}$ on 6.350 V, 7.16 \% & Chapter~\ref{ch:settling}\\
+Source resistance at TP5 & about 20 $\Omega$ at 1 kHz & Eq.~\eqref{eq:zout5-book} and $C_{sh1}$\\
+Load & none in this variant; 10 k$\Omega$ gives 4.046 V$_{pp}$ centred on 0 V & Table~\ref{tab:whatif-load}\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+The phase needs a word. The two amplifiers invert twice, which cancels, so from TP2 to TP5 the only
+phase change is the filter's: $-75.7\degr$ measured, $-77.0\degr$ from the filter and $+1.3\degr$
+from the coupling capacitors and the followers (Table~\ref{tab:gains-chain-book}). Referred to the
+square wave at TP1, the output lags by a further $87.9\degr$, the integrator's: $-163.6\degr$.
+
+\begin{prob}{Drill}
+A 50 $\Omega$ coaxial cable is connected to TP5. What happens?
+\end{prob}
+\begin{soln}
+The follower's 12 $\Omega$ in series with the cable's 50 $\Omega$ give a loading factor of
+$50/(50+12)=0.80$, so the amplitude falls to about 3.2 V$_{pp}$; worse, the extra current (2 V peak
+into 62 $\Omega$ is 32 mA peak) is far beyond the 3.2 mA of the emitter and the transistor cuts off
+on every negative half-cycle. The stage was designed for a 10 k$\Omega$ load. A 50 $\Omega$ load
+needs a push-pull output stage, which is outside the brief.
+\end{soln}
+
+\begin{prob}{Drill}
+Why does the output node hold 6.39 V rather than 0 V?
+\end{prob}
+\begin{soln}
+Because it has no dc path anywhere: $C_{sh1}$ is its only connection and no load resistor is fitted.
+The voltage across a capacitor cannot change without current, and the capacitor started with 0 V
+across it (\report{uic}), so the node follows the emitter's dc level exactly. Any resistor to ground
+gives the node a path, the capacitor charges to the emitter's 6.35 V, and the output is centred on
+zero with the time constant $RC_{sh1}$.
+\end{soln}

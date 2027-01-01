@@ -1,0 +1,160 @@
+\contentsline {section}{How to use this book}{i}{Doc-Start}%
+\contentsline {part}{I\hspace {1em}Foundations}{1}{part.1}%
+\contentsline {section}{\numberline {1}The project in one chapter}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}The specification and the block diagram}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Every component and its job}{2}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Ten numbers to know by heart}{4}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}How this variant differs from the other two reports}{4}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}The four ideas that explain everything}{5}{subsection.1.5}%
+\contentsline {section}{\numberline {2}Signals, levels, phase and decibels}{6}{section.2}%
+\contentsline {subsection}{\numberline {2.1}The five numbers of a wave}{6}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}The five test points}{6}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Phase: inversion, lag and the bookkeeping of the chain}{7}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Decibels}{7}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}The time constant of every capacitor}{8}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}The operating point}{8}{subsection.2.6}%
+\contentsline {section}{\numberline {3}Fourier series, harmonics and distortion}{9}{section.3}%
+\contentsline {subsection}{\numberline {3.1}A periodic wave is a sum of sines}{9}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Two symmetries that kill whole families of harmonics}{9}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}The square wave and the triangle}{9}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Total harmonic distortion}{10}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}How the simulator measures harmonics}{10}{subsection.3.5}%
+\contentsline {paragraph}{The FFT window.}{10}{paragraph*.1}%
+\contentsline {paragraph}{The \texttt {.four} instruction.}{11}{paragraph*.2}%
+\contentsline {paragraph}{Why the three numbers differ.}{11}{paragraph*.3}%
+\contentsline {subsection}{\numberline {3.6}A distortion budget}{11}{subsection.3.6}%
+\contentsline {section}{\numberline {4}RC circuits: charging, filtering, coupling and loading}{12}{section.4}%
+\contentsline {subsection}{\numberline {4.1}The capacitor equation and the time constant}{12}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Impedance and phasors}{13}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}The low-pass filter and the integrator are the same circuit}{13}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}The high-pass filter: coupling capacitors}{13}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Bypass capacitors}{14}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Loading: connecting one circuit to the next}{14}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Charge decides the dc level of an isolated node}{15}{subsection.4.7}%
+\contentsline {section}{\numberline {5}Diodes: rectifier and Zener regulator}{15}{section.5}%
+\contentsline {subsection}{\numberline {5.1}The diode equation}{15}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}The centre-tapped full-wave rectifier}{16}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}The reservoir capacitor and the ripple}{17}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}The Zener diode}{17}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Why the rail is 12.39 V: the Zener model}{18}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}The three designs compared on the supply}{19}{subsection.5.6}%
+\contentsline {section}{\numberline {6}Bipolar junction transistors: bias, gain, followers and distortion}{19}{section.6}%
+\contentsline {subsection}{\numberline {6.1}The transistor in one page}{19}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Voltage-divider bias with an emitter resistor}{20}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}The small-signal model}{21}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}The split emitter resistor, the load lines and the headroom}{22}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Beyond the small-signal model: the second-harmonic rule}{23}{subsection.6.5}%
+\contentsline {subsection}{\numberline {6.6}The 2N2222 model card}{23}{subsection.6.6}%
+\contentsline {section}{\numberline {7}The simulator: what LTspice does and how to drive it}{25}{section.7}%
+\contentsline {subsection}{\numberline {7.1}What a circuit simulator does}{25}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}The netlist}{25}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}The transient analysis instruction}{28}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Other instructions worth knowing}{28}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Reading the results}{28}{subsection.7.5}%
+\contentsline {subsection}{\numberline {7.6}How accurate are the numbers?}{29}{subsection.7.6}%
+\contentsline {part}{II\hspace {1em}The circuit stage by stage}{30}{part.2}%
+\contentsline {section}{\numberline {8}Stage 1: the power supply}{30}{section.8}%
+\contentsline {subsection}{\numberline {8.1}The stage at a glance}{31}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}The design calculation, step by step}{31}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}What the simulation shows}{32}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Reading the three panels}{33}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}The supply as the first line of the viva}{34}{subsection.8.5}%
+\contentsline {section}{\numberline {9}Stage 2: the RC integrator, square to triangle}{35}{section.9}%
+\contentsline {subsection}{\numberline {9.1}The circuit}{35}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Why the output is a triangle}{35}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}The numbers, as the report computes them}{35}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}How good is the triangle?}{36}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}The phase}{36}{subsection.9.5}%
+\contentsline {subsection}{\numberline {9.6}The amplitude is inversely proportional to frequency}{37}{subsection.9.6}%
+\contentsline {section}{\numberline {10}Stage 3: the first amplifier $Q_1$ and its follower $Q_2$}{38}{section.10}%
+\contentsline {subsection}{\numberline {10.1}The amplitude budget}{38}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}The circuit of $Q_1$}{38}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Where the gain comes from}{39}{subsection.10.3}%
+\contentsline {subsection}{\numberline {10.4}The follower $Q_2$}{40}{subsection.10.4}%
+\contentsline {subsection}{\numberline {10.5}The distortion added by the pair}{40}{subsection.10.5}%
+\contentsline {section}{\numberline {11}Stage 4: the RC low-pass filter, triangle to sine}{41}{section.11}%
+\contentsline {subsection}{\numberline {11.1}The idea}{41}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}The response at 1 kHz}{42}{subsection.11.2}%
+\contentsline {subsection}{\numberline {11.3}The harmonics after the filter, in formulas}{43}{subsection.11.3}%
+\contentsline {subsection}{\numberline {11.4}The amplitude at TP4}{43}{subsection.11.4}%
+\contentsline {subsection}{\numberline {11.5}Loading: the filter is not alone}{44}{subsection.11.5}%
+\contentsline {subsection}{\numberline {11.6}What happens when $R_1$ or $C_3$ changes}{44}{subsection.11.6}%
+\contentsline {section}{\numberline {12}Stage 5: the second amplifier $Q_4$}{45}{section.12}%
+\contentsline {subsection}{\numberline {12.1}The circuit}{45}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}What the simulation shows}{46}{subsection.12.2}%
+\contentsline {subsection}{\numberline {12.3}The clipping rule applied}{46}{subsection.12.3}%
+\contentsline {subsection}{\numberline {12.4}The consequences for the output}{47}{subsection.12.4}%
+\contentsline {subsection}{\numberline {12.5}What fixes it and what does not}{47}{subsection.12.5}%
+\contentsline {section}{\numberline {13}Stage 6: the output follower $Q_5$ and the output node}{48}{section.13}%
+\contentsline {subsection}{\numberline {13.1}The circuit}{49}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}Why the follower is there: the load}{49}{subsection.13.2}%
+\contentsline {subsection}{\numberline {13.3}The dc level of the output}{49}{subsection.13.3}%
+\contentsline {subsection}{\numberline {13.4}The output resistance}{50}{subsection.13.4}%
+\contentsline {section}{\numberline {14}The whole chain: every node, every gain, every level}{51}{section.14}%
+\contentsline {subsection}{\numberline {14.1}The five test points}{52}{subsection.14.1}%
+\contentsline {subsection}{\numberline {14.2}Every node in one table}{53}{subsection.14.2}%
+\contentsline {subsection}{\numberline {14.3}Gain and phase bookkeeping}{54}{subsection.14.3}%
+\contentsline {subsection}{\numberline {14.4}The dc level of every node: three rules}{54}{subsection.14.4}%
+\contentsline {subsection}{\numberline {14.5}How the ripple of the supply reaches the output}{55}{subsection.14.5}%
+\contentsline {subsection}{\numberline {14.6}The current budget: what the Zener has to hold}{56}{subsection.14.6}%
+\contentsline {subsection}{\numberline {14.7}A one-minute check: Kirchhoff at a base node}{56}{subsection.14.7}%
+\contentsline {part}{III\hspace {1em}The results, the errors and the experiments}{58}{part.3}%
+\contentsline {section}{\numberline {15}Theory against simulation: every error explained}{58}{section.15}%
+\contentsline {subsection}{\numberline {15.1}The table}{58}{subsection.15.1}%
+\contentsline {subsection}{\numberline {15.2}The three numbers behind every dc error}{59}{subsection.15.2}%
+\contentsline {subsection}{\numberline {15.3}The one error that is not a dc error}{59}{subsection.15.3}%
+\contentsline {subsection}{\numberline {15.4}The 33 \% error on the last row}{60}{subsection.15.4}%
+\contentsline {subsection}{\numberline {15.5}Two errors that cancel}{60}{subsection.15.5}%
+\contentsline {section}{\numberline {16}What-if: the circuit with one thing changed}{61}{section.16}%
+\contentsline {subsection}{\numberline {16.1}How the experiments were made}{61}{subsection.16.1}%
+\contentsline {subsection}{\numberline {16.2}The picture}{61}{subsection.16.2}%
+\contentsline {subsection}{\numberline {16.3}The supply}{62}{subsection.16.3}%
+\contentsline {subsection}{\numberline {16.4}The source}{63}{subsection.16.4}%
+\contentsline {subsection}{\numberline {16.5}The transistor model}{64}{subsection.16.5}%
+\contentsline {subsection}{\numberline {16.6}The stages}{64}{subsection.16.6}%
+\contentsline {subsection}{\numberline {16.7}The rules to carry into the viva}{65}{subsection.16.7}%
+\contentsline {section}{\numberline {17}Start-up and settling: is the report's run finished?}{66}{section.17}%
+\contentsline {subsection}{\numberline {17.1}What \texttt {uic} does}{66}{subsection.17.1}%
+\contentsline {subsection}{\numberline {17.2}The stages settle one after another}{67}{subsection.17.2}%
+\contentsline {subsection}{\numberline {17.3}The time constants}{67}{subsection.17.3}%
+\contentsline {subsection}{\numberline {17.4}What the difference does to the numbers}{68}{subsection.17.4}%
+\contentsline {subsection}{\numberline {17.5}The fingerprint: a run that is not settled does not balance at the base}{68}{subsection.17.5}%
+\contentsline {subsection}{\numberline {17.6}What to do about it}{68}{subsection.17.6}%
+\contentsline {section}{\numberline {18}Improvements: what works, what does not, and why}{69}{section.18}%
+\contentsline {subsection}{\numberline {18.1}What would count as an improvement}{69}{subsection.18.1}%
+\contentsline {subsection}{\numberline {18.2}Improvement 1: re-bias $Q_4$ so that it does not clip}{69}{subsection.18.2}%
+\contentsline {subsection}{\numberline {18.3}Improvement 2: a second RC section}{70}{subsection.18.3}%
+\contentsline {subsection}{\numberline {18.4}Improvement 3: centre the output}{70}{subsection.18.4}%
+\contentsline {subsection}{\numberline {18.5}Improvement 4: the Zener rating}{70}{subsection.18.5}%
+\contentsline {subsection}{\numberline {18.6}What cannot be improved without a redesign}{70}{subsection.18.6}%
+\contentsline {subsection}{\numberline {18.7}The comparison with the two other designs}{71}{subsection.18.7}%
+\contentsline {part}{IV\hspace {1em}The viva and the demonstration}{71}{part.4}%
+\contentsline {section}{\numberline {19}The viva bank: 180 questions with model answers}{71}{section.19}%
+\contentsline {subsection}{\numberline {19.1}The project, the variants and the block diagram}{72}{subsection.19.1}%
+\contentsline {subsection}{\numberline {19.2}Signals, amplitude and decibels}{72}{subsection.19.2}%
+\contentsline {subsection}{\numberline {19.3}Fourier series, harmonics and THD}{73}{subsection.19.3}%
+\contentsline {subsection}{\numberline {19.4}RC circuits}{74}{subsection.19.4}%
+\contentsline {subsection}{\numberline {19.5}Diodes, rectifiers and the Zener regulator: the theory}{75}{subsection.19.5}%
+\contentsline {subsection}{\numberline {19.6}Transistors and amplifiers: the theory}{76}{subsection.19.6}%
+\contentsline {subsection}{\numberline {19.7}The simulator: LTspice and SPICE}{77}{subsection.19.7}%
+\contentsline {subsection}{\numberline {19.8}The supply stage}{78}{subsection.19.8}%
+\contentsline {subsection}{\numberline {19.9}The integrator}{79}{subsection.19.9}%
+\contentsline {subsection}{\numberline {19.10}The first amplifier $Q_1$ and the follower $Q_2$}{79}{subsection.19.10}%
+\contentsline {subsection}{\numberline {19.11}The RC low-pass filter}{80}{subsection.19.11}%
+\contentsline {subsection}{\numberline {19.12}The second amplifier $Q_4$}{80}{subsection.19.12}%
+\contentsline {subsection}{\numberline {19.13}The output follower $Q_5$ and the load}{81}{subsection.19.13}%
+\contentsline {subsection}{\numberline {19.14}The whole chain}{81}{subsection.19.14}%
+\contentsline {subsection}{\numberline {19.15}The results, the errors and the experiments}{82}{subsection.19.15}%
+\contentsline {section}{\numberline {20}The demonstration: what to show at the simulator}{83}{section.20}%
+\contentsline {subsection}{\numberline {20.1}Before you start}{83}{subsection.20.1}%
+\contentsline {subsection}{\numberline {20.2}The five-minute tour}{84}{subsection.20.2}%
+\contentsline {subsection}{\numberline {20.3}The distortion}{84}{subsection.20.3}%
+\contentsline {subsection}{\numberline {20.4}The operating point of $Q_4$: the clipping you can see}{84}{subsection.20.4}%
+\contentsline {subsection}{\numberline {20.5}One what-if, rehearsed}{84}{subsection.20.5}%
+\contentsline {subsection}{\numberline {20.6}Questions at the machine}{85}{subsection.20.6}%
+\contentsline {subsection}{\numberline {20.7}Common mistakes at the simulator}{85}{subsection.20.7}%
+\contentsline {section}{\numberline {21}Formula sheet, numbers to memorise, glossary and references}{85}{section.21}%
+\contentsline {subsection}{\numberline {21.1}The formula sheet}{85}{subsection.21.1}%
+\contentsline {subsection}{\numberline {21.2}Numbers to know by heart}{86}{subsection.21.2}%
+\contentsline {subsection}{\numberline {21.3}Glossary}{87}{subsection.21.3}%
+\contentsline {subsection}{\numberline {21.4}References}{88}{subsection.21.4}%

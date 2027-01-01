@@ -1,0 +1,186 @@
+% =====================================================================
+\section{Stage 5: the second amplifier $Q_4$}
+\label{ch:q4}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The filtered wave at TP4 is a sine of 0.8 V$_{pp}$; the output has to be about 4 V$_{pp}$. The second
+common-emitter stage, $Q_4$, multiplies by five, and it is the one stage that does not behave as the
+hand calculation says: its output is 9 \% low and it adds 4.3 \% of second harmonic. An examiner who
+has read the report will ask about exactly this (``why is your output 4.09 V and not 4.50 V?'',
+``where does the second harmonic come from?'', ``how would you fix it?''). The numbers: gain $-5.27$,
+$V_{C4}=10.15$ V, $I_C$ falls to 0.07 mA at every peak, 4.09 V$_{pp}$ and 6.69 \% at TP5.
+\end{snapshot}
+
+\subsection{The circuit}
+
+$Q_4$ is a copy of $Q_1$ with a smaller collector resistor: the same divider (47 k$\Omega$,
+9.1 k$\Omega$), the same split emitter resistor (150 $\Omega$ unbypassed, 430 $\Omega$ bypassed by
+$C_{E1}=100\,\mu$F), the same coupling capacitors (10 $\mu$F), but $R_{C2}=1\,\mathrm{k}\Omega$
+instead of 2.7 k$\Omega$, because the stage needs a gain of about 5 instead of 12. Its input comes
+from TP4 through $C_6$; its output goes through $C_7$ to the follower $Q_5$.
+
+\begin{formulabox}[The design of $Q_4$ in eight lines (the report's calculation)]
+$V_{TH}=1.95$ V,\qquad $R_{TH}=7.62\,\mathrm{k}\Omega$,\qquad $I_E=1.90$ mA,\qquad $I_B=18.7\,\mu\mathrm{A}$,\qquad $I_C=1.88$ mA\\[6pt]
+$V_E=1.10$ V,\qquad $V_B=1.80$ V,\qquad $V_C=V_{CC}-I_CR_{C2}=12-1.88(1)=10.12$ V\\[6pt]
+$r_e=13.1\,\Omega$,\qquad $Z_{in}=5.2\,\mathrm{k}\Omega$,\qquad
+$A_{v4}=-\dfrac{R_{C2}\parallel R_{in5}}{r_e+R_{E5}}=-\dfrac{1\,\mathrm{k}\Omega\parallel8.7\,\mathrm{k}\Omega}{163\,\Omega}=-5.50$
+\end{formulabox}
+
+The collector therefore rests high, 1.9 V below the rail, unlike $Q_1$ at mid-rail. The report says
+why: a gain of 5 with 150 $\Omega$ in the emitter needs about 900 $\Omega$ of collector load, and
+1.88 mA through 900 $\Omega$ is only 1.7 V. That decision is the origin of everything that goes
+wrong in this stage.
+
+\begin{booktable}{$Q_4$: hand calculation against the simulation (report run and settled run)}
+\label{tab:q4-dc}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \textbf{$V_B$ (V)} & \textbf{$V_E$ (V)} & \textbf{$V_C$ (V)} & \textbf{$V_{BE}$ (V)} & \textbf{$I_B$ ($\mu$A)} & \textbf{$I_C$ (mA)} & \textbf{$I_E$ (mA)} & \textbf{$\beta$}\\
+\midrule
+hand calculation & 1.80 & 1.10 & 10.12 & 0.70 & 18.7 & 1.88 & 1.90 & 100\\
+simulated, report run & 1.968 & 1.309 & 10.150 & 0.659 & 10.52 & 2.223 & 2.234 & 211\\
+simulated, settled & 1.928 & 1.271 & 10.207 & 0.657 & 10.27 & 2.172 & 2.182 & 211\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+\subsection{What the simulation shows}
+
+\begin{bookfig}{q4_clip.png}{0.98}
+\figcap{The second amplifier over two periods (report run), the shaded intervals marking the peaks of
+the drive. (a) Base and emitter of $Q_4$ with the dc removed: the emitter follows the base until the
+transistor runs out of current, then flattens at $-I_ER_{E5}=-0.34$ V below its mean while the base
+goes on to $-0.40$ V. (b) Emitter and collector current (they overlap, since $I_B$ is half a per
+cent of $I_E$): $I_C$ falls to 0.07 mA in the shaded intervals. (c) The collector voltage: its top
+is flattened against the rail (12.386 V) in the same intervals.}
+\label{fig:q4-clip}
+\end{bookfig}
+
+The base of $Q_4$ swings $\pm0.40$ V about 1.97 V. The emitter follows it, 0.66 V lower, as long as
+the transistor conducts; it cannot follow below $-0.34$ V, because that is the voltage held by the
+bypass capacitor $C_{E1}$ (the dc emitter voltage minus the drop across $R_{E5}$, $I_ER_{E5}=0.34$ V):
+to go lower the emitter current would have to reverse. So at every negative peak of the drive the
+transistor cuts off ($I_C$ falls from 2.2 mA to 0.07 mA), the collector current stops, and the collector voltage rises to within 0.3 V of the rail and
+stays there: the top of the collector wave is flat. The flattening lasts about 0.2 ms of each
+1 ms period.
+
+\subsection{The clipping rule applied}
+
+Chapter~\ref{ch:bjt} gave the rule: a degenerated common-emitter stage clips when the base drive
+$X$ exceeds $I_E(R_E+r_e)$, the emitter swing that the quiescent current can produce. For $Q_4$:
+\begin{equation}
+I_E(R_{E5}+r_e)=2.234\,\mathrm{mA}\times(150+11.6)\,\Omega=0.361\,\mathrm{V}
+\quad<\quad X=0.405\,\mathrm{V},
+\qquad m=\frac{0.405}{0.361}=1.12 .
+\label{eq:q4-clip-book}
+\end{equation}
+The drive is 12 \% more than the stage can follow, so the stage clips at every peak. The same rule
+for $Q_1$ gives $m=0.57$: no clipping. The rule does not contain $R_C$: clipping here is a
+\emph{current} limit (the transistor runs out of current), not a voltage limit (the collector
+reaching the rail is a consequence, not the cause). This single point explains the what-if results
+below.
+
+\begin{trap}[The flattened top is cutoff, not saturation]
+A flat top on a collector waveform usually means saturation, but saturation pulls the collector
+\emph{down} to the emitter and flattens the \emph{bottom} of the wave. Here the flat part is at
+the \emph{top} of the wave, 12.09 V, within 0.3 V of the 12.39 V rail, and it goes with
+$I_C\approx0.07$ mA: that is cutoff. The emitter voltage tells the story unambiguously: it stops
+following the base. Say ``the positive peaks of the collector waveform are compressed as $Q_4$
+approaches cutoff, with the collector current falling to 0.07 mA'', which is what the report says.
+\end{trap}
+
+\subsection{The consequences for the output}
+
+\begin{booktable}{The second amplifier's effect on the wave (report run)}
+\label{tab:q4-harmonics}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+headtab & \textbf{$V_{pp}$ (V)} & \textbf{$h_2$ (\%)} & \textbf{$h_3$ (\%)} & \textbf{$h_5$ (\%)} & \textbf{THD (\%)}\\
+\midrule
+TP4, input of $Q_4$ & 0.799 & 0.49 & 3.56 & 0.76 & 3.69\\
+collector of $Q_4$ & 4.106 & 4.30 & 5.02 & 0.90 & 6.71\\
+TP5, output & 4.087 & 4.27 & 5.02 & 0.90 & 6.69\\
+\midrule
+expected without clipping & 4.50 & $\approx0.5$ & $\approx3.6$ & $\approx0.8$ & $\approx3.7$\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+Three numbers changed and each has its reason. \textbf{Amplitude:} $0.99\times5.50\times0.827=4.50$ V
+expected, 4.09 V measured, 9.2 \% low, because the tops of the wave are cut off. \textbf{Second
+harmonic:} the clipping removes material from the top of the wave only, so the wave is no longer
+symmetric; asymmetry means even harmonics (Chapter~\ref{ch:fourier}), and a second harmonic of
+4.3 \% appears where there was 0.5 \%. \textbf{Third harmonic:} 3.56 becomes 5.02 \%; the
+flattening sharpens the wave near the tops, which adds third harmonic in phase with the existing
+one. The output is still a recognisable sine with 6.7 \% distortion, but the amplifier has doubled
+the distortion it was given.
+
+\begin{tip}[The sentence to say]
+``The second amplifier is a copy of the first with a 1 k$\Omega$ collector resistor for a gain of
+5.5. Its collector rests 2.2 V below the rail and its quiescent current of 2.2 mA can only produce
+$2.2\,\mathrm{mA}\times162\,\Omega=0.36$ V of emitter swing against a drive of 0.40 V, so it cuts
+off at every positive peak of the collector wave. The output is 4.09 V$_{pp}$ instead of 4.50 and the
+distortion rises from 3.7 to 6.7 \%, mostly as a second harmonic. The cure is more emitter
+degeneration or more current, for example $R_{E5}=220\,\Omega$ with $R_{C2}=1.5\,\mathrm{k}\Omega$,
+which gives 4.24 V$_{pp}$ with 4.4 \%; increasing $R_{C2}$ alone does not help.''
+\end{tip}
+
+\subsection{What fixes it and what does not}
+
+\begin{booktable}{The second amplifier with other values (settled runs, Chapter~\ref{ch:whatif})}
+\label{tab:whatif-q4}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab_whatif_q4}
+\end{center}
+\end{booktable}
+
+\textbf{Increasing $R_{C2}$ does not help.} With 1.5, 1.8 or 2.2 k$\Omega$ the output grows to 5.8,
+6.7 or 7.9 V$_{pp}$ and the distortion stays at 7.2 \%, because the clipping is set by the emitter
+side and $R_{C2}$ does not appear in Eq.~\eqref{eq:q4-clip-book}. The report's discussion suggests
+increasing $R_{C2}$, or reducing $R_{E5}$, to recover the headroom. The simulation shows that a
+larger $R_{C2}$ does lower the collector (9.1 V with 1.5 k$\Omega$) and does raise the amplitude,
+but leaves the distortion where it is, because the limiting quantity is the current, not the
+voltage; and a smaller $R_{E5}$ makes the clipping worse (16 \%, below). The useful change is
+the opposite one, more degeneration.
+
+\textbf{Increasing $R_{E5}$ does.} With 220 $\Omega$ the quiescent current falls to 1.94 mA but
+$I_E(R_{E5}+r_e)$ rises to 0.45 V, above the 0.40 V drive: no clipping ($I_{C,\min}=0.31$ mA), the
+second harmonic falls from 4.7 to 1.7 \%, the total from 7.2 to 4.4 \%. The gain falls to 3.8, so
+the output is 2.97 V$_{pp}$; restoring the amplitude with $R_{C2}=1.5\,\mathrm{k}\Omega$ gives
+5.4 times, 4.24 V$_{pp}$ and 4.38 \%. This is the improvement to propose.
+
+\textbf{More current does.} With the Zener removed the rail rises to 14.46 V, $I_E$ to 2.7 mA and
+$I_E(R_{E5}+r_e)$ to 0.44 V: no clipping, 4.83 \%. (Not a recommended change: the rail is then
+unregulated.)
+
+\textbf{Less degeneration makes it worse.} With $R_{E5}=100\,\Omega$ the drive is twice what the
+stage can follow: the second harmonic reaches 13.6 \% and the total 16 \%.
+
+\begin{prob}{Drill}
+Choose $R_{E5}$ so that $Q_4$ does not clip with 20 \% of margin, keeping the divider and
+$R_{E6}=430\,\Omega$. Then choose $R_{C2}$ for an output of about 4 V$_{pp}$.
+\end{prob}
+\begin{soln}
+The drive is 0.40 V peak; with 20 \% margin $I_E(R_{E5}+r_e)\ge0.49$ V. The emitter will sit near
+$V_B-V_{BE}=1.93-0.66=1.27$ V, so $I_E\approx1.27\,\mathrm{V}/(R_{E5}+430\,\Omega)$. Try
+$R_{E5}=270\,\Omega$: $I_E=1.80$ mA, $r_e=14\,\Omega$, $I_E(R_{E5}+r_e)=1.80\,\mathrm{mA}\times284\,\Omega=0.51$ V:
+enough. The gain is then $(R_{C2}\parallel R_L)/(284\,\Omega)$; for 4 V$_{pp}$ from 0.80 V$_{pp}$
+the stage and the follower must give 5.0, so $R_{C2}\parallel R_L=1.42\,\mathrm{k}\Omega$ and
+$R_{C2}\approx1.7\,\mathrm{k}\Omega$. The simulated neighbour, $R_{E5}=220\,\Omega$ with
+$R_{C2}=1.5\,\mathrm{k}\Omega$, gives 4.24 V$_{pp}$ and 4.4 \%; the 220 $\Omega$ value is already
+safe because its $I_E(R_{E5}+r_e)=0.45$ V exceeds the drive by 11 \%.
+\end{soln}
+
+\begin{prob}{Drill}
+Why does the clipped wave have a second harmonic, while the triangle at TP3 had almost none?
+\end{prob}
+\begin{soln}
+Half-wave symmetry, $v(t+T/2)=-v(t)$, kills the even harmonics. The triangle and the filtered wave
+have it: each half-period is the other one inverted. Clipping the top of the wave only destroys
+it: the positive half is flattened and the negative half is not. The second harmonic is the first
+term of the Fourier series that can describe such an asymmetry, so it appears; 4.3 \% here against
+0.5 \% before the stage.
+\end{soln}

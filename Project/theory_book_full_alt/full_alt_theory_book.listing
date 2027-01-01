@@ -1,0 +1,51 @@
+* full_alt.asc
+V1 TP1 N006 PULSE(0 10 0 1n 1n .5m 1m)
+Rint triangular_wave TP1 510
+Cint triangular_wave 0 10u
+C4 N009 triangular_wave 10u
+RB2 N009 0 9.1k
+RB1 +12Vrail N009 47k
+Q1 N007 N009 N010 0 2N2222
+RC1 +12Vrail N007 2.7k
+RE1 N010 N011 150
+RE2 N011 0 430
+CE N011 0 100u
+RB3 +12Vrail N008 16k
+RB4 N008 0 22k
+C5 N008 N007 10u
+Q2 +12Vrail N008 TP3 0 2N2222
+RE3 TP3 0 2k
+V7 N006 0 -5
+Csh amplified_triangular_wave TP3 10u
+V9 N001 N004 SINE(0 311.13 50)
+L1 N001 N004 100m Rser=1m
+L2 N002 0 .3m Rser=1m
+L3 0 N005 .3m Rser=1m
+D5 N002 N003 1N4007
+D6 N005 N003 1N4007
+C1 N003 0 470u
+RS1 +12Vrail N003 120
+Dz1 0 +12Vrail BZX84C12L
+C2 +12Vrail 0 100u
+R1 sin_wave amplified_triangular_wave 2k
+C3 sin_wave 0 470n
+C6 N015 sin_wave 10u
+RB7 N015 0 9.1k
+RB8 +12Vrail N015 47k
+Q4 N012 N015 N016 0 2N2222
+RC2 +12Vrail N012 1k
+RE5 N016 N017 150
+RE6 N017 0 430
+CE1 N017 0 100u
+RB9 +12Vrail N013 16k
+RB10 N013 0 22k
+C7 N013 N012 10u
+Q5 +12Vrail N013 N014 0 2N2222
+RE7 N014 0 2k
+Csh1 amplified_sin_wave N014 10u
+.tran 0 500m 490m uic
+.lib C:\...\LTspice\lib\cmp\standard.dio
+.lib C:\...\LTspice\lib\cmp\standard.bjt
+K1 L1 L2 L3 1
+.backanno
+.end

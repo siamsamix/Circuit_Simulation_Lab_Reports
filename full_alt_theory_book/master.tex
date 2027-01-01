@@ -1,0 +1,204 @@
+% =====================================================================
+%  full_alt Theory Book
+%  Compile from this directory, twice:
+%     env pdflatex -interaction=nonstopmode master.tex
+%     env pdflatex -interaction=nonstopmode master.tex
+% =====================================================================
+\input{preamble}
+\usepackage{tikz}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+%  TITLE PAGE
+% ---------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ink] (current page.north west) rectangle ([yshift=-82mm]current page.north east);
+  \fill[accent] ([yshift=-82mm]current page.north west) rectangle ([yshift=-86mm]current page.north east);
+  \node[anchor=north west,text=white,font=\small\scshape]
+    at ([xshift=20mm,yshift=-16mm]current page.north west)
+    {Department of Electrical and Electronic Engineering};
+  \node[anchor=north west,text=white,font=\footnotesize,text opacity=0.88]
+    at ([xshift=20mm,yshift=-24mm]current page.north west)
+    {University of Dhaka \quad$\cdot$\quad Course 0714-EEE-2102 \quad$\cdot$\quad 2nd Year 1st Semester};
+  \node[anchor=north west,text=white,font=\footnotesize,text opacity=0.72]
+    at ([xshift=20mm,yshift=-32mm]current page.north west)
+    {Project A-3 \quad$\cdot$\quad Multi-Waveform Analog Signal Generator \quad$\cdot$\quad full\_alt variant};
+\end{tikzpicture}
+
+\vspace*{72mm}
+{\color{ink}\fontsize{31}{36}\selectfont\bfseries From Square Wave\\
+to Sine\par}
+\vspace{5mm}
+{\color{accent}\fontsize{17}{21}\selectfont\bfseries The Theory Behind the\\full\_alt Signal Generator\par}
+\vspace{7mm}
+{\color{slate}\large A complete demonstration and viva preparation book:\\
+from mains rectifiers to Fourier series, with every number\\
+traced back to the simulation.\par}
+
+\vspace{12mm}
+\begin{tcolorbox}[colback=sand,colframe=slate!45,boxrule=0.6pt,arc=2pt,
+                  left=9pt,right=9pt,top=7pt,bottom=7pt]
+\small
+\begin{tabularx}{\linewidth}{@{}r@{\hspace{4mm}}X@{}}
+\textbf{1} & The project in one picture: blocks, test points, specifications\\
+\textbf{2} & Circuit language: phasors, Fourier, loading, small signals\\
+\textbf{3} & The regulated DC supply: transformer, rectifier, filter, Zener\\
+\textbf{4} & Square to triangle: the passive RC integrator\\
+\textbf{5} & The first common-emitter amplifier $Q_1$\\
+\textbf{6} & The buffer $Q_2$: emitter-follower theory\\
+\textbf{7} & Triangle to sine: the RC low-pass filter\\
+\textbf{8} & Restoring the amplitude: $Q_4$ and the output follower $Q_5$\\
+\textbf{9} & Capacitors, coupling and the frequency response\\
+\textbf{10} & Distortion, harmonics and Fourier accounting\\
+\textbf{11} & The complete chain: numbers, errors and explanations\\
+\textbf{12} & LTspice methodology: how the numbers were made\\
+\textbf{13} & The viva arena: questions, answers and tactics\\
+\textbf{14} & Numerical what-if drills with worked solutions\\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Plus: formula sheet, derivations, component tables, glossary and a one-page revision card.}}
+\end{tabularx}
+\end{tcolorbox}
+
+\vfill
+\begin{tcolorbox}[colback=white,colframe=accent,boxrule=0.8pt,arc=2pt,
+                  left=9pt,right=9pt,top=7pt,bottom=7pt]
+\small
+\textbf{Only the \fullalt{} version is covered} (the passive RC low-pass filter sine shaper).
+All measured numbers come from the same LTspice run as the report
+(\texttt{full\_alt.raw}: \texttt{.tran 0 500m 490m uic}, last 10 ms saved).
+Green boxes are measured values; red boxes are traps; blue boxes are the ideas to carry into the viva.
+\end{tcolorbox}
+\end{titlepage}
+
+\frontmatter
+\pagestyle{plain}
+
+% ---------------------------------------------------------------------
+%  HOW TO USE
+% ---------------------------------------------------------------------
+\section*{How to use this book}
+\addcontentsline{toc}{section}{How to use this book}
+
+This book is written around one claim: \emph{an examiner can only test six things}. Once you know which of the six a question belongs to, the answer becomes mechanical.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c X l@{}}
+\toprule
+\textbf{\#} & \textbf{What the question is really asking} & \textbf{Where to find it}\\
+\midrule
+1 & \textbf{Explain} a block: what it does, why it is there, what would happen without it & Chapters 1, 3--9\\
+2 & \textbf{Derive or defend} a formula, term by term & Chapter 2 and the formula cards\\
+3 & \textbf{Quote a number} and say where it came from & Chapters 3--11, Appendix B\\
+4 & \textbf{Predict} what changes if a value, frequency or load changes & Chapter 14 and the what-if boxes\\
+5 & \textbf{Diagnose} why simulation and hand calculation disagree & Chapters 5, 8, 11, 12\\
+6 & \textbf{Simulate or measure} it: source, analysis, FFT, window & Chapter 12\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Three reading routes}
+
+\begin{description}[leftmargin=*,itemsep=3pt]
+\item[Three days before the demonstration.] Read Chapters 1 and 2 once. Then one stage chapter per sitting (3--8), closing the book after each to redraw the block diagram and the formula card from memory. Finish with Chapter 11, the viva arena (13), and the drills (14).
+\item[One day before.] Read the key-idea boxes, formula cards, traps and green simulation boxes of all chapters, then Chapter 11, the rapid-fire section of Chapter 13, and Appendix A. Skip derivations on this pass.
+\item[Two hours before.] Read Chapter 1 and the last-minute card in Chapter 15. Then have a classmate read you random questions from Chapter 13.
+\end{description}
+
+\subsection*{The answer template that never fails}
+
+Every answer in the viva should have four beats, in this order:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{What it is.} One sentence naming the block or the law.
+\item \textbf{Why it is there.} The job it does in this signal chain.
+\item \textbf{The numbers.} One equation and the actual design value or simulated value.
+\item \textbf{The caveat.} What is approximate, what the simulation showed, or what would happen if changed.
+\end{enumerate}
+
+\begin{vivabox}[Example: ``Why is there a capacitor after the power supply?'']
+\textbf{What:} It is the reservoir/filter capacitor $C_1$ across the rectifier output. \textbf{Why:} It charges at each 100~Hz peak and supplies the load between peaks, turning the pulsing rectified voltage into a nearly steady DC. \textbf{Numbers:} $C_1=470~\mu$F gives a theoretical ripple $I_L/(2fC_1)\approx0.75$~V; the simulation gives 0.566~V peak-to-peak at 16.0~V average. \textbf{Caveat:} the formula assumes the whole load current discharges the capacitor for the full 10~ms and ignores the recharge interval, so the measured ripple is smaller.
+\end{vivabox}
+
+\subsection*{A note on names and numbers}
+
+\begin{itemize}
+\item Component names follow the report and the LTspice schematic: $D_5,D_6$ are the 1N4007 rectifier diodes; $D_{z1}$ is the BZX84C12L Zener model; $Q_1,Q_2,Q_4,Q_5$ are the four 2N2222 transistors; $R_{S1}$ is the 120~$\Omega$ series resistor; $R_1,C_3$ are the low-pass filter; $C_{sh},C_{sh1}$ are coupling capacitors. There is no $Q_3$ in this variant (the numbering follows the original layout).
+\item ``Theoretical'' always means the hand calculation at the top of the report's tables, with $\beta=100$, $V_{BE}=0.7$~V, $V_T=25$~mV and nominal 12~V rail.
+\item ``Simulated'' means read from \texttt{full\_alt.raw} after the circuit has settled: supply averages over the saved 10~ms (one 100~Hz ripple period), signal averages and FFT over the first four 1~ms periods.
+\item Percentage error in this project is the unsigned value
+\[
+\%\,\mathrm{Error}=\left|\frac{\text{Theoretical}-\text{Simulated}}{\text{Theoretical}}\right|\times100.
+\]
+\end{itemize}
+
+% ---------------------------------------------------------------------
+%  SYMBOLS AND CONSTANTS
+% ---------------------------------------------------------------------
+\section*{Symbols, constants and default assumptions}
+\addcontentsline{toc}{section}{Symbols, constants and default assumptions}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Value used here}\\
+\midrule
+$f_0,T,\omega$ & signal frequency, period, angular frequency & 1~kHz, 1~ms, $6283$~rad/s\\
+$A$ & amplitude of the square wave about zero & 5~V peak ($10~\Vpp$)\\
+$V_m$ & peak of one transformer half-winding & $12\sqrt2=16.97$~V (sim 17.04~V)\\
+$f_{\text{mains}}$ & mains frequency; ripple frequency $2f$ & 50~Hz; 100~Hz\\
+$V_Z,I_Z,r_z$ & Zener voltage, current and dynamic resistance & 12~V nominal; 18.4~mA; $r_z\approx7.5~\Omega$ (model)\\
+$V_{CC}$ & regulated supply rail & 12~V nominal; 12.386~V simulated\\
+$\Vth,\Rth$ & Thevenin equivalents of a divider or integrator & calculated per stage\\
+$\re$ & small-signal emitter resistance $V_T/I_E$ & $V_T=25$~mV\\
+$\beta,\alpha$ & common-emitter current gain, $\alpha=\beta/(\beta+1)$ & design $\beta=100$; model BF $=200$; measured 206--211\\
+$V_{BE}$ & base-emitter drop & 0.7~V assumed; 0.66--0.68~V simulated\\
+$\Av$ & small-signal voltage gain $v_{out}/v_{in}$ & signed; negative = inversion\\
+$\fc$ & cutoff / critical frequency & per stage\\
+$h_n$ & $n$th harmonic amplitude as a percentage of the fundamental & FFT, 2nd to 9th\\
+THD & total harmonic distortion $\sqrt{\sum h_n^2}$ & percentage\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
+%  CONTENTS
+% ---------------------------------------------------------------------
+\tableofcontents
+
+\mainmatter
+\pagestyle{fancy}
+
+\part{Foundations}
+\input{ch01_big_picture}
+\input{ch02_foundations}
+
+\part{Stage-by-stage theory}
+\input{ch03_supply}
+\input{ch04_integrator}
+\input{ch05_ce_amp}
+\input{ch06_follower}
+\input{ch07_rc_filter}
+\input{ch08_output_chain}
+\input{ch09_capacitors}
+\input{ch10_distortion}
+
+\part{Synthesis and defence}
+\input{ch11_complete_chain}
+\input{ch12_simulation}
+\input{ch13_viva}
+\input{ch14_whatif}
+
+\part{Reference}
+\input{ch15_cheatsheet}
+\appendix
+\input{appA_formulas}
+\input{appB_derivations}
+\input{appC_tables}
+\input{appD_glossary}
+
+\end{document}

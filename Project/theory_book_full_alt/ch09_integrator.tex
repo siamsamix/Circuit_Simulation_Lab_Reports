@@ -1,0 +1,156 @@
+% =====================================================================
+\section{Stage 2: the RC integrator, square to triangle}
+\label{ch:integrator}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+The first signal stage is a resistor and a capacitor. It has to answer three questions convincingly:
+why does an RC circuit turn a square wave into a triangle; why is the triangle 0.49 V$_{pp}$ and not
+something else; and why is the triangle good enough for the filter (how straight are its sides)? The
+numbers to carry: $\tau=4.64$ ms against a half-period of 0.5 ms, $V_{pp}=0.490$ V (simulated
+0.4898 V), 1.3 \% curvature, 12.05 \% distortion (the ideal value).
+\end{snapshot}
+
+\subsection{The circuit}
+
+The square-wave source ($V_1$, 0 to 10 V, in series with $V_7$, $-5$ V, so that TP1 swings between
+$-5$ V and $+5$ V) drives $R_{int}=510\,\Omega$ in series with $C_{int}=10\,\mu$F to ground; the
+output TP2 is taken across the capacitor. The same RC low-pass as the filter of Chapter~\ref{ch:rc},
+used in its integrating region: the time constant $R_{int}C_{int}=5.1$ ms is ten times the
+half-period of 0.5 ms, so the capacitor moves only a small part of the way toward the source voltage
+during each half-period, and that small part is almost a straight line.
+
+\subsection{Why the output is a triangle}
+
+For a step of $2A$ (from $-A$ to $+A$) the capacitor voltage follows Eq.~\eqref{eq:step}:
+\begin{equation}
+v_C(t)=V_{th}+\big(v_C(0)-V_{th}\big)e^{-t/\tau},\qquad \tau=R_{th}C_{int},
+\label{eq:int-exp}
+\end{equation}
+where $V_{th}$ and $R_{th}$ are the Thevenin equivalent of the source, the resistor and the load
+(the input resistance of the $Q_1$ stage in parallel with $R_{int}$). If $t\ll\tau$ the exponential
+is $1-t/\tau$ to first order, so the capacitor voltage falls linearly at the rate $V_{th}/\tau$: the
+circuit integrates, $v_C\approx(1/RC)\int v_{in}\,\dd t$. A square wave integrated is a triangle:
+each flat top becomes a ramp, each edge becomes a peak.
+
+The exact peak-to-peak value follows from Eq.~\eqref{eq:int-exp} without the approximation. In the
+steady state the capacitor swings symmetrically between $+V_p$ and $-V_p$, and over a half-period
+$T/2$ the discharge toward $-V_{th}$ ends at $-V_p$:
+\begin{equation}
+V_{pp}=2V_p=2\,V_{th}\tanh\frac{T}{4\tau}\;\approx\;\frac{V_{th}\,T}{2\tau}\quad\text{when }T\ll\tau.
+\label{eq:int-vpp-book}
+\end{equation}
+With $T/4\tau=0.25/4.64=0.0539$, $\tanh$ and its argument agree to 0.1 \%, so the linear
+approximation is excellent.
+
+\subsection{The numbers, as the report computes them}
+
+\begin{formulabox}[Integrator of the generator]
+Load: the input resistance of the $Q_1$ stage, $R_{in}=R_{B1}\parallel R_{B2}\parallel\beta(r_e+R_{E1})=5.2\,\mathrm{k}\Omega$
+(design, $\beta=100$).\\[2pt]
+$V_{th}=A\,\dfrac{R_{in}}{R_{int}+R_{in}}=5\times\dfrac{5200}{5710}=4.55$ V,\qquad
+$R_{th}=R_{int}\parallel R_{in}=510\parallel5200=464\,\Omega$,\qquad
+$\tau=R_{th}C_{int}=4.64$ ms.\\[4pt]
+$V_{pp}=\dfrac{V_{th}\,T}{2\tau}=\dfrac{4.55\times1}{2\times4.64}=0.490$ V.\qquad
+Simulated: 0.4898 V$_{pp}$ (error 0.04 \%).
+\end{formulabox}
+
+\begin{trap}[The loading of the integrator cancels out]
+The amplifier after the integrator loads it: without the load, $\tau=5.1$ ms and $V_{th}=5$ V; with
+the load, $\tau=4.64$ ms and $V_{th}=4.55$ V. Both change, by the same factor $R_{in}/(R_{int}+R_{in})$,
+so their ratio does not: $V_{th}/\tau=(A\,R_{in}/(R_{int}+R_{in}))/(R_{int}R_{in}C/(R_{int}+R_{in}))=A/(R_{int}C)$.
+Unloaded or loaded, $V_{pp}=A\,T/(2R_{int}C_{int})=5/(2\times1000\times510\times10\,\mu\mathrm{F})=0.490$ V.
+This is why the hand value (with $\beta=100$, $R_{in}=5.2$ k$\Omega$) and the simulation (with
+$\beta=206$, $R_{in}=6.2$ k$\Omega$, $\tau=4.71$ ms) agree to 0.04 \%: the load cannot change the
+amplitude to first order. It changes the phase and the attenuation of each harmonic slightly, not the
+slope.
+\end{trap}
+
+\subsection{How good is the triangle?}
+
+\begin{bookfig}{integrator.png}{0.98}
+\figcap{The integrator of the report run over four periods. Top: the square wave at TP1 (left axis) and
+the triangle at TP2 (right axis). Bottom: the departure of TP2 from the straight line joining the ends
+of each half-period: at most 6.5 mV, 1.3 \% of the 0.4898 V$_{pp}$ swing.}
+\label{fig:integrator}
+\end{bookfig}
+
+The sides of the triangle are pieces of exponentials, not straight lines. The departure from the
+straight line (the chord) is largest in the middle of a half-period; in volts it grows with the square
+of $T/(2\tau)$, as a fraction of the swing with $T/(2\tau)$ itself. The report uses the estimate
+\begin{equation}
+\delta\approx\frac{(V_{th}+V_p)\,(T/2\tau)^2}{8\,V_{pp}}
+=\frac{(4.55+0.245)\,(0.1078)^2}{8\times0.490}=1.4\,\%,
+\label{eq:int-nl-book}
+\end{equation}
+which is Eq.~(9) of the report; the simulation gives 1.3 \% (6.5 mV). An equivalent way to see it: the
+capacitor is a factor $T/2\tau=0.108$ short of ideal, and the deviation from the straight line is
+about one eighth of the swing times that factor.
+
+What matters for the project is the harmonic content, and it is nearly that of the ideal triangle
+(Table~\ref{tab:harmonics-book}): 11.12, 4.00, 2.04 and 1.24 \% for the third to the ninth harmonic
+against 11.11, 4.00, 2.04 and 1.23 \% ideal, a total of 12.05 \% against 12.05 \%. The exponential
+sides change the shape by 1.3 \%, which is far below the third harmonic and does not show in it.
+
+\subsection{The phase}
+
+An integrator lags by 90$\degr$ ($\sin$ becomes $-\cos$). The simulation shows TP2 lagging the
+fundamental of TP1 by 87.9$\degr$: the integrator is a low-pass filter, not a perfect integrator, and
+at $f/f_c=1000/34=29$ its phase is $-90\degr+\arctan(1/29)=-88.0\degr$. Two of the 90 degrees are
+missing, and they are the visible sign that the circuit attenuates the fundamental (by 0.034) rather
+than dividing it by $n$ exactly. The missing 2$\degr$ do not matter to the filter, which adds its own
+lag (Chapter~\ref{ch:filter}).
+
+\subsection{The amplitude is inversely proportional to frequency}
+
+Equation~\eqref{eq:int-vpp-book} has $T$ in the numerator: the longer the source stays at each level,
+the further the capacitor moves. Doubling the frequency halves the triangle. The generator is
+therefore designed for one frequency, 1 kHz, and the filter is designed for it too
+(Chapter~\ref{ch:whatif} shows the whole chain at 200 Hz to 5 kHz).
+
+\begin{booktable}{The integrator when the source changes (Chapter~\ref{ch:whatif}, settled runs)}
+\label{tab:integrator-whatif}
+\begin{tabularx}{\linewidth}{@{}L{3.4cm}L{3.9cm}L{2.3cm}Y@{}}
+\toprule
+\headtab \textbf{Source} & \textbf{Prediction} & \textbf{Simulated $V_{pp}$ at TP2} & \textbf{Remark}\\
+\midrule
+1 kHz, 10 V$_{pp}$, as built & $5/(2\times10.2\,\mathrm{ms})=0.490$ V & 0.4898 V & the design point\\
+500 Hz & $2\times0.490=0.980$ V & 0.9764 V & $V_{pp}\propto1/f$; the amplifier then clips\\
+2 kHz & $0.245$ V & 0.2450 V & linear, 3.1 V$_{pp}$ at the output\\
+5 kHz & $0.098$ V & 0.0980 V & linear, 0.17 V$_{pp}$ at the output\\
+200 Hz & $2.45$ V & 2.377 V & $T/2\tau=0.53$, the exact Eq.~\eqref{eq:int-vpp-book} gives 2.40 V; both amplifiers clip\\
+5 V$_{pp}$ amplitude & $0.245$ V & 0.2449 V & linear in $A$\\
+20 V$_{pp}$ amplitude & $0.980$ V & 0.9794 V & linear in $A$; the amplifiers clip\\
+40 \% duty cycle & 0.470 V & 0.4702 V & asymmetric: a second harmonic appears and the mean shifts\\
+10 $\mu$s rise and fall times & 0.490 V & 0.4843 V & the edges take about 5 $\mu$s of effective ramp time from each half-period, 1 \%\\
+\bottomrule
+\end{tabularx}
+\end{booktable}
+
+The 40 \% duty cycle deserves a word. The rising ramp now lasts 0.4 ms and the falling one 0.6 ms,
+and at the slope $A/(R_{int}C_{int})$ they would move 0.39 V and 0.59 V, which cannot both happen: the
+capacitor has to return to where it started. Its mean therefore shifts until the exponential
+nonlinearity makes the two swings equal (0.47 V), and the triangle is asymmetric: the second harmonic
+appears and the distortion at TP3 rises from 11.6 \% to 18 \%, and to 11.4 \% at the output.
+
+\begin{prob}{Drill}
+The square-wave source is replaced by a 2 kHz source of the same amplitude. What happens at TP2 and at
+the output?
+\end{prob}
+\begin{soln}
+$V_{pp}=A/(2fR_{int}C_{int})=5/(2\times2000\times5.1\,\mathrm{ms})=0.245$ V, half the designed value
+(simulated 0.2450 V). The filter now works at $f/f_c=11.8$ instead of 5.9, so it attenuates the
+fundamental by 0.084 instead of 0.165; the output falls to 1.1 V$_{pp}$ (simulated 1.115 V$_{pp}$)
+with a lower distortion, 3.7 \%, because the harmonics are now further above $f_c$.
+\end{soln}
+
+\begin{prob}{Drill}
+Why not use an op-amp integrator, which gives perfectly straight sides?
+\end{prob}
+\begin{soln}
+It would, and a function generator built with op-amps does. The project brief asks for the simplest
+passive shaping after the oscillator, and the RC integrator costs two components and no supply. Its
+curvature (1.3 \%) is far below the distortion that the filter leaves (3.7 \%), so a better triangle
+would not give a better sine; the limiting factor is the single RC section of the filter
+(Chapter~\ref{ch:filter}).
+\end{soln}

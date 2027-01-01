@@ -1,0 +1,228 @@
+\documentclass[10pt,border=3pt]{standalone}
+\usepackage{amsmath}
+\usepackage[siunitx]{circuitikz}
+\ctikzset{bipoles/length=1.0cm}
+% label helpers: text is placed inside $...$
+\newcommand{\nm}[3]{\node[font=\normalsize] at (#1,#2) {$#3$};}
+\newcommand{\vl}[3]{\node[font=\small] at (#1,#2) {$#3$};}
+\newcommand{\nmA}[4]{\node[font=\normalsize,anchor=#3] at (#1,#2) {$#4$};}
+\newcommand{\vlA}[4]{\node[font=\small,anchor=#3] at (#1,#2) {$#4$};}
+\newcommand{\nmR}[3]{\node[rotate=90,font=\normalsize,anchor=center] at (#1,#2) {$#3$};}
+\newcommand{\vlR}[3]{\node[rotate=90,font=\small,anchor=center] at (#1,#2) {$#3$};}
+\newcommand{\ft}[2]{\fill (#1,#2) circle (0.045);}
+\newcommand{\open}[2]{\node[circ] at (#1,#2) {};}
+\newcommand{\vdd}[3]{\node[circ] at (#1,#2) {}; \node[font=\small,#3] at (#1,#2) {$+12\,\mathrm{V}$};}
+\begin{document}
+\begin{circuitikz}[line width=0.55pt]
+
+% =====================================================================
+% POWER SUPPLY (top left)
+% =====================================================================
+% primary: V9 across L1
+\draw (0.8,16.7) to[V] (0.8,18.7);
+\draw (2.5,18.7) to[L] (2.5,16.7);
+\draw (0.8,18.7) -- (2.5,18.7);
+\draw (0.8,16.7) -- (2.5,16.7);
+\nmA{0.63}{17.7}{east}{V_9}
+\node[font=\small] at (1.5,16.3) {SINE(0 311.13 50)};
+\nmA{2.68}{18.25}{west}{L_1}
+\nmA{2.68}{17.85}{west}{100\,\mathrm{mH}}
+\node[font=\small] at (1.65,19.05) {$K_1\ L_1\ L_2\ L_3\ 1$};
+
+% secondary + centre tap
+\draw (4.7,18.9) to[L] (4.7,17.85) to[L] (4.7,16.8);
+\draw (4.7,17.85) -- (4.05,17.85) node[ground]{};
+\ft{4.7}{17.85}
+\nmA{4.88}{18.42}{west}{L_2}
+\nmA{4.88}{18.08}{west}{0.3\,\mathrm{mH}}
+\nmA{4.88}{17.35}{west}{L_3}
+\nmA{4.88}{17.02}{west}{0.3\,\mathrm{mH}}
+
+% rectifier diodes
+\draw (4.7,18.9) -- (6.3,18.9) to[D] (7.4,18.9) -- (7.9,18.9);
+\nm{6.85}{19.28}{D_5}
+\vl{6.85}{18.47}{\text{1N4007}}
+\draw (4.7,16.8) -- (6.3,16.8) to[D] (7.4,16.8) -- (7.9,16.8);
+\nm{6.85}{17.22}{D_6}
+\vl{6.85}{16.43}{\text{1N4007}}
+\draw (7.9,16.8) -- (7.9,18.9);
+\ft{7.9}{17.85}
+
+% filter and regulator row
+\draw (7.9,17.85) -- (8.3,17.85);
+\draw (8.3,17.85) to[C] (8.3,16.75) node[ground]{};
+\ft{8.3}{17.85}
+\nmR{8.86}{17.3}{C_1}
+\vlR{9.18}{17.3}{470\,\mu\mathrm{F}}
+\draw (8.3,17.85) to[R] (9.55,17.85);
+\nm{8.95}{18.42}{R_{S1}}
+\vl{8.95}{18.12}{120\,\Omega}
+\draw (9.55,17.85) -- (12.2,17.85);
+\ft{9.7}{17.85}
+\draw (9.7,16.75) to[zD] (9.7,17.85);
+\node[ground] at (9.7,16.75) {};
+\nmA{9.98}{17.4}{west}{D_{Z1}}
+\nmA{9.98}{17.07}{west}{\text{BZX84C12L}}
+\draw (12.2,16.75) to[C] (12.2,17.85);
+\node[ground] at (12.2,16.75) {};
+\ft{12.2}{17.85}
+\nmR{12.76}{17.3}{C_2}
+\vlR{13.08}{17.3}{100\,\mu\mathrm{F}}
+\node[font=\small] at (12.2,18.2) {$+12\,\mathrm{V}$};
+
+% =====================================================================
+% SQUARE SOURCE + INTEGRATOR
+% =====================================================================
+\draw (0.8,11.2) to[V] (0.8,10.3) to[V] (0.8,9.45) node[ground]{};
+\nmA{0.5}{10.9}{east}{V_1}
+\nmA{0.5}{9.95}{east}{V_7}
+\nmA{1.12}{9.95}{west}{-5\,\mathrm{V}}
+\node[font=\scriptsize] at (1.1,11.04) {$+$};
+\node[font=\scriptsize] at (1.1,10.46) {$-$};
+\node[font=\scriptsize] at (1.1,10.17) {$+$};
+\node[font=\scriptsize] at (1.1,9.61) {$-$};
+\node[font=\small,anchor=north west] at (0.15,9.05) {PULSE(0 10 0 1n 1n .5m 1m)};
+\ft{0.8}{11.2}
+\nmA{0.65}{11.42}{east}{\text{TP1}}
+
+\draw (0.8,11.2) to[R] (2.1,11.2) -- (2.45,11.2);
+\nm{1.45}{11.47}{R_{int}}
+\vl{1.62}{10.94}{510\,\Omega}
+\ft{2.45}{11.2}
+\nm{2.45}{11.48}{\text{TP2}}
+\draw (2.45,11.2) to[C] (2.45,10.15) node[ground]{};
+\nmA{2.05}{10.57}{east}{C_{int}}
+\nmA{2.05}{10.27}{east}{10\,\mu\mathrm{F}}
+\draw (2.45,11.2) -- (2.7,11.2) to[C] (3.6,11.2) -- (3.95,11.2);
+\nm{3.15}{11.67}{C_4}
+\vl{3.15}{10.73}{10\,\mu\mathrm{F}}
+
+% =====================================================================
+% Q1 COMMON-EMITTER STAGE
+% =====================================================================
+\draw (3.95,11.2) to[R] (3.95,12.55) -- (3.95,12.8);
+\vdd{3.95}{12.8}{above}
+\ft{3.95}{11.2}
+\nmA{3.68}{12.35}{east}{R_{B1}}
+\nmA{3.68}{12.03}{east}{47\,\mathrm{k}\Omega}
+\draw (3.95,11.2) to[R] (3.95,10.05) node[ground]{};
+\nmA{3.65}{10.35}{east}{R_{B2}}
+\nmA{3.65}{10.03}{east}{9.1\,\mathrm{k}\Omega}
+\draw (3.95,11.2) -- (4.3,11.2) node[npn, anchor=B] (Q1) {};
+\draw (Q1.C) to[R] (4.95,12.85) -- (4.95,13.05);
+\vdd{4.95}{13.05}{right}
+\ft{4.95}{11.65}
+\nmA{4.78}{12.65}{east}{R_{C1}}
+\nmA{4.78}{12.33}{east}{2.7\,\mathrm{k}\Omega}
+\draw (Q1.E) to[R] (4.95,9.9);
+\ft{4.95}{9.9}
+\nmA{5.12}{10.45}{west}{R_{E1}}
+\nmA{5.12}{10.12}{west}{150\,\Omega}
+\draw (4.95,9.9) to[R] (4.95,9.0) node[ground]{};
+\nmA{4.82}{9.55}{east}{R_{E2}}
+\nmA{4.82}{9.23}{east}{430\,\Omega}
+\draw (4.95,9.9) -- (5.35,9.9) to[C] (5.35,9.0) node[ground]{};
+\nmA{5.75}{9.55}{west}{C_E}
+\nmA{5.75}{9.23}{west}{100\,\mu\mathrm{F}}
+
+% =====================================================================
+% Q2 FOLLOWER, RC LOW-PASS FILTER, Q4 AND Q5
+% =====================================================================
+\draw (Q1.C) -- (5.4,11.65) to[C] (6.4,11.65) -- (7.3,11.65);
+\nm{5.5}{12.5}{Q_1}
+\vl{5.5}{12.2}{\text{2N2222}}
+\nm{5.7}{11.12}{C_5}
+\vl{5.7}{10.82}{10\,\mu\mathrm{F}}
+\draw (7.3,11.65) to[R] (7.3,12.55) -- (7.3,12.8);
+\vdd{7.3}{12.8}{above}
+\ft{7.3}{11.65}
+\nmA{7.17}{12.68}{east}{R_{B3}}
+\nmA{7.17}{12.38}{east}{16\,\mathrm{k}\Omega}
+\draw (7.3,11.65) to[R] (7.3,9.9) node[ground]{};
+\nmA{7.17}{11.05}{east}{R_{B4}}
+\nmA{7.17}{10.73}{east}{22\,\mathrm{k}\Omega}
+\draw (7.3,11.65) -- (7.65,11.65) node[npn, anchor=B] (Q2) {};
+\nmA{8.5}{12.4}{west}{Q_2}
+\vlA{8.5}{12.08}{west}{\text{2N2222}}
+\draw (Q2.C) -- (8.3,12.9);
+\vdd{8.3}{12.9}{right}
+\draw (Q2.E) to[R] (8.3,9.8) node[ground]{};
+\ft{8.3}{11.15}
+\nmA{8.13}{10.6}{east}{R_{E3}}
+\nmA{8.13}{10.28}{east}{2\,\mathrm{k}\Omega}
+\nm{8.55}{11.42}{\text{TP3}}
+
+% --- ac coupling Csh, series R1, shunt C3: the RC low-pass filter ---
+\draw (8.3,11.15) -- (8.9,11.15) to[C] (9.9,11.15) -- (10.05,11.15);
+\nm{9.4}{11.62}{C_{sh}}
+\vl{9.4}{10.65}{10\,\mu\mathrm{F}}
+\draw (10.05,11.15) to[R] (11.45,11.15) -- (11.85,11.15);
+\nm{10.75}{11.45}{R_1}
+\vl{10.75}{10.93}{2\,\mathrm{k}\Omega}
+\ft{11.85}{11.15}
+\nm{11.85}{11.48}{\text{TP4}}
+\draw (11.85,11.15) to[C] (11.85,10.1) node[ground]{};
+\nmA{11.48}{10.65}{east}{C_3}
+\nmA{11.48}{10.33}{east}{470\,\mathrm{nF}}
+\draw (11.85,11.15) -- (12.15,11.15) to[C] (13.15,11.15) -- (13.35,11.15) -- (13.35,11.2);
+\nm{12.65}{11.62}{C_6}
+\vl{12.65}{10.75}{10\,\mu\mathrm{F}}
+
+% --- Q4 common-emitter amplifier (same bias as Q1, RC2 = 1 kOhm) ---
+\draw (13.35,11.2) to[R] (13.35,12.55) -- (13.35,12.8);
+\vdd{13.35}{12.8}{above}
+\ft{13.35}{11.2}
+\nmA{13.08}{12.35}{east}{R_{B8}}
+\nmA{13.08}{12.03}{east}{47\,\mathrm{k}\Omega}
+\draw (13.35,11.2) to[R] (13.35,10.05) node[ground]{};
+\nmA{13.05}{10.35}{east}{R_{B7}}
+\nmA{13.05}{10.03}{east}{9.1\,\mathrm{k}\Omega}
+\draw (13.35,11.2) -- (13.7,11.2) node[npn, anchor=B] (Q4) {};
+\draw (Q4.C) to[R] (14.35,12.85) -- (14.35,13.05);
+\vdd{14.35}{13.05}{right}
+\ft{14.35}{11.65}
+\nmA{14.18}{12.65}{east}{R_{C2}}
+\nmA{14.18}{12.33}{east}{1\,\mathrm{k}\Omega}
+\draw (Q4.E) to[R] (14.35,9.9);
+\ft{14.35}{9.9}
+\nmA{14.52}{10.45}{west}{R_{E5}}
+\nmA{14.52}{10.12}{west}{150\,\Omega}
+\draw (14.35,9.9) to[R] (14.35,9.0) node[ground]{};
+\nmA{14.22}{9.55}{east}{R_{E6}}
+\nmA{14.22}{9.23}{east}{430\,\Omega}
+\draw (14.35,9.9) -- (14.75,9.9) to[C] (14.75,9.0) node[ground]{};
+\nmA{15.15}{9.55}{west}{C_{E1}}
+\nmA{15.15}{9.23}{west}{100\,\mu\mathrm{F}}
+
+% --- Q5 output follower ---
+\draw (Q4.C) -- (14.8,11.65) to[C] (15.8,11.65) -- (16.7,11.65);
+\nm{14.9}{12.5}{Q_4}
+\vl{14.9}{12.2}{\text{2N2222}}
+\nm{15.1}{11.12}{C_7}
+\vl{15.1}{10.82}{10\,\mu\mathrm{F}}
+\draw (16.7,11.65) to[R] (16.7,12.55) -- (16.7,12.8);
+\vdd{16.7}{12.8}{above}
+\ft{16.7}{11.65}
+\nmA{16.57}{12.68}{east}{R_{B9}}
+\nmA{16.57}{12.38}{east}{16\,\mathrm{k}\Omega}
+\draw (16.7,11.65) to[R] (16.7,9.9) node[ground]{};
+\nmA{16.57}{11.05}{east}{R_{B10}}
+\nmA{16.57}{10.73}{east}{22\,\mathrm{k}\Omega}
+\draw (16.7,11.65) -- (17.05,11.65) node[npn, anchor=B] (Q5) {};
+\nmA{17.9}{12.4}{west}{Q_5}
+\vlA{17.9}{12.08}{west}{\text{2N2222}}
+\draw (Q5.C) -- (17.7,12.9);
+\vdd{17.7}{12.9}{right}
+\draw (Q5.E) to[R] (17.7,9.8) node[ground]{};
+\ft{17.7}{11.15}
+\nmA{17.53}{10.6}{east}{R_{E7}}
+\nmA{17.53}{10.28}{east}{2\,\mathrm{k}\Omega}
+\draw (17.7,11.15) -- (18.35,11.15) to[C] (19.35,11.15) -- (19.75,11.15);
+\nm{18.85}{11.62}{C_{sh1}}
+\vl{18.85}{10.65}{10\,\mu\mathrm{F}}
+\open{19.75}{11.15}
+\nmA{19.75}{11.43}{center}{\text{TP5}}
+
+\node[font=\small,anchor=west] at (0.25,7.75) {\texttt{.tran 0 500m 490m uic}};
+\end{circuitikz}
+\end{document}

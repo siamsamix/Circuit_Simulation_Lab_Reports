@@ -1,0 +1,113 @@
+\chapter{The last-minute revision card}
+\markboth{The last-minute revision card}{The last-minute revision card}
+
+\begin{keybox}[How to use this card]
+This is the whole book on one sheet, front and back. Read the front to recall the signal chain and every number; flip to the back for the formulas, traps and one-breath answers. If a detail is missing, the chapter number in brackets tells you where it lives.
+\end{keybox}
+
+\section*{Front: the chain, the numbers, the reasons}
+\addcontentsline{toc}{section}{Front: the chain, the numbers, the reasons}
+
+\begin{center}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}c l l X@{}}
+\toprule
+\textbf{TP} & \textbf{Block} & \textbf{Theory} & \textbf{Simulated and why}\\
+\midrule
+TP1 & 1~kHz square, $\pm5$~V & 10.000~V$_{pp}$ & 10.000~V$_{pp}$; source exact\\
+TP2 & $R_{int}C_{int}$ integrator & 0.490~V$_{pp}$ & 0.4898~V$_{pp}$; exact exponential, curvature 1.4~\%\\
+TP3 & $Q_1$ CE + $Q_2$ EF & 6.11~V$_{pp}$ & 6.009~V$_{pp}$; $Q_1$ gain 12.27 instead of 12.6\\
+TP4 & $R_1C_3$ low-pass & 0.827~V$_{pp}$ & 0.799~V$_{pp}$; TP3 low by 1.7~\%, filter low by 1.7~\%\\
+TP5 & $Q_4$ CE + $Q_5$ EF & 4.50~V$_{pp}$ & 4.087~V$_{pp}$; $Q_4$ cutoff compression, 9.24~\% low\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{multicols}{2}
+\scriptsize
+\textbf{\color{accent}SUPPLY} [Ch.~3]\\
+Transformer 12--0--12: $V_m=12\sqrt2=16.97$~V (sim 17.04~V). Centre-tapped full-wave rectifier $D_5,D_6$ (1N4007), 100~Hz ripple. $C_1=470~\mu$F: mean 16.012~V, ripple 0.566~V$_{pp}$ (formula 0.745~V$_{pp}$ overestimates). $R_{S1}=120~\Omega$; Zener $D_{z1}$ BZX84C12L (design 1N4742A). Rail 12.386~V, ripple 31.7~mV$_{pp}$, $I_{R_S}=30.22$~mA, $I_Z=18.42$~mA, load 11.79~mA, $P_Z=228$~mW. Rail is +0.386~V because $BV=12$~V at 1~mA and $N_{BV}=5$: $12+5V_T\ln(18.4)+0.5(18.4~\mathrm{mA})=12.386$~V. Dynamic $r_z\approx7.5~\Omega$; ripple divider $r_z/(120+r_z)\approx5.9$~\%.
+
+\columnbreak
+\textbf{\color{accent}INTEGRATOR} [Ch.~4]\\
+$R_{int}=510~\Omega$, $C_{int}=10~\mu$F. Loaded by $Q_1$ ($Z_{in}=5.2~\mathrm{k}\Omega$): $\Rth=510\parallel5.2~\mathrm{k}=464~\Omega$, $\Vth=5(5.2/5.71)=4.55$~V, $\tau=\Rth C_{int}=4.64$~ms. $V_{pp}=AT/(2R_{int}C_{int})=5(1~\mathrm{ms})/[2(510)(10~\mu\mathrm{F})]=0.490$~V. Curvature $\delta=(4.55+0.1225)(T/2\tau)^2/[8V_{pp}]\approx1.4$~\%. Square $1/n$ $\to$ triangle $1/n^2$: 11.11, 4.00, 2.04, 1.23~\% (3rd, 5th, 7th, 9th).
+\end{multicols}
+
+\begin{multicols}{2}
+\scriptsize
+\textbf{\color{accent}$Q_1$ COMMON EMITTER} [Ch.~5]\\
+$R_{B1}=47$~k, $R_{B2}=9.1$~k, $R_{C1}=2.7$~k, $R_{E1}=150$ (unbypassed), $R_{E2}=430$ + $C_E=100~\mu$F. $\Vth=1.95$~V, $\Rth=7.62$~k$\Omega$. $I_E=(1.95-0.7)/(580+7620/101)=1.90$~mA, $I_C=1.88$~mA, $V_E=1.10$~V, $V_B=1.80$~V, $V_C=6.92$~V. $r_e=13.1~\Omega$; $Z_{in}=5.2~\mathrm{k}\Omega$; $A_v=-(2.7~\mathrm{k}\parallel8.5~\mathrm{k})/(13.1+150)=-12.6$. Sim: $V_B=1.925$, $V_E=1.253$, $V_C=6.598$~V, $I_C=2.153$~mA, $\beta=206.1$. Split emitter: $R_{E1}+R_{E2}$ stabilises DC, $C_E$ bypasses $R_{E2}$ at 1~kHz, $R_{E1}$ sets AC gain and linearity.
+
+\columnbreak
+\textbf{\color{accent}$Q_2$ FOLLOWER} [Ch.~6]\\
+$R_{B3}=16$~k, $R_{B4}=22$~k, $R_{E3}=2$~k, $C_{sh}=10~\mu$F. $\Vth=6.95$~V, $\Rth=9.26$~k$\Omega$, $I_E=2.99$~mA, $V_E=5.98$~V, $r_e=8.4~\Omega$. AC load $r_{ac}=2~\mathrm{k}\parallel2.34~\mathrm{k}=1.08~\mathrm{k}\Omega$; $A_v=1.08~\mathrm{k}/(1.08~\mathrm{k}+8.4)=0.992$. $Z_{in}=8.5~\mathrm{k}\Omega$, $Z_{out}\approx29~\Omega$. Sim $V_E=6.239$~V, $I_E=3.124$~mA, $\beta=206.2$. It takes little current from $Q_1$ and drives the 2~k$\Omega$ filter strongly.
+\end{multicols}
+
+\begin{multicols}{2}
+\scriptsize
+\textbf{\color{accent}FILTER} [Ch.~7]\\
+$R_1=2.0~\mathrm{k}\Omega$, $C_3=470$~nF, $\tau_f=940~\mu$s, $f_c=169.3$~Hz. At 1~kHz: $\beta_f=5.906$, $|H|=1/\sqrt{1+\beta_f^2}=0.1669$ ($-15.6$~dB), $\angle H=-80.4^\circ$. Loaded by $Q_4$ (5.2~k$\Omega$) and source 29~$\Omega$: theoretical 0.165/0.1625, measured 0.164. Harmonic law:
+\[
+h_n'=\frac1{n^2}\sqrt{\frac{1+\beta_f^2}{1+n^2\beta_f^2}}
+\;\xrightarrow{\;\beta_f\gg1\;}\;\frac1{n^3}.
+\]
+Predicted 3.75, 0.81, 0.30, 0.14~\%; THD $\sqrt{\sum h_n^2}=3.85$~\%. Measured TP4 0.799~V$_{pp}$, THD 3.69~\%. First-order floor: $h_3\to(1/9)(1/3)=1/27=3.70$~\%; lowering $f_c$ only costs amplitude.
+
+\columnbreak
+\textbf{\color{accent}$Q_4$--$Q_5$ OUTPUT} [Ch.~8]\\
+$Q_4$: $R_{B8}=47$~k, $R_{B7}=9.1$~k, $R_{C2}=1$~k, $R_{E5}=150$, $R_{E6}=430$ + $C_{E1}=100~\mu$F. Same bias: $I_E=1.90$~mA, $V_C=12-1.88(1)=10.12$~V, $r_e=13.1~\Omega$, $A_v=-(1~\mathrm{k}\parallel8.7~\mathrm{k})/(163.1)=-5.50$, predicted 4.55~V$_{pp}$. Headroom to rail only $12.39-10.12=2.24$~V; peak needed 2.27~V. Sim: $V_C=10.151$, $V_E=1.309$~V, $I_C=2.223$~mA, $\beta=211.3$; collector 4.106~V$_{pp}$, $I_C$ min 0.07 / max 4.64~mA; TP5 4.087~V$_{pp}$, THD 6.70~\% ($h_2=4.27$, $h_3=5.02$). $Q_5$: $R_{B9}=16$~k, $R_{B10}=22$~k, $R_{E7}=2$~k; $I_E=2.99$~mA, $V_E=5.98$~V, $A_v=0.996$, $Z_{in}=8.7~\mathrm{k}\Omega$; sim $V_E=6.393$~V, $I_E=3.196$~mA, $\beta=207.6$. No load at TP5: mean 6.393~V; with 10~k$\Omega$ load: 0~V mean, $f_c=1.6$~Hz.
+\end{multicols}
+
+\newpage
+\section*{Back: formulas, traps, answers}
+\addcontentsline{toc}{section}{Back: formulas, traps, answers}
+
+\begin{multicols}{2}
+\footnotesize
+\textbf{\color{accent}FORMULAS IN ONE PLACE} [App.~A]\\
+$V_{pp}=AT/(2R_{int}C_{int})$; $\tau=\Rth C$; $\delta\approx(V_{\!dc}+V_{pp}/2)(T/2\tau)^2/(8V_{pp})$\\
+$I_E=(\Vth-V_{BE})/[R_E+\Rth/(\beta+1)]$; $r_e=V_T/I_E$; $A_v=-R_C'/(r_e+R_{E1})$\\
+EF: $A_v=r_{ac}/(r_e+r_{ac})$; $Z_{in}\approx\beta(r_e+r_{ac})$; $Z_{out}\approx r_e+R_{th}/\beta$\\
+LPF: $H=1/(1+jf/f_c)$; $f_c=1/(2\pi RC)$; $|H|=1/\sqrt{1+(f/f_c)^2}$; $\angle H=-\arctan(f/f_c)$\\
+HPF: $f_c=1/(2\pi R_{eq}C)$; at $10f_c$ error 0.5~\%\\
+Rectifier: $\Vr=I_L/(2fC)$; $V_{dc}\approx V_m-V_D-\Vr/2$; PIV $=2V_m-V_D\approx33$~V\\
+Zener: $V_Z=12+5V_T\ln(I_Z/1~\mathrm{mA})+0.5I_Z$; $r_z=5V_T/I_Z+R_s$; $R_S=(V_{\min}-V_Z)/(I_{Zmin}+I_{Lmax})$\\
+Fourier: square $4A/\pi\sum_{n\ \mathrm{odd}}\sin(n\omega t)/n$; triangle $8A/\pi^2\sum_{\mathrm{odd}}(-1)^{(n-1)/2}\sin(n\omega t)/n^2$\\
+THD $=\sqrt{h_2^2+h_3^2+\cdots}$; $\%\,\mathrm{error}=|(\mathrm{theory}-\mathrm{sim})/\mathrm{theory}|\times100$\\
+Charge sharing: $V=(C_{sh}V_3+C_6V_{Q4})/(C_{sh}+C_3+C_6)$.
+
+\columnbreak
+\textbf{\color{accent}TRAPS: SAY THE CORRECTION, NOT THE WRONG VERSION}\\
+1. ``The rail is 12.386~V because the Zener model is at 18.4~mA, not its 1~mA test current; the design part 1N4742A would sit closer to 12~V but still above.''\\
+2. ``The DC errors of 5--19~\% come from $\beta\approx206$--$211$ and $V_{BE}\approx0.66$--$0.68$~V, not from a wiring error; put those into the bias equation and it matches within a fraction of a percent.''\\
+3. ``TP4's DC mean 4.005~V is charge sharing: $C_{sh}=10~\mu$F at 6.239~V and $C_6=10~\mu$F at 1.968~V share with $C_3=0.47~\mu$F; $(10\times6.239+10\times1.968)/20.47=4.01$~V.''\\
+4. ``TP5's mean 6.393~V is because the output is open; add 10~k$\Omega$ and it centres at 0~V.''\\
+5. ``TP5 is 9.2~\% below prediction because $Q_4$'s collector is only 2.24~V below the rail; positive peaks compress near cutoff. It is not the filter and not $Q_5$.''\\
+6. ``Do not say `reduce $R_{E5}$ to fix headroom': reducing $R_{E5}$ raises gain and makes clipping worse. Increase $R_{C2}$ to lower $V_C$, and increase $R_{E5}$ to keep gain near 5.5.''\\
+7. ``The 1.4~\% triangle curvature is the exponential charging of $C_{int}$ with 5.2~k$\Omega$ load; it is not ripple and not distortion in the sine sense (it is symmetric, mainly third).''\\
+8. ``A first-order RC filter cannot go below 3.7~\% third harmonic no matter how low $f_c$ is: the ratio $|H(3f)|/|H(f)|\to1/3$ while the triangle's $h_3=1/9$. You need a second section or a nonlinear shaper.''\\
+9. ``Even harmonics at TP5 are not from the filter: $Q_4$'s exponential base-emitter generates about 4~\% second, and the asymmetric cutoff adds third (5.02~\%) and a little second (4.27~\%)''\\
+10. ``The 31.7~mV rail ripple is smaller than the 52~mV hand estimate because the actual $C_1$ ripple is 0.566~V (not 0.745~V), $r_z\approx7.5~\Omega$, and $C_2$ shunts.''
+\end{multicols}
+
+\begin{multicols}{2}
+\footnotesize
+\textbf{\color{accent}WHY EACH ERROR EXISTS} [Ch.~11]\\
+TP2 0.04~\%: ideal ramp vs exponential. TP3 1.69~\%: exact $Q_1$ gain/loading. TP4 3.39~\%: $0.983\times0.983$. TP5 9.24~\%: $0.902\times0.995$, the 0.902 is $Q_4$ compression. THD TP4 3.69~\% vs 3.85~\%: ±0.2 point from loading/source spectrum. THD TP5 6.70~\%: 4.27 second + 5.02 third added in $Q_4$.
+
+\columnbreak
+\textbf{\color{accent}TEN NUMBERS}\\
+16.97~V peak; 12.386~V rail; 31.7~mV ripple; 4.64~ms; 0.4898~V$_{pp}$; 169.3~Hz; 0.1669; 3.85~\%; 4.087~V$_{pp}$; 6.70~\%; plus $\beta=206$--$211$ and 2.24~V headroom.
+\end{multicols}
+
+\begin{vivabox}[The 30-second answer]
+``A 1~kHz, 10~V$_{pp}$ square is integrated by 510~$\Omega$ and 10~$\mu$F to a 0.49~V$_{pp}$ triangle. $Q_1$ common emitter with a split 150/430~$\Omega$ emitter resistor gives a stable DC point and a gain of $-12.6$; $Q_2$ buffers it so the filter sees a low source resistance. The 2~k$\Omega$/470~nF low-pass at 169~Hz passes the 1~kHz fundamental at 0.167 while attenuating the third harmonic three times more, turning the $1/n^2$ triangle into $1/n^3$: 3.75~\% third, 3.85~\% THD predicted, 3.69~\% measured. $Q_4$ and emitter follower $Q_5$ restore the amplitude to about 4.1~V$_{pp}$. The output distortion is 6.70~\% because $Q_4$'s collector has only 2.24~V headroom and its exponential base-emitter adds 4.3~\% second and 5.0~\% third. The supply is a 12--0--12 centre-tapped rectifier, 470~$\mu$F filter and 120~$\Omega$/Zener shunt regulator giving 12.386~V at 31.7~mV ripple.''
+\end{vivabox}
+
+\begin{trapbox}[If you forget everything else]
+\begin{itemize}
+\item Draw the five blocks and put the five numbers on them: 0.490, 6.01, 0.799, 4.087~V$_{pp}$; rail 12.386~V.
+\item Every stage: what it is, why it is there, its formula, its simulated value, its caveat.
+\item Three explanations cover 90~\% of questions: $\beta\approx206$; $Q_4$ headroom; first-order $1/n^3$ floor.
+\end{itemize}
+\end{trapbox}

@@ -1,0 +1,155 @@
+\chapter{Capacitors, coupling and the frequency response}
+\markboth{Capacitors, coupling and the frequency response}{Capacitors, coupling and the frequency response}
+
+\begin{keybox}[The one-sentence rule]
+Every capacitor in the signal path has one of three jobs: \textbf{store/filter} (supply $C_1,C_2$, integrator $C_{int}$, filter $C_3$), \textbf{couple AC and block DC} ($C_4,C_5,C_{sh},C_6,C_7,C_{sh1}$), or \textbf{bypass an emitter resistor at signal frequencies} ($C_E,C_{E1}$). Coupling and bypass capacitors act as high-pass filters; their cutoffs must be far below 1~kHz.
+\end{keybox}
+
+\section{Inventory: every capacitor and why it is there}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Capacitor} & \textbf{Value} & \textbf{Job} & \textbf{Typical cutoff}\\
+\midrule
+$C_1$ & 470~$\mu$F & rectifier reservoir/filter (100~Hz) & $f_r=100$~Hz ripple\\
+$C_2$ & 100~$\mu$F & rail decoupling; shunts ripple and fast load currents & 100~Hz and above\\
+$C_{int}$ & 10~$\mu$F & integrator capacitor with $R_{int}$ & $\tau=4.64$~ms (with $Q_1$ load)\\
+$C_4$ & 10~$\mu$F & input coupling TP2 $\to Q_1$ base & 2.8~Hz high-pass\\
+$C_5$ & 10~$\mu$F & coupling $Q_1$ collector $\to Q_2$ base & 1.4~Hz high-pass\\
+$C_E$ & 100~$\mu$F & bypasses $R_{E2}=430~\Omega$ at 1~kHz & 10.4~Hz high-pass\\
+$C_{sh}$ & 10~$\mu$F & coupling TP3 $\to$ filter input & 7.8~Hz high-pass\\
+$C_3$ & 470~nF & low-pass filter to ground with $R_1$ & 169.3~Hz low-pass\\
+$C_6$ & 10~$\mu$F & coupling filter output $\to Q_4$ base & 2.2~Hz high-pass\\
+$C_{E1}$ & 100~$\mu$F & bypasses $R_{E6}=430~\Omega$ at 1~kHz & 10.4~Hz high-pass\\
+$C_7$ & 10~$\mu$F & coupling $Q_4$ collector $\to Q_5$ base & 1.6~Hz high-pass\\
+$C_{sh1}$ & 10~$\mu$F & output coupling $Q_5$ emitter $\to$ TP5 & 1.6~Hz with 10~k load; open otherwise\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_highpass.png}
+\caption{High-pass responses of the coupling and bypass capacitors. All cutoffs are at or below 10.4~Hz, while the signal is at 1~kHz: at 1~kHz every one of them is within 0.01~\% of its mid-band gain.}
+\label{fig:highpass}
+\end{figure}
+
+\section{The high-pass cutoff of a coupling or bypass capacitor}
+
+A capacitor $C$ between two nodes in a network with all independent sources set to zero sees an equivalent resistance $R_{eq}$. The voltage transfer through it is the high-pass response
+\[
+H(jf)=\frac{jf/f_c}{1+jf/f_c},\qquad
+f_c=\frac{1}{2\pi R_{eq}C}.
+\]
+At $f=f_c$ the gain is $-3$~dB; at $10f_c$ it is 0.995 (error 0.5~\%); at $100f_c$ the error is 0.005~\%. All the signal-path capacitors are chosen so that $f_c$ is a few hertz, giving a ratio of about 100 at 1~kHz. The only exception is the $C_E$ bypass at 10.4~Hz, still 96 times below 1~kHz.
+
+\subsection*{$C_4$: input coupling}
+With the source zeroed, $C_4$ sees the integrator's Thevenin resistance plus $Q_1$'s input resistance:
+\[
+R_{eq}=464~\Omega+5.20~\mathrm{k}\Omega=5.66~\mathrm{k}\Omega,
+\qquad
+f_c=\frac{1}{2\pi(10~\mu\mathrm{F})(5.66~\mathrm{k}\Omega)}=2.8~\mathrm{Hz}.
+\]
+
+\subsection*{$C_5$: interstage coupling}
+$C_5$ sees $Q_1$'s output resistance ($R_{C1}=2.7~\mathrm{k}\Omega$) plus $Q_2$'s input resistance (8.5~k$\Omega$):
+\[
+R_{eq}=11.2~\mathrm{k}\Omega,\qquad f_c=1.4~\mathrm{Hz}.
+\]
+
+\subsection*{$C_E$: emitter bypass}
+$C_E$ is connected from the $R_{E1}$--$R_{E2}$ junction to ground. With the signal source zeroed, the resistance looking into that node is $R_{E2}$ in parallel with the path through $R_{E1}$ to the emitter and then through $r_e$ and the base divider:
+\[
+R_{branch}=R_{E1}+r_e+\frac{\Rth}{\beta+1}=150+13.1+75.5=238.6~\Omega,
+\]
+\[
+R_{eq}=R_{E2}\parallel R_{branch}=430\parallel238.6=153.5~\Omega,
+\qquad
+f_c=\frac{1}{2\pi(100~\mu\mathrm{F})(153.5~\Omega)}=10.4~\mathrm{Hz}.
+\]
+At 1~kHz, $X_{C_E}=1.59~\Omega$, which is $0.37$~\% of $R_{E2}=430~\Omega$: $R_{E2}$ is effectively bypassed.
+
+\subsection*{$C_{sh}$, $C_6$, $C_7$, $C_{sh1}$}
+\begin{itemize}
+\item $C_{sh}$ sees $Q_2$'s output resistance ($\approx29~\Omega$) plus $R_1=2~\mathrm{k}\Omega$ (at low frequency $C_3$ and $C_6$ are open): $R_{eq}\approx2.03~\mathrm{k}\Omega$, $f_c\approx7.8~\mathrm{Hz}$.
+\item $C_6$ sees $Q_4$'s input resistance 5.2~k$\Omega$ plus the filter side ($R_1+Z_{out2}\approx2.03~\mathrm{k}\Omega$): $R_{eq}\approx7.2~\mathrm{k}\Omega$, $f_c\approx2.2~\mathrm{Hz}$.
+\item $C_7$ sees $Q_4$'s output resistance ($\approx R_{C2}=1~\mathrm{k}\Omega$) plus $Q_5$'s input resistance 8.7~k$\Omega$: $R_{eq}\approx9.7~\mathrm{k}\Omega$, $f_c\approx1.6~\mathrm{Hz}$.
+\item $C_{sh1}$ sees $Q_5$'s output resistance 29~$\Omega$ plus whatever load is connected. With the 10~k$\Omega$ load of the original design, $R_{eq}\approx10.03~\mathrm{k}\Omega$ and $f_c\approx1.6~\mathrm{Hz}$. With no load (the \fullalt{} variant) there is no DC path; the cutoff is set by the scope/leakage, not by a resistor, and the output is simply ac-coupled at all practical frequencies.
+\end{itemize}
+
+\begin{formulabox}[Computing $f_c$ of any coupling capacitor]
+\begin{enumerate}
+\item Set every independent source to zero (voltage sources short, current sources open).
+\item Replace the capacitor by an open circuit and find the resistance $R_{eq}$ seen between its two terminals.
+\item $f_c=1/(2\pi R_{eq}C)$.
+\end{enumerate}
+For a bypass capacitor, $R_{eq}$ is the parallel combination of the resistor being bypassed and the path through the transistor emitter.
+\end{formulabox}
+
+\section{What happens to the DC levels: coupling capacitors as DC blocks}
+
+A coupling capacitor passes the AC signal and holds its own DC voltage, so the two sides can sit at different DC levels. Trace the DC path of each node:
+
+\begin{itemize}
+\item \textbf{TP2} is set by the integrator to $\approx0$~V; $C_4$ blocks that DC and $Q_1$'s base sits at its own bias 1.93~V.
+\item \textbf{$Q_1$ collector} sits at 6.60~V; $C_5$ blocks it and $Q_2$'s base sits at 6.92~V. The 0.3~V difference is stored across $C_5$.
+\item \textbf{TP3} (the emitter of $Q_2$) sits at 6.24~V; $C_{sh}$ blocks it from the filter. $Q_4$'s base sits at 1.97~V; $C_6$ blocks that. The filter node TP4 is caught between these two capacitors and $C_3$ to ground: it has \textbf{no DC path}.
+\item \textbf{$Q_5$'s emitter} sits at 6.43~V; $C_{sh1}$ couples it to TP5. With no load resistor, TP5 also has no DC path.
+\end{itemize}
+
+\subsection*{Why TP4 is at 4.005~V (a beautiful charge-sharing calculation)}
+At DC, $C_{sh}$, $C_3$ and $C_6$ all meet at the floating node TP4. If the circuit is started from zero initial conditions (\texttt{uic}), the only constraints are charge conservation at the floating node and the voltages of its three neighbours:
+\begin{itemize}
+\item left plate through $C_{sh}=10~\mu$F to TP3, which settles at 6.239~V;
+\item bottom plate through $C_3=470$~nF to ground (0~V);
+\item right plate through $C_6=10~\mu$F to $Q_4$'s base, 1.968~V.
+\end{itemize}
+Charge conservation on the isolated node gives
+\[
+C_{sh}(V_{TP4}-V_{TP3})+C_3(V_{TP4}-0)+C_6(V_{TP4}-V_{B4})=0,
+\]
+\[
+V_{TP4}=\frac{C_{sh}V_{TP3}+C_6V_{B4}}{C_{sh}+C_3+C_6}
+=\frac{10(6.239)+10(1.968)}{10+0.47+10}
+=\frac{82.07}{20.47}=4.01~\mathrm{V}.
+\]
+The simulated mean is 4.005~V. This is not a coincidence and not a mysterious simulator artifact: it is the capacitive voltage division of a floating node with three capacitors. The small $C_3$ shifts the weighted average slightly toward ground. In a real circuit, leakage resistance or a scope probe (1~M$\Omega$) would slowly pull the node to 0~V; in the ideal simulation, with no DC conductance, the charge-sharing value survives.
+
+\subsection*{Why TP5 is at 6.393~V}
+$C_{sh1}$ has one plate at $Q_5$'s emitter (mean 6.393~V) and the other at TP5, which has no other connection. The capacitor charges to zero DC voltage during the startup transient (the right plate simply follows the emitter up), so TP5 has the same average as the emitter. Fit a 10~k$\Omega$ resistor from TP5 to ground and everything changes: the resistor provides a DC path, the capacitor charges to 6.4~V, and TP5 then sits at 0~V mean. The AC signal is unchanged (the 10~k$\Omega$ is >>29~$\Omega$ and the high-pass cutoff is 1.6~Hz).
+
+\begin{trapbox}[DC levels: three questions with three different answers]
+\begin{enumerate}
+\item ``Why is the output not centred at zero?'' Because the output is open-circuited; $C_{sh1}$ blocks DC and there is no DC return. Add a 10~k$\Omega$ load and it centres at zero.
+\item ``Why is TP4 at 4~V, between the two stage biases?'' Because it is a floating node between equal 10~$\mu$F capacitors $C_{sh}$ and $C_6$, with $C_3$ to ground; charge conservation sets the weighted average $\approx4.0$~V.
+\item ``Why doesn't the coupling capacitor shift the bias of the next stage?'' Because the next stage's bias divider sets its base voltage independently; the capacitor only holds the difference between the old and new DC levels. The AC signal sees the capacitor as a short at 1~kHz.
+\end{enumerate}
+\end{trapbox}
+
+\section{The frequency response of the whole chain}
+
+\begin{itemize}
+\item \textbf{Low-frequency end:} set by the highest high-pass cutoff, which is $C_E$/$C_{E1}$ at 10.4~Hz. Below about 10~Hz the emitter degeneration is no longer bypassed and the gain falls; coupling capacitors add their own roll-offs between 1.4 and 7.8~Hz. At 1~kHz, all of them are transparent: the worst-case loss is the $C_E$ high-pass at $f/f_c=96$, a gain of $1/\sqrt{1+(10.4/1000)^2}=0.99995$, i.e.\ 0.005~\% (0.0004~dB).
+\item \textbf{High-frequency end:} set by the transistor internal capacitances $C_\pi,C_\mu$ and the Miller effect; for a 2N2222 with $C_\mu\approx8$~pF, $C_\pi\approx25$~pF and kilohm impedances, the poles are in the tens to hundreds of kHz, far above 1~kHz. The 1~ns edges of the square source contain MHz components, but the integrator and filter attenuate them heavily.
+\item \textbf{Mid-band:} roughly 20~Hz to 100~kHz, where all coupling/bypass capacitors are shorts and all device capacitances are opens. Every gain formula in this book is a mid-band formula; the 1~kHz signal sits in the middle of the band.
+\end{itemize}
+
+\section{The ``floating node'' warnings in the simulation log}
+
+The LTspice log reports:
+\begin{quote}\small\ttfamily
+WARNING: Node n007 is floating.\\
+WARNING: Node sin\_wave is floating.
+\end{quote}
+What do they mean?
+\begin{itemize}
+\item \texttt{sin\_wave} is TP4, the filter node. It is connected only to capacitor plates ($C_{sh}$, $C_3$, $C_6$) at DC; there is no resistor to define its DC voltage. The simulator warns that the node has no DC conductance path; it still computes a valid transient because the capacitors provide a dynamic path and the solver adds a tiny artificial conductance (gmin) to avoid a singular matrix. The AC performance is unaffected; the DC mean is the charge-sharing value derived above.
+\item \texttt{n007} is an internal node in the transformer/supply part of the schematic with no DC path (an unused node of the coupled-inductor model); it stays at 0~V by symmetry and does not affect the supply.
+\end{itemize}
+A floating node is not an error in a transient simulation with capacitors; it would be a problem for a DC operating-point analysis (``no DC path to ground'') or in a real board without leakage definition. That is one reason the project uses \texttt{.tran\ldots uic} (Chapter 12).
+
+\begin{vivabox}[Capacitor answers in one breath]
+\textbf{Roles:} $C_1,C_2$ filter the supply; $C_{int}$ integrates; $C_3$ shapes the triangle into a sine; $C_4,C_5,C_{sh},C_6,C_7,C_{sh1}$ couple AC and block DC; $C_E,C_{E1}$ bypass the 430~$\Omega$ emitter resistors at 1~kHz. \textbf{Cutoffs:} coupling 1.4--7.8~Hz, bypass 10.4~Hz; all far below 1~kHz; at 1~kHz $X_C=15.9~\Omega$ for 10~$\mu$F and 1.59~$\Omega$ for 100~$\mu$F. \textbf{DC levels:} TP4 floats at $\approx$4.0~V because $C_{sh}$ and $C_6$ (both 10~$\mu$F) share charge with $C_3$ between TP3 (6.24~V) and $Q_4$'s base (1.97~V); TP5 floats at 6.39~V because there is no load resistor. \textbf{Caveat:} add a 10~k$\Omega$ load and TP5 centres on 0~V with a 1.6~Hz high-pass cutoff.
+\end{vivabox}

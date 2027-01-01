@@ -1,0 +1,183 @@
+% =====================================================================
+\section{Stage 4: the RC low-pass filter, triangle to sine}
+\label{ch:filter}
+% =====================================================================
+
+\begin{snapshot}[What this chapter is for]
+This two-component stage is the idea of the whole alternative design, and the examiner will spend
+time on it: why does a low-pass filter turn a triangle into a sine, why is the sine not better than
+3.7 \% distortion, why is the amplitude divided by six, why $f_c=169$ Hz for a 1 kHz signal, and what
+happens if you change $R_1$ or $C_3$. The numbers: $f_c=169.3$ Hz, $f/f_c=5.9$, $|H|=0.165$
+($-15.7$ dB), $-77\degr$, third harmonic 10.6 \% before and 3.56 \% after, 0.799 V$_{pp}$ at TP4.
+\end{snapshot}
+
+\subsection{The idea}
+
+A triangle is a sine plus odd harmonics that fall as $1/n^2$ (Eq.~\ref{eq:triangle-series}); its
+third harmonic is 11 \% of the fundamental, its fifth 4 \%. A low-pass filter attenuates every
+frequency above its corner, and it attenuates the higher harmonics more than the lower ones: at
+$f\gg f_c$ the $n$th harmonic is divided by $n$ more than the fundamental. The filter turns the
+$1/n^2$ series into a $1/n^3$ series: the third harmonic falls from 11.1 \% to 3.7 \% of the
+fundamental and the fifth from 4 \% to 0.8 \%. The price is that the fundamental is attenuated too,
+by a factor of six here, which is why the second amplifier exists.
+
+\begin{bookfig}{filter_bode.png}{1.0}
+\figcap{Left: the magnitude response of $R_1C_3$ (solid, ideal; dashed, with the input resistance of
+the $Q_4$ stage in parallel with $C_3$), with the fundamental and the third to ninth harmonics of
+1 kHz marked. Right: the harmonics of the triangle before the filter (grey), the prediction
+Eq.~\eqref{eq:rc-hn-book} (red) and the measured harmonics at TP4 (blue), all in per cent of the
+fundamental.}
+\label{fig:filter-bode}
+\end{bookfig}
+
+\subsection{The response at 1 kHz}
+
+With $R_1=2\,\mathrm{k}\Omega$ and $C_3=470\,\mathrm{nF}$,
+\begin{equation}
+f_c=\frac{1}{2\pi R_1C_3}=\frac{1}{2\pi\times2\,\mathrm{k}\Omega\times470\,\mathrm{nF}}=169.3\,\mathrm{Hz},
+\qquad x\equiv\frac{f}{f_c}=\frac{1000}{169.3}=5.906,
+\label{eq:fc-book}
+\end{equation}
+so the signal is almost six corner frequencies above the corner. From Eq.~\eqref{eq:lowpass},
+\begin{equation}
+|H_1|=\frac{1}{\sqrt{1+x^2}}=\frac{1}{\sqrt{1+34.88}}=0.167\;(-15.6\,\mathrm{dB}),\qquad
+\varphi_1=-\arctan x=-80.4\degr,
+\label{eq:h1-book}
+\end{equation}
+and the $n$th harmonic, at $nx$ corner frequencies, by $|H_n|=1/\sqrt{1+n^2x^2}$: 0.056, 0.034,
+0.024, 0.019 for $n=3,5,7,9$. In words: the fundamental loses a factor 6, the third harmonic a
+factor 18, the fifth a factor 30. Relative to the fundamental, the third harmonic is divided by
+$0.056/0.167=1/3$, the fifth by $1/5$: that is the $1/n$ that turns $1/n^2$ into $1/n^3$.
+
+\begin{booktable}{The filter at the harmonics of 1 kHz}
+\label{tab:filter-harmonics}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+headtab & \textbf{Fundamental} & \textbf{3rd} & \textbf{5th} & \textbf{7th} & \textbf{9th}\\
+\midrule
+frequency (kHz) & 1 & 3 & 5 & 7 & 9\\
+$f/f_c$ & 5.9 & 17.7 & 29.5 & 41.3 & 53.2\\
+$|H|$ & 0.167 & 0.056 & 0.034 & 0.024 & 0.019\\
+$|H_n|/|H_1|$ & 1 & 0.339 & 0.202 & 0.144 & 0.112\\
+triangle harmonic (\%) & 100 & 11.11 & 4.00 & 2.04 & 1.23\\
+after the filter, prediction (\%) & 100 & 3.75 & 0.81 & 0.30 & 0.14\\
+after the filter, measured at TP4 (\%) & 100 & 3.56 & 0.76 & 0.29 & 0.15\\
+\bottomrule
+\end{tabular}
+\end{booktable}
+
+\subsection{The harmonics after the filter, in formulas}
+
+The filter multiplies the fundamental by $|H(f)|$ and the $n$th harmonic by $|H(nf)|$, so the
+harmonics of the filtered wave, relative to its own fundamental, are
+\begin{equation}
+h_n'=\frac{1}{n^2}\,\frac{|H(nf)|}{|H(f)|}
+=\frac{1}{n^2}\sqrt{\frac{1+x^2}{1+n^2x^2}},
+\qquad x=\frac{f}{f_c},
+\label{eq:rc-hn-book}
+\end{equation}
+which is Eq.~(19) of the report. With $x=5.906$ this gives 3.75, 0.81, 0.30 and 0.14 \%
+(Chapter~\ref{ch:fourier} computed them from the measured 10.62 \%; here they come from the ideal
+11.11 \%), and a predicted distortion of
+$\sqrt{3.75^2+0.81^2+0.30^2+0.14^2}=3.85\,\%$. The simulation gives 3.56, 0.76, 0.29 and 0.15 \%
+and 3.69 \%. For $x\gg1$ the square root is $1/n$ and $h_n'\to1/n^3$: the series of a triangle
+filtered by a first-order section far above its corner is $1/n^3$.
+
+\begin{bookfig}{triangle_vs_sine.png}{0.98}
+\figcap{Top: the triangle at TP3 and the filtered wave at TP4, both normalised to unit peak, with the
+fundamental of TP4 drawn as a dashed sine (two periods). The filtered wave is almost that sine; it is
+rounder than the triangle because the harmonics that made the triangle's corners are gone. Bottom:
+TP4 minus its own fundamental over four periods: 5.5 \% at most, with three lobes per half-period, the
+signature of the third harmonic (3.56 \%).}
+\label{fig:triangle-sine}
+\end{bookfig}
+
+\begin{tip}[The sentence to say]
+``The triangle contains odd harmonics as $1/n^2$. The RC filter, working at $f/f_c=5.9$, attenuates
+the fundamental by 6 and the $n$th harmonic by $6n$, so the harmonics after the filter are $1/n^3$:
+third 3.75 \%, fifth 0.8 \%, total 3.85 \%; the simulation gives 3.69 \%. The output is a sine with
+3.7 \% distortion, which is the best a single RC section can do on a triangle.''
+\end{tip}
+
+\subsection{The amplitude at TP4}
+
+The fundamental of a triangle of peak-to-peak value $V_{pp3}$ has a peak-to-peak value
+$8/\pi^2=0.81$ of it (the rest is in the harmonics). After the filter,
+\begin{equation}
+V_{pp4}=\frac{8}{\pi^2}\,|H_1|\,V_{pp3}=0.8106\times0.1669\times6.11=0.827\,\mathrm{V}
+\qquad(0.799\,\mathrm{V}\text{ simulated}),
+\label{eq:vpp4-book}
+\end{equation}
+the output being a near sine, whose peak-to-peak value is that of its fundamental. The 3.4 \%
+difference is the product of three small ones: TP3 is 1.7 \% below the hand value, $|H_1$| 1.5 \%
+below, and the $8/\pi^2$ factor assumes an ideal triangle.
+
+\subsection{Loading: the filter is not alone}
+
+$C_3$ has the input resistance of the $Q_4$ stage (6.2 k$\Omega$: the divider
+47 k$\Omega\parallel$9.1 k$\Omega$ in parallel with $\beta(r_e+R_{E5})$) in parallel with it. A
+resistor across the capacitor changes two things: the dc gain becomes $R_L/(R_1+R_L)=0.756$ instead
+of 1, and the corner moves to $1/[2\pi(R_1\parallel R_L)C_3]=224$ Hz. At 1 kHz the result is
+$|H|=0.756/\sqrt{1+(1000/224)^2}=0.165$ and $\varphi=-77.4\degr$, against 0.167 and $-80.4\degr$
+unloaded: the measured values are 0.1647 and $-77.4\degr$. The magnitude is 1 \% lower and the
+phase 3 degrees different: small effects, but real ones, and the reason the book quotes $-77\degr$
+for the filter. The corner of the loaded filter is higher because the capacitor sees a lower
+resistance ($R_1\parallel R_L$ instead of $R_1$).
+
+The second harmonic follows the same rule: TP3 has 1.18 \%, the filter divides it by
+$|H(2\,\mathrm{kHz})|/|H(1\,\mathrm{kHz})|=0.51$, which predicts 0.6 \%; TP4 measures 0.49 \%.
+
+\begin{trap}[Why not simply lower $f_c$ to clean the sine further?]
+Because the distortion of a single section has a floor. From Eq.~\eqref{eq:rc-hn-book}, as
+$x\to\infty$, $h_3'\to1/27=3.70\,\%$, $h_5'\to0.80\,\%$, $h_7'\to0.29\,\%$: the total approaches
+3.8 \% and can go no lower. At $x=5.9$ the filter is already at 3.85 \% predicted; the what-if runs
+confirm it: $C_3=1\,\mu$F ($f_c=80$ Hz, $x=12.5$) gives 3.70 \% and $R_1=3.3\,\mathrm{k}\Omega$
+($x=9.7$) gives 3.65 \%, against 3.70 \% as built. Lowering $f_c$ only reduces the amplitude, as
+$1/x$. To go below 3.7 \% a second section is needed (below), or a sharper filter, or a better
+triangle: that is the design decision behind the 470 nF.
+\end{trap}
+
+\subsection{What happens when $R_1$ or $C_3$ changes}
+
+\begin{booktable}{The filter with other values, and with a second section (settled runs, Chapter~\ref{ch:whatif})}
+\label{tab:whatif-filter}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab_whatif_filter}
+\end{center}
+\end{booktable}
+
+Three lessons from the table. (1) A larger $|H|$ at 1 kHz gives more amplitude at TP4 and less
+distortion of TP4 itself, but the second amplifier then clips: with $R_1=1\,\mathrm{k}\Omega$ TP4 is
+a better sine (3.35 \%) and the output is a far worse one (26 \%), because 1.46 V$_{pp}$ at TP4 is
+too much for $Q_4$ (Chapter~\ref{ch:q4}). The filter and the second amplifier were sized together.
+(2) The distortion of TP4 barely moves between $x=6$ and $x=12$: the floor. (3) A second identical
+section divides the harmonics by another $1/n$: the wave after it has 1.71 \% distortion, but its
+fundamental is only 0.165 of the first section's, about 0.13 V$_{pp}$, so the output falls to
+0.73 V$_{pp}$. A gain of about 25 in $Q_4$ ($R_{E5}=27\,\Omega$) brings it back to 2.95 V$_{pp}$,
+and that amplifier, hardly degenerated any more, adds 4.4 \% of second harmonic of its own: the
+output ends at 4.7 \% (Chapter~\ref{ch:improve}).
+
+\begin{prob}{Drill}
+The filter is rebuilt with $C_3=220\,\mathrm{nF}$. Predict $f_c$, $|H_1|$, the phase and the
+distortion at TP4, then check the table.
+\end{prob}
+\begin{soln}
+$f_c=1/(2\pi\times2\,\mathrm{k}\Omega\times220\,\mathrm{nF})=362$ Hz, $x=2.76$,
+$|H_1|=1/\sqrt{1+7.64}=0.34$, $\varphi=-70\degr$. The harmonics:
+$h_3'=(1/9)\sqrt{8.64/(1+61.7)}=0.0388$, so the distortion stays near 3.9 \%; the amplitude at TP4
+grows to $0.81\times0.34\times6.02\approx1.66$ V$_{pp}$, and $Q_4$ clips hard: 28 \% at the output.
+Simulated: $f_c=362$ Hz, $|H|=0.326$, 1.60 V$_{pp}$, 3.93 \%, and 27.8 \% at TP5.
+\end{soln}
+
+\begin{prob}{Drill}
+Why does the filtered wave lag the triangle by 77 degrees rather than 90?
+\end{prob}
+\begin{soln}
+The filter is a first-order low-pass, whose phase goes from 0 at dc to $-90\degr$ far above the
+corner: $\varphi=-\arctan(f/f_c)$. At $f/f_c=5.9$ that is $-80\degr$ ($-77\degr$ with the loading
+of $Q_4$); the 90 degrees are approached only at $f\gg f_c$, where the amplitude would be
+negligible. The output of the whole chain lags the input by 76 degrees: the two amplifiers contribute
+$-179.5\degr$ each, $-358.9\degr\equiv+1.1\degr$, and the filter $-77\degr$.
+\end{soln}

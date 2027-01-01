@@ -1,0 +1,14 @@
+\begin{tabularx}{\linewidth}{@{}Yrrrrrrrrr@{}}
+\toprule
+Transistor model & $\beta$ & $I_{C1}$ (mA) & $V_{C1}$ (V) & $V_{B1}$ (V) & $V_{E2}$ (V) & $V_{E5}$ (V) & $|A_{v1}|$ & TP5 (V$_{pp}$) & THD (\%) \\
+\midrule
+BF = 50 & 52 & 1.82 & 7.47 & 1.743 & 5.97 & 5.97 & 11.81 & 3.56 & 8.87 \\
+BF = 100 (datasheet minimum) & 103 & 2.03 & 6.90 & 1.860 & 6.21 & 6.22 & 12.30 & 3.88 & 7.75 \\
+\textbf{BF = 200 (library card, as simulated)} & \textbf{206} & \textbf{2.16} & \textbf{6.56} & \textbf{1.929} & \textbf{6.35} & \textbf{6.35} & \textbf{12.55} & \textbf{4.05} & \textbf{7.16} \\
+BF = 400 & 411 & 2.23 & 6.37 & 1.968 & 6.41 & 6.42 & 12.68 & 4.14 & 6.87 \\
+BF = 200 at $-20\,{}^\circ$C & 160 & 1.98 & 6.98 & 1.906 & 6.20 & 6.20 & 12.57 & 3.94 & 9.21 \\
+BF = 200 at $100\,{}^\circ$C & 284 & 2.42 & 5.93 & 1.958 & 6.55 & 6.56 & 12.51 & 4.13 & 5.72 \\
+BF = 200, no Early effect ($V_{AF}\to\infty$) & 198 & 2.15 & 6.58 & 1.927 & 6.34 & 6.34 & 12.59 & 4.05 & 7.35 \\
+BF = 200, $V_{AF}$ = 50 V & 213 & 2.16 & 6.54 & 1.932 & 6.35 & 6.36 & 12.52 & 4.05 & 7.00 \\
+\bottomrule
+\end{tabularx}
