@@ -16,6 +16,7 @@ Run (project Python, Pillow required):
 """
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -59,6 +60,23 @@ def load_raw():
     t = data[:, 0]
     col = lambda n: data[:, names.index(n)]
     return t, col
+
+
+def detect_frame(imgfile, color):
+    """Plot-frame bounds (c0, c1, r0, r1) of a single-pane LTspice export."""
+    arr = np.asarray(Image.open(ORIG / imgfile.name).convert("RGB")).astype(int)
+    h, w, _ = arr.shape
+    dark = np.all(arr < 80, axis=2)
+    trace = np.all(np.abs(arr - np.array(color)) <= 40, axis=2)
+    # top/bottom border: rows that are mostly a continuous dark line
+    rows = np.where(dark.sum(axis=1) > 0.7 * w)[0]
+    r0, r1 = int(rows.min()), int(rows.max())
+    # left/right border: columns dark (or covered by the trace) for the full height
+    band = slice(int(h * 0.1), int(h * 0.9))
+    solid = (dark | trace)[band, :].sum(axis=0) > 0.9 * (band.stop - band.start)
+    cols = np.where(solid)[0]
+    c0, c1 = int(cols.min()), int(cols.max())
+    return c0, c1, r0, r1
 
 
 def fit_pane(img, color, r0, r1, t, sig, c0=61, c1=None, xshift=0.0):
@@ -127,22 +145,55 @@ def candidate_positions(pane, w, h, nx=26, ny=8, pad=4):
     return [(int(round(x)), int(round(y))) for y in ys for x in xs]
 
 
-def annotate(imgfile, panes, t, col):
+def label_candidates(x, y, w, h, pane, min_gap=6, pad=2):
+    """Box positions around (x, y), ordered by distance from the point.
+
+    The box is anchored at a small gap in every direction and pushed outwards
+    in rings until the pane edge.  Unlike candidate_positions(), this keeps
+    each label next to its own sample instead of hunting for empty space.
+    """
+    L, T, R, B = pane
+    wp, hp = int(round(w)), int(round(h))
+    radii = [min_gap, min_gap + 2, 9, 12, 16, 21, 27, 34, 43, 53, 65, 79, 96, 116, 140]
+    out = []
+    for i in range(24):
+        ang = math.radians(i * 15)
+        ux, uy = math.cos(ang), math.sin(ang)
+        for r in radii:
+            d = r + 0.5 * (wp * abs(ux) + hp * abs(uy))
+            tx = int(round(x + ux * d - wp / 2))
+            ty = int(round(y + uy * d - hp / 2))
+            if tx < L + pad or ty < T + pad or tx + wp > R - pad or ty + hp > B - pad:
+                continue
+            box = Box(tx, ty, tx + wp, ty + hp)
+            dx = max(box.x0 - x, 0.0, x - box.x1)
+            dy = max(box.y0 - y, 0.0, y - box.y1)
+            dist = (dx * dx + dy * dy) ** 0.5
+            if dist < min_gap - 1e-6:
+                continue
+            out.append((dist, box))
+    out.sort(key=lambda p: p[0])
+    return out
+
+
+def annotate(imgfile, panes, t, col, fsize=FSIZE, bsize=BSIZE):
     """panes: list of dicts with color/rows/sig/yscale/markers/badge."""
     src = ORIG / imgfile.name
     im = Image.open(src).convert("RGB")
     arr = np.asarray(im)
     draw = ImageDraw.Draw(im)
-    font = ImageFont.truetype(FONT, FSIZE)
-    bfont = ImageFont.truetype(FONT, BSIZE)
+    font = ImageFont.truetype(FONT, fsize)
+    bfont = ImageFont.truetype(FONT, bsize)
 
     for p in panes:
         color = p["color"]
         dk = DARK[color]
         r0, r1 = p["rows"]
         c0 = p.get("c0", 61)
+        c1 = p.get("c1")
         xshift = p.get("xshift_ms", 0.0) * 1e-3
-        a, b, c0, c1, mask, r0, r1 = fit_pane(arr, color, r0, r1, t, col(p["sig"]), c0=c0, xshift=xshift)
+        a, b, c0, c1, mask, r0, r1 = fit_pane(arr, color, r0, r1, t, col(p["sig"]),
+                                              c0=c0, c1=c1, xshift=xshift)
         L, T, R, B = c0, r0, c1, r1
         placed = []
 
@@ -152,20 +203,28 @@ def annotate(imgfile, panes, t, col):
             y = snap_y(mask, r0, x, a * val * p.get("yscale", 1.0) + b, c0=c0)
             text = f"{fmt_t(tms)},{fmt_v(val)}{unit}"
             tw = draw.textlength(text, font=font)
-            th = FSIZE + 4
+            th = fsize + 4
             best, bestscore = None, None
-            for tx, ty in candidate_positions((L, T, R, B), tw, th):
-                box = Box(tx, ty, tx + int(round(tw)), ty + int(round(th)))
-                # do not cover the sample point itself
-                if box.x0 - 4 <= x <= box.x1 + 4 and box.y0 - 4 <= y <= box.y1 + 4:
-                    continue
+            for dist, box in label_candidates(x, y, tw, th, (L, T, R, B)):
                 if any(box.overlap(ob) for ob in placed):
                     continue
-                cx, cy = (box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2
-                dist = ((cx - x) ** 2 + (cy - y) ** 2) ** 0.5
-                sc = 5 * trace_count(mask, box, r0, c0) + 0.05 * dist
+                # distance dominates; trace overlap only breaks ties
+                sc = dist + 0.01 * trace_count(mask, box, r0, c0)
                 if bestscore is None or sc < bestscore:
                     best, bestscore = box, sc
+            if best is None:
+                # very crowded pane: fall back to a wider search
+                for tx, ty in candidate_positions((L, T, R, B), tw, th):
+                    box = Box(tx, ty, tx + int(round(tw)), ty + int(round(th)))
+                    if box.x0 - 4 <= x <= box.x1 + 4 and box.y0 - 4 <= y <= box.y1 + 4:
+                        continue
+                    if any(box.overlap(ob) for ob in placed):
+                        continue
+                    cx, cy = (box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2
+                    dist = ((cx - x) ** 2 + (cy - y) ** 2) ** 0.5
+                    sc = dist + 0.01 * trace_count(mask, box, r0, c0)
+                    if bestscore is None or sc < bestscore:
+                        best, bestscore = box, sc
             placed.append(best)
             draw.rectangle([best.x0, best.y0, best.x1, best.y1], fill=(255, 255, 255))
             draw.text((best.x0, best.y0), text, fill=dk, font=font)
@@ -185,7 +244,7 @@ def annotate(imgfile, panes, t, col):
         # ---- Vpp / mean text (plain text, white backing, no border) --------
         btext = p["badge"]
         bw = draw.textlength(btext, font=bfont) + 2
-        bh = BSIZE + 4
+        bh = bsize + 4
         best, bestscore = None, None
         for tx, ty in candidate_positions((L, T, R, B), bw, bh, nx=8, ny=5):
             box = Box(tx, ty, tx + int(round(bw)), ty + int(round(bh)))
@@ -251,6 +310,43 @@ def main():
              badge="mean = -18.7 mA, PZ = 231 mW"),
     ]
     annotate(HERE / "graphs_final" / "supply_waveforms.png", supp_panes, t, col)
+
+    # ---------------- split single-pane exports of the same run ------------
+    split_graphs = [
+        ("V(tp1).png", dict(color=(0, 175, 175), sig="V(tp1)",
+             markers=[(0.250, 5.000000, "V"), (0.750, -5.000000, "V")],
+             badge="Vpp = 10.000 V")),
+        ("V(triangular_wave).png", dict(color=(255, 0, 255), sig="V(triangular_wave)",
+             markers=[(0.500, 0.244888, "V"), (3.000, -0.244849, "V")],
+             badge="Vpp = 0.4897 V")),
+        ("V(amplified_triangular_wave).png", dict(color=(0, 128, 0),
+             sig="V(amplified_triangular_wave)",
+             markers=[(0.000, 2.960536, "V"), (3.500, -2.924080, "V")],
+             badge="Vpp = 5.885 V")),
+        ("V(sin_wave).png", dict(color=(128, 0, 128), sig="V(sin_wave)",
+             markers=[(0.197, 0.411173, "V"), (3.696, -0.385216, "V")],
+             badge="Vpp = 0.796 V, mean = 0.014 V")),
+        ("V(amplified_sin_wave).png", dict(color=(0, 0, 255), sig="V(amplified_sin_wave)",
+             markers=[(3.695, 2.076276, "V"), (0.196, -2.148472, "V")],
+             badge="Vpp = 4.225 V, mean = 0.004 V")),
+        ("12Vrail.png", dict(color=(0, 128, 0), sig="V(+12vrail)",
+             markers=[(8.706, 12.39258, "V"), (4.316, 12.37985, "V")],
+             badge="Vpp = 12.7 mV, mean = 12.388 V")),
+        ("V(n003).png", dict(color=(0, 0, 255), sig="V(n003)",
+             markers=[(5.197, 16.29166, "V"), (4.146, 15.72496, "V")],
+             badge="Vpp = 0.567 V, mean = 16.011 V")),
+        ("I(RS1).png", dict(color=(255, 0, 0), sig="I(RS1)", yscale=1e-3,
+             markers=[(4.137, -27.87213, "mA"), (5.196, -32.56806, "mA")],
+             badge="mean = -30.2 mA")),
+        ("I(Dz1).png", dict(color=(0, 175, 175), sig="I(Dz1)", yscale=1e-3,
+             markers=[(4.316, -17.62063, "mA"), (8.715, -19.31615, "mA")],
+             badge="mean = -18.7 mA, PZ = 231 mW")),
+    ]
+    for fname, pdict in split_graphs:
+        imfile = HERE / "graphs_final" / fname
+        c0, c1, r0, r1 = detect_frame(imfile, pdict["color"])
+        pdict.update(rows=(r0, r1), c0=c0, c1=c1)
+        annotate(imfile, [pdict], t, col, fsize=26, bsize=24)
 
     # ---------------- C3 variation graphs (single panes) -------------------
     c3_sets = [

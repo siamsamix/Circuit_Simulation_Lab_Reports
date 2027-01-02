@@ -58,6 +58,5 @@ K1 L1 L2 L3 1
 * 3) Amplification of triangular wave
 * 4) Triangular wave to Sinusoidal wave
 * 5) Amplification of sinusoidal wave
-.four 1kHz 9 4 V(sin_wave)
 .backanno
 .end

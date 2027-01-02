@@ -19,10 +19,10 @@
 \contentsline {subsection}{\numberline {4.1}Complete circuit diagram}{15}{subsection.4.1}%
 \contentsline {section}{\numberline {5}Simulation results and analysis}{17}{section.5}%
 \contentsline {subsection}{\numberline {5.1}Simulated waveforms}{17}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Calculated and simulated values}{19}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}Harmonic distortion}{22}{subsection.5.3}%
-\contentsline {subsection}{\numberline {5.4}Effect of changing a circuit parameter}{23}{subsection.5.4}%
-\contentsline {section}{\numberline {6}Discussion and conclusion}{25}{section.6}%
-\contentsline {subsection}{\numberline {6.1}The IC-free design and its limitations}{25}{subsection.6.1}%
-\contentsline {subsection}{\numberline {6.2}Conclusion}{26}{subsection.6.2}%
-\contentsline {section}{\numberline {7}References}{26}{section.7}%
+\contentsline {subsection}{\numberline {5.2}Calculated and simulated values}{23}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Harmonic distortion}{25}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Effect of changing a circuit parameter}{27}{subsection.5.4}%
+\contentsline {section}{\numberline {6}Discussion and conclusion}{28}{section.6}%
+\contentsline {subsection}{\numberline {6.1}The IC-free design and its limitations}{29}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Conclusion}{30}{subsection.6.2}%
+\contentsline {section}{\numberline {7}References}{30}{section.7}%

@@ -152,7 +152,7 @@ C2 100 u, no R2/R3) and to the 0.5 s run; they must be updated in the report.
 ## Project report
 
 The final project report is in `latex_codes/signal_generator_project_final.tex`
-and `latex_codes/signal_generator_project_final.pdf` (28 pp, A4, compiled with
+and `latex_codes/signal_generator_project_final.pdf` (32 pp, A4, compiled with
 `env pdflatex` twice: 0 errors, 0 Overfull/Underfull, 0 undefined references).
 It covers the IC-free 1 kHz design: the circuit converts an external 1 kHz,
 10 Vpp square wave into triangular and sinusoidal waves without any integrated
@@ -164,13 +164,18 @@ Section 6.1 lists the limitations of the IC-free design.
   `full_alt` report folder).
 * Schematic: `latex_codes/figures_final/full_alt_1kHz.pdf` (the 1 kHz
   schematic).
-* Report graphs: `graphs_final/waveforms_1kHz.png` (Fig. 8),
-  `graphs_final/supply_waveforms.png` (Fig. 9) and the C3-variation graphs
-  `graphs_final/C3_330nF.png`, `C3_470nF.png`, `C3_680nF.png` (Fig. 10). All are
-  the supplied LTspice graphs; `annotate_graphs.py` overlays the reported data
-  points ("time,value" labels with arrows in the LTspice style, plus a Vpp/mean
-  text in the pane corner) using the matching `.raw` file and keeps the
-  unmarked originals in `graphs_final/orig/`.
+* Report graphs: the split single-pane LTspice exports
+  `graphs_final/V(tp1).png`, `V(triangular_wave).png`,
+  `V(amplified_triangular_wave).png`, `V(sin_wave).png`,
+  `V(amplified_sin_wave).png` (Figs. 7--11), `12Vrail.png`, `V(n003).png`,
+  `I(RS1).png`, `I(Dz1).png` (Figs. 12--15) and the C3-variation graphs
+  `graphs_final/C3_330nF.png`, `C3_470nF.png`, `C3_680nF.png` (Fig. 17).
+  `annotate_graphs.py` overlays the reported data points ("time,value" labels
+  with arrows in the LTspice style, plus a Vpp/mean text in the pane corner)
+  using the matching `.raw` file and keeps the unmarked originals in
+  `graphs_final/orig/` (the earlier combined strips `waveforms_1kHz.png` and
+  `supply_waveforms.png` are still regenerated there but are no longer used in
+  the report).
 * Parameter-variation runs: `variation/full_alt_1kHz_C3_330n.*` and
   `..._680n.*` (copies of the 1 kHz netlist with only C3 changed);
   `plot_variation.py` + `ltspice_theme.py` also produce `c3_variation.png`, an
