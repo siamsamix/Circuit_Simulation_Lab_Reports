@@ -152,7 +152,7 @@ C2 100 u, no R2/R3) and to the 0.5 s run; they must be updated in the report.
 ## Project report
 
 The final project report is in `latex_codes/signal_generator_project_final.tex`
-and `latex_codes/signal_generator_project_final.pdf` (30 pp, A4, compiled with
+and `latex_codes/signal_generator_project_final.pdf` (28 pp, A4, compiled with
 `env pdflatex` twice: 0 errors, 0 Overfull/Underfull, 0 undefined references).
 It covers the IC-free 1 kHz design: the circuit converts an external 1 kHz,
 10 Vpp square wave into triangular and sinusoidal waves without any integrated

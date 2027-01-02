@@ -39,6 +39,8 @@ DARK = {
     (0, 0, 255): (0, 0, 160),
     (255, 0, 0): (160, 0, 0),
     (128, 128, 128): (80, 80, 80),
+    (0, 128, 0): (0, 70, 0),
+    (128, 0, 128): (90, 0, 90),
 }
 
 
@@ -213,22 +215,22 @@ def main():
     t, col = load_raw()
 
     wf_panes = [
-        dict(color=(0, 255, 0), rows=(18, 140), sig="V(+12vrail)",
+        dict(color=(255, 0, 0), rows=(18, 140), sig="V(+12vrail)",
              markers=[(8.706, 12.39258, "V"), (4.316, 12.37985, "V")],
              badge="Vpp = 12.7 mV, mean = 12.388 V"),
-        dict(color=(0, 0, 255), rows=(163, 285), sig="V(tp1)",
+        dict(color=(0, 175, 175), rows=(163, 285), sig="V(tp1)",
              markers=[(0.250, 5.000000, "V"), (0.750, -5.000000, "V")],
              badge="Vpp = 10.000 V"),
-        dict(color=(255, 0, 0), rows=(308, 430), sig="V(triangular_wave)",
+        dict(color=(255, 0, 255), rows=(308, 430), sig="V(triangular_wave)",
              markers=[(0.500, 0.244888, "V"), (3.000, -0.244849, "V")],
              badge="Vpp = 0.4897 V"),
-        dict(color=(0, 175, 175), rows=(453, 575), sig="V(amplified_triangular_wave)",
+        dict(color=(0, 128, 0), rows=(453, 575), sig="V(amplified_triangular_wave)",
              markers=[(0.000, 2.960536, "V"), (3.500, -2.924080, "V")],
              badge="Vpp = 5.885 V"),
-        dict(color=(255, 0, 255), rows=(598, 720), sig="V(sin_wave)",
+        dict(color=(128, 0, 128), rows=(598, 720), sig="V(sin_wave)",
              markers=[(0.197, 0.411173, "V"), (3.696, -0.385216, "V")],
              badge="Vpp = 0.796 V, mean = 0.014 V"),
-        dict(color=(128, 128, 128), rows=(743, 868), sig="V(amplified_sin_wave)",
+        dict(color=(0, 0, 255), rows=(743, 868), sig="V(amplified_sin_wave)",
              markers=[(3.695, 2.076276, "V"), (0.196, -2.148472, "V")],
              badge="Vpp = 4.225 V, mean = 0.004 V"),
     ]
@@ -263,7 +265,8 @@ def main():
         names, data = m.read_raw(HERE / rawpath)
         tt = data[:, 0]
         cc = lambda n, names=names, data=data: data[:, names.index(n)]
-        panes = [dict(color=(0, 0, 255), rows=(18, 799), sig="V(amplified_sin_wave)",
+        rows = (18, 799) if fname == "C3_330nF.png" else (18, 868)
+        panes = [dict(color=(0, 0, 255), rows=rows, sig="V(amplified_sin_wave)",
                       c0=42, xshift_ms=0.0025, markers=markers, badge=badge)]
         annotate(HERE / "graphs_final" / fname, panes, tt, cc)
 

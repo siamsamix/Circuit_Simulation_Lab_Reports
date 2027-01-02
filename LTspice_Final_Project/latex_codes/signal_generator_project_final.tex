@@ -128,7 +128,7 @@
 	\section{Introduction and working principle}
 	\label{sec:theory}
 	% =====================================================================
-	A waveform converter takes an external square-wave input and reshapes it into a triangle and then into a sine wave. In the arrangement given in Theraja, an integrator turns the square wave into a triangle, and a shaping network rounds the triangle into a sine that an output stage delivers to the load \cite{ref:theraja}. This project implements that arrangement with the concepts taught so far: the shaping network is the passive RC low-pass filter of Section~\ref{subsec:theory-rc}, the simplest network that rounds a triangle into a sine; a second common-emitter amplifier restores the amplitude the filter removes, and an emitter follower delivers it to the output. The chain is an RC integrator ($R_{int}$, $C_{int}$) driven at TP1, a common-emitter stage $Q_1$, an emitter follower $Q_2$, the RC low-pass filter $R_1$, $C_3$, a second common-emitter stage $Q_4$ and the output follower $Q_5$. A regulated \SI{12}{\volt} rail supplies all the transistor stages. Every stage is built from discrete components (resistors, capacitors, diodes and four 2N2222 bipolar junction transistors); no integrated circuit is used anywhere in the circuit, so the triangle and the sine wave are produced entirely by the passive RC integrator and passive RC filter, with discrete transistor stages for amplification, buffering and supply regulation. The supply follows Exp.~04, 05 and 11, the integrator Exp.~01, the low-pass filter Exp.~02 and 06, and the transistor stages Exp.~08 and 09.
+	A waveform converter reshapes an external square-wave input into a triangle and then into a sine wave. In the arrangement given in Theraja, an integrator makes the triangle and a shaping network rounds it into a sine that an output stage delivers to the load \cite{ref:theraja}. Here the shaping network is the passive RC low-pass filter of Section~\ref{subsec:theory-rc}, the simplest network for the purpose; a second common-emitter amplifier restores the amplitude the filter removes and an emitter follower delivers it to the output. The chain is the RC integrator ($R_{int}$, $C_{int}$) driven at TP1, the common-emitter stage $Q_1$, the follower $Q_2$, the RC filter $R_1$, $C_3$, the second common-emitter stage $Q_4$ and the output follower $Q_5$, all supplied from a regulated \SI{12}{\volt} rail. Every stage is built from discrete components (resistors, capacitors, diodes and four 2N2222 transistors), with no integrated circuit anywhere. The supply follows Exp.~04, 05 and 11, the integrator Exp.~01, the filter Exp.~02 and 06, and the transistor stages Exp.~08 and 09.
 
 	% ---------------------------------------------------------------------
 	\subsection{Power supply: rectification, filtering and regulation}
@@ -203,12 +203,11 @@
 	\end{equation}
 	where $\tau=(R\parallel R_{\mathrm{in}})C$ and $V_{th}=A\,R_{\mathrm{in}}/(R+R_{\mathrm{in}})$ allow for the following stage loading the integrator \cite{ref:sedra}. The symmetric triangle contains only odd harmonics,
 	\begin{equation}
-		v(t)=\frac{8A}{\pi^2}\sum_{n\ \mathrm{odd}}\frac{1}{n^2}\sin(n\omega t),
+		v(t)=\frac{8A}{\pi^2}\sum_{n\ \mathrm{odd}}\frac{(-1)^{(n-1)/2}}{n^2}\sin(n\omega t),
 		\label{eq:tri-series}
 	\end{equation}
 	so the $n$th harmonic is $1/n^2$ of the fundamental. This series is the basis of the filter calculation of Section~\ref{subsec:theory-rc} and the reference for the distortion measured in Section~\ref{sec:results}.
 
-	\newpage
 
 	% ---------------------------------------------------------------------
 	\subsection{Common-emitter amplifier}
@@ -314,8 +313,13 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 	% =====================================================================
 	\section{Circuit analysis and theoretical calculations}
 	\label{sec:design}
+	\label{sec:calc}
 	% =====================================================================
-	The design targets are listed in Table~\ref{tab:targets}. The stages were designed one at a time to meet them, and the values selected here are used in the calculations of Section~\ref{sec:calc}.
+	The design targets are listed in Table~\ref{tab:targets}. Each stage is designed, its operating point and signal behaviour calculated, and the component values selected in the subsections below. The given values are $f=\SI{1}{\kilo\hertz}$ ($T=\SI{1}{\milli\second}$), $V_{CC}=\SI{12}{\volt}$, $V_{BE}=\SI{0.7}{\volt}$, $V_D=\SI{0.7}{\volt}$ for the rectifier, $V_T=\SI{25}{\milli\volt}$ and $\beta=100$. The percentage error used throughout Section~\ref{sec:results} is
+	\begin{equation}
+		\%\,\mathrm{Error}=\left|\frac{\text{Theoretical value}-\text{Simulated value}}{\text{Theoretical value}}\right|\times100 .
+		\label{eq:perror}
+	\end{equation}
 
 	\begin{table}[H]
 		\centering
@@ -343,77 +347,12 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 
 	\subsection{Power supply}
 	\label{subsec:design-psu}
-	The supply is designed for the full signal chain as its load, so $I_{L(\mathrm{max})}=\SI{20}{\milli\ampere}$, with a minimum Zener current of \SI{5}{\milli\ampere} to remain in regulation. From Eq.~\eqref{eq:vm} the peak secondary voltage of each half-winding is \SI{16.97}{\volt}, so $V_m-V_D=\SI{16.27}{\volt}$ and the peak inverse voltage of each diode is $2V_m=\SI{33.9}{\volt}$, which is met by a 1N4007. Allowing a design ripple of about \SI{1}{\volt}, Eq.~\eqref{eq:vrpp} gives
+	The supply is designed for the full signal chain as its load, so $I_{L(\mathrm{max})}=\SI{20}{\milli\ampere}$, with a minimum Zener current of \SI{5}{\milli\ampere} to remain in regulation. From Eq.~\eqref{eq:vm} the peak secondary voltage of each half-winding is $V_m=\SI{16.97}{\volt}$ and the unfiltered peak is $V_m-V_D=\SI{16.27}{\volt}$, so the peak inverse voltage of each diode is $2V_m=\SI{33.9}{\volt}$, which is met by a 1N4007. Allowing a design ripple of about \SI{1}{\volt}, Eq.~\eqref{eq:vrpp} gives
 	\begin{equation}
 		C_1\ge\frac{I_L}{2fV_r}=\frac{35\times10^{-3}}{2(50)(1)}=\SI{350}{\micro\farad},
 		\label{eq:c1}
 	\end{equation}
-	so $C_1=\SI{470}{\micro\farad}$ is selected, which gives $V_{r(pp)}=\SI{0.745}{\volt}$. With $V_{\mathrm{dc}}=\SI{15.9}{\volt}$ and $V_{\mathrm{in(min)}}=\SI{15.53}{\volt}$, Eq.~\eqref{eq:rs} gives
-	\begin{equation}
-		R_S\le\frac{15.53-12}{20+5\ \mathrm{mA}}=\SI{141}{\ohm},
-		\label{eq:rs-calc}
-	\end{equation}
-	so $R_S=\SI{120}{\ohm}$ at \SI{0.5}{\watt} is selected. A \SI{470}{\micro\farad} capacitor $C_2$ is placed across the rail to filter the Zener ripple; with the Zener dynamic resistance of about \SI{9}{\ohm} and the reactance of $C_2$ of \SI{3.39}{\ohm} at \SI{100}{\hertz}, the rail ripple is about \SI{15}{\milli\volt} peak to peak for the \SI{0.745}{\volt} design ripple of $C_1$. The signal chain draws about \SI{11}{\milli\ampere} from the rail at the design point.
-
-	\subsection{Integrator}
-	To make $Q_1$ deliver about $\pm\SI{3}{\volt}$, the triangle at TP2 must be about $0.49\,\mathrm{V_{pp}}$. With $A=\SI{5}{\volt}$ and $T=\SI{1}{\milli\second}$, Eq.~\eqref{eq:int-vpp} requires $RC\approx5.1\,\mathrm{ms}$; the effective time constant is set by $R_{int}$ in parallel with the input resistance of $Q_1$, so $R_{int}=\SI{510}{\ohm}$ and $C_{int}=\SI{10}{\micro\farad}$ are selected, giving $R_{int}C_{int}=5.1\,\mathrm{ms}$ and $\tau=4.64\,\mathrm{ms}$, that is about $5T$.
-
-	\subsection{Common-emitter amplifier (\texorpdfstring{$Q_1$}{Q1})}
-	An emitter current of about \SI{1.9}{\milli\ampere} places the collector at mid-rail: with $R_{C1}=\SI{2.7}{\kilo\ohm}$, $V_{C,Q1}=12-1.9(2.7)\approx\SI{6.9}{\volt}$. The total emitter resistance is $\SI{580}{\ohm}$, split into $R_{E1}=\SI{150}{\ohm}$, which is left unbypassed because it sets the gain through Eq.~\eqref{eq:av}, and $R_{E2}=\SI{430}{\ohm}$, which is bypassed by $C_E=\SI{100}{\micro\farad}$ so that the dc bias remains stable without reducing the gain. The divider $R_{B1}=\SI{47}{\kilo\ohm}$ and $R_{B2}=\SI{9.1}{\kilo\ohm}$ sets the base at about \SI{1.8}{\volt}, high enough above the emitter to keep the bias insensitive to $\beta$. Coupling capacitors of \SI{10}{\micro\farad} at the input and output of the stage give cut-off frequencies of a few hertz, far below \SI{1}{\kilo\hertz}.
-
-	\subsection{Emitter follower (\texorpdfstring{$Q_2$}{Q2})}
-	The buffer is biased at about \SI{6}{\volt} dc, the mid-point of the rail, with $R_{B3}=\SI{16}{\kilo\ohm}$, $R_{B4}=\SI{22}{\kilo\ohm}$ and $R_{E3}=\SI{2}{\kilo\ohm}$. In this design the follower is also loaded by the RC filter through $C_{sh}$: at \SI{1}{\kilo\hertz} the branch $R_1$ with $C_3$ presents about \SI{2.03}{\kilo\ohm} in parallel with $R_3=\SI{10}{\kilo\ohm}$, that is \SI{1.69}{\kilo\ohm}, so the ac load at the emitter is $2\,\mathrm{k}\Omega\parallel1.69\,\mathrm{k}\Omega\approx\SI{0.92}{\kilo\ohm}$ and the follower gain remains about 0.99. The low output impedance of the follower prevents the filter from loading $Q_1$.
-
-	\subsection{RC low-pass filter}
-	\label{subsec:design-rc}
-	The filter takes the amplified triangle at TP3 through the coupling capacitor $C_{sh}=\SI{10}{\micro\farad}$ and uses $R_1=\SI{2}{\kilo\ohm}$ in series and $C_3=\SI{470}{\nano\farad}$ in shunt. The time constant is $R_1C_3=\SI{940}{\micro\second}$ and from Eq.~\eqref{eq:rc-h}
-	\begin{equation}
-		f_c=\frac{1}{2\pi(2.0\times10^3)(470\times10^{-9})}=\SI{169.3}{\hertz},
-		\label{eq:rc-fc}
-	\end{equation}
-	about one-sixth of the \SI{1}{\kilo\hertz} fundamental. At \SI{1}{\kilo\hertz} $\omega R_1C_3=5.906$, so $|H|=0.1669$ ($-15.6$~dB): the fundamental is reduced by a factor 6, while the third harmonic is reduced by a further factor 3, the fifth by 5 and so on, as Eq.~\eqref{eq:rc-hn} describes. The coupling capacitor $C_{sh}$ has an impedance of \SI{15.9}{\ohm} at \SI{1}{\kilo\hertz}, negligible against $R_1$, and the input resistance of $Q_4$ (about \SI{5.8}{\kilo\ohm}) is much larger than the reactance $X_{C3}=1/(\omega C_3)=\SI{339}{\ohm}$, so the loading of the following stage changes the response by less than 2\,\%.
-
-	\subsection{Second common-emitter amplifier (\texorpdfstring{$Q_4$}{Q4})}
-	The divider $R_{B8}=\SI{47}{\kilo\ohm}$, $R_{B7}=\SI{9.1}{\kilo\ohm}$ sets the base at about \SI{1.8}{\volt} as for $Q_1$, but the total emitter resistance is now $R_{E5}+R_{E6}=\SI{220}{\ohm}+\SI{430}{\ohm}=\SI{650}{\ohm}$, so the emitter current is about \SI{1.7}{\milli\ampere}. With $R_{C2}=\SI{1.5}{\kilo\ohm}$ the collector sits at $12-1.70(1.5)\approx\SI{9.45}{\volt}$, about \SI{2.5}{\volt} below the rail, and the unbypassed emitter resistor $R_{E5}=\SI{220}{\ohm}$ fixes the gain at about $-5.5$ through Eq.~\eqref{eq:av} while allowing a larger emitter swing before cutoff. $R_{E6}$ is bypassed by $C_{E1}=\SI{100}{\micro\farad}$, and the coupling capacitors $C_6$ and $C_7$ (\SI{10}{\micro\farad}) give cut-off frequencies of a few hertz.
-
-	\subsection{Output follower (\texorpdfstring{$Q_5$}{Q5})}
-	The output follower repeats the design of $Q_2$: $R_{B9}=\SI{16}{\kilo\ohm}$, $R_{B10}=\SI{22}{\kilo\ohm}$ and $R_{E7}=\SI{2}{\kilo\ohm}$ bias it at about \SI{6}{\volt} dc, and the output is coupled by $C_{sh1}=\SI{10}{\micro\farad}$ to TP5. The load resistor $R_2=\SI{10}{\kilo\ohm}$ from TP5 to ground is in parallel with $R_{E7}$ at signal frequencies, giving an ac load of $2\,\mathrm{k}\Omega\parallel10\,\mathrm{k}\Omega=\SI{1.67}{\kilo\ohm}$ and a follower gain of about 0.995, while the \SI{10}{\micro\farad} coupling capacitor and \SI{10}{\kilo\ohm} load give a cut-off of \SI{1.6}{\hertz} and centre the output on zero. $R_3=\SI{10}{\kilo\ohm}$ from the filter input to ground gives the filter input node a dc return.
-
-	\subsection{Supply current budget}
-	The current drawn from the \SI{12}{\volt} rail by each block is listed in Table~\ref{tab:budget}. The total is about \SI{10.6}{\milli\ampere}, which is within the \SI{20}{\milli\ampere} design limit of the supply.
-
-	\begin{table}[H]
-		\centering
-		\caption{Estimated supply current of the signal chain}
-		\label{tab:budget}
-		\renewcommand{\arraystretch}{1.25}
-		\begin{tabular}{|l|r|}
-			\hline
-			\rowcolor{black!12}\textbf{Block} & \textbf{Current} \\
-			\hline
-			$Q_1$ ($I_C$ and divider) & $1.88+0.21\approx2.1$\,mA \\
-			\hline
-			$Q_2$ ($I_E$ and divider) & $2.99+0.32\approx3.3$\,mA \\
-			\hline
-			$Q_4$ ($I_C$ and divider) & $1.70+0.21\approx1.9$\,mA \\
-			\hline
-			$Q_5$ ($I_E$ and divider) & $2.99+0.32\approx3.3$\,mA \\
-			\hline
-			\textbf{Total} & \textbf{$\approx$10.6\,mA (limit 20\,mA)} \\
-			\hline
-		\end{tabular}
-	\end{table}
-
-	\subsection{Theoretical calculations}
-	\label{sec:calc}
-	The given values are $f=\SI{1}{\kilo\hertz}$ ($T=\SI{1}{\milli\second}$) for the calculations below; $V_{CC}=\SI{12}{\volt}$, $V_{BE}=\SI{0.7}{\volt}$, $V_D=\SI{0.7}{\volt}$ for the rectifier, $V_T=\SI{25}{\milli\volt}$ and $\beta=100$, together with the component values of Section~\ref{sec:design}. The percentage error used throughout Section~\ref{sec:results} is
-	\begin{equation}
-		\%\,\mathrm{Error}=\left|\frac{\text{Theoretical value}-\text{Simulated value}}{\text{Theoretical value}}\right|\times100 .
-		\label{eq:perror}
-	\end{equation}
-
-	\subsubsection{Power supply}
-	From Eq.~\eqref{eq:vm}, $V_m=16.97\,\mathrm{V}$ and the unfiltered peak is $V_m-V_D=16.27\,\mathrm{V}$, so $PIV=2V_m=33.9\,\mathrm{V}$. With $C_1=470\,\mu\mathrm{F}$ and the design load current, Eq.~\eqref{eq:vrpp} gives
+	so $C_1=\SI{470}{\micro\farad}$ is selected; Eq.~\eqref{eq:vrpp} then gives
 	\begin{equation}
 		V_{r(pp)}=\frac{35\times10^{-3}}{2(50)(470\times10^{-6})}=0.745\,\mathrm{V},
 		\qquad
@@ -425,7 +364,12 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		r=\frac{0.745/(2\sqrt{3})}{15.9}=0.0135=1.35\,\%.
 		\label{eq:calc-r}
 	\end{equation}
-	The regulator is then checked against the three extreme conditions of Table~\ref{tab:zener}: the nominal condition, the worst case of lowest input with the heaviest load, in which $I_Z$ must stay above \SI{5}{\milli\ampere}, and the worst case of highest input with no load, in which $P_Z$ must stay below \SI{1}{\watt}. The ripple that reaches the rail is attenuated by the dynamic resistance of the Zener, $r_z\approx\SI{9}{\ohm}$, in parallel with the reactance of $C_2$ at \SI{100}{\hertz}, $X_{C2}=1/(2\pi(100)(470\,\mu\mathrm{F}))=\SI{3.39}{\ohm}$: the parallel impedance is \SI{2.46}{\ohm}, giving $0.745\times2.46/(120+2.46)\approx\SI{15}{\milli\volt}$ peak to peak, and the load regulation is about $\Delta I_Lr_z=8\,\mathrm{mA}\times9\,\Omega\approx\SI{72}{\milli\volt}$, that is 0.6\,\% of \SI{12}{\volt}.
+	Eq.~\eqref{eq:rs} gives
+	\begin{equation}
+		R_S\le\frac{15.53-12}{20+5\ \mathrm{mA}}=\SI{141}{\ohm},
+		\label{eq:rs-calc}
+	\end{equation}
+	so $R_S=\SI{120}{\ohm}$ at \SI{0.5}{\watt} is selected. The regulator is checked against the three extreme conditions of Table~\ref{tab:zener}: the nominal condition, the worst case of lowest input with the heaviest load, in which $I_Z$ must stay above \SI{5}{\milli\ampere}, and the worst case of highest input with no load, in which $P_Z$ must stay below \SI{1}{\watt}.
 
 	\begin{table}[H]
 		\centering
@@ -445,8 +389,10 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		\end{tabular}
 	\end{table}
 
-	\subsubsection{Integrator}
-	With $R_{int}=\SI{510}{\ohm}$ and $R_{\mathrm{in}}=Z_{in1}=\SI{5.2}{\kilo\ohm}$,
+	A \SI{470}{\micro\farad} capacitor $C_2$ is placed across the rail to filter the Zener ripple. The ripple that reaches the rail is attenuated by the dynamic resistance of the Zener, $r_z\approx\SI{9}{\ohm}$, in parallel with the reactance of $C_2$ at \SI{100}{\hertz}, $X_{C2}=1/(2\pi(100)(470\,\mu\mathrm{F}))=\SI{3.39}{\ohm}$: the parallel impedance is $Z_p=1/(1/9+j/3.39)$, with magnitude $|Z_p|=\SI{3.17}{\ohm}$, and $|R_S+Z_p|=\SI{121.15}{\ohm}$, giving $0.745\times3.17/121.15\approx\SI{19.5}{\milli\volt}$ peak to peak, and the load regulation is about $\Delta I_Lr_z=8\,\mathrm{mA}\times9\,\Omega\approx\SI{72}{\milli\volt}$, that is 0.6\,\% of \SI{12}{\volt}. The signal chain draws about \SI{11}{\milli\ampere} from the rail at the design point.
+
+	\subsection{Integrator}
+	To make $Q_1$ deliver about $\pm\SI{3}{\volt}$, the triangle at TP2 must be about $0.49\,\mathrm{V_{pp}}$. With $A=\SI{5}{\volt}$ and $T=\SI{1}{\milli\second}$, Eq.~\eqref{eq:int-vpp} requires $RC\approx5.1\,\mathrm{ms}$; the effective time constant is set by $R_{int}$ in parallel with the input resistance of $Q_1$, so $R_{int}=\SI{510}{\ohm}$ and $C_{int}=\SI{10}{\micro\farad}$ are selected. With $R_{\mathrm{in}}=Z_{in1}=\SI{5.2}{\kilo\ohm}$,
 	\begin{align}
 		V_{th}&{}=5\frac{5200}{510+5200}=4.55\,\mathrm{V},\qquad R_{th}=510\parallel5200=464\,\Omega,\notag\\
 		\tau&{}=R_{th}C_{int}=4.64\,\mathrm{ms},
@@ -463,8 +409,8 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		\label{eq:calc-intnl}
 	\end{equation}
 
-	\subsubsection{Common-emitter amplifier (\texorpdfstring{$Q_1$}{Q1})}
-	From Eq.~\eqref{eq:vth},
+	\subsection{Common-emitter amplifier (\texorpdfstring{$Q_1$}{Q1})}
+	An emitter current of about \SI{1.9}{\milli\ampere} places the collector at mid-rail. With $R_{C1}=\SI{2.7}{\kilo\ohm}$ and the divider $R_{B1}=\SI{47}{\kilo\ohm}$, $R_{B2}=\SI{9.1}{\kilo\ohm}$ setting the base at about \SI{1.8}{\volt}, the total emitter resistance is $\SI{580}{\ohm}$: $R_{E1}=\SI{150}{\ohm}$ is left unbypassed because it sets the gain through Eq.~\eqref{eq:av}, and $R_{E2}=\SI{430}{\ohm}$ is bypassed by $C_E=\SI{100}{\micro\farad}$ so that the dc bias remains stable without reducing the gain. From Eq.~\eqref{eq:vth},
 	\begin{equation}
 		V_{TH}=12\frac{9.1}{56.1}=1.95\,\mathrm{V},
 		\qquad
@@ -491,24 +437,30 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		A_{v1}=-\frac{2.7\parallel8.4}{0.1632}=-\frac{2.04\times10^{3}}{163.2}=-12.5 .
 		\label{eq:calc-av1}
 	\end{equation}
-	The stage therefore converts the $0.49\,\mathrm{V_{pp}}$ triangle into $6.13\,\mathrm{V_{pp}}$ at its collector, that is $\pm3.1\,\mathrm{V}$, and the available swing before clipping is $I_Cr_{ac}=1.88(2.04)=\pm3.84\,\mathrm{V}$, so the stage has adequate headroom. The coupling capacitors give cut-off frequencies of about \SI{3}{\hertz} ($C_4$), \SI{1.4}{\hertz} ($C_5$) and \SI{10}{\hertz} ($C_E$), all far below \SI{1}{\kilo\hertz}.
+	The stage therefore converts the $0.49\,\mathrm{V_{pp}}$ triangle into $6.13\,\mathrm{V_{pp}}$ at its collector, that is $\pm3.1\,\mathrm{V}$, and the available swing before clipping is $I_Cr_{ac}=1.88(2.04)=\pm3.84\,\mathrm{V}$, so the stage has adequate headroom. The coupling capacitors of \SI{10}{\micro\farad} at the input and output give cut-off frequencies of about \SI{3}{\hertz} ($C_4$), \SI{1.4}{\hertz} ($C_5$) and \SI{10}{\hertz} ($C_E$), all far below \SI{1}{\kilo\hertz}.
 
-	\subsubsection{Emitter follower (\texorpdfstring{$Q_2$}{Q2})}
-	From Eq.~\eqref{eq:vth} and Eq.~\eqref{eq:ie},
+	\subsection{Emitter follower (\texorpdfstring{$Q_2$}{Q2})}
+	The buffer is biased at about \SI{6}{\volt} dc, the mid-point of the rail, with $R_{B3}=\SI{16}{\kilo\ohm}$, $R_{B4}=\SI{22}{\kilo\ohm}$ and $R_{E3}=\SI{2}{\kilo\ohm}$. From Eq.~\eqref{eq:vth} and Eq.~\eqref{eq:ie},
 	\begin{align}
 		V_{TH}&{}=12\frac{22}{38}=6.95\,\mathrm{V},\qquad R_{TH}=16\parallel22=9.26\,\mathrm{k}\Omega,\notag\\
 		I_E&{}=\frac{6.95-0.7}{2000+9260/101}=2.99\,\mathrm{mA},
 		\label{eq:calc-q2}
 	\end{align}
-	so $V_E=5.98\approx\SI{6}{\volt}$. With $r_e=8.4\,\Omega$ and the ac load set by $R_{E3}=\SI{2}{\kilo\ohm}$ in parallel with $R_3=\SI{10}{\kilo\ohm}$ and the filter branch ($2.0\,\mathrm{k}\Omega+339\,\Omega$ magnitude, \SI{2.03}{\kilo\ohm}), that is \SI{1.69}{\kilo\ohm} at the filter input node and $r_{ac}=2\,\mathrm{k}\Omega\parallel1.69\,\mathrm{k}\Omega=0.92\,\mathrm{k}\Omega$, Eq.~\eqref{eq:av-f} gives $A_v=0.92/(0.0084+0.92)=0.991\approx0.99$, so the follower delivers $0.99(6.13)=6.06\,\mathrm{V_{pp}}$ to TP3. The input resistance from Eq.~\eqref{eq:zin} is $Z_{in2}=9.26\parallel\beta(8.4+920)=8.4\,\mathrm{k}\Omega$, and from Eq.~\eqref{eq:zout}
+	so $V_E=5.98\approx\SI{6}{\volt}$. In this design the follower is also loaded by the RC filter through $C_{sh}=\SI{10}{\micro\farad}$: at \SI{1}{\kilo\hertz} the branch $R_1$ with $C_3$ presents about \SI{2.03}{\kilo\ohm} ($2.0\,\mathrm{k}\Omega+339\,\Omega$ magnitude) in parallel with $R_3=\SI{10}{\kilo\ohm}$, that is \SI{1.69}{\kilo\ohm}, so the ac load at the emitter is $2\,\mathrm{k}\Omega\parallel1.69\,\mathrm{k}\Omega\approx\SI{0.92}{\kilo\ohm}$. With $r_e=8.4\,\Omega$, Eq.~\eqref{eq:av-f} gives $A_v=0.92/(0.0084+0.92)=0.991\approx0.99$, so the follower delivers $0.99(6.13)=6.06\,\mathrm{V_{pp}}$ to TP3. The input resistance from Eq.~\eqref{eq:zin} is $Z_{in2}=9.26\parallel\beta(8.4+920)=8.4\,\mathrm{k}\Omega$, and from Eq.~\eqref{eq:zout}
 	\begin{equation}
 		Z_{out}\approx8.4+\frac{2.04\times10^{3}}{100}=29\,\Omega\ll R_1+|X_{C3}|=2.34\,\mathrm{k}\Omega,
 		\label{eq:calc-zout2}
 	\end{equation}
-	so the filter does not load the amplifier.
+	so the low output impedance prevents the filter from loading $Q_1$.
 
-	\subsubsection{RC low-pass filter}
-	With $R_1=\SI{2}{\kilo\ohm}$ and $C_3=\SI{470}{\nano\farad}$, $R_1C_3=\SI{940}{\micro\second}$ and Eq.~\eqref{eq:rc-h} gives $f_c=\SI{169.3}{\hertz}$ as in Eq.~\eqref{eq:rc-fc}. At the \SI{1}{\kilo\hertz} fundamental $\omega R_1C_3=5.906$, so
+	\subsection{RC low-pass filter}
+	\label{subsec:design-rc}
+	The filter takes the amplified triangle at TP3 through the coupling capacitor $C_{sh}=\SI{10}{\micro\farad}$ and uses $R_1=\SI{2}{\kilo\ohm}$ in series and $C_3=\SI{470}{\nano\farad}$ in shunt. The time constant is $R_1C_3=\SI{940}{\micro\second}$ and from Eq.~\eqref{eq:rc-h}
+	\begin{equation}
+		f_c=\frac{1}{2\pi(2.0\times10^3)(470\times10^{-9})}=\SI{169.3}{\hertz},
+		\label{eq:rc-fc}
+	\end{equation}
+	about one-sixth of the \SI{1}{\kilo\hertz} fundamental. At the \SI{1}{\kilo\hertz} fundamental $\omega R_1C_3=5.906$, so
 	\begin{equation}
 		\begin{aligned}
 			|H_1|&=\frac{1}{\sqrt{1+(5.906)^2}}=\frac{1}{\sqrt{35.88}}=0.1669\quad(-15.6\ \mathrm{dB}),\\
@@ -516,7 +468,7 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		\end{aligned}
 		\label{eq:calc-rcH}
 	\end{equation}
-	The fundamental peak of the triangle at TP3 is $4V_{pp3}/\pi^2$ from Eq.~\eqref{eq:tri-series}, so the filter output becomes
+	the fundamental is reduced by a factor 6, while the third harmonic is reduced by a further factor 3, the fifth by 5 and so on, as Eq.~\eqref{eq:rc-hn} describes. The coupling capacitor $C_{sh}$ has an impedance of \SI{15.9}{\ohm} at \SI{1}{\kilo\hertz}, negligible against $R_1$, and the input resistance of $Q_4$ (about \SI{5.8}{\kilo\ohm}) is much larger than $X_{C3}=1/(\omega C_3)=\SI{339}{\ohm}$, so the loading of the following stage changes the response by less than 2\,\%; it lowers $|H_1|$ only from 0.167 to 0.165, so the ideal-filter value is used. The fundamental peak of the triangle at TP3 is $4V_{pp3}/\pi^2$ from Eq.~\eqref{eq:tri-series}, so the filter output becomes
 	\begin{equation}
 		V_{pp4}=\frac{8}{\pi^2}|H_1|V_{pp3}=\frac{8}{\pi^2}(0.1669)(6.06)=0.820\,\mathrm{V},
 		\label{eq:calc-rcvpp}
@@ -528,10 +480,10 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		\mathrm{THD}&{}=\sqrt{3.75^2+0.81^2+0.30^2+0.14^2}=3.85\,\%.
 		\label{eq:calc-rcharm}
 	\end{align}
-	Including the loading of $Q_4$ through $C_6$ ($Z_{in4}\approx5.8\,\mathrm{k}\Omega$ in parallel with $X_{C3}=\SI{339}{\ohm}$) lowers $|H_1|$ only from 0.167 to 0.165, so the ideal-filter value is used. The phase shifts differ only slightly between the fundamental and the third harmonic, so the attenuation rather than the phase sets the shape.
+	The phase shifts differ only slightly between the fundamental and the third harmonic, so the attenuation rather than the phase sets the shape.
 
-	\subsubsection{Second common-emitter amplifier (\texorpdfstring{$Q_4$}{Q4})}
-	The divider gives the same $V_{TH}=1.95\,\mathrm{V}$ and $R_{TH}=7.62\,\mathrm{k}\Omega$ as for $Q_1$, but with $R_{E5}+R_{E6}=\SI{650}{\ohm}$ Eq.~\eqref{eq:ie} gives
+	\subsection{Second common-emitter amplifier (\texorpdfstring{$Q_4$}{Q4})}
+	The divider $R_{B8}=\SI{47}{\kilo\ohm}$, $R_{B7}=\SI{9.1}{\kilo\ohm}$ sets the base at about \SI{1.8}{\volt} as for $Q_1$, but the total emitter resistance is now $R_{E5}+R_{E6}=\SI{220}{\ohm}+\SI{430}{\ohm}=\SI{650}{\ohm}$, so the emitter current is about \SI{1.7}{\milli\ampere}. With $R_{C2}=\SI{1.5}{\kilo\ohm}$ the collector sits about \SI{2.5}{\volt} below the rail, and the unbypassed emitter resistor $R_{E5}=\SI{220}{\ohm}$ fixes the gain at about $-5.5$ through Eq.~\eqref{eq:av} while allowing a larger emitter swing before cutoff; $R_{E6}$ is bypassed by $C_{E1}=\SI{100}{\micro\farad}$, and the coupling capacitors $C_6$ and $C_7$ (\SI{10}{\micro\farad}) give cut-off frequencies of a few hertz. With $R_{E5}+R_{E6}=\SI{650}{\ohm}$ Eq.~\eqref{eq:ie} gives
 	\begin{equation}
 		I_E=\frac{1.95-0.7}{650+7.62\times10^{3}/101}=\frac{1.246}{650+75.5}=1.72\,\mathrm{mA},\qquad I_C=0.99(1.72)=1.70\,\mathrm{mA},
 		\label{eq:calc-q4ie}
@@ -548,14 +500,38 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 	\end{equation}
 	so the stage delivers $5.46(0.820)=4.48\,\mathrm{V_{pp}}$ to its collector. The collector rests at 9.45 V, 2.55 V below the 12 V rail, while the calculated peak swing is 2.24 V; the emitter swing available before cutoff is $I_E(R_{E5}+r_e)=1.72(0.220+0.0145)=\SI{0.40}{\volt}$ against a peak drive of \SI{0.41}{\volt}, so the hand calculation with $\beta=100$ sits just at the edge of cutoff, and the higher current gain of the 2N2222 model in the simulation raises the emitter current and keeps the transistor out of cutoff (Section~\ref{sec:results}). The coupling capacitors $C_6$ and $C_7$ give cut-off frequencies of about \SI{3}{\hertz} and \SI{2}{\hertz}, and $C_{E1}$ about \SI{10}{\hertz}.
 
-	\subsubsection{Output follower (\texorpdfstring{$Q_5$}{Q5})}
-	With $R_{B9}=\SI{16}{\kilo\ohm}$, $R_{B10}=\SI{22}{\kilo\ohm}$ and $R_{E7}=\SI{2}{\kilo\ohm}$, Eq.~\eqref{eq:calc-q2} gives $I_E=2.99\,\mathrm{mA}$ and $V_{E5}=5.98\,\mathrm{V}$, and $r_e=8.4\,\Omega$. With the load $R_2=\SI{10}{\kilo\ohm}$ the ac load is $r_{ac}=2\,\mathrm{k}\Omega\parallel10\,\mathrm{k}\Omega=1.67\,\mathrm{k}\Omega$, so Eq.~\eqref{eq:av-f} gives $A_v=1.67/(0.0084+1.67)=0.995$ and the output is
+	\subsection{Output follower (\texorpdfstring{$Q_5$}{Q5})}
+	The output follower repeats the design of $Q_2$: $R_{B9}=\SI{16}{\kilo\ohm}$, $R_{B10}=\SI{22}{\kilo\ohm}$ and $R_{E7}=\SI{2}{\kilo\ohm}$ bias it at about \SI{6}{\volt} dc, and the output is coupled by $C_{sh1}=\SI{10}{\micro\farad}$ to TP5. With $R_{E7}=\SI{2}{\kilo\ohm}$, Eq.~\eqref{eq:calc-q2} gives $I_E=2.99\,\mathrm{mA}$ and $V_{E5}=5.98\,\mathrm{V}$, and $r_e=8.4\,\Omega$. With the load $R_2=\SI{10}{\kilo\ohm}$ the ac load is $r_{ac}=2\,\mathrm{k}\Omega\parallel10\,\mathrm{k}\Omega=1.67\,\mathrm{k}\Omega$, so Eq.~\eqref{eq:av-f} gives $A_v=1.67/(0.0084+1.67)=0.995$ and the output is
 	\begin{equation}
 		V_{pp5}=2A_{v5}V_{pk4}=0.995(4.477)=4.455\,\mathrm{V_{pp}},
 		\label{eq:calc-vout}
 	\end{equation}
-	the input resistance is $Z_{in5}=8.8\,\mathrm{k}\Omega$ and the output resistance about \SI{29}{\ohm}. $C_{sh1}=\SI{10}{\micro\farad}$ with $R_2=\SI{10}{\kilo\ohm}$ blocks the dc level and centres the output on zero, with a cut-off of \SI{1.6}{\hertz}.
+	the input resistance is $Z_{in5}=8.8\,\mathrm{k}\Omega$ and the output resistance about \SI{29}{\ohm}. The \SI{10}{\micro\farad} coupling capacitor and the \SI{10}{\kilo\ohm} load give a cut-off of \SI{1.6}{\hertz} and centre the output on zero; $R_3=\SI{10}{\kilo\ohm}$ from the filter input to ground gives the filter input node a dc return.
 
+	\subsection{Supply current budget}
+	The current drawn from the \SI{12}{\volt} rail by each block is listed in Table~\ref{tab:budget}. The total is about \SI{10.6}{\milli\ampere}, which is within the \SI{20}{\milli\ampere} design limit of the supply.
+
+	\begin{table}[H]
+		\centering
+		\caption{Estimated supply current of the signal chain}
+		\label{tab:budget}
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabular}{|l|r|}
+			\hline
+			\rowcolor{black!12}\textbf{Block} & \textbf{Current} \\
+			\hline
+			$Q_1$ ($I_C$ and divider) & $1.88+0.21\approx2.1$\,mA \\
+			\hline
+			$Q_2$ ($I_E$ and divider) & $2.99+0.32\approx3.3$\,mA \\
+			\hline
+			$Q_4$ ($I_C$ and divider) & $1.70+0.21\approx1.9$\,mA \\
+			\hline
+			$Q_5$ ($I_E$ and divider) & $2.99+0.32\approx3.3$\,mA \\
+			\hline
+			\textbf{Total} & \textbf{$\approx$10.6\,mA (limit 20\,mA)} \\
+			\hline
+		\end{tabular}
+	\end{table}
 	\newpage
 
 	% =====================================================================
@@ -640,7 +616,7 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 	\clearpage
 	\begin{figure}[H]
 		\centering
-		\includegraphics[width=\textwidth,height=0.84\textheight,keepaspectratio]{full_alt_1kHz.pdf}
+		\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{full_alt_1kHz.pdf}
 		\caption{LTspice schematic of the complete circuit from which the waveforms of Section~\ref{sec:results} were simulated: (1) centre-tapped transformer and regulator with $C_2=\SI{470}{\micro\farad}$, (2) square-to-triangle RC integrator, (3) common-emitter amplifier $Q_1$ and follower $Q_2$, (4) RC low-pass filter $R_1$, $C_3$ with dc return $R_3$, and (5) second amplifier $Q_4$ ($R_{E5}=\SI{220}{\ohm}$, $R_{C2}=\SI{1.5}{\kilo\ohm}$) and output follower $Q_5$ with load $R_2$.}
 		\label{fig:wd-ltspice}
 	\end{figure}
@@ -684,7 +660,7 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		\label{fig:ra-wave-1k}
 	\end{figure}
 
-		Down the signal chain the waveforms have the expected shapes. The input square wave at TP1, V(tp1), is a $\pm$5\,V square wave of $10.000\,\mathrm{V_{pp}}$. The integrator output at TP2, V(triangular\_wave), is a triangle of $0.4897\,\mathrm{V_{pp}}$ whose small residual curvature is the non-linearity predicted by Eq.~\eqref{eq:int-nl}. The amplified triangular wave at the filter input, V(amplified\_triangular\_wave), is the same triangle inverted and amplified to $5.885\,\mathrm{V_{pp}}$ about zero; the emitter of $Q_2$ (TP3, Table~\ref{tab:compare}) carries $5.894\,\mathrm{V_{pp}}$ about a dc level of \SI{6.353}{\volt}, the small difference being the drop across the coupling capacitor $C_{sh}$ and the filter loading. The filtered wave at TP4, V(sin\_wave), is $0.796\,\mathrm{V_{pp}}$ about zero (mean \SI{0.014}{\volt}), a rounded sine whose third harmonic has fallen to 3.59\,\%, and the output at TP5, V(amplified\_sin\_wave), is a sine wave of $4.225\,\mathrm{V_{pp}}$ about zero (mean \SI{0.004}{\volt}). The resistor $R_3=\SI{10}{\kilo\ohm}$ gives the filter input node a dc path to ground and $R_2=\SI{10}{\kilo\ohm}$ gives the output node its dc path, centring TP4 and TP5 on zero; the only floating-node warning left in the simulation log is the isolated transformer primary loop ($V_9$, $L_1$), which does not affect the results. The collector of $Q_4$ rests at \SI{9.47}{\volt}, \SI{2.9}{\volt} below the \SI{12.39}{\volt} rail, and its collector current stays between \SI{0.32}{\milli\ampere} and \SI{3.63}{\milli\ampere}, so the peaks of the wave are not compressed near cutoff.
+		Down the signal chain the waveforms have the expected shapes. The input at TP1, V(tp1), is a $\pm$5\,V square wave of $10.000\,\mathrm{V_{pp}}$. The integrator output at TP2, V(triangular\_wave), is a triangle of $0.4897\,\mathrm{V_{pp}}$ whose small residual curvature is the non-linearity predicted by Eq.~\eqref{eq:int-nl}. The amplified triangular wave at the filter input, V(amplified\_triangular\_wave), is the same triangle inverted and amplified to $5.885\,\mathrm{V_{pp}}$ about zero; the emitter of $Q_2$ (TP3) carries $5.894\,\mathrm{V_{pp}}$ about a dc level of \SI{6.353}{\volt}, the small difference coming from $C_{sh}$ and the filter loading. The filtered wave at TP4, V(sin\_wave), is $0.796\,\mathrm{V_{pp}}$ about zero (mean \SI{0.014}{\volt}), a rounded sine whose third harmonic has fallen to 3.59\,\%, and the output at TP5, V(amplified\_sin\_wave), is $4.225\,\mathrm{V_{pp}}$ about zero (mean \SI{0.004}{\volt}). The resistors $R_3=\SI{10}{\kilo\ohm}$ and $R_2=\SI{10}{\kilo\ohm}$ give the filter input and output nodes their dc paths, centring TP4 and TP5 on zero; the only floating-node warning left in the log is the isolated transformer primary loop ($V_9$, $L_1$). The collector of $Q_4$ rests at \SI{9.47}{\volt}, \SI{2.9}{\volt} below the \SI{12.39}{\volt} rail, and its collector current stays between \SI{0.32}{\milli\ampere} and \SI{3.63}{\milli\ampere}, so the peaks are not compressed near cutoff.
 
 	\begin{figure}[H]
 		\centering
@@ -693,7 +669,7 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		\label{fig:ra-psu}
 	\end{figure}
 
-	Fig.~\ref{fig:ra-psu} shows the supply under the load of the complete converter. The voltage across $C_1$ averages \SI{16.011}{\volt} with \SI{0.567}{\volt} peak-to-peak ripple, and the rail averages \SI{12.388}{\volt} with \SI{12.7}{\milli\volt} peak-to-peak ripple. The series resistor carries \SI{30.2}{\milli\ampere} on average, of which the Zener takes \SI{18.7}{\milli\ampere} and the signal chain \SI{11.5}{\milli\ampere}, so the Zener works well above its \SI{5}{\milli\ampere} minimum and dissipates \SI{231}{\milli\watt}, within the \SI{300}{\milli\watt} rating of the simulated BZX84C12L. The rail sits \SI{0.388}{\volt} above nominal because the BZX84C12L model operates at \SI{18.7}{\milli\ampere}, more than three times its \SI{5}{\milli\ampere} test current. The \SI{470}{\micro\farad} capacitor $C_2$ across the rail reduces the ripple to \SI{12.7}{\milli\volt} peak to peak; the \SI{0.567}{\volt} ripple across $C_1$ is below the \SI{0.745}{\volt} of Eq.~\eqref{eq:calc-supply} because the discharge current through $R_S$ averages \SI{30.2}{\milli\ampere} rather than the \SI{35}{\milli\ampere} assumed, and because the capacitor is recharged during the conduction interval of the diodes.
+	Fig.~\ref{fig:ra-psu} shows the supply under the load of the complete converter. The voltage across $C_1$ averages \SI{16.011}{\volt} with \SI{0.567}{\volt} peak-to-peak ripple, and the rail averages \SI{12.388}{\volt} with \SI{12.7}{\milli\volt} peak-to-peak ripple. The series resistor carries \SI{30.2}{\milli\ampere} on average, the Zener \SI{18.7}{\milli\ampere} and the signal chain \SI{11.5}{\milli\ampere}, so the Zener is well above its \SI{5}{\milli\ampere} minimum and dissipates \SI{231}{\milli\watt}, within the \SI{300}{\milli\watt} rating of the simulated BZX84C12L. The rail sits \SI{0.388}{\volt} above nominal because the BZX84C12L model operates at \SI{18.7}{\milli\ampere}, more than three times its \SI{5}{\milli\ampere} test current. The \SI{0.567}{\volt} ripple across $C_1$ is below the \SI{0.745}{\volt} of Eq.~\eqref{eq:calc-supply} because the discharge current through $R_S$ averages \SI{30.2}{\milli\ampere} rather than the \SI{35}{\milli\ampere} assumed, and the capacitor recharges during diode conduction. Scaling the \SI{19.5}{\milli\volt} calculation of Section~\ref{sec:calc} by the actual \SI{0.567}{\volt} ripple gives about \SI{14.8}{\milli\volt}; the measured \SI{12.7}{\milli\volt} is slightly less because the non-sinusoidal ripple harmonics are attenuated more by $C_2$.
 
 	\subsection{Calculated and simulated values}
 	The quantities measured from the simulated waveforms at \SI{1}{\kilo\hertz} are compared with the calculated values of Section~\ref{sec:calc} in Table~\ref{tab:compare}.
@@ -765,7 +741,7 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 	\end{longtable}
 	\endgroup
 
-	The supply, the integrator and the first amplifier agree closely with the design: the triangle is within 0.06\,\%, the amplified triangle within 2.8\,\%, the filter attenuation within 0.9\,\% and the filtered wave within 2.9\,\% of their calculated values, and the measured distortion of the filtered wave, 3.70\,\%, is close to the 3.85\,\% predicted by Eq.~\eqref{eq:calc-rcharm}. The output amplitude at TP5 is 5.2\,\% below the \SI{4.455}{V} of the small-signal calculation. The $Q_4$ collector rests at \SI{9.47}{\volt}, about \SI{2.9}{\volt} below the rail, and the collector current stays above \SI{0.32}{\milli\ampere}, so the top of the wave is not flattened; the remaining shortfall comes from the finite large-signal gain of the stage and from its base-emitter non-linearity, which adds a 1.69\,\% second harmonic and raises the third harmonic from 3.59\,\% to 4.01\,\%, so the output total of 4.44\,\% (including the even harmonics) is above the 3.70\,\% of the filter output. The dc quantities show the effect of the transistor current gain: the 2N2222 model has a current gain of about 206 to 210 at these operating currents, roughly twice the $\beta=100$ assumed in Section~\ref{sec:calc}, so the bias dividers are loaded less than the hand calculation expects and the base and emitter voltages rise. The errors reach 14.3\,\% for $Q_1$ and 13.3\,\% for $Q_4$ at the emitters, while the collector voltages are within 5.2\,\% for $Q_1$ and 0.2\,\% for $Q_4$ because the higher rail partly offsets the larger current drop. The rail current of \SI{11.54}{\milli\ampere} exceeds the \SI{10.6}{\milli\ampere} estimate of Table~\ref{tab:budget} by 8.8\,\% but remains below the \SI{20}{\milli\ampere} design limit.
+	The supply, the integrator and the first amplifier agree closely with the design: the triangle is within 0.06\,\%, the amplified triangle within 2.8\,\%, the filter attenuation within 0.9\,\% and the filtered wave within 2.9\,\% of their calculated values, and the measured distortion of the filtered wave, 3.70\,\%, is close to the 3.85\,\% predicted by Eq.~\eqref{eq:calc-rcharm}. The output at TP5 is 5.2\,\% below the \SI{4.455}{V} small-signal estimate because of the finite large-signal gain of $Q_4$ and its base-emitter non-linearity, which adds a 1.69\,\% second harmonic and raises the third from 3.59\,\% to 4.01\,\%; its collector stays at \SI{9.47}{\volt} with the collector current above \SI{0.32}{\milli\ampere}, so the wave peaks are not flattened. The dc quantities show the effect of the transistor current gain: the 2N2222 model has a current gain of about 206 to 210 instead of the $\beta=100$ assumed in Section~\ref{sec:calc}, so the bias dividers are loaded less than expected and the base and emitter voltages rise. The errors reach 14.3\,\% for $Q_1$ and 13.3\,\% for $Q_4$ at the emitters, while the collector voltages are within 5.2\,\% for $Q_1$ and 0.2\,\% for $Q_4$ because the higher rail partly offsets the larger current drop. The rail current of \SI{11.54}{\milli\ampere} exceeds the \SI{10.6}{\milli\ampere} estimate of Table~\ref{tab:budget} by 8.8\,\% but remains below the \SI{20}{\milli\ampere} design limit.
 
 	\subsection{Harmonic distortion}
 	The measured harmonic amplitudes of the triangle, of the filtered wave and of the output at \SI{1}{\kilo\hertz} are listed in Table~\ref{tab:harmonics} together with the ideal triangle values and the RC-filter prediction of Eq.~\eqref{eq:rc-hn}.
@@ -801,9 +777,16 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		\end{tabular}
 	\end{table}
 
-	The triangle shows essentially only odd harmonics, falling almost exactly as $1/n^2$: the measured 10.46, 3.61, 1.77 and 1.03\,\% for the third to the ninth harmonic are within 0.7 points of the ideal 11.11, 4.00, 2.04 and 1.23\,\%, and the small 0.95\,\% second harmonic is the contribution of the exponential collector current of $Q_1$. After the RC low-pass filter the third harmonic falls from 10.46\,\% to 3.59\,\% and the total from 11.30\,\% to 3.70\,\%, against 3.85\,\% predicted by Eq.~\eqref{eq:rc-hn}: the predicted odd harmonics 3.75, 0.81, 0.30 and 0.14\,\% reproduce the measured 3.59, 0.76, 0.27 and 0.13\,\% within about 0.2 points, and the measured fundamental attenuation, 0.165, agrees with the 0.167 of Eq.~\eqref{eq:calc-rcH}. This is the whole purpose of the filter: its $1/n$ attenuation on top of the $1/n^2$ triangle turns the harmonic series into $1/n^3$. The residual 3.59\,\% third harmonic is what one first-order RC section leaves at $f/f_c=5.9$; a second RC section would reduce it further at the cost of another factor of six in amplitude.
+	The triangle shows essentially only odd harmonics, falling almost as $1/n^2$: the measured 10.46, 3.61, 1.77 and 1.03\,\% for the third to the ninth harmonic are within 0.7 points of the ideal 11.11, 4.00, 2.04 and 1.23\,\%, the small 0.95\,\% second harmonic coming from $Q_1$. After the filter the third harmonic falls from 10.46\,\% to 3.59\,\% and the total from 11.30\,\% to 3.70\,\%, against 3.85\,\% predicted by Eq.~\eqref{eq:rc-hn}: the predicted odd harmonics 3.75, 0.81, 0.30 and 0.14\,\% reproduce the measured 3.59, 0.76, 0.27 and 0.13\,\%, and the measured fundamental attenuation, 0.165, agrees with the 0.167 of Eq.~\eqref{eq:calc-rcH}. The filter's $1/n$ attenuation on top of the $1/n^2$ triangle therefore turns the harmonic series into $1/n^3$. The residual 3.59\,\% third harmonic is what one first-order RC section leaves at $f/f_c=5.9$; a second RC section would reduce it further at the cost of another factor of six in amplitude.
 
-	After the second amplifier and the output follower the total rises to 4.44\,\%, shared between the 1.69\,\% second harmonic, the 4.01\,\% third and the 0.79\,\% fifth. These extra harmonics are generated in $Q_4$: the filter output at TP4 carries only 0.42\,\% second and 3.59\,\% third while the output has 1.69\,\% and 4.01\,\%, so the stage adds about 1.3 points of second harmonic and raises the third by about 0.4 points. The exponential base-emitter characteristic of $Q_4$, driven by the $0.8\,\mathrm{V_{pp}}$ filtered wave across the \SI{220}{\ohm} unbypassed emitter resistance, adds the second harmonic, and the finite emitter swing adds the rest of the third. The single RC section leaves 3.59\,\% at TP4 and the second amplifier raises the final total to 4.44\,\%.
+	After the second amplifier and the output follower the total rises to 4.44\,\%, shared between the 1.69\,\% second harmonic, the 4.01\,\% third and the 0.79\,\% fifth. These extra harmonics are generated in $Q_4$: the filter output at TP4 carries only 0.42\,\% second and 3.59\,\% third while the output has 1.69\,\% and 4.01\,\%, so the stage adds about 1.3 points of second harmonic and 0.4 points of third, the exponential base-emitter characteristic adding the second and the finite emitter swing the rest. Fig.~\ref{fig:ra-fft} shows the corresponding FFT spectra of the amplified triangular wave (blue) and the output (red) at \SI{1}{\kilo\hertz}.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{FFT_graphs.png}
+		\caption{FFT at 1 kHz of the amplified triangular wave (blue) and the amplified sine output (red): (top) full scale and (bottom) enlarged to 0.2 V to show the harmonics. The fundamental is clipped in the lower pane.}
+		\label{fig:ra-fft}
+	\end{figure}
 
 	\subsection{Effect of changing a circuit parameter}
 	\label{subsec:variation}
@@ -833,36 +816,39 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 
 	\begin{figure}[H]
 		\centering
-		\includegraphics[width=0.86\textwidth]{C3_330nF.png}\\[2pt]
-		\includegraphics[width=0.86\textwidth]{C3_470nF.png}\\[2pt]
-		\includegraphics[width=0.86\textwidth]{C3_680nF.png}
+		\includegraphics[width=0.80\textwidth]{C3_330nF.png}\\[2pt]
+		\includegraphics[width=0.80\textwidth]{C3_470nF.png}\\[2pt]
+		\includegraphics[width=0.80\textwidth]{C3_680nF.png}
 		\caption{LTspice plots of the converter output V(amplified\_sin\_wave) at TP5 over the \SI{10}{\milli\second} record for (top) $C_3=\SI{330}{\nano\farad}$, (middle) \SI{470}{\nano\farad} and (bottom) \SI{680}{\nano\farad}, with the peak/trough values and $V_{pp}$ values of Table~\ref{tab:variation} marked.}
 		\label{fig:ra-c3}
 	\end{figure}
 
 	% =====================================================================
 	\section{Discussion and conclusion}
-	The IC-free RC-filter converter met its design targets of Table~\ref{tab:targets}: the rail ripple is below the \SI{60}{\milli\volt} limit, the chain current below the \SI{20}{\milli\ampere} limit, the calculated triangle non-linearity of 1.4\,\% is within the 1--2\,\% target, and the output sine meets the \SI{4}{\volt} peak-to-peak and few-per-cent distortion targets. The supply held the rail at \SI{12.388}{\volt} with \SI{12.7}{\milli\volt} peak-to-peak ripple while the series resistor carried \SI{30.2}{\milli\ampere}, of which the Zener took \SI{18.7}{\milli\ampere} and dissipated \SI{231}{\milli\watt}. The integrator turned the $10.000\,\mathrm{V_{pp}}$ square wave into a triangle of $0.4897\,\mathrm{V_{pp}}$ against the calculated $0.490\,\mathrm{V_{pp}}$; $Q_1$ and $Q_2$ raised it to $5.894\,\mathrm{V_{pp}}$ against $6.06\,\mathrm{V_{pp}}$; the RC low-pass filter with $R_1=\SI{2}{\kilo\ohm}$ and $C_3=\SI{470}{\nano\farad}$ reduced the third harmonic from 10.46\,\% to 3.59\,\% and the total distortion from 11.30\,\% to 3.70\,\% (3.85\,\% predicted) at TP4, with a fundamental attenuation of 0.165 against 0.167 predicted; and $Q_4$ and $Q_5$ restored the amplitude to $4.225\,\mathrm{V_{pp}}$. The circuit therefore converts an external $10\,\mathrm{V_{pp}}$, \SI{1}{\kilo\hertz} square wave into a recognisable sine wave with a passive RC shaping network and no integrated circuit.
+	The IC-free RC-filter converter met its design targets of Table~\ref{tab:targets}: the rail ripple is below the \SI{60}{\milli\volt} limit, the chain current below the \SI{20}{\milli\ampere} limit, the calculated triangle non-linearity of 1.4\,\% is within the 1--2\,\% target, and the output sine meets the \SI{4}{\volt} peak-to-peak and few-per-cent distortion targets. The supply held \SI{12.388}{\volt} with \SI{12.7}{\milli\volt} ripple; the integrator turned the $10.000\,\mathrm{V_{pp}}$ square wave into a triangle of $0.4897\,\mathrm{V_{pp}}$ (calculated $0.490\,\mathrm{V_{pp}}$); $Q_1$ and $Q_2$ raised it to $5.894\,\mathrm{V_{pp}}$ (calculated $6.06\,\mathrm{V_{pp}}$); the RC filter reduced the third harmonic from 10.46\,\% to 3.59\,\% and the total distortion from 11.30\,\% to 3.70\,\% (3.85\,\% predicted) at TP4, with a fundamental attenuation of 0.165 against 0.167 predicted; and $Q_4$ and $Q_5$ restored the amplitude to $4.225\,\mathrm{V_{pp}}$. The circuit therefore converts an external $10\,\mathrm{V_{pp}}$, \SI{1}{\kilo\hertz} square wave into a recognisable sine wave with a passive RC shaping network and no integrated circuit.
 
-	The remaining differences are traceable to the transistor model and to the biasing of $Q_4$. The 2N2222 current gain of about 206 to 210 instead of the 100 assumed raises the dc currents and shifts the operating points by up to 14.3\,\% at $Q_1$ and 13.3\,\% at $Q_4$ at the emitters, while the $Q_4$ collector voltage agrees within 0.2\,\% because the \SI{0.39}{\volt} higher rail offsets the larger current drop. The $Q_4$ stage is the weakest point of the ac chain: its collector rests at \SI{9.47}{\volt}, about \SI{2.9}{\volt} below the rail, the collector current stays above \SI{0.32}{\milli\ampere}, and the output is 5.2\,\% below the small-signal estimate of \SI{4.455}{V}; the exponential base-emitter characteristic adds a 1.69\,\% second harmonic and raises the third to 4.01\,\%, so the output total of 4.44\,\% is above the 3.70\,\% of the filter output. A still larger $R_{E5}$ would reduce the distortion only by lowering the gain and the amplitude. A second RC section would reduce the residual 3.59\,\% third harmonic of the filter, but the amplitude would fall by another factor of six and another amplifier would be needed to restore it.
+	The remaining differences are traceable to the transistor model and to the biasing of $Q_4$. The 2N2222 current gain of about 206 to 210 instead of the 100 assumed raises the dc currents and shifts the operating points by up to 14.3\,\% at $Q_1$ and 13.3\,\% at $Q_4$ at the emitters, while the $Q_4$ collector voltage agrees within 0.2\,\% because the \SI{0.39}{\volt} higher rail offsets the larger current drop. The $Q_4$ stage is the weakest point of the ac chain: its output is 5.2\,\% below the \SI{4.455}{V} small-signal estimate, and its exponential base-emitter characteristic adds a 1.69\,\% second harmonic and raises the third to 4.01\,\%, so the output total of 4.44\,\% is above the 3.70\,\% of the filter output. A larger $R_{E5}$ would reduce the distortion only by lowering the gain, and a second RC section would reduce the residual 3.59\,\% third harmonic at the cost of another factor of six in amplitude and another amplifier.
 
 	\subsection{The IC-free design and its limitations}
-	The distinctive feature of this project is that it converts the external \SI{1}{\kilo\hertz} square wave into triangular and sinusoidal waves without using any integrated circuit. The triangle is produced by the passive RC integrator and the sine wave by the passive RC low-pass filter; four 2N2222 bipolar junction transistors provide the two common-emitter amplifiers and two emitter followers, and the \SI{12}{\volt} rail is regulated by a discrete diode--Zener circuit. Every stage is therefore visible, explainable and directly testable, and the circuit uses only components available in the undergraduate laboratory. The same choice also imposes the limitations of the design:
+	The distinctive feature of this project is that it converts the external \SI{1}{\kilo\hertz} square wave into triangular and sinusoidal waves without using any integrated circuit: the triangle and sine are shaped by passive RC networks, the two common-emitter amplifiers and two emitter followers are four 2N2222 transistors, and the \SI{12}{\volt} rail is regulated by a discrete diode--Zener circuit. Every stage is visible and directly testable with components available in the undergraduate laboratory; the same choice imposes the following limitations:
 	\begin{itemize}
-		\item Fixed frequency. The passive RC shaper is inherently a fixed-frequency circuit: the triangle amplitude is proportional to $1/f$ from Eq.~\eqref{eq:int-vpp} and the filter corner is fixed by $R_1C_3$ from Eq.~\eqref{eq:rc-h}, so the component values are chosen for the \SI{1}{\kilo\hertz} input. Another input frequency would need different $C_{int}$ and $C_3$ so that $T/(R_{int}C_{int})$ and $R_1C_3f$ stay constant; Section~\ref{subsec:variation} shows how strongly the output depends on $C_3$.
-		\item Amplitude--distortion trade-off. A single RC section cannot remove more distortion without losing more of the fundamental: it cuts the fundamental by a factor 6 at \SI{1}{\kilo\hertz} and still leaves 3.59\,\% third harmonic at TP4 and 4.44\,\% total at the output. A second RC section would need another amplifier to restore the amplitude, and Section~\ref{subsec:variation} shows that reducing $C_3$ increases the amplitude only until $Q_4$ reaches cutoff.
-		\item Discrete-transistor spread and temperature. There is no IC matching or temperature compensation: the bias and gain depend on $\beta$, $V_{BE}$ and $r_e$, which vary between devices and with temperature. The hand design assumed $\beta=100$ while the 2N2222 model gives 206--210, which shifts the dc emitter voltages by about 13--14\,\% (Table~\ref{tab:compare}); a real build would need trimming or selection of the bias resistors.
-		\item Loading and coupling. The amplitude depends on the load because $R_2=\SI{10}{\kilo\ohm}$ is part of the ac load of $Q_5$, and the output resistance of the follower is about \SI{29}{\ohm}; the coupling capacitors set a low-frequency cutoff of a few hertz (about \SI{1.6}{\hertz} at TP5), and the dc returns $R_2$ and $R_3$ are needed to centre the nodes.
-		\item Supply and protection. The Zener regulator is dissipative and has no protection: the BZX84C12L used in simulation is rated \SI{300}{\milli\watt} and dissipates \SI{231}{\milli\watt} at nominal mains, while the worst case of Table~\ref{tab:zener} gives \SI{427}{\milli\watt} at high mains and no load; the specified 1\,W 1N4742A of Table~\ref{tab:components} covers that case and a real build should use it. The circuit also offers no overload or short-circuit protection, and no amplitude or frequency control beyond the external source.
+		\item Fixed frequency. The triangle amplitude is proportional to $1/f$ (Eq.~\eqref{eq:int-vpp}) and the filter corner is fixed by $R_1C_3$ (Eq.~\eqref{eq:rc-h}), so the values are chosen for \SI{1}{\kilo\hertz}; another frequency would need different $C_{int}$ and $C_3$ to keep $T/(R_{int}C_{int})$ and $R_1C_3f$ constant (Section~\ref{subsec:variation}).
+		\item Amplitude--distortion trade-off. One RC section cuts the fundamental by a factor 6 at \SI{1}{\kilo\hertz} and still leaves 3.59\,\% third harmonic at TP4 and 4.44\,\% total at the output; a second section would need another amplifier, and reducing $C_3$ raises the amplitude only until $Q_4$ reaches cutoff (Section~\ref{subsec:variation}).
+		\item Discrete-transistor spread and temperature. Without IC matching or temperature compensation the bias and gain depend on $\beta$, $V_{BE}$ and $r_e$; the hand design assumed $\beta=100$ while the 2N2222 model gives 206--210, shifting the dc emitter voltages by about 13--14\,\% (Table~\ref{tab:compare}), so a real build would need trimming.
+		\item Loading and coupling. $R_2=\SI{10}{\kilo\ohm}$ is part of the ac load of $Q_5$ (output resistance about \SI{29}{\ohm}); the coupling capacitors set a low-frequency cutoff of a few hertz (about \SI{1.6}{\hertz} at TP5), and $R_2$ and $R_3$ give the dc returns.
+		\item Supply and protection. The Zener regulator is dissipative: the BZX84C12L is rated \SI{300}{\milli\watt} and dissipates \SI{231}{\milli\watt} at nominal mains, while the worst case of Table~\ref{tab:zener} gives \SI{427}{\milli\watt} at high mains and no load, so the specified 1\,W 1N4742A is needed in a real build. There is no overload or short-circuit protection and no amplitude or frequency control beyond the external source.
 	\end{itemize}
 
 	\subsection{Conclusion}
-	An IC-free waveform converter using a passive RC low-pass filter as the sine shaper was designed and simulated in LTspice. Driven by an external $10\,\mathrm{V_{pp}}$, \SI{1}{\kilo\hertz} square wave, the passive RC integrator, the first common-emitter amplifier and follower, the RC low-pass filter ($R_1=\SI{2}{\kilo\ohm}$, $C_3=\SI{470}{\nano\farad}$, $f_c=\SI{169}{\hertz}$), the second common-emitter amplifier and the output follower produce a $0.4897\,\mathrm{V_{pp}}$ triangle, a $5.894\,\mathrm{V_{pp}}$ amplified triangle, a $0.796\,\mathrm{V_{pp}}$ filtered sine with 3.70\,\% distortion and a $4.225\,\mathrm{V_{pp}}$ output sine with 4.44\,\% distortion, while the regulated supply holds \SI{12.388}{\volt} with \SI{12.7}{\milli\volt} ripple. The second amplifier ($R_{E5}=\SI{220}{\ohm}$, $R_{C2}=\SI{1.5}{\kilo\ohm}$) keeps the $Q_4$ collector at \SI{9.47}{\volt} with a minimum collector current of \SI{0.32}{\milli\ampere}, the rail capacitor $C_2=\SI{470}{\micro\farad}$ holds the rail ripple at \SI{12.7}{\milli\volt}, and the load and dc-return resistors $R_2=R_3=\SI{10}{\kilo\ohm}$ centre the output and filter nodes on zero. Future work could add a second RC section with a further amplifier for a purer sine, and use a 1\,W Zener (1N4742A) for the high-mains condition.
+	An IC-free waveform converter using a passive RC low-pass filter as the sine shaper was designed and simulated in LTspice. Driven by an external $10\,\mathrm{V_{pp}}$, \SI{1}{\kilo\hertz} square wave, the RC integrator, the first amplifier and follower, the RC filter ($R_1=\SI{2}{\kilo\ohm}$, $C_3=\SI{470}{\nano\farad}$, $f_c=\SI{169}{\hertz}$), the second amplifier and the output follower produce a $0.4897\,\mathrm{V_{pp}}$ triangle, a $5.894\,\mathrm{V_{pp}}$ amplified triangle, a $0.796\,\mathrm{V_{pp}}$ filtered sine with 3.70\,\% distortion and a $4.225\,\mathrm{V_{pp}}$ output with 4.44\,\% distortion, while the regulated supply holds \SI{12.388}{\volt} with \SI{12.7}{\milli\volt} ripple. $Q_4$ stays at \SI{9.47}{\volt} with a minimum collector current of \SI{0.32}{\milli\ampere}, $C_2=\SI{470}{\micro\farad}$ holds the rail ripple at \SI{12.7}{\milli\volt}, and $R_2=R_3=\SI{10}{\kilo\ohm}$ centre the output and filter nodes. Future work could add a second RC section with a further amplifier for a purer sine, and use a 1\,W Zener (1N4742A) for the high-mains condition.
 
 	% =====================================================================
 	\section{References}
 	% =====================================================================
 	\renewcommand{\refname}{} % suppress duplicate heading; \section{References} above serves
+	\begingroup
+	\small
+	\singlespacing
 	\begin{thebibliography}{9}
 		\bibitem{ref:theraja} B. L. Theraja and A. K. Theraja,
 		\textit{A Textbook of Electrical Technology}, vol.~IV:
@@ -882,5 +868,6 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		Norwood, MA, USA: Analog Devices, 2026.
 		[Online]. Available: https://www.analog.com/ltspice. [Accessed: 1 Jan. 2027].
 	\end{thebibliography}
+	\endgroup
 
 \end{document}
