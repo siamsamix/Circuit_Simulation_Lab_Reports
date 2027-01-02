@@ -128,15 +128,7 @@
 	\section{Introduction and working principle}
 	\label{sec:theory}
 	% =====================================================================
-	A waveform converter takes an external square-wave input and reshapes it into a triangle and then into a sine wave. Fig.~\ref{fig:theory-block} shows the arrangement given in Theraja: an integrator turns the square wave into a triangle, and a shaping network rounds the triangle into a sine that an output stage delivers to the load \cite{ref:theraja}. This project implements that arrangement with the concepts taught so far: the shaping network is the passive RC low-pass filter of Section~\ref{subsec:theory-rc}, the simplest network that rounds a triangle into a sine; a second common-emitter amplifier restores the amplitude the filter removes, and an emitter follower delivers it to the output. The chain is an RC integrator ($R_{int}$, $C_{int}$) driven at TP1, a common-emitter stage $Q_1$, an emitter follower $Q_2$, the RC low-pass filter $R_1$, $C_3$, a second common-emitter stage $Q_4$ and the output follower $Q_5$. A regulated \SI{12}{\volt} rail supplies all the transistor stages. Every stage is built from discrete components (resistors, capacitors, diodes and four 2N2222 bipolar junction transistors); no integrated circuit is used anywhere in the circuit, so the triangle and the sine wave are produced entirely by the passive RC integrator and passive RC filter, with discrete transistor stages for amplification, buffering and supply regulation. The supply follows Exp.~04, 05 and 11, the integrator Exp.~01, the low-pass filter Exp.~02 and 06, and the transistor stages Exp.~08 and 09.
-
-	\begin{figure}[H]
-		\centering
-		\includegraphics[width=0.80\textwidth]{theory_block.png}
-		\caption{Block diagram of a waveform-shaping chain\protect\footnotemark[1]: an oscillator feeds an integrator and a shaping network, and an output stage drives the load. In this project the oscillator is replaced by an external square-wave input, and the shaping network is the passive RC low-pass filter of Section~\ref{subsec:theory-rc}.}
-		\label{fig:theory-block}
-	\end{figure}
-	\footnotetext[1]{B. L. Theraja and A. K. Theraja, \textit{A Textbook of Electrical Technology}, vol.~IV: \textit{Electronic Devices and Circuits}, 25th rev.\ ed.\ (New Delhi, India: S. Chand \& Company, 2005), p.~2726, Fig.~73.52.}
+	A waveform converter takes an external square-wave input and reshapes it into a triangle and then into a sine wave. In the arrangement given in Theraja, an integrator turns the square wave into a triangle, and a shaping network rounds the triangle into a sine that an output stage delivers to the load \cite{ref:theraja}. This project implements that arrangement with the concepts taught so far: the shaping network is the passive RC low-pass filter of Section~\ref{subsec:theory-rc}, the simplest network that rounds a triangle into a sine; a second common-emitter amplifier restores the amplitude the filter removes, and an emitter follower delivers it to the output. The chain is an RC integrator ($R_{int}$, $C_{int}$) driven at TP1, a common-emitter stage $Q_1$, an emitter follower $Q_2$, the RC low-pass filter $R_1$, $C_3$, a second common-emitter stage $Q_4$ and the output follower $Q_5$. A regulated \SI{12}{\volt} rail supplies all the transistor stages. Every stage is built from discrete components (resistors, capacitors, diodes and four 2N2222 bipolar junction transistors); no integrated circuit is used anywhere in the circuit, so the triangle and the sine wave are produced entirely by the passive RC integrator and passive RC filter, with discrete transistor stages for amplification, buffering and supply regulation. The supply follows Exp.~04, 05 and 11, the integrator Exp.~01, the low-pass filter Exp.~02 and 06, and the transistor stages Exp.~08 and 09.
 
 	% ---------------------------------------------------------------------
 	\subsection{Power supply: rectification, filtering and regulation}
@@ -648,7 +640,7 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 	\clearpage
 	\begin{figure}[H]
 		\centering
-		\includegraphics[height=0.84\textheight, keepaspectratio]{full_alt_1kHz.pdf}
+		\includegraphics[width=\textwidth,height=0.84\textheight,keepaspectratio]{full_alt_1kHz.pdf}
 		\caption{LTspice schematic of the complete circuit from which the waveforms of Section~\ref{sec:results} were simulated: (1) centre-tapped transformer and regulator with $C_2=\SI{470}{\micro\farad}$, (2) square-to-triangle RC integrator, (3) common-emitter amplifier $Q_1$ and follower $Q_2$, (4) RC low-pass filter $R_1$, $C_3$ with dc return $R_3$, and (5) second amplifier $Q_4$ ($R_{E5}=\SI{220}{\ohm}$, $R_{C2}=\SI{1.5}{\kilo\ohm}$) and output follower $Q_5$ with load $R_2$.}
 		\label{fig:wd-ltspice}
 	\end{figure}
@@ -688,11 +680,11 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		\begin{figure}[H]
 		\centering
 		\includegraphics[width=\textwidth]{waveforms_1kHz.png}
-		\caption{LTspice plot of the \SI{1}{\kilo\hertz} waveforms over the saved \SI{10}{\milli\second} record: V(+12vrail) the regulated rail, V(triangular\_wave) the triangle at TP2, V(amplified\_triangular\_wave) the amplified triangle at the filter input, V(sin\_wave) the filtered wave at TP4 and V(amplified\_sin\_wave) the output at TP5, with the values used in Table~\ref{tab:compare} marked.}
+		\caption{LTspice plot of the \SI{1}{\kilo\hertz} waveforms over the saved \SI{10}{\milli\second} record: V(+12vrail) the regulated rail, V(tp1) the input square wave, V(triangular\_wave) the triangle at TP2, V(amplified\_triangular\_wave) the amplified triangle at the filter input, V(sin\_wave) the filtered wave at TP4 and V(amplified\_sin\_wave) the output at TP5, with the values used in Table~\ref{tab:compare} marked.}
 		\label{fig:ra-wave-1k}
 	\end{figure}
 
-		Down the signal chain the waveforms have the expected shapes. The integrator output at TP2, V(triangular\_wave), is a triangle of $0.4897\,\mathrm{V_{pp}}$ whose small residual curvature is the non-linearity predicted by Eq.~\eqref{eq:int-nl}. The amplified triangular wave at the filter input, V(amplified\_triangular\_wave), is the same triangle inverted and amplified to $5.885\,\mathrm{V_{pp}}$ about zero; the emitter of $Q_2$ (TP3, Table~\ref{tab:compare}) carries $5.894\,\mathrm{V_{pp}}$ about a dc level of \SI{6.353}{\volt}, the small difference being the drop across the coupling capacitor $C_{sh}$ and the filter loading. The filtered wave at TP4, V(sin\_wave), is $0.796\,\mathrm{V_{pp}}$ about zero (mean \SI{0.014}{\volt}), a rounded sine whose third harmonic has fallen to 3.59\,\%, and the output at TP5, V(amplified\_sin\_wave), is a sine wave of $4.225\,\mathrm{V_{pp}}$ about zero (mean \SI{0.004}{\volt}). The resistor $R_3=\SI{10}{\kilo\ohm}$ gives the filter input node a dc path to ground and $R_2=\SI{10}{\kilo\ohm}$ gives the output node its dc path, centring TP4 and TP5 on zero; the only floating-node warning left in the simulation log is the isolated transformer primary loop ($V_9$, $L_1$), which does not affect the results. The collector of $Q_4$ rests at \SI{9.47}{\volt}, \SI{2.9}{\volt} below the \SI{12.39}{\volt} rail, and its collector current stays between \SI{0.32}{\milli\ampere} and \SI{3.63}{\milli\ampere}, so the peaks of the wave are not compressed near cutoff.
+		Down the signal chain the waveforms have the expected shapes. The input square wave at TP1, V(tp1), is a $\pm$5\,V square wave of $10.000\,\mathrm{V_{pp}}$. The integrator output at TP2, V(triangular\_wave), is a triangle of $0.4897\,\mathrm{V_{pp}}$ whose small residual curvature is the non-linearity predicted by Eq.~\eqref{eq:int-nl}. The amplified triangular wave at the filter input, V(amplified\_triangular\_wave), is the same triangle inverted and amplified to $5.885\,\mathrm{V_{pp}}$ about zero; the emitter of $Q_2$ (TP3, Table~\ref{tab:compare}) carries $5.894\,\mathrm{V_{pp}}$ about a dc level of \SI{6.353}{\volt}, the small difference being the drop across the coupling capacitor $C_{sh}$ and the filter loading. The filtered wave at TP4, V(sin\_wave), is $0.796\,\mathrm{V_{pp}}$ about zero (mean \SI{0.014}{\volt}), a rounded sine whose third harmonic has fallen to 3.59\,\%, and the output at TP5, V(amplified\_sin\_wave), is a sine wave of $4.225\,\mathrm{V_{pp}}$ about zero (mean \SI{0.004}{\volt}). The resistor $R_3=\SI{10}{\kilo\ohm}$ gives the filter input node a dc path to ground and $R_2=\SI{10}{\kilo\ohm}$ gives the output node its dc path, centring TP4 and TP5 on zero; the only floating-node warning left in the simulation log is the isolated transformer primary loop ($V_9$, $L_1$), which does not affect the results. The collector of $Q_4$ rests at \SI{9.47}{\volt}, \SI{2.9}{\volt} below the \SI{12.39}{\volt} rail, and its collector current stays between \SI{0.32}{\milli\ampere} and \SI{3.63}{\milli\ampere}, so the peaks of the wave are not compressed near cutoff.
 
 	\begin{figure}[H]
 		\centering
@@ -815,7 +807,7 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 
 	\subsection{Effect of changing a circuit parameter}
 	\label{subsec:variation}
-	The effect of changing one circuit parameter was investigated by varying the filter capacitor $C_3$, the element that sets the corner of the sine shaper. With $R_1=\SI{2}{\kilo\ohm}$ fixed, $C_3=\SI{330}{\nano\farad}$, \SI{470}{\nano\farad} (design) and \SI{680}{\nano\farad} give $f_c=\SI{241.1}{\hertz}$, \SI{169.3}{\hertz} and \SI{117.0}{\hertz} from Eq.~\eqref{eq:rc-h}; everything else, including the \SI{1}{\kilo\hertz} input, was kept at the design values. The three runs use the same \texttt{.tran} settings as Section~\ref{sec:results} and the same measurement window (first four periods). Table~\ref{tab:variation} lists the results and Fig.~\ref{fig:ra-c3} compares the filtered and output waveforms over two periods.
+	The effect of changing one circuit parameter was investigated by varying the filter capacitor $C_3$, the element that sets the corner of the sine shaper. With $R_1=\SI{2}{\kilo\ohm}$ fixed, $C_3=\SI{330}{\nano\farad}$, \SI{470}{\nano\farad} (design) and \SI{680}{\nano\farad} give $f_c=\SI{241.1}{\hertz}$, \SI{169.3}{\hertz} and \SI{117.0}{\hertz} from Eq.~\eqref{eq:rc-h}; everything else, including the \SI{1}{\kilo\hertz} input, was kept at the design values. The three runs use the same \texttt{.tran} settings as Section~\ref{sec:results} and the same measurement window (first four periods). Table~\ref{tab:variation} lists the results and Fig.~\ref{fig:ra-c3} shows the output waveform V(amplified\_sin\_wave) for the three values over the same \SI{10}{\milli\second} record.
 
 	\begin{table}[H]
 		\centering
@@ -837,14 +829,16 @@ With the Thevenin equivalent of the bias divider $R_{B1}$, $R_{B2}$,
 		\end{tabular}
 	\end{table}
 
-	\begin{figure}[tbp]
+	With $C_3=\SI{330}{\nano\farad}$ the filter cuts less ($|H_1|=0.230$): the filtered wave at TP4 rises to \SI{1.112}{\volt} peak to peak and the output to \SI{5.439}{\volt} peak to peak, but the larger drive pushes $Q_4$ into cutoff (minimum collector current \SI{0.006}{\milli\ampere}) and the output distortion rises to 8.36\,\% (second harmonic 5.67\,\%). With $C_3=\SI{680}{\nano\farad}$ the filter cuts more ($|H_1|=0.116$): TP4 falls to \SI{0.557}{\volt} peak to peak and the output to \SI{2.996}{\volt} peak to peak, the $Q_4$ headroom increases (minimum collector current \SI{0.775}{\milli\ampere}) and the distortion falls slightly to 3.90\,\%. The design value \SI{470}{\nano\farad} is therefore the compromise: \SI{4.225}{\volt} peak to peak at 4.44\,\% distortion with $Q_4$ out of cutoff (minimum collector current \SI{0.321}{\milli\ampere}). The result also shows why the passive RC shaper is a fixed-frequency circuit: the shaping depends on the product $R_1C_3$.
+
+	\begin{figure}[H]
 		\centering
-		\includegraphics[width=\textwidth]{c3_variation.png}
-		\caption{LTspice-style plot of the filter output V(sin\_wave) at TP4 (top) and the converter output V(amplified\_sin\_wave) at TP5 (bottom) over two periods for $C_3=\SI{330}{\nano\farad}$ (green), \SI{470}{\nano\farad} (blue) and \SI{680}{\nano\farad} (red), with the $V_{pp}$ values of Table~\ref{tab:variation} marked.}
+		\includegraphics[width=0.86\textwidth]{C3_330nF.png}\\[2pt]
+		\includegraphics[width=0.86\textwidth]{C3_470nF.png}\\[2pt]
+		\includegraphics[width=0.86\textwidth]{C3_680nF.png}
+		\caption{LTspice plots of the converter output V(amplified\_sin\_wave) at TP5 over the \SI{10}{\milli\second} record for (top) $C_3=\SI{330}{\nano\farad}$, (middle) \SI{470}{\nano\farad} and (bottom) \SI{680}{\nano\farad}, with the peak/trough values and $V_{pp}$ values of Table~\ref{tab:variation} marked.}
 		\label{fig:ra-c3}
 	\end{figure}
-
-	With $C_3=\SI{330}{\nano\farad}$ the filter cuts less ($|H_1|=0.230$): the filtered wave at TP4 rises to \SI{1.112}{\volt} peak to peak and the output to \SI{5.439}{\volt} peak to peak, but the larger drive pushes $Q_4$ into cutoff (minimum collector current \SI{0.006}{\milli\ampere}) and the output distortion rises to 8.36\,\% (second harmonic 5.67\,\%). With $C_3=\SI{680}{\nano\farad}$ the filter cuts more ($|H_1|=0.116$): TP4 falls to \SI{0.557}{\volt} peak to peak and the output to \SI{2.996}{\volt} peak to peak, the $Q_4$ headroom increases (minimum collector current \SI{0.775}{\milli\ampere}) and the distortion falls slightly to 3.90\,\%. The design value \SI{470}{\nano\farad} is therefore the compromise: \SI{4.225}{\volt} peak to peak at 4.44\,\% distortion with $Q_4$ out of cutoff (minimum collector current \SI{0.321}{\milli\ampere}). The result also shows why the passive RC shaper is a fixed-frequency circuit: the shaping depends on the product $R_1C_3$.
 
 	% =====================================================================
 	\section{Discussion and conclusion}

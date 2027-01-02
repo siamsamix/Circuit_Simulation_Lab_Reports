@@ -29,7 +29,7 @@ RS1 +12Vrail N003 120
 Dz1 0 +12Vrail BZX84C12L
 C2 +12Vrail 0 470µ
 R1 sin_wave amplified_triangular_wave 2k
-C3 sin_wave 0 470n
+C3 sin_wave 0 680n
 C6 N014 sin_wave 10µ
 RB7 N014 0 9.1k
 RB8 +12Vrail N014 47k
